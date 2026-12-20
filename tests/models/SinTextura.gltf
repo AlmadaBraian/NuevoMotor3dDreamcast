@@ -1,0 +1,460 @@
+{
+  "asset": {
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "Faro",
+      "children": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "mesh": 1,
+      "translation": [
+        0,
+        0.12,
+        0
+      ],
+      "scale": [
+        2,
+        0.24,
+        2
+      ]
+    },
+    {
+      "mesh": 0,
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        1.32,
+        1.6,
+        1.32
+      ]
+    },
+    {
+      "mesh": 2,
+      "translation": [
+        0,
+        1.84,
+        0
+      ],
+      "scale": [
+        1.8,
+        0.16,
+        1.8
+      ]
+    },
+    {
+      "translation": [
+        0,
+        1.92,
+        0
+      ],
+      "rotation": [
+        0,
+        0.14943813247359922,
+        0,
+        0.9887710779360422
+      ],
+      "children": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "mesh": 3,
+      "translation": [
+        0,
+        0.49,
+        0
+      ],
+      "scale": [
+        1.28,
+        0.96,
+        1.28
+      ]
+    },
+    {
+      "mesh": 4,
+      "translation": [
+        0,
+        0.49,
+        0
+      ],
+      "scale": [
+        0.52,
+        0.68,
+        0.52
+      ]
+    },
+    {
+      "mesh": 1,
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        1.6,
+        0.12,
+        1.6
+      ]
+    },
+    {
+      "mesh": 5,
+      "translation": [
+        0,
+        1.06,
+        0
+      ],
+      "scale": [
+        0.9,
+        0.72,
+        0.9
+      ]
+    },
+    {
+      "mesh": 1,
+      "translation": [
+        -0.63,
+        0.48,
+        -0.63
+      ],
+      "scale": [
+        0.11,
+        1,
+        0.11
+      ]
+    },
+    {
+      "mesh": 1,
+      "translation": [
+        -0.63,
+        0.48,
+        0.63
+      ],
+      "scale": [
+        0.11,
+        1,
+        0.11
+      ]
+    },
+    {
+      "mesh": 1,
+      "translation": [
+        0.63,
+        0.48,
+        -0.63
+      ],
+      "scale": [
+        0.11,
+        1,
+        0.11
+      ]
+    },
+    {
+      "mesh": 1,
+      "translation": [
+        0.63,
+        0.48,
+        0.63
+      ],
+      "scale": [
+        0.11,
+        1,
+        0.11
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 2
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 3
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 4
+        }
+      ]
+    },
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4
+          },
+          "material": 2
+        },
+        {
+          "attributes": {
+            "POSITION": 5
+          },
+          "material": 2
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "count": 24,
+      "type": "VEC3",
+      "componentType": 5126,
+      "min": [
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "bufferView": 1,
+      "count": 24,
+      "type": "VEC3",
+      "componentType": 5126,
+      "min": [
+        -1,
+        -1,
+        -1
+      ],
+      "max": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "bufferView": 2,
+      "count": 24,
+      "type": "VEC2",
+      "componentType": 5126
+    },
+    {
+      "bufferView": 3,
+      "count": 36,
+      "type": "SCALAR",
+      "componentType": 5123
+    },
+    {
+      "bufferView": 4,
+      "count": 6,
+      "type": "VEC3",
+      "componentType": 5126,
+      "min": [
+        -1,
+        0,
+        -1
+      ],
+      "max": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "bufferView": 5,
+      "count": 6,
+      "type": "VEC3",
+      "componentType": 5126,
+      "min": [
+        -1,
+        0,
+        -1
+      ],
+      "max": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 288
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 288,
+      "byteLength": 288
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 576,
+      "byteLength": 192
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 768,
+      "byteLength": 72
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 840,
+      "byteLength": 72
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 912,
+      "byteLength": 72
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 984,
+      "uri": "Faro.bin"
+    }
+  ],
+  "materials": [
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 0
+        }
+      }
+    },
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.065,
+          0.105,
+          0.22,
+          1
+        ],
+        "metallicFactor": 0
+      }
+    },
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          1,
+          0.38,
+          0.06,
+          1
+        ],
+        "metallicFactor": 0
+      }
+    },
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.1,
+          0.8,
+          1,
+          0.31
+        ],
+        "metallicFactor": 0
+      },
+      "alphaMode": "BLEND"
+    },
+    {
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          1,
+          0.86,
+          0.36,
+          1
+        ],
+        "metallicFactor": 0
+      }
+    }
+  ],
+  "textures": [
+    {
+      "source": 0
+    }
+  ],
+  "images": [
+    {
+      "uri": "ausente.png"
+    }
+  ]
+}

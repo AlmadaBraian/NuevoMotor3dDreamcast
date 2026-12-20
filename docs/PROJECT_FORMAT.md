@@ -6,7 +6,7 @@ Describir cómo se organiza un juego, cómo se identifican sus elementos y cómo
 
 ## 2. Manifiesto
 
-La especificación propone `project.enproject` como archivo raíz. Su extensión requiere aprobación. Conceptualmente contendría:
+El proyecto tendrá un manifiesto JSON versionado (PE-01). `project.enproject` es un nombre ilustrativo. El siguiente inventario orienta el diseño del manifiesto.
 
 - `projectFormatVersion`, independiente de la versión del esquema del catálogo;
 - UUID del proyecto;
@@ -15,42 +15,40 @@ La especificación propone `project.enproject` como archivo raíz. Su extensión
 - escena inicial;
 - directorios o ubicaciones lógicas de recursos;
 - configuración general;
-- catálogo/referencias de escenas; el catálogo declara su propio `catalogSchemaVersion`.
+- referencias a escenas y vínculos explícitos a catálogos, cada uno con su propio `catalogSchemaVersion`.
 
-La forma física, obligatoriedad de campos, reglas de valores por defecto y mecanismo de almacenamiento del catálogo (JSON único, JSON por categorías, SQLite u opción híbrida) siguen pendientes. La escena inicial debería referenciar identidad estable, no depender solo de un nombre mutable.
+El [contrato de persistencia](#sistema-de-persistencia-de-proyectos-y-catálogos-a-138) establece la división en documentos. Quedan abiertos los nombres y extensiones, los campos concretos, su obligatoriedad y las reglas de valores predeterminados. La escena inicial debería referenciar una identidad estable.
 
 El modelo lógico contempla recursos reutilizables de habilidad, configuraciones globales de proyecto y estado de aprendizaje/progreso por instancia de personaje (A-119–A-131). El formato no está cerrado: debe distinguir definición compartida de estado propio, configuración global vinculada de excepciones, así como habilidades conocidas, elegibles para aprender, registradas en la tienda, temporalmente bloqueadas, habilitadas por contexto y automáticas. Esta distinción no prescribe campos ni serialización; véanse P-78–P-88.
 
 ## 3. Organización lógica sugerida
 
+El ejemplo ilustra un proyecto con un catálogo interno y otro externo. Cada raíz delimita una autoridad. Los rótulos describen funciones y las flechas indican vínculos lógicos. La distribución de carpetas y los nombres quedan abiertos.
+
 ```text
-EnlaceNocturno/
-├── project.enproject
-├── Scenes/
-├── Assets/
-│   ├── Models/       # Blender y formatos importados
-│   ├── Textures/
-│   ├── Sprites/
-│   ├── Materials/
-│   ├── Animations/
-│   ├── Audio/
-│   ├── Video/
-│   └── Fonts/
-├── Data/             # personajes, objetos, habilidades, enemigos
-├── Scripts/
-├── Exports/
-└── Editor/           # layouts, preferencias, metadatos de autoría
+Raíz del proyecto
+├── Manifiesto del proyecto ──► catálogos vinculados por UUID
+├── Documentos de escena
+└── Raíz de un catálogo interno
+    ├── Manifiesto de catálogo
+    ├── Documentos de recurso
+    └── Originales y dependencias
+
+Raíz de un catálogo externo
+├── Manifiesto de catálogo
+├── Documentos de recurso
+└── Originales y dependencias
 ```
 
-La organización es orientativa. El código no deberá depender de rutas rígidas ni exigir que todos los proyectos reproduzcan exactamente estos directorios. La ubicación lógica del contenido debe resolverse desde el manifiesto o reglas de proyecto todavía por especificar.
+También se admiten configuraciones solo internas o solo externas. La [organización física de PE-04](#pe-04-organización-física) separa los datos autoritativos de las cachés, los temporales y las exportaciones.
 
 ## 4. Escenas y referencias
-A-69–A-72: el vínculo al catálogo persiste sin localizadores y admite cero o varios. Cada localizador requiere tipo/contexto; preferencia es solo conveniencia. La resolución consulta ubicaciones y verifica el UUID declarado, sin sustitución heurística; identidad ilegible es indeterminada. Estados de resolución son independientes de integridad, compatibilidad y disponibilidad operativa. Ubicación, tipos, recuperación y múltiples candidatos siguen pendientes en P-38/P-39.
 
+Cada escena tendrá un documento JSON versionado con identidad, nombre, configuración, entidades, jerarquía, referencias a recursos y configuración de ejecución. La ubicación de los metadatos exclusivos de edición sigue abierta. Ver [persistencia de escenas](SCENE_MODEL.md#persistencia-de-escenas).
 
-La especificación contempla archivos de escena independientes, sin fijar extensión ni formato. Cada escena tendrá identidad, nombre, configuración, entidades, jerarquía, referencias a recursos y configuración de ejecución. Los metadatos exclusivos del editor se separan semánticamente; su ubicación física está pendiente.
+El vínculo al catálogo persiste incluso sin localizadores. La resolución verifica el UUID declarado en cada ubicación candidata. Una identidad ilegible deja el resultado indeterminado. Los estados de resolución son independientes de la integridad, compatibilidad y disponibilidad operativa (A-69 a A-76). La representación concreta y el tratamiento de múltiples candidatos siguen pendientes en P-38 y P-39.
 
-El catálogo es la autoridad lógica para resolver recursos internos y externos; toda referencia contiene contexto suficiente para identificar inequívocamente el catálogo responsable (A-62). Cada proyecto y catálogo tiene UUID persistente propio, con unicidad por clase (A-64/A-65). Un proyecto puede vincular uno o varios catálogos y cada catálogo puede usarse desde varios proyectos, sin catálogo principal obligatorio (A-66). La organización física y la serialización de esos vínculos siguen abiertas (P-38). Cada entrada representa un recurso con UUID único dentro del catálogo que lo administra (A-62), independiente del nombre, contenido, ubicación y representación física. La ruta o URI es ubicación, no identidad; no se fija aquí su representación física. Escenas, entidades y componentes mantienen referencias calificadas: tipo de objeto, catálogo responsable y UUID de recurso. Un UUID aislado no basta cuando hay varios catálogos; el contexto de resolución proviene de los vínculos explícitos del proyecto. Las referencias a subrecursos agregan `(parentResourceUuid, subresourceUuid)` y conservan el catálogo responsable del padre (A-67). Los localizadores físicos se mantienen separados de la identidad y no completan referencias por heurística. No se fija serialización concreta. A-68 distingue copia semántica, restauración, copia física, clonación, vinculación e importación; sus detalles operativos se mantienen abiertos en P-36–P-43. Un recurso puede tener uno o varios archivos asociados, con roles identificables y verificación individual de existencia, tamaño y SHA-256 cuando corresponda. Estos archivos son distintos de las dependencias hacia otros recursos, de las referencias desde escenas/componentes y de las relaciones informativas o de procedencia.
+El catálogo es la autoridad lógica para resolver recursos internos y externos; toda referencia contiene contexto suficiente para identificar inequívocamente el catálogo responsable (A-62). Cada proyecto y catálogo tiene UUID persistente propio, con unicidad por clase (A-64/A-65). Un proyecto puede vincular uno o varios catálogos y cada catálogo puede usarse desde varios proyectos, sin catálogo principal obligatorio (A-66). Cada entrada representa un recurso con UUID único dentro del catálogo que lo administra (A-62), independiente del nombre, contenido, ubicación y representación física. La ruta o URI es ubicación, no identidad; no se fija aquí su representación física. Escenas, entidades y componentes mantienen referencias calificadas: tipo de objeto, catálogo responsable y UUID de recurso. Un UUID aislado no basta cuando hay varios catálogos; el contexto de resolución proviene de los vínculos explícitos del proyecto. Las referencias a subrecursos agregan `(parentResourceUuid, subresourceUuid)` y conservan el catálogo responsable del padre (A-67). Los localizadores físicos se mantienen separados de la identidad y no completan referencias por heurística. No se fija serialización concreta. A-68 distingue copia semántica, restauración, copia física, clonación, vinculación e importación; sus detalles operativos se mantienen abiertos en P-36–P-43. Un recurso puede tener uno o varios archivos asociados, con roles identificables y verificación individual de existencia, tamaño y SHA-256 cuando corresponda. Estos archivos son distintos de las dependencias hacia otros recursos, de las referencias desde escenas/componentes y de las relaciones informativas o de procedencia.
 
 Las dependencias directas declaradas son autoritativas; las transitivas se calculan a partir de ellas. Cada dependencia puede indicar rol, obligatoriedad y, cuando aplique, plataforma de destino. Un recurso externo vinculado también tiene UUID propio; su ubicación de origen o actual no le da identidad. Un recurso derivado se describe por su procedencia/naturaleza, no como clase de almacenamiento.
 
@@ -62,17 +60,17 @@ Proyecto, escena, entidad, recurso y catálogo tienen UUID estables aprobados (A
 
 Los subrecursos se identifican por la identidad lógica compuesta `(parentResourceUuid, subresourceUuid)`; el UUID propio solo requiere unicidad dentro del recurso padre. El catálogo es autoridad y la identidad no depende de la representación técnica Blender, GLTF o GLB. Nombres, índices, rutas y referencias internas pueden ser localizadores contextualizados a una representación concreta, nunca identidad persistente. Escenas y componentes guardan la identidad lógica, no localizadores de Blender o GLTF.
 
-El catálogo contempla un registro de correspondencias como parte normal de la identidad. Una identidad lógica puede tener varias representaciones técnicas, una representación puede derivar de varias identidades y puede no existir contraparte directa. Las correspondencias y la evidencia que las justifica deben poder persistirse. Custom Properties y `extras` son transportes condicionados: UUID recuperados se validan por formato, ámbito, unicidad y procedencia; la ausencia no autoriza a inventar una asociación. Las colisiones se determinan dentro de clase y ámbito; UUID iguales en clases distintas no son por sí mismos colisión (A-60). UUID repetidos dentro del mismo ámbito producen diagnóstico; no se resuelven por localizadores o similitud (A-63). Los estados deben distinguir, como mínimo, identidad embebida y verificada, recuperada por correspondencia, asignada localmente, confirmada por usuario, duplicada, ambigua y perdida/no verificable.
+El catálogo contempla un registro de correspondencias como parte normal de la identidad. Una identidad lógica puede tener varias representaciones técnicas, una representación puede derivar de varias identidades y puede no existir contraparte directa. Las tablas de correspondencias y la evidencia que las justifica se conservarán permanentemente (PE-06). Custom Properties y `extras` son transportes condicionados: UUID recuperados se validan por formato, ámbito, unicidad y procedencia; la ausencia no autoriza a inventar una asociación. Las colisiones se determinan dentro de clase y ámbito; UUID iguales en clases distintas no son por sí mismos colisión (A-60). UUID repetidos dentro del mismo ámbito producen diagnóstico; no se resuelven por localizadores o similitud (A-63). Los estados deben distinguir, como mínimo, identidad embebida y verificada, recuperada por correspondencia, asignada localmente, confirmada por usuario, duplicada, ambigua y perdida/no verificable.
 
 La evidencia puede incluir procedencia, herramienta/versión, representación inspeccionada, localizadores contextualizados, huella, fundamento de asociación y conflictos. Un hash no demuestra equivalencia semántica. El catálogo debe poder registrar linaje de copias, divisiones, fusiones, reemplazos y transformaciones estructurales; retener UUID no demuestra continuidad semántica. La política de continuidad sigue abierta. Consumidores de Actions, Images, Materials u otros recursos no se confunden con la identidad de lo consumido, y un recurso puede tener varios consumidores.
 
-Estas son categorías conceptuales, no un esquema serializable: identidad lógica autoritativa; representaciones técnicas; archivos asociados que componen un recurso; dependencias hacia recursos independientes; metadatos autoritativos; datos derivados/cachés; y evidencia/linaje. No se fijan nombres definitivos de campos ni estructuras JSON/SQLite para identidades, vínculos ni referencias calificadas. La persistencia conceptual de vínculos múltiples está aprobada (A-66); su representación y localizadores siguen abiertos (P-38). La visibilidad de nodos, samplers, canales, primitives, accessors u otros detalles técnicos como subrecursos requiere decisión explícita.
+Estas categorías lógicas no fijan campos ni estructuras JSON. La visibilidad de nodos, samplers, canales, primitives, accessors u otros detalles técnicos como subrecursos requiere decisión explícita.
 
-Los recursos externos pueden permanecer vinculados o copiarse dentro del proyecto para convertirse en internos; su UUID permanece independiente de la ubicación. Se recomienda la copia para recursos que forman parte del juego. La disponibilidad no equivale al tipo de almacenamiento.
+A-24 contempla recursos vinculados y copiados. PE-03 delimita la importación inicial con copia en el catálogo. Vincular un catálogo externo y vincular directamente archivos de origen son operaciones distintas.
 
 ### Identidad y referencias de nodos, mallas, skins y animación
 
-La identidad de una definición importada se distingue de la identidad de una instancia colocada en una escena. Cuando un nodo de recurso requiera identidad persistente o visibilidad como subrecurso, su identidad lógica se expresa dentro de su recurso padre mediante `(parentResourceUuid, subresourceUuid)`. La identidad de una entidad/instancia de escena sigue las reglas de UUID de entidad del proyecto. Un nodo de definición no se convierte por ello automáticamente en entidad ni en subrecurso visible.
+Cada `NodeDefinition` de un modelo importado tendrá identidad persistente (PE-06). Para los nodos de recurso rige la identidad lógica compuesta `(parentResourceUuid, subresourceUuid)` con contexto de catálogo. La identidad del nodo es independiente de la entidad que usa el modelo y de la instancia de la jerarquía. Su persistencia no exige mostrar una ficha por nodo.
 
 Las relaciones conceptuales conectan instancias de malla con `MeshResource`; un `SkinBinding` con la instancia de malla, el `SkeletonResource` aplicable, los nodos que cumplen roles de joint y las inverse-bind matrices propias de ese binding; y `AnimationClipResource` con targets admitidos. Un personaje puede referenciar múltiples instancias de malla y bindings. El joint es un rol de un nodo en una skin, no un tipo universal de nodo. No se fija una estructura física para estas relaciones.
 
@@ -80,7 +78,7 @@ La jerarquía completa de nodos importada se conserva y sirve de fuente para eva
 
 Los recursos importados de malla, esqueleto y animación son compartibles e inmutables; la instancia mantiene su estado mutable de reproducción, pose y deformación. Las curvas conservan `STEP`, `LINEAR` y `CUBICSPLINE` al importar, o se registra explícitamente cualquier conversión. Identidad de recursos/subrecursos y compatibilidad con un importador, exportador o destino son dimensiones separadas.
 
-Una entidad de escena puede contener una referencia conceptual a una `ImportedHierarchyInstance` explícita, independiente de la entidad, del recurso importado y de los `NodeDefinition`. Si requiere identidad persistente y cuál sería su ámbito siguen pendientes (P-28); A-51 no implica UUID. La representación física y sus referencias quedan abiertas; no se deriva una entidad de escena por cada nodo. Una misma definición puede alimentar varias instancias con estado mutable independiente. Se distingue el grafo persistente de `NodeDefinition` del `NodeInstance` resuelto en el contexto de una instancia concreta, sin asignar aquí UUID o esquema adicional a este último. También están pendientes las condiciones de identidad persistente de `NodeDefinition`, y la identidad/ámbito de `SkinDefinition` y `SkinBinding` (P-29–P-31).
+Una entidad de escena puede contener una referencia conceptual a una `ImportedHierarchyInstance` explícita, independiente de la entidad, del recurso importado y de los `NodeDefinition`. Si requiere identidad persistente y cuál sería su ámbito siguen pendientes (P-28); A-51 no implica UUID. La representación física y sus referencias quedan abiertas; no se deriva una entidad de escena por cada nodo. Una misma definición puede alimentar varias instancias con estado mutable independiente. Se distingue el grafo persistente de `NodeDefinition` del `NodeInstance` resuelto en el contexto de una instancia concreta, sin asignar aquí UUID o esquema adicional a este último. P-29 conserva los detalles de representación y correspondencia de nodos. La identidad y el ámbito de `SkinDefinition` y `SkinBinding` siguen en P-30 y P-31.
 
 La transformación propia de la entidad y la contribución de transformación de la raíz importada se conservan separadas y participan en la evaluación final. No se fija el orden ni la fórmula de composición, espacios intermedios, política de escalas/rotaciones ni comportamiento ante reparentado.
 
@@ -92,22 +90,13 @@ Este contrato es conceptual: no decide nombres de campos, esquema JSON, serializ
 
 ## 6. Persistencia y versionado
 
-JSON sigue siendo candidato para manifiestos, escenas, catálogo y configuraciones legibles, no una decisión aprobada. `projectFormatVersion` y `catalogSchemaVersion` evolucionan independientemente. No se agrega por defecto una versión individual por recurso; versiones específicas por familias se incorporarán solo si una necesidad técnica lo justifica. El formato de autoría se distingue del formato intermedio y del paquete de runtime. Los componentes, campos, recursos y datos anidados desconocidos deben preservarse. Si no puede garantizarse la preservación durante escritura, esa escritura se bloquea; un proyecto/catálogo de versión futura que no pueda escribirse con seguridad se abre en solo lectura cuando sea posible.
+El [contrato de A-138](#sistema-de-persistencia-de-proyectos-y-catálogos-a-138) se aplica a la autoría de proyectos, escenas, catálogos y recursos. `projectFormatVersion` y `catalogSchemaVersion` evolucionan independientemente (A-35). Cada documento de recurso indica la versión del formato de su **tipo de documento**. Esto no atribuye un esquema individual a cada recurso. Una versión específica de familia requiere justificación técnica.
 
-Las migraciones son explícitas, encadenadas, deterministas y validadas: comprueban origen, resultado e integridad de referencias. Abrir no migra ni guarda automáticamente. El mecanismo de almacenamiento del catálogo permanece sin elegir.
-
-Antes de implementación deben definirse:
-
-- versión de esquema por tipo de documento;
-- migraciones compatibles y política para versiones futuras/desconocidas;
-- tratamiento de campos desconocidos para preservar datos de extensiones;
-- diagnóstico con ubicación/campo y recuperación ante archivos inválidos;
-- escritura atómica o recuperación ante interrupción;
-- codificación, orden, números, precisión y reglas de valores por defecto.
+La versión del formato permite interpretar la estructura. La versión del editor identifica la herramienta. La revisión del contenido distingue estados de los datos. Los historiales de contenido previstos para los sistemas de juego y el guardado de partidas conservan sus propios contratos.
 
 ## 7. Metadatos del editor
 
-Layouts, selección, preferencias, cámaras de viewport y estado de herramientas son autoría y no datos de ejecución. La separación semántica está aprobada; falta decidir si viven en `Editor/`, junto a cada escena en un documento complementario, o en configuración de usuario. Las cámaras de edición y de juego deben tener identidades/roles distinguibles para que no se confundan en carga y exportación.
+La [clasificación de PE-07](#pe-07-estado-del-editor) determina qué cambios se comparten y qué documentos se marcan como modificados. Las cámaras de juego y las de edición conservan roles distinguibles en carga y exportación. La ubicación física de los metadatos sigue pendiente en P-06.
 
 ## 8. Diagnóstico de recursos
 
@@ -134,8 +123,7 @@ Los modelos pueden originarse en Blender, pero formato intermedio y pipeline que
 
 La operación de importación declara su alcance: recurso individual, conjunto de recursos o escena completa. Antes de modificar proyecto o catálogo se inspecciona el origen en lectura y se clasifican sus elementos, relaciones, identidades recuperables, limitaciones y dependencias. En Blender/GLTF/GLB se consideran según corresponda escenas, nodos, mallas, materiales, imágenes, skins, animaciones y extensiones. Inspeccionar no obliga a registrar cada elemento como recurso independiente. Reconocer un recurso existente no autoriza actualizarlo ni reemplazarlo; dependencias relevantes se evalúan antes de publicar (A-97–A-101). La política de conversiones, importación parcial, actualización de recursos y tratamiento definitivo de elementos desconocidos permanece abierta.
 
-La composición visual de escenarios 3D es una capacidad de autoría: una biblioteca de recursos reutilizables alimenta instancias colocadas en escenas, con transformaciones y organización propias por instancia. La composición pertenece a los datos de autoría de escena y debe poder reabrirse para edición. Esto no asigna todavía formato de persistencia ni detalla la representación serializada de instancias. Importar un recurso al catálogo, crear una instancia, colocarla y editar la composición son operaciones diferentes.
-
+La composición visual de escenarios 3D es una capacidad de autoría: una biblioteca de recursos reutilizables alimenta instancias colocadas en escenas, con transformaciones y organización propias por instancia. La composición pertenece a los datos de autoría de escena y debe poder reabrirse para edición. PE-01 establece el documento de escena y P-24 mantiene abierto el esquema de las instancias. Importar un recurso al catálogo, crear una instancia, colocarla y editar la composición son operaciones diferentes.
 
 
 ## Integridad, compatibilidad y escritura
@@ -175,6 +163,94 @@ La apertura y las operaciones se autorizan por separado. Un catálogo sin permis
 El formato conceptual contempla que las operaciones complejas tengan identidad propia y un registro lógico del tipo, alcance, entradas, precondiciones, dependencias, efectos previstos, estado/progreso, resultado y evidencia pertinente, según corresponda. Esa identidad no es la de proyectos, catálogos, recursos o entidades afectadas. El ciclo puede distinguir solicitud, preparación, evaluación de conflictos, autorización, aplicación, publicación y resultado final; no todas las operaciones requieren las mismas etapas. Preparar no ejecuta y confirmar autoriza un plan concreto, no acredita su éxito. Se vuelven a comprobar las precondiciones antes de aplicar cambios; un cambio relevante de plan requiere reevaluación y nueva autorización cuando corresponda (A-93/A-94).
 
 Las modificaciones relacionadas coordinan el estado lógico de los elementos afectados y evalúan por separado el almacenamiento/publicación física. Las operaciones multiarchivo requieren preparación, staging y publicación controlada, sin presuponer atomicidad física universal (A-95). Para fallos e interrupciones se conserva evidencia suficiente para identificar etapas y cambios aplicados/publicados, pendientes y acciones seguras. Rollback y roll-forward son estrategias posibles según el caso; un estado incierto sigue identificado hasta resolución verificable, sin descarte automático (A-96). Registro y journal concretos, reglas de confirmación, coordinación entre catálogos, publicación y recuperación por tipo permanecen pendientes en P-61–P-69.
+
+## Sistema de persistencia de proyectos y catálogos (A-138)
+
+Las diez decisiones de la etapa 6B del prototipo fijan el contrato inicial de autoría. El [registro de decisiones](TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) distingue requisitos y pendientes. La [hoja de ruta](ROADMAP.md#persistencia-del-prototipo-de-windows) describe la implementación futura.
+
+### PE-01. Formato de proyectos y escenas
+
+La unidad de entrada será el [manifiesto del proyecto](#2-manifiesto). Cada escena se guardará en un documento independiente. Ambos usarán JSON versionado. Los archivos binarios de recursos se almacenarán por separado. Se excluye concentrar el proyecto entero en un único JSON. La exportación y la ejecución en Dreamcast tendrán formatos independientes de la autoría (A-25 y A-40).
+
+### PE-02. Persistencia de catálogos
+
+Cada catálogo mantendrá un manifiesto propio y un documento independiente por recurso, en JSON modular y versionado. El catálogo conserva la autoridad sobre sus identidades, incluso cuando varios proyectos lo comparten. No hay catálogo principal obligatorio.
+
+SQLite queda fuera del almacenamiento autoritativo inicial. Su posible uso futuro como índice regenerable, o el uso de otra solución, requerirá evaluación explícita. La elección de JSON para los documentos no determina el almacenamiento del registro de operaciones (P-62).
+
+### PE-03. Originales y representaciones derivadas
+
+Al importar se copiarán al catálogo los archivos originales y las dependencias necesarias. Se conservarán permanentemente y sin modificaciones. También serán permanentes las identidades, los metadatos, las correspondencias y cualquier edición que no se pueda reconstruir. Se detectarán y diagnosticarán ausencias o cambios de los originales. Un cambio de origen nunca actualizará automáticamente el recurso. Queda pendiente admitir archivos de origen externos vinculados sin copia.
+
+Una representación procesada solo podrá tratarse como caché regenerable y versionada si es posible reconstruirla correctamente a partir de los datos permanentes, sin perder información ni alterar identidades. Si se desconoce si la reconstrucción es segura, se conservará la representación. La previsualización de Windows y la preparación para Dreamcast tendrán representaciones separadas.
+
+### PE-04. Organización física
+
+El proyecto y cada catálogo tendrán raíces físicas diferenciadas, incluso cuando la raíz de un catálogo esté dentro del proyecto. Se podrán vincular varios catálogos internos, externos o de ambos tipos. La ubicación es independiente de la identidad. Cada vínculo admite cero o más localizadores, incluidos relativos a una raíz identificable, absolutos y alternativos. Cada uno conserva su contexto de interpretación. Una preferencia solo orienta la búsqueda. La ausencia del catálogo deja intactos el vínculo y las referencias.
+
+Trasladar un catálogo de interno a externo o a la inversa exige una operación explícita que verifique conflictos y preserve identidades (A-65 y A-68). Se separarán datos autoritativos, temporales, cachés y exportaciones. El [ejemplo](#3-organización-lógica-sugerida) es orientativo. No se fijan nombres de archivos, directorios ni extensiones.
+
+### PE-05. Primitivas geométricas
+
+El editor distribuirá un catálogo básico integrado de solo lectura, con UUID propio y UUID estables para cubo, esfera, cilindro y plano. El proyecto que lo utilice lo vinculará explícitamente. Cada recurso conservará la definición de su generador procedural versionado y sus parámetros geométricos. Cada entidad mantendrá su transformación independiente. La geometría generada podrá guardarse en caché bajo las condiciones de PE-03.
+
+Actualizar un generador nunca cambiará silenciosamente recursos existentes. Si falta o es incompatible, se conservarán las referencias y se diagnosticará la limitación. Para el futuro se contemplan variantes personalizadas con identidades independientes en catálogos editables. Las herramientas avanzadas de modelado procedural quedan fuera del alcance inicial.
+
+### PE-06. Identidades y correspondencias
+
+Se persistirán las [identidades y sus ámbitos](#5-identificadores) de proyectos, catálogos, escenas, entidades, recursos y subrecursos. Las referencias calificadas conservarán el tipo, el catálogo y el UUID correspondiente, incluida la identidad compuesta para subrecursos. Los nodos de modelos importados y los subrecursos generados por el importador, incluidos los materiales predeterminados, tendrán identidad persistente. El catálogo conservará permanentemente las tablas de correspondencias, incluso para elementos sin contraparte directa.
+
+| Operación | Tratamiento de la identidad |
+|---|---|
+| Importación nueva | Inspeccionar y clasificar antes de incorporar. Asignar las identidades nuevas que correspondan y registrar las asociaciones con su evidencia (A-97 a A-101). |
+| Reapertura | Leer las identidades y correspondencias guardadas. Reabrir nunca asigna UUID nuevos ni equivale a importar otra vez. |
+| Regeneración de caché | Reconstruir la representación con las identidades existentes. Nunca generar UUID ni sustituir correspondencias perdidas. |
+| Actualización de un recurso existente | Exigir reconciliación explícita antes de modificarlo. Reconocer el recurso no autoriza reemplazarlo. |
+
+Nombres, rutas, índices, hashes, propiedades de Blender y `extras` de glTF no acreditan por sí solos la identidad. Se conservarán referencias sin resolver y se diagnosticarán colisiones sin corregirlas automáticamente. La [instancia explícita de A-51](SCENE_MODEL.md#persistencia-de-escenas) mantiene separados el árbol de entidades y la jerarquía interna del modelo. Las definiciones son compartidas y cada instancia conserva estado independiente. Se excluyen inicialmente la reconciliación avanzada, la animación esquelética y la reimportación de modelos modificados.
+
+### PE-07. Estado del editor
+
+| Categoría | Tratamiento |
+|---|---|
+| Datos autoritativos del videojuego | Las definiciones, entidades, transformaciones y referencias forman parte del contenido de autoría sujeto a validación y exportación por destino. |
+| Metadatos compartidos de edición | La ocultación y el bloqueo de entidades en el editor persisten. Cambiarlos marca el documento correspondiente como modificado, sin cambiar el comportamiento del juego. |
+| Preferencias personales locales | Cámara de edición, selección, ventanas, tema, filtros, atajos, cuadrícula de edición y proyectos recientes se gestionan en el ámbito local correspondiente. Cambiarlos no marca el proyecto como modificado. |
+| Estado temporal de trabajo | Los gestos en curso y las previsualizaciones provisionales pertenecen a la sesión. |
+
+Los datos exclusivos del editor quedan fuera de la exportación. El historial de deshacer y rehacer será inicialmente de sesión. Se distingue tanto del trabajo temporal como del registro persistente que permite recuperar una escritura interrumpida (PE-10).
+
+### PE-08. Versionado y compatibilidad
+
+Cada documento identificará explícitamente su tipo y versión de formato. El versionado será independiente por tipo, separado de la versión del editor y de la revisión del contenido según el [contrato de versionado](#6-persistencia-y-versionado). Se usará JSON UTF-8 con escritura determinista y precisión numérica suficiente para conservar los valores al reabrir. Se detectarán claves duplicadas y se distinguirán propiedades ausentes, valores nulos y valores predeterminados. La biblioteca C++ de serialización queda pendiente.
+
+Se preservarán campos, componentes, recursos y estructuras desconocidos cuando pueda garantizarse su integridad. Se bloquearán las escrituras y demás operaciones que puedan perderlos. Se permitirá la apertura en solo lectura cuando resulte técnicamente segura. Abrir no migrará ni guardará automáticamente.
+
+Las migraciones requerirán autorización explícita, respaldo, preparación, validación y posibilidad de recuperación. Se comprobarán origen, resultado y referencias en pasos deterministas y encadenables (A-36). Solo se invalidarán cachés incompatibles si su reconstrucción es segura. Se conservan inicialmente las [convenciones provisionales del prototipo](SCENE_MODEL.md#6-transformaciones). TRS, escalas, composición y reparentado definitivos siguen abiertos.
+
+### PE-09. Acceso y concurrencia
+
+Cada proyecto y cada catálogo admitirán un solo escritor y múltiples lectores. Los permisos y la exclusividad se evaluarán por autoridad. Una escena editable podrá usar recursos de un catálogo de solo lectura sin escribir en él. Se comprobará el UUID del catálogo localizado. Dos ubicaciones con igual UUID pueden contener estados divergentes.
+
+Se detectarán conflictos y modificaciones externas. Antes de publicar se volverán a verificar las precondiciones. No se sobrescribirán ni fusionarán automáticamente los cambios externos. Un archivo de bloqueo por sí solo no garantiza exclusividad. La antigüedad de un bloqueo no autoriza a eliminarlo. Antes de recuperar la escritura se comprobará el estado de las operaciones interrumpidas. Siguen pendientes la sincronización distribuida, la colaboración en tiempo real y la escritura sobre sistemas de archivos de red.
+
+### PE-10. Integridad y recuperación
+
+El primer mecanismo de guardado será el **guardado manual seguro**. Desde la primera operación persistente de 6C se aplicará el siguiente ciclo, en coordinación con [A-39 y A-93 a A-96](#operaciones-y-consistencia-a-93a-96).
+
+1. **Planificación.** Identificar la operación, alcance, autoridades afectadas, entradas, precondiciones, conflictos, modificaciones y resultados previstos. Obtener las autorizaciones aplicables al plan.
+2. **Registro persistente previo.** Dejar en el *journal* evidencia suficiente del plan y del estado de partida antes de aplicar cambios. Registrar el progreso para poder distinguir lo pendiente de lo publicado.
+3. **Preparación.** Preparar los cambios en un espacio provisional (*staging*) y conservar el estado anterior recuperable ante reemplazos.
+4. **Validación.** Comprobar documentos, archivos, identidades, referencias, dependencias y preservación de información para el alcance previsto.
+5. **Publicación coordinada.** Revalidar acceso y precondiciones antes de publicar. Un conflicto obliga a detener el cambio inseguro y reevaluar el plan.
+6. **Verificación posterior.** Contrastar el estado publicado con el resultado previsto en todas las autoridades afectadas.
+7. **Finalización y limpieza segura.** Registrar el resultado y retirar únicamente los elementos que ya no se necesiten para verificar o recuperar.
+
+Si intervienen varias autoridades se exige coordinación explícita. Si no se puede garantizar una recuperación consistente del conjunto, se rechazará la operación **antes de modificar datos autoritativos**. La sustitución atómica de un archivo individual no garantiza la consistencia lógica del conjunto, su durabilidad ante fallos ni una transacción de varios archivos.
+
+Tras una interrupción se podrá completar o revertir la operación si la evidencia acredita un resultado seguro. Solo en esas condiciones se permite la recuperación automática. Ante ambigüedad se conservarán los datos y la evidencia disponibles y se bloquearán las escrituras afectadas hasta una resolución segura.
+
+El guardado publica contenido. El *journal* permite determinar qué ocurrió durante una operación. Las copias de seguridad conservan estados recuperables. El historial de edición permite deshacer y rehacer. Git proporciona control de versiones opcional y la caché conserva derivados reconstruibles. La protección de datos es independiente de Git. El guardado automático configurable y la recuperación de sesiones sin guardar son mecanismos futuros independientes entre sí y del guardado manual.
 
 ## Datos de juego: propiedades defensivas e investigación (A-102–A-118)
 

@@ -1,6 +1,9 @@
 #pragma once
 
-#include "scene/Scene.h"
+#include "Hierarchy.h"
+#include "store/Store.h"
+class QLineEdit;
+class QCheckBox;
 #include <QMainWindow>
 #include <QUndoStack>
 
@@ -17,8 +20,41 @@ class MainWindow final : public QMainWindow {
 public:
     explicit MainWindow(Scene& scene);
 
+    bool switchProject(QString root);
+    void catalogs();
 private:
+    Store store_;
+    Uuid destination_;
+    QWidget* manager_=nullptr;
+    void projectActions(QMenu*);
+    void reloadLibrary();
+    void closeEvent(QCloseEvent*) override;
+    Uuid chooseCatalog();
+    struct State {
+        Scene scene;
+        Ids selection, hidden, locked;
+    };
+    class StateCommand;
     class TransformCommand;
+    State state() const;
+    void push(State next);
+    void restore(const State& state);
+    void replaceScene(bool sample);
+    void entityActions(QMenu* file);
+    void manage(const QString& operation);
+    void moveUnder(const Uuid& parent);
+    void filter();
+    void rebuild();
+    void sync();
+    bool editable() const;
+    Ids selection_, hidden_, locked_;
+    QMenu* entities_;
+    QLineEdit* search_;
+    QCheckBox *visible_, *lock_;
+    QLabel* count_;
+    QWidget* library_ = nullptr;
+    void openLibrary();
+    void instantiate(const QString& name, const MeshRef& mesh, Vec3 position);
     void createActions();
     QWidget* createHierarchy();
     QWidget* createInspector();

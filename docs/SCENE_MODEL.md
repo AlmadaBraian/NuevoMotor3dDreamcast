@@ -6,6 +6,16 @@ Una escena es un contexto de juego con UUID único dentro de su proyecto (A-61);
 
 Contenido conceptual: ID, nombre, configuración, entidades, jerarquía, referencias a recursos, cámaras de juego, configuración de ejecución y metadatos de editor separados.
 
+### Persistencia de escenas
+
+Según el [contrato de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138), cada escena tendrá un documento JSON versionado independiente del manifiesto. La [etapa 6D del prototipo](ROADMAP.md#etapa-6d--escenas) deberá comprobar que guardar, cerrar y reabrir conserva el mismo contenido editable.
+
+- Se restaurarán los UUID de escena y entidad, los vínculos padre/hijo, los componentes, las transformaciones locales y las referencias calificadas. La reapertura no duplicará entidades ni importará recursos de nuevo.
+- La escena representará cada `ImportedHierarchyInstance` explícitamente, con su relación con la entidad contenedora, la definición compartida y el estado de autoría propio. El catálogo conservará la jerarquía interna completa y la identidad persistente de sus nodos. El nodo resuelto en una instancia seguirá siendo contextual (A-51).
+- Se conservarán las referencias no resueltas aun al volver a guardar. Ante un catálogo ausente, un generador incompatible o una identidad ambigua se informará qué operaciones quedan afectadas. No se sustituirá el recurso por otro parecido ni se asignarán UUID para encubrir el problema.
+
+Por ejemplo, dos entidades que usan el mismo faro deben volver a referenciar una única definición con los mismos nodos, cada una con su transformación y sus indicadores de edición. Cambiar una instancia deja intacta la otra. Se comprobará la equivalencia de datos aunque la previsualización no esté disponible.
+
 ## 2. Entidad y jerarquía
 
 Una entidad tiene UUID estable, único dentro del proyecto (A-27/A-60), y se compone de componentes. Toda entidad tiene Transform obligatorio, que no puede eliminarse desde el editor. En la primera versión los componentes no tendrán UUID propio: se identifican por tipo y propiedades dentro de la entidad. Solo se considerará UUID de instancia si surge una necesidad concreta. La representación del Transform y el catálogo/dependencias de componentes siguen pendientes.
@@ -56,7 +66,7 @@ La transformación de la entidad contenedora y la contribución de la raíz impo
 
 Un `MeshResource` contiene datos compartibles e inmutables de geometría. Una instancia de malla en una escena o personaje referencia ese recurso y puede asociarse a un `SkinBinding`; tener una malla no exige una skin. Un personaje puede tener varias instancias de malla y varios bindings. No se establece correspondencia uno a uno entre personaje, entidad, objeto de Blender, malla, esqueleto o skin.
 
-`SkeletonResource` representa datos compartibles e inmutables de esqueleto. `SkinDefinition` define el contexto en el que nodos desempeñan roles de joint; no es sinónimo de `SkeletonResource`, `SkinBinding` ni `ImportedHierarchyInstance`. La identidad conceptual de un rol joint es `(SkinDefinitionIdentity, NodeDefinitionIdentity)`: el joint no es un tipo universal de nodo ni requiere UUID independiente. El mismo nodo puede desempeñar roles en distintas definiciones de skin o actuar como nodo auxiliar en otro contexto. Los índices son localizadores técnicos, no identidad. Sigue pendiente cuándo `NodeDefinition` requiere identidad persistente y la identidad propia/ámbito de `SkinDefinition` y `SkinBinding` (P-29–P-31). El `SkinBinding` es independiente de esos roles: representa la asociación concreta con una instancia de malla, referencia los roles aplicables y conserva sus propias inverse-bind matrices, no en un recurso compartido. Los detalles de pesos, influencias por vértice, índices y representación neutral requieren especificación y validación técnica.
+`SkeletonResource` representa datos compartibles e inmutables de esqueleto. `SkinDefinition` define el contexto en el que nodos desempeñan roles de joint; no es sinónimo de `SkeletonResource`, `SkinBinding` ni `ImportedHierarchyInstance`. La identidad conceptual de un rol joint es `(SkinDefinitionIdentity, NodeDefinitionIdentity)`: el joint no es un tipo universal de nodo ni requiere UUID independiente. El mismo nodo puede desempeñar roles en distintas definiciones de skin o actuar como nodo auxiliar en otro contexto. Los índices son localizadores técnicos, no identidad. P-29 mantiene abiertos los detalles de persistencia de los nodos importados. P-30 y P-31 mantienen abierta la identidad propia y el ámbito de `SkinDefinition` y `SkinBinding`. El `SkinBinding` es independiente de esos roles: representa la asociación concreta con una instancia de malla, referencia los roles aplicables y conserva sus propias inverse-bind matrices, no en un recurso compartido. Los detalles de pesos, influencias por vértice, índices y representación neutral requieren especificación y validación técnica.
 
 `AnimationClipResource` es un recurso compartible que puede animar cualquier target admitido por el modelo, incluidos nodos auxiliares que no sean joints y objetos no esqueléticos. Los canales conservan la identidad persistente del `NodeDefinition` targeteado; el reproductor resuelve ese target dentro del contexto de la `ImportedHierarchyInstance` concreta hacia el `NodeInstance` correspondiente. Se distinguen la identidad del target, su resolución contextual y el estado mutable de reproducción/pose. El clip puede compartirse entre instancias compatibles con estado de reproducción independiente. Identidad no implica compatibilidad: para usarlo con otra definición se requiere una asociación explícita y verificable que conserve procedencia y evidencia. Nombres, índices, rutas o similitud superficial no prueban esa compatibilidad. La pérdida, duplicación o ambigüedad de un target produce diagnósticos y no reasignación automática. Un clip puede contener tracks parciales; blending, retargeting, looping y múltiples reproductores no se definen aquí.
 
@@ -86,29 +96,32 @@ Debe poder describir entorno 3D, sprites superpuestos, texto/elementos narrativo
 
 ### Composición visual de escenarios 3D mediante assets
 
-El editor contempla una biblioteca de assets reutilizables, selección de assets para escenarios, colocación de instancias en una escena 3D, modificación de posición, rotación y escala, duplicación y organización, y edición visual de escenarios completos. La composición forma parte de los datos de autoría de la escena y puede volver a abrirse y editarse posteriormente. Un recurso puede tener múltiples instancias en una o varias escenas; cada instancia mantiene transformación y estado propios sin duplicar la identidad del recurso. Este requisito amplía la autoría de `Entity`, componentes, jerarquía y `Transform` ya descritos; no introduce un modelo paralelo ni implica que cada nodo importado sea una entidad.
+El editor contempla una biblioteca de assets reutilizables, selección de assets para escenarios, colocación de instancias en una escena 3D, modificación de posición, rotación y escala, duplicación y organización, y edición visual de escenarios completos. La composición forma parte de los datos de autoría de la escena y deberá poder reabrirse para edición. El prototipo de la etapa 5 aún la mantiene en memoria. Un recurso puede tener múltiples instancias en una o varias escenas; cada instancia mantiene transformación y estado propios sin duplicar la identidad del recurso. Este requisito amplía la autoría de `Entity`, componentes, jerarquía y `Transform` ya descritos; no introduce un modelo paralelo ni implica que cada nodo importado sea una entidad.
 
-Se distinguen cuatro operaciones: importar un asset al catálogo, crear una instancia, colocar y organizar esa instancia en una escena, y editar la composición del escenario. Importación y composición están relacionadas, pero no son la misma operación. Las herramientas concretas, el formato de persistencia de instancias y la integración del editor visual con el renderer quedan por definir. El usuario señaló `Motor_rpg_3d` como antecedente de composición. Los [hallazgos sobre eventos y movimiento](ARCHITECTURE.md#9-antecedentes-del-prototipo) se documentan por separado.
+Se distinguen cuatro operaciones: importar un asset al catálogo, crear una instancia, colocar y organizar esa instancia en una escena, y editar la composición del escenario. Importación y composición están relacionadas, pero no son la misma operación. Quedan por definir el esquema de instancias y la integración definitiva de las herramientas con el renderer. El usuario señaló `Motor_rpg_3d` como antecedente de composición. Los [hallazgos sobre eventos y movimiento](ARCHITECTURE.md#9-antecedentes-del-prototipo) se documentan por separado.
 
 ## 6. Transformaciones
 
-La convención aprobada es X derecha, Y arriba, Z profundidad, metros y sistema diestro. La jerarquía completa de nodos es fuente de verdad para evaluar transformaciones. La representación matemática definitiva de Transform, matrices, pivotes, escalas, espacios matemáticos y orden de composición sigue pendiente; quaternion interno y edición Euler no están aprobados. También falta definir unidades de importación Blender y conversiones a cada backend.
+A-16 fija X a la derecha, Y hacia arriba, Z de profundidad, metros y sistema diestro. La jerarquía completa de nodos es fuente de verdad para evaluar transformaciones.
+
+**Convenciones provisionales de PE-08.** Se conservan inicialmente las del [prototipo](../PROTOTIPO.md#alcance-de-las-decisiones). Para las entidades se usa origen local fijo, ángulos Euler en grados, vectores columna, matrices por filas, transformación local `T × Rz × Ry × Rx × S` y global `globalPadre × local`. Los límites de los controles y el redondeo de la interfaz no definen la precisión de almacenamiento.
+
+Se conservan por separado la transformación de entidad y la contribución de la raíz importada (A-52). Los parámetros geométricos de una primitiva pertenecen al recurso. Escalar una entidad no modifica el generador ni las demás instancias. Siguen abiertos TRS, pivotes, escalas, espacios, composición definitiva, reparentado y conversiones de importación y por destino (P-03, P-04, P-21 y P-25).
 
 El pivote debe ser independiente de límites de geometría y collider. La jerarquía aplica evaluación de transformaciones locales/globales, con fórmula de composición por precisar. La fórmula candidata de skinning `D_j(t) = inverse(G_m(t)) * G_j(t) * IBM_j` es solo una hipótesis pendiente de validación matemática y de convenciones; no constituye contrato.
 
 ## 7. Datos de juego frente a metadatos de editor
 
-| Datos de juego/runtime | Metadatos de editor |
+La [clasificación de PE-07](PROJECT_FORMAT.md#pe-07-estado-del-editor) se aplica por documento. El seguimiento de cambios sin guardar debe distinguir estos casos.
+
+| Acción | Efecto previsto |
 |---|---|
-| Entidades y componentes ejecutables | Layout y estado de paneles |
-| Transformaciones y recursos | Selección actual |
-| Cámaras del juego | Cámara de viewport |
-| Colisiones, animaciones y eventos | Preferencias y herramientas |
-| Configuración de ejecución | Estado de inspección |
+| Editar una entidad, su transformación o una cámara del juego | Modifica datos de juego de la escena. |
+| Ocultar o bloquear una entidad en el editor | Modifica metadatos compartidos persistentes. Se recuperan al reabrir. No afecta a la visibilidad, activación o interacción en el videojuego. |
+| Mover la cámara de edición, seleccionar o ajustar la cuadrícula | Cambia preferencias personales locales. El proyecto conserva su estado de modificación. |
+| Previsualizar una colocación sin confirmarla | Es trabajo temporal. No añade una entidad al documento. |
 
-Los espacios de autoría y runtime están separados semánticamente. Si comparten documento físico o usan documentos separados, y la ubicación definitiva de metadatos, siguen pendientes.
-
-
+Un cambio compartido marca el documento correspondiente como modificado. Los datos exclusivos de edición se excluyen de la exportación. La ubicación física de los metadatos queda abierta (P-06). El historial de deshacer y rehacer no persistirá inicialmente. El [registro de recuperación](PROJECT_FORMAT.md#pe-10-integridad-y-recuperación) debe sobrevivir a la interrupción de un guardado.
 
 ## Integridad y disponibilidad de recursos
 

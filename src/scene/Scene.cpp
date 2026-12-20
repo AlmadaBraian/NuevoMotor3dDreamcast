@@ -66,6 +66,13 @@ void Scene::setTransform(const Uuid& id, const Transform& local)
     entities_[index_.at(id)].local = local;
 }
 
+Matrix Scene::modelMatrix(const Uuid& id) const
+{
+    auto world = worldMatrix(id);
+    const auto& instance = entity(id).instance;
+    return instance.id.empty() ? world : multiply(world, localMatrix(instance.offset));
+}
+
 Matrix Scene::worldMatrix(const Uuid& id) const
 {
     const auto* item = &entity(id);

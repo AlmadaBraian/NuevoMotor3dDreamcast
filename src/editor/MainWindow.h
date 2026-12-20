@@ -24,6 +24,18 @@ public:
     void catalogs();
 private:
     Store store_;
+    QString sceneName_;
+    QWidget* scenes_=nullptr;
+    void sceneActions(QMenu*);
+    void showScenes();
+    void refreshSceneStatus();
+    bool leaveScene();
+    bool saveActive();
+    void createScene(bool demo=false);
+    void activateScene(Uuid id={});
+    void rememberView();
+    void restoreView();
+    QString problem(const Entity&) const;
     Uuid destination_;
     QWidget* manager_=nullptr;
     void projectActions(QMenu*);

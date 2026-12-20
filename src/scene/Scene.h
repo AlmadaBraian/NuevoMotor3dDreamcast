@@ -27,12 +27,19 @@ struct MeshRef {
     }
 };
 
+// La definición compartida se referencia mediante Entity::mesh.
+struct ImportedHierarchyInstance {
+    Uuid id;
+    Transform offset;
+};
+
 struct Entity {
     Uuid id;
     std::string name;
     Uuid parent; // Vacío para entidades raíz.
     MeshRef mesh; // Ambos UUID vacíos indican ausencia de malla.
     Transform local;
+    ImportedHierarchyInstance instance{};
 };
 
 class Scene {
@@ -43,6 +50,7 @@ public:
     const std::vector<Entity>& entities() const { return entities_; }
     const Entity& entity(const Uuid& id) const;
     void setTransform(const Uuid& id, const Transform& local);
+    Matrix modelMatrix(const Uuid& id) const;
     Matrix worldMatrix(const Uuid& id) const;
 
 private:

@@ -234,12 +234,14 @@ void Viewport::paintGL()
     std::vector<Batch> transparent, selected;
     for (const auto& item : scene_.entities()) {
         if (hidden_.count(item.id)) continue;
-        const auto mesh = geometry_.mesh(item.mesh);
+        auto mesh = geometry_.mesh(item.mesh);
+        const bool missing=!mesh.count && !item.mesh.resource.empty();
+        if(missing)mesh=geometry_.mesh(sample::cube);
         if (!mesh.count)
             continue;
-        const QColor color(item.mesh == sample::cube ? "#74aaff" :
+        const QColor color(missing ? "#ff24af" : item.mesh == sample::cube ? "#74aaff" :
                            item.mesh == sample::sphere ? "#b69bf7" : "#61d5c7");
-        QMatrix4x4 model(scene_.worldMatrix(item.id).data());
+        QMatrix4x4 model(scene_.modelMatrix(item.id).data());
         if (auto* imported = geometry_.find(item.mesh)) {
             for (const auto& part : imported->sections) {
                 Batch batch{imported,&part,model,(camera_.view()*model).map(part.center).z()};
@@ -365,7 +367,7 @@ void Viewport::frameSelection()
 {
     if (!selected_.empty() && gesture_ == Gesture::Idle) {
         highlight(-1);
-        QMatrix4x4 world(scene_.worldMatrix(selected_).data());
+        QMatrix4x4 world(scene_.modelMatrix(selected_).data());
         if (auto* model = geometry_.find(scene_.entity(selected_).mesh)) {
             world.translate(model->center);
             world.scale(1.2f*model->radius*std::max(1.f,float(height())/width()));
@@ -550,7 +552,7 @@ void Viewport::mousePressEvent(QMouseEvent* event)
         } else {
             gesture_ = Gesture::Select;
             const QPointF ndc(2*lastMouse_.x()/width() - 1, 1 - 2*lastMouse_.y()/height());
-            emit selectionRequested(geometry_.pick(scene_, vp, ndc, hidden_));
+            emit selectionRequested(geometry_.pick(scene_, vp, ndc, hidden_, nullptr, true));
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "Store.h"
+#include "SceneCodec.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -16,19 +17,19 @@ using Obj=QJsonObject;
 using Arr=QJsonArray;
 static QString q(const std::string& x){return QString::fromStdString(x);}
 static QString uid(){return QUuid::createUuid().toString(QUuid::WithoutBraces);}
-static void check(bool ok,QString msg="Documento inválido"){
+void check(bool ok,QString msg){
     if(!ok) throw std::runtime_error(msg.toStdString());
 }
-static QString id(QJsonValue v){
+QString id(QJsonValue v){
     QString x=v.toString();
     check(!QUuid(x).isNull() && QUuid(x).toString(QUuid::WithoutBraces)==x,"UUID inválido");
     return x;
 }
-static QString hash(QByteArray b){
+QString hash(QByteArray b){
     return QCryptographicHash::hash(b,QCryptographicHash::Sha256).toHex();
 }
 static QByteArray encode(Obj o){return QJsonDocument(o).toJson();}
-static Obj decode(QByteArray b){
+Obj decode(QByteArray b){
     check(QString::fromUtf8(b).toUtf8()==b,"UTF-8 inválido");
     auto doc=QJsonDocument::fromJson(b);
     check(doc.isObject());
@@ -72,7 +73,7 @@ static void relative(QString p){
     for(auto part:p.split('/')) check(!part.endsWith('.') && !part.endsWith(' ') && !part.isEmpty()
         && !QRegularExpression("^(con|prn|aux|nul|com[0-9]|lpt[0-9])([.]|$)",QRegularExpression::CaseInsensitiveOption).match(part).hasMatch(),"Ruta reservada");
 }
-static QByteArray read(QString p,qint64 limit=16*1024*1024){
+QByteArray read(QString p,qint64 limit){
     safe(p);
     QFile f(p);
     check(f.open(QIODevice::ReadOnly)&&f.size()<=limit,"Ausente, ilegible o demasiado grande: "+p);
@@ -80,7 +81,7 @@ static QByteArray read(QString p,qint64 limit=16*1024*1024){
     check(b.size()==f.size() && b.size()<=limit,"Lectura incompleta");
     return b;
 }
-static void write(QString path,QByteArray b){
+void write(QString path,QByteArray b){
     safe(path);
     QFile f(path);
     check(f.open(QIODevice::WriteOnly|QIODevice::NewOnly)&&f.write(b)==b.size()&&f.flush()
@@ -113,7 +114,8 @@ static QString mainPath(const Authority& a){return q(a.root)+"/"+q(a.type)+".jso
 static Obj header(QString type,QString uuid,QString name){
     return {{"type",type},{"version",1},{"id",uuid},{"name",name}};
 }
-void Store::create(QString root,QString name,bool catalog){
+void Store::create(QString root,QString name,bool catalog,Checkpoint probe){
+    auto at=[&](QString phase){if(probe)probe(phase);};
     root=local(root);
     check(!name.trimmed().isEmpty() && !QFileInfo::exists(root),"Elegí un nombre y una carpeta nueva");
     QString type=catalog?"catalog":"project", uuid=uid(), op=uid();
@@ -122,18 +124,36 @@ void Store::create(QString root,QString name,bool catalog){
     else o["links"]=Arr{Obj{{"id",q(sample::catalog)},{"locations",Arr{"builtin"}}}};
     // La carpeta todavía no publicada constituye el staging de creación.
     auto tmp=root+".new-"+op;
+    at("before");
     check(QDir().mkdir(tmp),"No se pudo crear la carpeta");
-    write(tmp+"/creation.json",encode({{"op",op},{"type","creation"},{"version",1},{"authority",uuid},
-          {"target",root},{"before","absent"},{"after",hash(encode(o))}}));
+    const auto record=encode({{"op",op},{"type","creation"},{"version",1},{"authority",uuid},
+          {"target",root},{"before","absent"},{"after",hash(encode(o))}});
+    write(tmp+"/creation.json",record);
+    at("registered");
     write(tmp+"/writer",{});
+    at("preparing");
     write(tmp+"/"+type+".json",encode(o));
+    at("prepared");
+    at("validating");
     check(decode(read(tmp+"/"+type+".json"))==o);
+    auto verify=[&](QString dir){
+        check(read(dir+"/creation.json")==record && read(dir+"/writer").isEmpty() &&
+            read(dir+"/"+type+".json")==encode(o),"Creación modificada externamente");
+    };
+    at("publish");
+    at("replacing");
+    verify(tmp);
     move(tmp,root);
-    check(read(root+"/"+type+".json")==encode(o));
-    QFile::remove(root+"/creation.json");
+    at("published");
+    at("verifying");
+    verify(root);
+    at("finalizing");
+    at("cleanup");
+    verify(root);
+    check(QFile::remove(root+"/creation.json"),"Creación pendiente de revisión");
 }
 
-static Store::File load(QString root,QString type,Uuid expected,bool reader){
+Store::File loadAuthority(QString root,QString type,Uuid expected,bool reader){
     Store::File f;
     auto& a=f.state;
     root=local(root);
@@ -152,7 +172,7 @@ static Store::File load(QString root,QString type,Uuid expected,bool reader){
     check(a.version==1,"Versión no interpretable");
     a.readable=true;
     auto block=[&](std::string reason){a.writable=false;a.diagnostic=reason;};
-    if(o.size()!=5 || encode(o)!=f.snapshot) block("Formato extendido o no canónico");
+    if(o.size()!=(type=="project" && o.contains("scenes")?6:5) || encode(o)!=f.snapshot) block("Formato extendido o no canónico");
     QSet<QString> seen;
     for(auto v:o[key].toArray()){
         auto x=v.toObject();
@@ -169,19 +189,33 @@ static Store::File load(QString root,QString type,Uuid expected,bool reader){
     if(!a.writable) f.lease.reset();
     return f;
 }
-static void recover(Store::File& f){
+static void recover(Store::File& f,const Store::Checkpoint& checkpoint){
     auto& a=f.state;
     QString root=q(a.root), journal=root+"/journal.json";
     if(!QFileInfo::exists(journal)) return;
     try{
-        auto j=decode(read(journal));
+        const auto record=read(journal);
+        auto j=decode(record);
+        check(encode(j)==record);
+        if(checkpoint)checkpoint("recover-read");
         auto checksum=j.take("checksum").toString();
         check(checksum==hash(encode(j)) && a.writable && j.size()==7 && j["type"]=="journal" && j["version"]==1 &&
               id(j["authority"])==q(a.id) && id(j["op"]).size()==36 && j["folder"].isString());
+        auto op=id(j["op"]);
+        static const QRegularExpression digest("^[0-9a-f]{64}$");
+        for(auto key:{"before","after"})check(digest.match(j[key].toString()).hasMatch());
+        if(!j["folder"].toString().isEmpty())id(j["folder"]);
         auto current=hash(read(mainPath(a)));
         check(current==hash(f.snapshot) && (current==j["before"]||current==j["after"]));
+        if(checkpoint)checkpoint("recover-verify");
+        auto old=root+"/"+op+".next.old";
+        if(QFileInfo::exists(old))check(hash(read(old))==j["before"]);
+        if(a.type=="project")verifyScenes(root,f.json);
+        const auto outcome=current==j["before"]?"Operación revertida, preparación aislada":"Publicación verificada";
+        if(checkpoint)checkpoint("recover-final");
+        check(read(journal)==record && read(mainPath(a))==f.snapshot);
         check(QFile::remove(journal));
-        a.diagnostic=current==j["before"]?"Operación revertida, preparación aislada":"Publicación verificada";
+        a.diagnostic=std::string(outcome)+" · "+op.toStdString();
     }catch(...){a.writable=false;a.diagnostic="Recuperación pendiente o ambigua";}
 }
 static Obj parts(const StaticModel& m){
@@ -231,7 +265,7 @@ static Resource resource(QString root,Uuid catalog,Obj entry){
     check(hash(bytes)==q(r.digest),"Documento de recurso alterado");
     auto o=decode(bytes);
     check(o["type"]=="static-gltf" && o["version"]==1 && o["id"]==uuid && o["catalog"]==q(catalog)
-          && o["profile"]=="static-1" && o.size()==8 && encode(o)==bytes);
+          && o["profile"]=="static-1" && o.size()==8 && encode(o)==bytes,"Recurso incompatible");
     r.source=o["name"].toString().toStdString();
     relative(q(r.source));
     auto original=o["originals"].toObject(), mapping=o["parts"].toObject();
@@ -264,13 +298,17 @@ void Store::resolve(bool reader){
                 check(candidates.size()==1,candidates.empty()?"Catálogo ausente":"Varias ubicaciones, revisar identidad");
                 auto old=files.find(c.id);
                 auto f=old!=files.end() && q(old->second.state.root)==candidates.first()
-                    ?old->second:load(candidates.first(),"catalog",c.id,reader);
+                    ?old->second:loadAuthority(candidates.first(),"catalog",c.id,reader);
                 check(read(mainPath(f.state))==f.snapshot,"Catálogo modificado externamente");
                 for(auto e:f.json["resources"].toArray()){
                     try{c.resources.push_back(resource(q(f.state.root)+"/"+id(e.toObject()["id"]),c.id,e.toObject()));}
-                    catch(const std::exception& ex){f.state.writable=false;f.state.diagnostic=ex.what();}
+                    catch(const std::exception& ex){
+                        f.state.writable=false;
+                        f.state.diagnostic=ex.what();
+                        c.unavailable[id(e.toObject()["id"]).toStdString()]=f.state.diagnostic;
+                    }
                 }
-                recover(f);
+                recover(f,checkpoint);
                 static_cast<Authority&>(c)=f.state;
                 files[c.id]=f;
             }
@@ -279,13 +317,19 @@ void Store::resolve(bool reader){
     }
 }
 void Store::open(QString root,bool reader){
-    auto f=load(root,"project",{},reader);
-    recover(f);
+    auto f=loadAuthority(root,"project",{},reader);
+    auto loaded=readScenes(f);
+    recover(f,checkpoint);
+    project.scenes=std::move(loaded);
     files.clear();manifest=f;
     static_cast<Authority&>(project)=f.state;
     resolve(reader);
 }
-void Store::commit(File& f,Obj next,QString folder){
+void Store::commit(File& f,Obj next,QString folder,const File* linked){
+    auto at=[&](QString phase){if(checkpoint)checkpoint(phase);};
+    auto verifyLink=[&]{
+        if(linked)check(read(mainPath(linked->state))==linked->snapshot,"Catálogo cambiado durante la vinculación");
+    };
     auto& a=f.state;
     QString root=q(a.root), op=uid(), journal=root+"/journal.json", tmp=root+"/"+op+".next";
     auto data=encode(next);
@@ -307,33 +351,64 @@ void Store::commit(File& f,Obj next,QString folder){
         check(a.writable && f.lease && f.lease->h!=INVALID_HANDLE_VALUE &&
               read(mainPath(a))==f.snapshot,"Solo lectura o conflicto externo");
     };
+    if(a.type=="project") verifyScenes(root,f.json);
     verify();
     check(!QFileInfo::exists(journal) && data.size()<=16*1024*1024);
     if(folder.isEmpty() && data==f.snapshot) return;
+    at("before");
     Obj plan{{"type","journal"},{"version",1},{"authority",q(a.id)},{"op",op},
              {"before",hash(f.snapshot)},{"after",hash(data)},{"folder",folder}};
     try{
         plan["checksum"]=hash(encode(plan));
         write(journal,encode(plan));
+        at("registered");
         write(tmp+".old",f.snapshot);
+        at("preparing");
         write(tmp,data);
-        if(checkpoint) checkpoint("prepared");
+        at("prepared");
+        at("validating");
         check(read(tmp)==data && decode(data)==next && read(tmp+".old")==f.snapshot);
         verify();
-        if(!folder.isEmpty()) move(root+"/stage-"+folder,root+"/"+folder);
-        if(checkpoint) checkpoint("publish");
+        if(!folder.isEmpty()){
+            at("moving");
+            move(root+"/stage-"+folder,root+"/"+folder);
+        }
+        at("publish");
+        at("replacing");
         verify();
         verifyResources();
-        check(read(journal)==encode(plan) && read(tmp)==data);
+        if(a.type=="project"){verifyScenes(root,f.json);verifyScenes(root,next);}
+        verifyLink();
+        check(read(journal)==encode(plan) && read(tmp)==data && read(tmp+".old")==f.snapshot);
         verify();
         move(tmp,mainPath(a),true);
-        if(checkpoint) checkpoint("published");
+        at("published");
+        at("verifying");
         check(read(mainPath(a))==data);
-        if(!folder.isEmpty()) resource(root+"/"+folder,a.id,next["resources"].toArray().last().toObject());
+        if(a.type=="project") verifyScenes(root,next);
+        else if(!folder.isEmpty()) resource(root+"/"+folder,a.id,next["resources"].toArray().last().toObject());
+        at("finalizing");
+        verifyLink();
+        check(read(mainPath(a))==data && read(journal)==encode(plan) && read(tmp+".old")==f.snapshot,
+              "Evidencia modificada al finalizar. Se requiere revisión");
         check(QFile::remove(journal));
-        QFile::remove(tmp+".old");
+        at("cleanup");
+        if(read(tmp+".old")==f.snapshot)QFile::remove(tmp+".old");
         f.snapshot=data;f.json=next;
-    }catch(...){a.writable=false;throw;}
+    }catch(...){
+        a.writable=false;
+        a.diagnostic="Operación incompleta. Reabrí la autoridad antes de volver a escribir.";
+        if(&f==&manifest){
+            project.writable=false;
+            project.diagnostic=a.diagnostic;
+        }else{
+            for(auto& c:project.catalogs)if(c.id==a.id){
+                c.writable=false;
+                c.diagnostic=a.diagnostic;
+            }
+        }
+        throw;
+    }
 }
 void Store::save(QString name){
     check(!name.trimmed().isEmpty());
@@ -342,7 +417,7 @@ void Store::save(QString name){
 }
 void Store::link(QString root,Uuid expected){
     root=local(root);
-    auto f=load(root,"catalog",expected,true);
+    auto f=loadAuthority(root,"catalog",expected,true);
     check(f.state.id!=sample::catalog);
     auto o=manifest.json;
     Arr links=o["links"].toArray();
@@ -357,7 +432,7 @@ void Store::link(QString root,Uuid expected){
     if(!found) links.append(link);
     o["links"]=links;
     check(read(mainPath(f.state))==f.snapshot);
-    commit(manifest,o,{});
+    commit(manifest,o,{},&f);
     resolve(false);
 }
 void Store::publish(const StaticModel& model,QString source,const QMap<QString,QByteArray>& data){
@@ -384,7 +459,7 @@ void Store::publish(const StaticModel& model,QString source,const QMap<QString,Q
             r=resource(stage,model.ref.catalog,entry);
         }
         if(previous) previous(phase);
-        if(phase=="publish") resource(root+"/"+uuid,model.ref.catalog,entry);
+        if(phase=="replacing") resource(root+"/"+uuid,model.ref.catalog,entry);
     };
     try{commit(f,next,uuid);}catch(...){checkpoint=previous;throw;}
     checkpoint=previous;

@@ -55,6 +55,7 @@ void MainWindow::restore(const State& value)
 void MainWindow::replaceScene(bool demo)
 {
     if (viewport_->dragging()) return;
+    if(store_.project.readable){createScene(demo);return;}
     if (!history_.isClean() && QMessageBox::question(this, tr("Reemplazar escena"),
         tr("Hay cambios sin guardar. ¿Descartarlos y reemplazar la escena?"),
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
@@ -103,6 +104,7 @@ void MainWindow::instantiate(const QString& name, const MeshRef& mesh, Vec3 posi
     auto items = scene_.entities();
     const auto id = freshId();
     items.push_back({id, name.toStdString(), {}, mesh, {position}});
+    if(!mesh.resource.empty() && mesh.catalog!=sample::catalog)items.back().instance.id=freshId();
     next.scene = Scene(scene_.id(), std::move(items));
     next.selection = {id};
     push(std::move(next));
@@ -172,6 +174,7 @@ void MainWindow::manage(const QString& op)
             if (hidden_.count(e.id)) next.hidden.insert(id);
             if (locked_.count(e.id)) next.locked.insert(id);
             e.id = id;
+            if(!e.instance.id.empty())e.instance.id=freshId();
             items.push_back(std::move(e));
         }
         next.selection = {copies.at(selected_)};

@@ -28,6 +28,8 @@ public:
                 const std::unordered_set<Uuid>& hidden);
     void frameSelection();
     void resetCamera();
+    EditorCamera camera() const { return camera_; }
+    void restoreCamera(EditorCamera value){ camera_=value; setView(camera_.mode()); }
     void showGrid(bool visible);
     void showAxes(bool visible);
     void setView(View mode);

@@ -1,6 +1,59 @@
 # Enlace Nocturno Editor para Windows
 
-## Etapa 6C · Proyectos y catálogos
+## Etapa 6E · Integridad, recuperación y escalabilidad
+
+Extraé el [ZIP de 6E](build/EnlaceNocturnoEditor-etapa6E.zip) completo en una carpeta local nueva o usá el [portable](build/portable-etapa6E/EnlaceNocturnoEditor.exe). En **Archivo → Abrir proyecto** elegí `Ejemplo6E/project.json`. Ctrl+O muestra las tres escenas de Archipiélago. Los controles de edición y guardado descritos en la sección 6D se mantienen.
+
+Si un guardado falla, mantené abierta la escena con cambios. Antes de reabrir, recordá que los cambios en memoria se pierden al descartarlos. Conservá la raíz afectada y todas sus carpetas, incluidas las revisiones, el journal y los temporales. Al reabrir, el editor comprueba la evidencia. Si sigue en solo lectura por recuperación ambigua, conservá una copia completa y revisá el diagnóstico. No borres el registro ni el archivo writer para forzar acceso. Un catálogo bloqueado puede coexistir con un proyecto editable.
+
+El [informe 6E](INFORME_ETAPA6E.md) distingue resultados, límites y recomendaciones. Están disponibles la [matriz de interrupciones](resultados6E/process.csv), los [ensayos de evidencia](resultados6E/evidence.csv), [CTest](resultados6E/ctest.txt) y las mediciones de [almacenamiento](resultados6E/bench.csv), [interfaz](resultados6E/interface.csv) y [GLB](resultados6E/modelos.csv).
+
+### Reproducir en Windows
+
+Desde la raíz, con el PATH del kit y `$qt` configurados como en la sección de compilación. Ejecutá CTest con escritorio gráfico disponible. Los ensayos generan raíces descartables propias. process_integrity finaliza únicamente sus hijos de prueba. Los bancos de medición son opcionales y se ejecutan fuera de CTest. Reservá al menos 4 GiB libres en la unidad temporal y varios minutos para la serie de 1.000 guardados.
+
+```powershell
+cmake -S . -B build/stage6E -G Ninja "-DCMAKE_PREFIX_PATH=$qt" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/stage6E --parallel 3
+ctest --test-dir build/stage6E --output-on-failure --output-log build/stage6E/ctest.txt
+& build/stage6E/process_test.exe | Set-Content -Encoding ascii build/stage6E/process.csv
+& build/stage6E/persistence_bench.exe | Set-Content -Encoding ascii build/stage6E/bench.csv
+& build/stage6E/ui_bench.exe | Set-Content -Encoding ascii build/stage6E/interface.csv
+& build/stage6E/ui_bench.exe --models -platform offscreen | Set-Content -Encoding ascii build/stage6E/modelos.csv
+```
+
+La ejecución separada de process_test repite la campaña de CTest para recoger el CSV. La disponibilidad de enlaces simbólicos depende de los permisos. Las cifras cambian con la caché, la carga del equipo, el disco y el controlador gráfico. El ejemplo de 6E es independiente de los portables anteriores.
+
+## Etapa 6D · Escenas persistentes
+
+Extraé el [ZIP completo](build/EnlaceNocturnoEditor-etapa6D.zip) en una carpeta local. También podés usar el [portable](build/portable-etapa6D/EnlaceNocturnoEditor.exe). En **Archivo → Abrir proyecto** elegí `Ejemplo6D/project.json`. La primera vez se abre **01 · Baliza**. Con **Ctrl+O** elegí **02 · Puerto** para ver glTF y GLB con textura o **03 · Canal** para ver tres instancias del mismo recurso.
+
+| Acción de Archivo | Atajo | Efecto |
+|---|---|---|
+| Nueva escena | Ctrl+N | Con un proyecto editable, pide nombre y publica una escena vacía. |
+| Administrar escenas | Ctrl+O | Abre la ventana para consultar, crear, abrir, renombrar, duplicar o eliminar. Doble clic para abrir. |
+| Guardar escena | Ctrl+S | Guarda la composición activa y pide nombre si es un borrador. |
+| Guardar proyecto | Ctrl+Alt+S | Permite cambiar el nombre del proyecto. Deja pendientes los cambios de escena. |
+| Guardar todo | Ctrl+Mayús+S | Guarda la escena si tiene cambios. El resto de las operaciones ya se confirma al realizarlas. |
+| Cerrar escena | Ctrl+W | Deja un borrador vacío dentro del proyecto. |
+
+El asterisco indica cambios pendientes. Al salir, cerrar o cambiar una escena de proyecto podés **Guardar**, **Descartar** o **Cancelar**. Si falla el guardado, la composición queda abierta. Sin proyecto sigue disponible la prueba temporal. Para conservar trabajo empezá por abrir o crear un proyecto.
+
+Las opciones Visible y Bloqueada del inspector se guardan como metadatos de edición. La vista, la selección, la cuadrícula, el ajuste y la última escena son preferencias locales. Al cambiar de escena se limpia el historial. Una escena en modo de solo lectura admite ensayos en memoria y bloquea su publicación.
+
+Un cubo rosa y una advertencia en la jerarquía indican un recurso sin resolver. Consultá el inspector y **Archivo → Administrar catálogos**. Restaurá el original sin modificarlo y reabrí el proyecto, o usá **Localizar** si el catálogo cambió de ubicación. Los marcadores no se guardan. No borres carpetas de revisión, archivos de bloqueo ni registros de recuperación manualmente.
+
+Compilación con el kit de Windows indicado más abajo y su PATH configurado:
+
+```powershell
+cmake -S . -B build/stage6D -G Ninja "-DCMAKE_PREFIX_PATH=$qt" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/stage6D --parallel 4
+ctest --test-dir build/stage6D --output-on-failure
+```
+
+El [informe de 6D](INFORME_ETAPA6D.md) detalla el formato provisional y las pruebas. Las secciones posteriores describen versiones anteriores.
+
+## Etapa 6C · Proyectos y catálogos (histórico)
 
 Extraé `build/EnlaceNocturnoEditor-etapa6C.zip` completo en una carpeta local de Windows. Abrí `EnlaceNocturnoEditor.exe`. El portable sin comprimir está en `build/portable-etapa6C-rev1`.
 

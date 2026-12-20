@@ -1,0 +1,15 @@
+suite,case,result
+fault,space,prior
+fault,access,prior
+fault,missing,prior
+fault,damaged,prior
+fault,old,blocked
+fault,journal,blocked
+fault,retry,prior
+fault,interference,blocked
+compatibility,documents,ok
+identity,all-parts,ok
+regression,journal,protected
+regression,old,protected
+regression,link,protected
+regression,permission-state,protected

@@ -19,6 +19,8 @@ La especificación propone `project.enproject` como archivo raíz. Su extensión
 
 La forma física, obligatoriedad de campos, reglas de valores por defecto y mecanismo de almacenamiento del catálogo (JSON único, JSON por categorías, SQLite u opción híbrida) siguen pendientes. La escena inicial debería referenciar identidad estable, no depender solo de un nombre mutable.
 
+El modelo lógico contempla recursos reutilizables de habilidad, configuraciones globales de proyecto y estado de aprendizaje/progreso por instancia de personaje (A-119–A-131). El formato no está cerrado: debe distinguir definición compartida de estado propio, configuración global vinculada de excepciones, así como habilidades conocidas, elegibles para aprender, registradas en la tienda, temporalmente bloqueadas, habilitadas por contexto y automáticas. Esta distinción no prescribe campos ni serialización; véanse P-78–P-88.
+
 ## 3. Organización lógica sugerida
 
 ```text
@@ -43,6 +45,8 @@ EnlaceNocturno/
 La organización es orientativa. El código no deberá depender de rutas rígidas ni exigir que todos los proyectos reproduzcan exactamente estos directorios. La ubicación lógica del contenido debe resolverse desde el manifiesto o reglas de proyecto todavía por especificar.
 
 ## 4. Escenas y referencias
+A-69–A-72: el vínculo al catálogo persiste sin localizadores y admite cero o varios. Cada localizador requiere tipo/contexto; preferencia es solo conveniencia. La resolución consulta ubicaciones y verifica el UUID declarado, sin sustitución heurística; identidad ilegible es indeterminada. Estados de resolución son independientes de integridad, compatibilidad y disponibilidad operativa. Ubicación, tipos, recuperación y múltiples candidatos siguen pendientes en P-38/P-39.
+
 
 La especificación contempla archivos de escena independientes, sin fijar extensión ni formato. Cada escena tendrá identidad, nombre, configuración, entidades, jerarquía, referencias a recursos y configuración de ejecución. Los metadatos exclusivos del editor se separan semánticamente; su ubicación física está pendiente.
 
@@ -126,3 +130,1048 @@ Las operaciones multiarchivo/catálogo requieren staging y journal persistente c
 
 Los modelos pueden originarse en Blender, pero formato intermedio y pipeline quedan pendientes. No debe asumirse que el conversor DMS actual soporta esqueletos, skinning, clips, jerarquías de huesos o reproducción en Dreamcast. Esas capacidades requieren inspección técnica y pruebas con archivos de muestra, conversión y validación en el destino. Ver [Decisiones técnicas](TECHNICAL_DECISIONS.md).
 
+### Importación y composición de escenas
+
+La operación de importación declara su alcance: recurso individual, conjunto de recursos o escena completa. Antes de modificar proyecto o catálogo se inspecciona el origen en lectura y se clasifican sus elementos, relaciones, identidades recuperables, limitaciones y dependencias. En Blender/GLTF/GLB se consideran según corresponda escenas, nodos, mallas, materiales, imágenes, skins, animaciones y extensiones. Inspeccionar no obliga a registrar cada elemento como recurso independiente. Reconocer un recurso existente no autoriza actualizarlo ni reemplazarlo; dependencias relevantes se evalúan antes de publicar (A-97–A-101). La política de conversiones, importación parcial, actualización de recursos y tratamiento definitivo de elementos desconocidos permanece abierta.
+
+La composición visual de escenarios 3D es una capacidad de autoría: una biblioteca de recursos reutilizables alimenta instancias colocadas en escenas, con transformaciones y organización propias por instancia. La composición pertenece a los datos de autoría de escena y debe poder reabrirse para edición. Esto no asigna todavía formato de persistencia ni detalla la representación serializada de instancias. Importar un recurso al catálogo, crear una instancia, colocarla y editar la composición son operaciones diferentes.
+
+
+
+## Integridad, compatibilidad y escritura
+
+### Diagnósticos y resultados de validación (A-77–A-84)
+
+El formato conceptual permite diagnósticos localizados para catálogos, proyectos, escenas, entidades, componentes, recursos, subrecursos, importadores y exportadores. Un diagnóstico describe su objetivo y alcance sin modificarlo ni poseer sus datos. Puede comunicar identidad de ocurrencia, código, severidad, origen, descripción, causa técnica, consecuencia, contexto y acciones seguras disponibles. Severidad e impacto operativo se mantienen separados: el impacto depende de operaciones y dependencias afectadas, y se informa qué operaciones siguen disponibles (A-76–A-79).
+
+La validación ordinaria no escribe archivos ni altera datos inspeccionados, y no realiza reparaciones, migraciones ni normalizaciones implícitas o silenciosas. Toda corrección se inicia como operación explícita y separada tras comprobar precondiciones; cambios multiarchivo requieren validación y recuperación conforme a las operaciones aprobadas. Se bloquea la corrección si no puede garantizarse seguridad o preservación de datos desconocidos (A-80). Cada ocurrencia tiene identidad temporal; la correlación estable entre ejecuciones es opcional. No es un UUID de recurso y no crea por sí sola un recurso persistente (A-81). Las relaciones causales, de dependencia, agrupación e impacto conservan identidades individuales. Un diagnóstico derivado identifica una o varias causas, se reevalúa ante cambios y no desaparece mientras persista otra causa (A-82/A-83).
+
+Los estados son Válido, Inválido, Incompleto, No evaluable y No aplicable. Los resultados incompletos nunca se muestran como exitosos; mantienen diagnósticos verificados e informan qué no se pudo comprobar y por qué. La falta de evidencia no prueba un problema (A-84). Esto es un contrato conceptual: el esquema serializable, taxonomía/códigos, correlación e historiales, relaciones causales, presentación, cálculo detallado de impacto y política de correcciones siguen pendientes en P-45, P-47–P-53 y P-48.
+
+### Composición, contexto y exportación (A-85, A-86, A-88)
+
+Cada validador corresponde a una responsabilidad de comprobación identificable, declara entradas, alcance, dependencias y resultados, y puede ejecutarse individualmente o integrarse en una ejecución mayor. No duplica comprobaciones de otros validadores ni modifica los datos inspeccionados. La composición conserva resultados y diagnósticos individuales; los resúmenes globales no ocultan procedencia ni resultados particulares (A-85, A-89).
+
+La compatibilidad se evalúa en el contexto de una plataforma y operación concretas. Un recurso puede ser válido para edición y no exportable a Dreamcast; las restricciones del destino no se aplican a la edición general. Se distinguen capacidades requeridas y disponibles. La información ausente se refleja como no evaluable o incompleta según corresponda, no como incompatibilidad automática. Los diagnósticos identifican plataforma, operación y elemento afectado cuando corresponda. El perfil de exportación usa el contexto del destino (A-86, A-91).
+
+La validación de exportación considera el conjunto completo de recursos y dependencias requerido por el resultado solicitado, identifica requisitos obligatorios, evalúa compatibilidad con el destino y las capacidades runtime, y detecta conversiones, pérdidas y características no soportadas. Cada conversión o pérdida tiene diagnóstico trazable al elemento y operación. La falta de un requisito obligatorio impide declarar válida la exportación; el resultado indica alcance evaluado y exclusiones. Validar no equivale a generar ni verificar el paquete: son operaciones distintas (A-88). La política de aprobación de conversiones, configuración de pérdidas y verificación técnica del paquete siguen abiertas en P-58–P-60.
+
+### Ejecución y consistencia de validaciones (A-89–A-92)
+
+La especificación conceptual de validación expresa dependencias entre comprobaciones y sus entradas requeridas, no un orden lineal obligatorio. Cada comprobación puede evaluarse al disponer de sus insumos; las faltas de información o resultados requeridos se informan como incompletas o no evaluables. La agregación global conserva los resultados individuales.
+
+Los resultados pueden reutilizarse solo si se demuestra que siguen válidos respecto de los objetos inspeccionados, dependencias, reglas, versión del validador y configuración. Los cambios invalidan o reevalúan lo afectado; ante incertidumbre no se reutiliza el resultado. Se preserva la procedencia de una ejecución anterior. Nombre, ruta o fecha de modificación no bastan para demostrar equivalencia.
+
+Los perfiles rápida, completa y exportación configuran una ejecución del mismo sistema. El reporte declara comprobaciones realizadas, omitidas o no realizadas; una ejecución rápida no se representa como completa y los requisitos obligatorios de exportación no se omiten silenciosamente. Las personalizaciones conservan trazabilidad.
+
+Cada ejecución se asocia a un estado identificable de proyecto y catálogos, con contexto relevante de revisiones o huellas, versiones de validadores, configuración, plataforma y tiempo. Los cambios durante la validación afectan los resultados pertinentes. Una mezcla de estados incompatibles no se reporta como completa y consistente; resultados que no representan el estado actual se marcan desactualizados. Se conservan parciales de objetos sin cambios solo cuando su validez sigue demostrada. La validación no modifica datos ni impone bloqueos innecesarios. Este contrato no determina estructuras de datos ni mecanismos concretos, que siguen pendientes en P-54–P-57.
+
+La identidad, disponibilidad, integridad, compatibilidad y capacidad operativa del catálogo son dimensiones independientes (A-73–A-76). La identidad coincidente permite considerar el catálogo para resolver referencias, pero no demuestra que sus datos estén íntegros o sean compatibles. Los problemas pueden localizarse en catálogo, recurso o subestructura; el recurso afectado mantiene su identidad y referencias, y no se descarta ni repara silenciosamente. Pueden usarse otros recursos íntegros solo cuando su independencia y seguridad sean verificables.
+
+La apertura y las operaciones se autorizan por separado. Un catálogo sin permisos de escritura puede abrirse en solo lectura. Una versión futura puede leerse si la lectura es segura; las escrituras que no garanticen preservar estructuras desconocidas se bloquean. No hay migración automática al abrir. Dependencias faltantes se conservan y diagnostican, y bloquean únicamente operaciones que las necesiten. Los requisitos de cada operación consideran identidad, acceso, integridad, compatibilidad, dependencias y preservación. La granularidad de validación, representación de estados parciales, criterios técnicos de lectura segura y matriz de capacidades siguen pendientes en P-44-P-47; la reparación explícita recuperable en P-48.
+
+### Operaciones y consistencia (A-93–A-96)
+
+El formato conceptual contempla que las operaciones complejas tengan identidad propia y un registro lógico del tipo, alcance, entradas, precondiciones, dependencias, efectos previstos, estado/progreso, resultado y evidencia pertinente, según corresponda. Esa identidad no es la de proyectos, catálogos, recursos o entidades afectadas. El ciclo puede distinguir solicitud, preparación, evaluación de conflictos, autorización, aplicación, publicación y resultado final; no todas las operaciones requieren las mismas etapas. Preparar no ejecuta y confirmar autoriza un plan concreto, no acredita su éxito. Se vuelven a comprobar las precondiciones antes de aplicar cambios; un cambio relevante de plan requiere reevaluación y nueva autorización cuando corresponda (A-93/A-94).
+
+Las modificaciones relacionadas coordinan el estado lógico de los elementos afectados y evalúan por separado el almacenamiento/publicación física. Las operaciones multiarchivo requieren preparación, staging y publicación controlada, sin presuponer atomicidad física universal (A-95). Para fallos e interrupciones se conserva evidencia suficiente para identificar etapas y cambios aplicados/publicados, pendientes y acciones seguras. Rollback y roll-forward son estrategias posibles según el caso; un estado incierto sigue identificado hasta resolución verificable, sin descarte automático (A-96). Registro y journal concretos, reglas de confirmación, coordinación entre catálogos, publicación y recuperación por tipo permanecen pendientes en P-61–P-69.
+
+## Datos de juego: propiedades defensivas e investigación (A-102–A-118)
+
+El formato conceptual de gameplay deberá poder representar vulnerabilidades extensibles, resistencias e inmunidades independientes, configuración de explotación por acción/efecto, propiedades de aturdimiento y acciones adicionales, y conocimiento descubierto por vulnerabilidad. El proyecto configura alcance, intercambio, persistencia, visibilidad y precisión del conocimiento. Habilidades pueden transformar propiedades defensivas de forma completa/parcial con duración y prioridad configurables; los cambios invalidan conocimiento que ya no refleja el valor vigente.
+
+Las investigaciones pueden declarar probabilidades/condiciones, consecuencias de fallo combinables y recompensas de éxito configurables. Las plantillas reutilizables e independientes pueden asignarse a personajes o entidades; sus instancias heredan configuración, admiten personalizaciones, modos explícitos de actualización/desvinculación e historial versionado. No se prescriben aquí nombres de campos, tipos serializados, esquema, fórmulas ni mecanismo de migración/versionado; las cuestiones técnicas permanecen en P-70–P-77. Ver [Modelo de escenas](SCENE_MODEL.md) y [Decisiones técnicas](TECHNICAL_DECISIONS.md).
+
+## Sistema de misiones (A-132)
+
+Esta sección es la fuente funcional de referencia para misiones, objetivos, decisiones, recompensas, progreso, diario y herramientas de autoría. Las misiones son recursos independientes de los eventos que actualizan su progreso. Aquí se consideran las ocurrencias que cuentan para las misiones. Las definiciones ejecutables y sus invocaciones se describen en [A-133](#eventos-y-scripting-a-133). Un evento puede afectar varias misiones y una misión puede avanzar mediante distintos eventos. Una definición se separa de cada instancia de ejecución: cada partida y cada ejecución repetible conserva progreso, estado, decisiones, resultados e historial propios. Un objetivo puede pertenecer a varias misiones, que evalúan sus condiciones y actualizan sus progresos independientemente.
+
+### Definiciones, disponibilidad y relaciones
+
+Cada definición configura si la misión es única o repetible, cuándo y bajo qué condiciones se reinicia, si admite instancias simultáneas y, cuando aplique, el límite de repeticiones. La definición se conserva entre ejecuciones; no hay variaciones automáticas de enemigos, objetivos, condiciones ni recompensas. Las categorías son configurables por proyecto y sirven para ordenar, filtrar y presentar; no asignan reglas, recompensas ni importancia automáticamente. No se incorporan ámbitos de propiedad o responsabilidad como propiedades o clasificaciones propias de las misiones. La dificultad no afecta la ejecución y, si se muestra, solo es un indicador informativo de 1 a 5. La misión no tiene propiedades propias de duración estimada ni ubicación.
+
+Una misión puede estar disponible desde el inicio o desbloquearse por misiones, capítulos o hitos, diálogos o decisiones, eventos, condiciones de mundo/personaje o descubrimientos en exploración, documentos, conversaciones y otros acontecimientos. Puede permanecer oculta hasta descubrirse; mientras esté oculta no se ofrece como disponible. Las relaciones admiten requisitos únicos o múltiples, caminos alternativos, desbloqueos, modificaciones o cancelaciones de disponibilidad y cadenas ramificadas por decisiones, resultados o acontecimientos. Un fracaso puede registrarse y, según configuración, generar eventos, bloquear misiones, desbloquear alternativas o modificar mundo, personajes o facciones.
+
+Los estados son oculta, disponible, activa, suspendida, completada, fallida y abandonada. Varias misiones pueden estar activas a la vez; no hay límite global obligatorio, aunque el proyecto puede configurarlo. Las condiciones o los eventos configurados pueden suspender una misión activa. La suspensión la pausa temporalmente sin abandonarla ni hacerla fallar y permite reanudarla. Abandonar registra una decisión del jugador, no un fracaso; la reanudación depende de la definición. Una instancia fallida ya no puede completarse bajo sus condiciones actuales, pero la definición puede habilitar una nueva disponibilidad por evento o condición especial. El historial fallido se conserva y una nueva ejecución empieza con progreso propio. La misión abandonada o fallida no se equipara a completada. El sistema se diseña para un jugador; multijugador queda fuera de alcance.
+
+### Objetivos y actualización
+
+Una misión admite objetivos obligatorios, opcionales, ocultos, secundarios, dependientes y alternativos, con resolución por caminos distintos. El cumplimiento puede ser libre, secuencial, condicional o combinar estos órdenes. Los objetivos pueden medir cantidades, acciones concretas, condiciones, eventos o combinaciones; ser acciones puntuales o condiciones permanentes, temporales o acumulativas. Cada objetivo define cuándo se cumple y cuándo se incumple, y puede mostrar progreso parcial, por ejemplo `3/5`.
+
+La visibilidad se configura como visible desde el comienzo, visible al descubrir, oculta, o descripción general sin cantidades/condiciones exactas; el progreso numérico también es configurable. Un objetivo puede volverse imposible. Según su regla, esto puede fallar la misión, quitar una recompensa opcional, habilitar una alternativa o permitir recuperación por otra ruta/evento. Objetivos incompatibles por decisión o caminos alternativos pueden descartarse mutuamente sin hacer fallar necesariamente la misión. Los objetivos opcionales pueden seguir disponibles después de completar la misión principal; su avance, información histórica y recompensa propia no reabren la misión ni cambian su resultado original.
+
+Cada misión y objetivo configura si acepta solo eventos posteriores a su activación o también eventos anteriores que satisfagan sus condiciones. Para eventos repetidos, cada objetivo cuenta todas las ocurrencias, solo la primera o registra el evento sin acumular cantidades, según configuración. El motor procesa eventos simultáneos en un orden interno determinista y estable, no configurable por misión. Diálogos y escenas de novela visual pueden actualizar directamente misiones y objetivos sin eventos intermedios creados manualmente; respuestas, revelaciones, fin de conversación, decisiones y acontecimientos narrativos son fuentes válidas de actualización.
+
+### Activación, cierre, resultados y decisiones
+
+Las misiones pueden iniciarse manualmente por el jugador o automáticamente por eventos/condiciones, y progresar sin intervención manual. La finalización se configura independientemente en una de estas modalidades: automática al satisfacerse las condiciones; acción del jugador (por ejemplo, hablar con quien la encargó); o evento específico. El estado general (por ejemplo, completada) se mantiene separado del resultado narrativo, que puede ser total o parcial. Una definición puede ofrecer varios resultados finales con condiciones, recompensas, consecuencias, eventos, misiones desbloqueadas y cambios narrativos o del mundo. No se incorporan reglas especiales para las misiones pendientes al finalizar la historia principal. Su comportamiento se determina mediante los eventos y condiciones normales del proyecto.
+
+Decisiones explícitas (opciones de diálogo, menú o evento) e implícitas (acciones registradas sin elección formal) pueden cambiar objetivos, rutas, recompensas, resultados y acontecimientos posteriores. Sus consecuencias pueden ser inmediatas o diferidas. Un registro puede abarcar uno o varios ámbitos: partida global, misión, personaje, grupo/facción o mundo/escenario; una decisión puede afectar varios. Se mantiene un registro simple y no se añaden capas de reversibilidad ni registros artificialmente separados de antecedentes y consecuencias.
+
+### Recompensas y plazos
+
+Las recompensas abarcan dinero/recursos, objetos/equipo, experiencia/puntos, habilidades/desbloqueos, atributos/estados, relaciones, cambios del mundo/acceso a zonas y eventos, diálogos o misiones nuevas. Pueden depender de objetivos opcionales, rutas, decisiones y consecuencias positivas o negativas. Cada recompensa configura entrega automática, manual o diferida por evento/condición; modalidades distintas pueden coexistir en una misión. Objetivos opcionales que continúen después del cierre pueden entregar sus propias recompensas.
+
+Misiones y objetivos pueden tener plazos medidos en tiempo real del juego, turnos, días del juego o por un evento que determina el vencimiento. El vencimiento puede fallar la misión, incumplir el objetivo, quitar una recompensa o activar una ruta alternativa, conforme a su configuración. El proyecto configura si hay avisos, cuándo aparecen y cómo se presentan. El plazo sigue avanzando durante suspensión y mientras se realizan otras misiones; solo se detiene cuando el juego está pausado.
+
+### Instancias, historial y guardado
+
+Cada instancia terminada conserva estado final (completada, fallida o abandonada), resultado narrativo, decisiones importantes, recompensas y consecuencias relevantes. Esto se conserva por separado para cada ejecución repetible. Eventos posteriores pueden añadir información al historial de una misión completada sin reabrirla ni alterar el resultado original. El jugador puede consultar un diario/registro de misiones completadas, fallidas y abandonadas; el proyecto configura presentación y detalle.
+
+El progreso de instancias forma parte del guardado de cada partida, incluyendo estado, progreso de objetivos, decisiones, resultados, recompensas pendientes y versión de definición utilizada. Al cargar se restaura ese progreso. Partidas diferentes no comparten progreso. Las instancias existentes conservan la versión con que comenzaron y las nuevas usan la definición vigente; cambios de autoría no modifican partidas en curso. El versionado permite consultar/comparar versiones, recuperar una anterior e identificar la versión de cada instancia.
+
+Duplicar una misión crea identidad propia e independiente y copia estructura, objetivos, condiciones y recompensas; referencias a recursos externos permanecen salvo edición. Cambiar una definición no afecta su duplicado. Si hay referencias, no se elimina definitivamente inadvertidamente: se puede retirar del catálogo para impedir nuevas instancias conservando las existentes; la eliminación definitiva solo se permite cuando ya no hay referencias.
+
+### Diario e interfaz del jugador
+
+El diario permite ordenar/filtrar por categoría, estado, prioridad, fecha de activación/finalización y buscar por nombre, descripción, personajes relacionados u otros textos asociados. El jugador puede marcar favoritas o prioritarias; proyecto configura su destaque en diario e interfaz. Reglas de proyecto pueden seleccionar automáticamente el seguimiento ante activación, desbloqueo o cambio de estado; el jugador puede cambiarlo manualmente. Solo hay un objetivo de seguimiento activo a la vez. No se incorporan seguimiento simultáneo de varios objetivos, brújula, rutas visuales ni navegación hacia objetivos.
+
+Objetivos pueden mostrar marcadores sobre personajes, objetos, puertas o lugares relevantes de la escena 3D; visibilidad y apariencia dependen de configuración y estado. Notificaciones configurables pueden informar descubrimiento, desbloqueo, activación, suspensión, reanudación, finalización, fallo o abandono de misión, y avance, cumplimiento, fallo o cambio de estado de objetivo.
+
+### Herramientas de autoría, validación y simulación
+
+No se generan misiones dinámicamente durante la ejecución. El editor ofrecerá generación automática a partir de una descripción de intención/objetivo. El generador consulta recursos existentes y relaciones de misiones, produce borradores editables y puede proponer alternativas comparables, seleccionables y editables, o recibir una nueva solicitud. Puede consultar/usar recursos existentes, pero no crear ni modificar automáticamente personajes, objetos, escenarios, eventos, habilidades u otros recursos externos; faltantes se informan como requisitos pendientes.
+
+Las propuestas se validan automáticamente por estructura, referencias, dependencias entre misiones/objetivos, condiciones incompatibles o imposibles y coherencia de resultados/recompensas. Los errores se presentan para corrección manual y la validación no altera otros recursos. Se pueden guardar misiones como plantillas. Al usarlas, el autor indica qué conservar, adaptar, agregar o quitar, por ejemplo estructura de objetivos, personajes/escenarios, condiciones/recompensas u objetivos. El historial propio de la herramienta registra descripción, plantillas, alternativas, recursos consultados y propuesta seleccionada; no es historial de instancias de juego.
+
+Antes de exportar, el editor permite simulación aislada, reiniciable y repetible, sin modificar guardados reales ni recursos/progreso real de personajes, objetos o escenarios. Puede empezar desde partida nueva, misiones completas, decisiones previas, objetivos parciales y personajes, objetos o condiciones elegidos. Permite probar eventos/acciones (recoger, derrotar, hablar, activar mecanismo, cumplir o perder objetivo) y observar misiones/objetivos afectados, cambios de estado, recompensas y consecuencias. Tiene ejecución automática o paso a paso, pausa, reanudación y reinicio; durante ella pueden alterarse temporalmente condiciones iniciales, estados de misiones/objetivos, inventario, personajes y decisiones.
+
+Los informes registran orden/eventos, objetivos avanzados/completados/fallidos, estados, recompensas/consecuencias, errores, referencias inválidas, condiciones imposibles y resultado final; pueden conservarse y compararse. Configuraciones de prueba reutilizables guardan condiciones iniciales, secuencia de eventos y parámetros. Se pueden ejecutar conjuntos organizados por misión o grupo de misiones y obtener un informe general con pruebas exitosas/fallidas y detalle. Las pruebas son independientes por defecto, pero pueden secuenciarse si una necesita el resultado/estado de otra. La cobertura identifica objetivos, rutas, resultados, recompensas, condiciones de fracaso y eventos probados/no probados; no se exige 100 %. Cada prueba identifica tanto la versión de la misión para la que fue creada como la versión sobre la que fue ejecutada. Los cambios en la misión pueden marcar pruebas anteriores como desactualizadas. Estas pruebas pueden volver a ejecutarse.
+
+Las reglas funcionales anteriores están aprobadas. Esquema persistente, estructura de referencias de misión/objetivo/evento, semántica exacta de evaluación y precedencia, integración con el runtime, formatos de diario/notificación/seguimiento, modelo de plantillas y generación, aislamiento/mecanismo de simulación, formato de informes/cobertura, migraciones y políticas de compatibilidad requieren diseño técnico posterior (P-89–P-94). Deben respetar neutralidad de Qt/backend, identidad estable y referencias explícitas, preservación de datos desconocidos, ausencia de migraciones automáticas destructivas, compatibilidad/solo lectura y separación entre datos de autoría y el subconjunto requerido por Dreamcast. Generación, simulación y depuración son herramientas del editor, no dependencias del juego final; no se presume que todo sistema de autoría exista en runtime.
+
+## Eventos y scripting (A-133)
+
+Esta sección reúne las 54 decisiones funcionales de A-133 para un juego de un jugador. Los identificadores D-01 a D-54 permiten rastrear cada requisito dentro del bloque. La aprobación no implica implementación. Los [pendientes P-95 a P-107](TECHNICAL_DECISIONS.md#aspectos-pendientes) separan estas reglas de las decisiones de tecnología, formato y ejecución. Los [antecedentes del prototipo](ARCHITECTURE.md#9-antecedentes-del-prototipo) documentan únicamente lo observado en la revisión citada.
+
+### Definición y flujo (D-01 a D-06)
+
+**D-01** Cada evento ejecutable es un recurso independiente y reutilizable con UUID estable en el catálogo que lo administra. Personajes, objetos, escenarios, misiones, diálogos, escenas narrativas, combate, habilidades y otros eventos pueden invocar la misma definición en distintos contextos. Se aplican las [referencias calificadas del proyecto](#4-escenas-y-referencias).
+
+En [A-132](#sistema-de-misiones-a-132), una **ocurrencia** es un acontecimiento que puede contar para una misión u objetivo, por ejemplo, la entrega de un objeto. Se distingue de la **definición** del evento que podría producirlo, de su **vinculación** a una instancia y de cada **ejecución** concreta. Una respuesta de diálogo puede actualizar objetivos directamente. No se exige crear un evento ejecutable por acontecimiento ni se presupone una correspondencia uno a uno. La relación técnica sigue abierta en P-89, P-91 y P-96.
+
+**D-02** Los disparadores determinan cuándo se intenta activar el evento, las condiciones opcionales determinan si puede ejecutarse y las acciones definen qué hace.
+
+**D-03** Puede haber varios disparadores independientes. Cualquiera puede iniciar un intento sujeto a las condiciones y restricciones correspondientes.
+
+**D-04** El diseñador puede combinar condiciones visualmente con `AND`, `OR` y `NOT`, agruparlas y anidar grupos.
+
+**D-05** Cada acción de la secuencia tiene parámetros propios. El diseñador puede agregar, eliminar, editar y reordenar acciones.
+
+**D-06** Las acciones condicionales admiten caminos alternativos y condiciones anidadas. Las ramas pueden volver a una secuencia común de acciones posteriores.
+
+### Parámetros y estado (D-07 a D-11)
+
+**D-07** Cada parámetro de entrada puede especificar tipo de dato, valor predeterminado y obligatoriedad. Una misma definición puede recibir distintas entidades o recursos.
+
+**D-08** El proyecto permite definir variables con tipo y valor inicial configurables. Los cuatro ámbitos también se aplican a los interruptores.
+
+| Ámbito | A quién pertenece el valor |
+|---|---|
+| Local | A una ejecución concreta del evento. |
+| Entidad | A una instancia de personaje, objeto u otra entidad. |
+| Escena | A un escenario determinado. |
+| Global | A la partida actual, sin compartirlo con otras partidas. |
+
+**D-09** Los interruptores, inspirados en RPG Maker XP/VX, son booleanos con una sección de administración propia en el editor. Se pueden consultar en condiciones y modificar mediante scripts. El almacenamiento, acceso y persistencia por ámbito siguen abiertos.
+
+**D-10** La modalidad de activación regula las repeticiones del evento.
+
+| Modalidad | Cuándo puede ejecutarse |
+|---|---|
+| Única | Una sola vez. |
+| Repetible | Cada vez que vuelvan a cumplirse sus condiciones. |
+| Limitada | Hasta alcanzar el máximo configurado de ejecuciones. |
+| Con intervalo | Tras esperar el tiempo requerido entre ejecuciones. |
+| Con reactivación | Tras una nueva habilitación por condición o evento. |
+
+**D-11** Por defecto cada vinculación o instancia conserva su propio estado de activación, que puede incluir cantidad de ejecuciones, disponibilidad, tiempo restante para reactivarse, variables e interruptores propios. Compartir estado requiere configuración explícita. Diez puertas pueden usar una definición y activarse por separado. Varias terminales pueden compartir la activación de una alarma. En ambos casos, cada ejecución tiene su propio estado temporal, como parámetros, punto de continuación y esperas. Esta separación no fija estructuras persistentes ni agrega ámbitos de variables.
+
+### Invocaciones y esperas (D-12 a D-15)
+
+**D-12** Un evento puede invocar otro con parámetros. En modalidad síncrona espera su finalización antes de continuar. En modalidad asíncrona inicia otra ejecución y sigue con las acciones propias, sin requerir múltiples hilos.
+
+**D-13** Los resultados son configurables. Pueden indicar éxito, fracaso o un resultado personalizado y devolver valores tipados como números, booleanos, textos o referencias a recursos o entidades. Cuando estén disponibles, el invocador puede usarlos en condiciones y acciones posteriores.
+
+**D-14** Una ejecución puede suspenderse hasta que se cumpla una condición y entonces continuar desde el punto correspondiente. Puede esperar, por ejemplo, a que transcurra un tiempo, termine una animación, un diálogo, un desplazamiento u otro evento, actúe el jugador o cambie una variable.
+
+**D-15** Cada espera admite un plazo máximo opcional. Al vencer puede continuar con la siguiente acción, ejecutar una rama alternativa, finalizar con fracaso o invocar otro evento. El diseñador también puede configurar explícitamente una espera indefinida.
+
+### Scripting centralizado (D-16 a D-20)
+
+**D-16** El sistema central de scripting amplía los conceptos de edición y ejecución de `Motor_rpg_3d`. El editor visual, inspirado en los comandos de eventos de RPG Maker XP/VX, y el textual comparten un motor de ejecución. Cada script solo puede solicitar operaciones autorizadas por el sistema responsable, con sus requisitos, costos y restricciones.
+
+| Sistema | Operaciones representativas |
+|---|---|
+| Personajes | Consultar o modificar atributos, estados, capacidades, habilidades y comportamiento. |
+| Escenarios | Actuar sobre entidades, transformaciones, iluminación y entorno. |
+| Combate | Gestionar encuentros, efectos y condiciones. |
+| Inventario | Agregar, quitar, usar o transferir objetos. |
+| Misiones | Activar misiones, actualizar objetivos y gestionar resultados y recompensas. |
+| Novela visual | Coordinar diálogos, retratos, elecciones y transiciones. |
+| Multimedia | Controlar música, sonidos, videos y animaciones. |
+| Variables | Consultar y modificar variables e interruptores. |
+| Eventos | Invocar, evaluar condiciones, esperar y utilizar resultados. |
+| Escenas | Cargar escenas y gestionar transiciones. |
+| Cámara | Controlar cámaras y programar movimientos. |
+
+La integración debe contemplar el sistema de novela visual basado en JSON cuyo funcionamiento en Dreamcast comunicó el usuario. Conservar sus capacidades narrativas respeta la [restricción de A-134 sobre escenas antiguas](#propuestas-rechazadas-de-a-134) y deja abierto el formato de los scripts. Quedan por decidir lenguaje, sintaxis, semántica técnica, representación interna e interpretación o compilación.
+
+**D-17** Ambas vistas editan el mismo script. Los cambios visuales se reflejan en el texto y los cambios textuales válidos se reflejan visualmente, conservando toda la lógica y funcionalidad en ambas direcciones. El editor textual ofrece autocompletado, validación de sintaxis y resaltado de errores. Esta equivalencia condiciona el diseño del lenguaje.
+
+**D-18** Las dos vistas admiten condiciones y alternativas (`IF / ELSE`), selección entre casos (`SWITCH / CASE`), repetición determinada (`FOR`) o condicional (`WHILE`), recorrido de colecciones (`FOR EACH`), salida de un bucle (`BREAK`), avance a la siguiente iteración (`CONTINUE`) y finalización con resultado (`RETURN`). Los nombres ilustran comportamientos sin aprobar una sintaxis.
+
+**D-19** El motor debe proteger el juego frente a bucles infinitos, cadenas de invocaciones excesivas, bloqueos y exceso de trabajo por fotograma. Puede repartir bucles prolongados entre fotogramas. Las ejecuciones anómalas deben poder detenerse y producir diagnósticos que permitan localizar el problema. Los límites se determinarán mediante pruebas, especialmente en Dreamcast.
+
+**D-20** Ambas vistas permiten crear y usar funciones reutilizables con parámetros, variables locales y valores de retorno. Se pueden agrupar en bibliotecas accesibles desde distintos scripts del proyecto.
+
+### Concurrencia y cancelación (D-21 a D-23)
+
+**D-21** Los eventos pueden ejecutarse simultáneamente si sus acciones son compatibles. Ante un conflicto sobre una entidad o recurso el diseñador puede elegir entre esperar, rechazar la nueva acción, reemplazar la anterior si es interrumpible o resolver el conflicto mediante prioridades. El orden interno de los acontecimientos simultáneos debe seguir siendo estable y determinista, sin configuración por misión (A-132). La prioridad de una acción en conflicto no cambia esa regla.
+
+El sistema afectado conserva sus restricciones. Se mantienen las interrupciones permitidas para las transiciones de movimiento en exploración libre. Una habilidad iniciada se resuelve íntegramente tanto en combate táctico como en exploración libre (A-120). Ninguna prioridad, cancelación, omisión o transición de página puede interrumpirla. Se conservan los contextos, costos y límites de activación de A-127 y A-128.
+
+**D-22** Una condición, otro evento o una acción del jugador pueden cancelar un evento si su configuración lo permite. Se definen los puntos de cancelación, las acciones posteriores, el resultado de cancelación y qué ocurre con los eventos invocados. Los efectos aplicados permanecen salvo instrucciones explícitas para revertirlos. La recuperación de operaciones de autoría de A-93 a A-96 no impone transacciones generales ni reversión automática en el juego.
+
+**D-23** Cada script puede restringir temporalmente movimiento, cámara, inventario, interacciones, menús y habilidades por separado. Al terminar o cancelarse, el evento libera las restricciones que aplicó y conserva las de otros eventos activos.
+
+### Cámara y cinemáticas (D-24 a D-26)
+
+**D-24** Los scripts pueden cambiar posición, orientación y campo de visión de la cámara de juego, enfocar entidades o lugares, seguir entidades, realizar desplazamientos y transiciones suaves, alternar entre cámaras predefinidas y recuperar el control normal. La cámara de edición queda separada.
+
+**D-25** Las secuencias cinematográficas son recursos reutilizables invocables desde eventos. El editor visual de línea de tiempo permite sincronizar acciones, ajustar tiempos y previsualizar secuencias. Admite pistas independientes para cámaras, movimientos de personajes y objetos, animaciones, diálogos, música y efectos de sonido, iluminación, efectos visuales, eventos y scripts. Quedan abiertos el formato de pistas, las curvas, la interpolación y la representación de exportación.
+
+**D-26** Cada secuencia configura si el jugador puede omitirla. La omisión debe poder establecer posiciones finales y el estado final del escenario y de la cámara, aplicar consecuencias narrativas, actualizar misiones, variables e interruptores y devolver el control conforme a D-23. Debe preservar la coherencia de la partida sin repetir efectos ya aplicados. Por ejemplo, si el jugador ya recibió una recompensa antes de omitir el resto de la secuencia, no vuelve a recibirla. El procedimiento técnico sigue abierto.
+
+### Errores y continuidad de la partida (D-27 a D-30)
+
+**D-27** Ante un error o resultado fallido, cada acción puede configurar si se continúa, se ejecuta una rama alternativa, se reintenta dentro de límites de seguridad, se finaliza con error o se invoca otro evento. Los problemas pueden registrarse mediante diagnósticos.
+
+**D-28** El guardado independiente de cada partida debe poder conservar eventos activos, puntos de ejecución, parámetros, variables locales, esperas y tiempos restantes, invocaciones aún activas, resultados pendientes y restricciones aplicadas al jugador. Al cargar se restaura la ejecución con su versión correspondiente (D-44), sin repetir acciones completadas como consumir objetos, entregar recompensas o aplicar otros efectos acumulativos. Siguen abiertos la serialización y los puntos seguros de guardado.
+
+**D-29** Al abandonar el escenario, la ejecución **local** finaliza, la **suspendida** se pausa hasta el regreso y la **persistente** continúa. La persistencia no garantiza disponibilidad de entidades ni recursos de escenas descargadas. La modalidad de ejecución es independiente del ámbito de las variables.
+
+**D-30** Al pausar el juego se suspenden los eventos vinculados al gameplay junto con sus esperas, temporizadores, movimientos y animaciones. Al reanudar continúan desde el estado conservado. Los scripts del menú de pausa y de su interfaz pueden seguir ejecutándose. Los [plazos de misiones y objetivos](#recompensas-y-plazos) se detienen solo al pausar el juego. Suspender una misión o una ejecución por cambio de escenario no equivale a pausar el juego.
+
+### Zonas de activación 3D (D-31 y D-32)
+
+**D-31** El editor permite colocar y visualizar volúmenes tridimensionales, configurar posición, forma, dimensiones, altura y entidades autorizadas, y distinguir pisos aunque coincidan horizontalmente. Los disparadores detectan entrada, salida, permanencia durante un tiempo determinado e interacción del jugador dentro de la zona. **También durante la ejecución del juego se podrán mostrar u ocultar las zonas para depuración**, sin cambiar su funcionamiento.
+
+**D-32** Los scripts pueden habilitar y deshabilitar zonas, cambiar posición, orientación y dimensiones, vincularlas a entidades móviles y crear o eliminar instancias. Habilitar la detección es independiente de mostrar el volumen. No se requiere un motor de físicas.
+
+### Páginas de eventos (D-33 a D-38)
+
+**D-33** Una entidad puede tener varias páginas, inspiradas en RPG Maker XP/VX, con condiciones, disparadores, acciones y prioridad configurable. Entre las que cumplen sus condiciones se selecciona la página según su prioridad.
+
+**D-34** La página puede configurar modelo 3D o sprite 2D, animaciones, visibilidad, colisiones, interacción, comportamiento, sonidos y efectos. Al cambiar de página se conservan la identidad de la entidad y su estado independiente.
+
+**D-35** Las condiciones se reevalúan automáticamente cuando cambia información relevante, como variables, interruptores, inventario, misiones o estados de personajes. Se investigará cómo evitar comprobar innecesariamente todas las páginas en cada fotograma.
+
+**D-36** Si hay una ejecución en curso, el cambio **inmediato** cancela la anterior cuando está permitido, el **diferido** espera a que termine el evento actual y el **independiente** cambia la página mientras la ejecución anterior continúa. Rigen D-21 a D-23, incluso si la acción actual no admite interrupción.
+
+**D-37** Cada página admite scripts opcionales de entrada y salida, al activarse y desactivarse, independientes de sus eventos de interacción.
+
+**D-38** La ejecución automática al cumplirse las condiciones puede restringir controles del jugador. Los procesos paralelos permiten que continúe el juego normal. Ambos modos respetan las reglas de concurrencia, protección y rendimiento.
+
+### Depuración y pruebas (D-39 y D-40)
+
+**D-39** El depurador integrado sirve a las dos vistas. Incluye puntos de interrupción, ejecución paso a paso, inspección y modificación temporal de variables, pila de llamadas, monitor de eventos activos, suspendidos o en espera y registro de instrucciones, resultados y errores. Las simulaciones se aíslan de los guardados y recursos reales del proyecto.
+
+**D-40** Las pruebas automatizadas de eventos y scripts amplían el [modelo de simulación y pruebas de A-132](#herramientas-de-autoría-validación-y-simulación). Permiten fijar condiciones iniciales, parámetros, eventos simulados, resultados esperados, valores esperados de variables e interruptores y cambios esperados en entidades y otros sistemas. Se pueden guardar y ejecutar en conjunto, con informes comparables para detectar regresiones. Se reutilizan el aislamiento y, cuando corresponda, la asociación de cada prueba con las versiones de creación y ejecución y la identificación de pruebas desactualizadas.
+
+### Codex, edición externa y API (D-41 a D-43)
+
+**D-41** Se rechazó expresamente por su complejidad el generador de scripts con IA integrado en el editor. Se aprobó preparar en el futuro un **asistente externo especializado para Codex**, sin integrar IA en el editor ni añadir dependencias de IA al runtime Dreamcast. La generación de borradores de misiones de A-132 mantiene su alcance y sus restricciones sobre otros recursos.
+
+1. El diseñador describe a Codex el evento o comportamiento deseado.
+2. Codex consulta la documentación del lenguaje, el catálogo de instrucciones, las reglas funcionales, los límites del motor, los formatos y recursos del proyecto, los scripts existentes y los ejemplos pertinentes para desarrollar el script.
+3. Codex valida el script y ejecuta las pruebas disponibles con las herramientas del proyecto.
+4. El diseñador abre el resultado en cualquiera de las dos vistas para revisarlo, modificarlo y probarlo.
+
+La preparación del asistente queda pendiente hasta definir el lenguaje y su API. No se crea el agente ni se elige cómo configurarlo en esta fase.
+
+**D-42** El editor debe detectar y validar cambios externos en los archivos de scripts, procedan o no de Codex. Se comprueban sintaxis, instrucciones, tipos y parámetros, referencias, compatibilidad visual y por destino y problemas detectables mediante análisis estático. Ante errores se conserva el contenido original y se presentan diagnósticos localizados para corregirlo. La validación no sobrescribe el archivo externo ni descarta ediciones locales.
+
+Si cambia el contenido inspeccionado se revisa la vigencia de los resultados. Rigen las reglas de [integridad, compatibilidad y escritura](#integridad-compatibilidad-y-escritura), con preservación de datos desconocidos, lectura segura en modo de solo lectura cuando corresponda, bloqueo de escrituras que puedan causar pérdidas y correcciones explícitas y recuperables. Abrir o detectar un cambio no autoriza migraciones automáticas.
+
+**D-43** La API requiere un catálogo central documentado de instrucciones. Cada entrada debe poder describir nombre, función, parámetros y tipos, valores predeterminados, resultados, condiciones, restricciones, compatibilidad por destino y ejemplos. Será la referencia común de los dos editores, autocompletado, formularios de parámetros, ayuda contextual, validación y documentación para Codex. Su estructura técnica queda abierta.
+
+### Versiones y ciclo de vida (D-44 y D-45)
+
+**D-44** El historial de eventos y scripts permite consultar y comparar versiones, recuperar anteriores e identificar la versión de cada ejecución. Se conservan las versiones correspondientes a ejecuciones pendientes en partidas guardadas y se valida la compatibilidad ante cambios de API. Editar la definición no cambia automáticamente la lógica de una ejecución iniciada. El historial del contenido se distingue de las versiones de esquema de proyecto y catálogo (A-35 y A-36).
+
+**D-45** Duplicar un evento crea una definición independiente con identidad propia. Las referencias externas se conservan salvo modificación explícita. Antes de eliminarlo, el editor identifica los recursos dependientes y comprueba las referencias directas e indirectas, incluidas las necesarias para ejecuciones conservadas. Retirarlo impide nuevas ejecuciones y mantiene las existentes. La eliminación definitiva exige que no queden referencias dependientes. Se aplican las reglas de identidad, correspondencia explícita y operaciones recuperables del catálogo.
+
+### Rutas de movimiento programadas (D-46 a D-51)
+
+**D-46** El editor permite crear rutas reutilizables para personajes y objetos, invocables desde scripts. Cada ruta puede definir destinos en el espacio 3D, velocidad, tipo de desplazamiento, orientación, animaciones, esperas, acciones y eventos en puntos específicos y repetición. Sirven para patrullas, NPC, plataformas móviles y cinemáticas. Los personajes deben respetar superficies transitables, capacidades de movimiento y transiciones verticales permitidas. Exploración libre y combate táctico comparten escenarios y conservan sus propias reglas. No se requiere un motor de físicas.
+
+**D-47** Ante un obstáculo se puede esperar, recalcular el camino, cancelar, invocar un evento alternativo o reintentar una cantidad limitada de veces.
+
+**D-48** La repetición de la ruta se configura por separado de la activación del evento.
+
+| Modalidad | Recorrido |
+|---|---|
+| Una vez | Termina en el último punto. |
+| Cíclica | Se desplaza hasta el primer punto y repite el recorrido. |
+| Ida y vuelta | Recorre los puntos en ambos sentidos. |
+| Limitada | Repite la cantidad de veces indicada. |
+| Condicional | Repite mientras se cumpla una condición. |
+
+**D-49** Las rutas pueden interrumpirse o suspenderse conforme a D-21 y A-120. Se puede regresar al punto de interrupción, continuar hacia el siguiente punto, incorporarse en el punto más cercano, reiniciar el recorrido o abandonarlo definitivamente.
+
+**D-50** Las posiciones pueden ser absolutas en el escenario, relativas a la posición y orientación iniciales de la entidad o relativas a otra entidad cuya transformación se sigue. Se respeta la [convención espacial vigente](SCENE_MODEL.md#6-transformaciones) sin añadir convenciones de ejes ni fijar fórmulas de composición pendientes.
+
+**D-51** El editor permite ver puntos, conexiones y dirección en el escenario 3D, agregar, mover, eliminar y reordenar puntos, identificar segmentos inaccesibles y previsualizar velocidades, animaciones y esperas. Durante las pruebas del juego se pueden mostrar u ocultar las rutas como diagnóstico. Esta visualización no incorpora brújula, orientación ni navegación hacia objetivos de misión (A-132).
+
+### Catálogo, diagnóstico y exportación (D-52 a D-54)
+
+**D-52** Una sección especializada del catálogo de recursos administra eventos, scripts, funciones y rutas. Permite organizar por carpetas, categorías y etiquetas, buscar y filtrar, consultar dependencias y referencias, editar, duplicar, retirar, consultar el historial, ejecutar pruebas asociadas y revisar diagnósticos. Usa las identidades y la autoridad del catálogo existente. La referencia de instrucciones de D-43 describe la API y no asigna identidades de recursos.
+
+**D-53** En compilaciones de prueba de Dreamcast se contempla un modo de diagnóstico que pueda mostrar eventos y scripts activos, errores, variables e interruptores seleccionados, zonas de activación, rutas programadas, cantidad de instrucciones ejecutadas, tiempo de procesamiento por fotograma y memoria consumida por el sistema de eventos. Los instrumentos podrán activarse selectivamente y excluirse de las compilaciones finales. El alcance viable y su costo deberán comprobarse en Dreamcast, incluida la consola real.
+
+**D-54** Antes de exportar se validan sintaxis y tipos, instrucciones incompatibles, referencias inexistentes, dependencias inválidas, problemas de flujo detectables, uso de funciones exclusivas de autoría y limitaciones conocidas del runtime de destino. Se comprueba el cierre de dependencias requerido sin suponer que Dreamcast ofrece todas las capacidades del editor.
+
+Se aplican los diagnósticos estructurados y las reglas de A-77 a A-86 y A-88 a A-92. Se distingue severidad de impacto por operación. La falta de evidencia se informa como evaluación incompleta o no evaluable según corresponda. Un requisito obligatorio ausente impide declarar válida la exportación. Validar, generar y verificar el paquete son operaciones distintas.
+
+## Sistema de novela visual y diálogos (A-134)
+
+Esta sección es la referencia funcional del bloque. Se aprueban **39 decisiones** (N-01 a N-19, N-21 a N-37 y N-39 a N-41). Las [dos propuestas rechazadas](#propuestas-rechazadas-de-a-134) delimitan el alcance. Los [antecedentes de los prototipos](ARCHITECTURE.md#10-antecedentes-narrativos) y los [pendientes P-108 a P-122](TECHNICAL_DECISIONS.md#aspectos-pendientes) se registran por separado. La aprobación no acredita implementación ni disponibilidad en Dreamcast.
+
+### Presentación e identidad
+
+#### N-01. Modalidades de presentación
+
+Las tres modalidades pueden coexistir en un proyecto. Comparten el [modelo de escena 2D, 3D y mixta](SCENE_MODEL.md#presentación-narrativa-en-la-escena) y el [motor central de scripting de A-133](#eventos-y-scripting-a-133).
+
+| Modalidad | Presentación |
+|---|---|
+| Novela visual completa | Escena independiente con fondos, personajes 2D, diálogos, música y animaciones. Puede ejecutarse sin cargar un escenario 3D. |
+| Diálogo sobre escenario 3D | Durante la exploración se mantiene visible el escenario y se superponen cuadros de diálogo, nombres y retratos. |
+| Escena narrativa mixta | Personajes y escenarios 3D se combinan con elementos 2D, ilustraciones, retratos, animaciones y movimientos cinematográficos de cámara. |
+
+#### N-02. Diálogos reutilizables
+
+El diálogo es un recurso independiente con UUID estable en su catálogo. Escenas de novela visual, personajes y NPC, interacciones con objetos, eventos, scripts, misiones, combates y secuencias cinematográficas pueden usar la misma definición mediante [referencias calificadas](#4-escenas-y-referencias). Cada vinculación indica en qué contexto se usa. Cada ejecución conserva su propio estado, incluido el punto de lectura, sin duplicar la definición ni compartir progreso por el hecho de usarla.
+
+#### N-03. Intervenciones
+
+Una conversación se organiza en secuencias de intervenciones. Cada una puede indicar hablante o narrador, nombre visible, texto de una o varias páginas, retrato, expresión facial, animaciones, archivo de voz, velocidad de escritura, condiciones de aparición, acciones, eventos y avance manual o automático. Son datos opcionales según el caso, lo que permite representar también pensamientos, monólogos, narraciones y voces de personajes desconocidos. Una página de texto es una unidad de lectura distinta de las [páginas de eventos](#páginas-de-eventos-d-33-a-d-38).
+
+#### N-04. Identidad y presentación del interlocutor
+
+La identidad estable del personaje se conserva aunque cambien su nombre visible, retrato o representación según las condiciones narrativas. La misma persona puede aparecer como `???`, «Policía» y luego «Carlos». Una comunicación anónima puede mostrar «Voz desconocida» y un pensamiento puede omitir el nombre. El retrato puede cambiar, ocultarse o sustituirse por una silueta.
+
+### Personajes y puesta en escena
+
+#### N-05. Expresiones faciales y poses
+
+Cada personaje puede tener una biblioteca reutilizable de poses y expresiones personalizadas, por ejemplo neutral, alegre, triste, enojado, sorprendido, asustado o herido. Una intervención solicita una expresión que puede corresponder a un retrato, un sprite de cuerpo completo, una animación 2D o una pose o animación 3D según la modalidad activa. La resolución de estas correspondencias queda abierta en P-109.
+
+#### N-06. Composición de personajes 2D
+
+Se admiten imágenes completas y capas independientes que se pueden modificar y animar por separado. Cuerpo, vestimenta, cabello, ojos, cejas, boca, accesorios, heridas y otros detalles pueden combinarse con expresiones sin exigir una imagen por combinación. La composición, optimización, forma de almacenamiento y exportación a Dreamcast requieren investigación.
+
+#### N-07. Animaciones automáticas
+
+Cada personaje puede configurar animaciones opcionales de reposo (respirar o parpadear), habla (mover la boca o gesticular), escucha (cambiar postura o mirada), reacción (sorpresa, miedo o enojo) y pensamiento (desviar la mirada o cerrar los ojos). La boca puede seguir la aparición progresiva del texto, la duración del audio o secuencias manuales. No se exige análisis fonético automático.
+
+#### N-08. Posicionamiento
+
+El diseñador puede colocar visualmente personajes 2D en posiciones predefinidas o coordenadas personalizadas, ajustar escala, orientación, inversión horizontal, orden de superposición y transparencia, y animar desplazamientos. Puede guardar distribuciones para dos, tres o más personajes. Las coordenadas deberán integrarse con las [transformaciones de escena](SCENE_MODEL.md#6-transformaciones) de A-16 sin anticipar la relación técnica entre pantalla y mundo.
+
+#### N-09. Enfoque del interlocutor
+
+El sistema puede destacar automáticamente a quien habla. Para ello permite oscurecer a los demás, ampliar al interlocutor activo, cambiar la iluminación o el orden de superposición y aplicar animaciones de énfasis. Los efectos se pueden combinar, personalizar o deshabilitar por intervención. Al finalizar se restaura la apariencia correspondiente a cada instancia.
+
+### Cuadros de diálogo y texto
+
+#### N-10. Estilos reutilizables
+
+El proyecto tiene un estilo predeterminado y cada intervención puede elegir uno particular. Un estilo define posición, dimensiones, imagen de fondo, bordes, transparencia, fuente, tamaño y color del texto, márgenes, espaciado, ubicación del nombre y del retrato, indicador de continuación y animaciones de aparición y desaparición. Se pueden diferenciar conversaciones, pensamientos, narraciones, llamadas telefónicas, mensajes de texto y radio.
+
+#### N-11. Fuentes tipográficas
+
+El proyecto permite importar y administrar varias fuentes como recursos independientes. Se pueden configurar los caracteres disponibles y las fuentes alternativas para los que falten. El repertorio de cada recurso se distingue de los ajustes visuales que los estilos y usos específicos pueden aplicar al texto, como tamaño, escala, espaciado entre caracteres y líneas, color, sombra y contorno. Debe garantizarse la representación de `á é í ó ú ü ñ`, `Á É Í Ó Ú Ü Ñ` y `¿ ¡`. La representación interna y la generación de atlas para Dreamcast quedan en P-111.
+
+#### N-12. Formato enriquecido
+
+Los fragmentos de texto admiten colores, negrita, cursiva, cambios de tamaño y fuente, subrayado, sombras, contornos y efectos animados como vibración o aparición gradual. La edición visual y las instrucciones textuales deben conservar la misma funcionalidad. Quedan abiertas la sintaxis de marcado y su implementación.
+
+#### N-13. Texto dinámico
+
+El texto puede incorporar nombres y atributos de personajes, dinero y otros recursos, nombres de objetos, progreso de misiones, variables y fecha y hora del mundo. Los valores se resuelven durante la ejecución narrativa. El editor permite previsualizarlos con datos de prueba. Por ejemplo, un saludo puede incluir el nombre del jugador y una indicación de cuántos documentos le faltan para la misión. El ejemplo no prescribe una sintaxis.
+
+#### N-14. Paginación
+
+| Modalidad | Distribución del texto |
+|---|---|
+| Automática | Aprovecha el espacio disponible en cada página. |
+| Manual | Respeta la distribución y los saltos del diseñador. |
+| Mixta | Conserva los saltos manuales y agrega páginas cuando haga falta. |
+
+El cálculo contempla dimensiones del cuadro, fuente, tamaño, márgenes, espaciado, formato enriquecido y valores dinámicos resueltos. El editor detecta desbordamientos y limitaciones del destino. Nunca se descarta texto silenciosamente. El límite histórico de 16 entradas por instrucción no se adopta. Los límites reales de memoria y presentación requieren evidencia, diagnósticos y políticas de exportación.
+
+#### N-15. Escritura progresiva
+
+La velocidad se configura en caracteres por segundo y es independiente de los fotogramas por segundo. Se admiten pausas automáticas después de signos de puntuación, pausas manuales, cambios de velocidad dentro de una intervención, aparición instantánea y sonidos de escritura por personaje. El procesamiento respeta UTF-8 sin mostrar caracteres multibyte parciales o incorrectos. La segmentación y la representación técnica siguen abiertas.
+
+### Avance y voz
+
+#### N-16. Avance manual
+
+Se recupera el comportamiento de lectura de `Motor_rpg_3d`. Cada pulsación actúa según el estado actual.
+
+| Estado | Efecto del botón de avance |
+|---|---|
+| Texto apareciendo | Completa al instante la página actual, respetando los fragmentos que el diseñador haya protegido para conservar efectos o sincronizaciones. |
+| Página completa con otra a continuación | Pasa a la página siguiente. |
+| Última página completa | Finaliza la intervención. |
+| Elección pendiente | Espera la selección del jugador. |
+
+#### N-17. Avance automático
+
+Cada página se procesa por separado y se conserva todo su contenido. El diseñador puede elegir uno o combinar varios criterios de avance. Puede fijar un tiempo tras completar la página, calcularlo según la longitud del texto, esperar a que termine la voz o aguardar una señal de otro evento o script. El avance se detiene ante una elección hasta que el jugador decida.
+
+#### N-18. Reproducción de voces
+
+Se admite una grabación para toda la intervención o grabaciones por página, con volumen, retraso inicial y sincronización con el texto y las animaciones faciales. Ante un avance manual anticipado se puede detener la voz, aplicar un fundido de salida o dejar que continúe mientras avanza el diálogo. Formatos, almacenamiento, reproducción simultánea, canales y memoria en Dreamcast quedan pendientes en P-113.
+
+### Conversaciones y decisiones
+
+#### N-19. Elecciones narrativas
+
+Cada opción puede definir texto, condiciones de disponibilidad que consulten otros sistemas, intervención o diálogo de destino, acciones, scripts, consecuencias y registro de la decisión. Las opciones cuyos requisitos no se cumplan pueden ocultarse o mostrarse deshabilitadas. La elección requiere una selección del jugador y se integra con A-132 y A-133.
+
+Respuestas, descubrimientos, decisiones, información revelada, finales de conversación y otros acontecimientos de diálogos o escenas pueden [actualizar directamente misiones y objetivos](#objetivos-y-actualización) sin exigir al diseñador eventos intermedios. Se conservan el [registro de decisiones explícitas e implícitas](#activación-cierre-resultados-y-decisiones), el orden interno estable y determinista de acontecimientos simultáneos y las reglas de cómputo de cada misión y objetivo.
+
+#### N-21. Conversaciones por temas
+
+El jugador puede elegir un tema y volver al listado tras la respuesta, por ejemplo para preguntar por una víctima, investigar un lugar, consultar sobre un sospechoso, mostrar una fotografía o terminar la conversación. Los temas pueden desbloquearse por descubrimientos y depender de objetos, misiones, diálogos y decisiones anteriores. Según la configuración, el sistema puede marcarlos como consultados, permitir su repetición o retirarlos del listado.
+
+#### N-22. Presentación de objetos
+
+En las conversaciones que lo permitan, el jugador puede abrir el inventario y elegir un objeto para mostrarlo al interlocutor. La respuesta puede depender del objeto, las decisiones anteriores, el conocimiento adquirido, las misiones y la relación con ese personaje. El diseñador puede definir respuestas específicas, desbloquear temas, activar eventos y definir respuestas predeterminadas para objetos irrelevantes. Mostrar un objeto no implica consumirlo ni transferirlo. Tales operaciones respetan las reglas de objetos e inventario.
+
+### Historial, controles y continuidad
+
+#### N-23. Historial de diálogos
+
+Cada entrada del historial o *backlog* puede conservar el texto tal como se mostró, los valores dinámicos ya resueltos, el nombre visible, el retrato utilizado, las elecciones realizadas y la voz asociada. Se puede volver a escuchar la voz cuando corresponda. Si después se revela la identidad de «Policía», su intervención anterior sigue mostrando «Policía». La consulta no vuelve a ejecutar eventos, decisiones, recompensas ni consecuencias. El proyecto configura cuántas entradas conservar y si se incluyen en la partida guardada.
+
+#### N-24. Avance rápido
+
+El avance rápido o *skip* puede limitarse a intervenciones ya leídas, abarcar también contenido nuevo o estar deshabilitado. El registro de lectura puede conservarse por partida o compartirse entre partidas del mismo perfil. El avance rápido se detiene ante una elección. Durante el recorrido se ejecutan las acciones y consecuencias necesarias para conservar la coherencia de la partida sin omitir efectos ni duplicar recompensas.
+
+#### N-25. Ocultamiento de la interfaz
+
+El jugador puede ocultar temporalmente cuadros, nombres, indicadores de continuación, botones y controles narrativos. Los personajes, fondos e ilustraciones permanecen visibles. Al recuperar la interfaz se conserva el punto de lectura. La función puede deshabilitarse en determinadas escenas.
+
+#### N-26. Guardado durante conversaciones
+
+Cuando el proyecto lo permita, el guardado debe conservar el diálogo y su versión, intervención, página, progreso de escritura, personajes visibles, expresiones, posiciones, fondos, demás elementos visuales, elecciones pendientes y estado de ejecución de los scripts asociados. Se contempla restaurar el progreso de animaciones y audio cuando sea técnicamente viable.
+
+La carga recupera la continuidad sin repetir decisiones, recompensas, consumos ni eventos ya ejecutados. Se aplican [D-28](#errores-y-continuidad-de-la-partida-d-27-a-d-30) y [D-44](#versiones-y-ciclo-de-vida-d-44-y-d-45). Los puntos seguros, las esperas, el formato de guardado, la restauración y el costo de almacenamiento en VMU siguen abiertos en P-99, P-100 y P-115.
+
+### Fondos, cámaras y transiciones
+
+#### N-27. Fondos multicapa
+
+Una escena puede usar una imagen estática o varias capas independientes. Cielo, edificios lejanos y cercanos, vegetación, primer plano, lluvia, niebla, nieve y otros efectos ambientales pueden tener posición, escala, transparencia, orden de dibujo, animación y velocidad de desplazamiento propios. El desplazamiento relativo de las capas permite simular profundidad mediante *parallax*.
+
+#### N-28. Cámara virtual 2D
+
+La cámara narrativa admite desplazamientos horizontales y verticales, acercamientos y alejamientos, enfoque sobre personajes o detalles del fondo, movimientos suaves, vibraciones y restauración de posición y escala. La interfaz narrativa puede permanecer fija en pantalla. Puede controlarse mediante scripts y [secuencias cinematográficas de A-133](#cámara-y-cinemáticas-d-24-a-d-26). Se distingue de la cámara de juego 3D y de la cámara de edición.
+
+#### N-29. Transiciones y efectos visuales
+
+Se pueden aplicar a fondos, personajes, ilustraciones o escenas completas. Se admiten fundidos de entrada y salida, fundido cruzado entre imágenes, barrido direccional, destello momentáneo, oscurecimiento progresivo, entrada o salida por deslizamiento y corte directo. Duración, dirección y curvas de progresión son configurables cuando correspondan. La representación, disponibilidad y rendimiento de cada efecto en Dreamcast requieren verificación.
+
+### Ilustraciones, galería y video
+
+#### N-30. Ilustraciones especiales
+
+Las ilustraciones especiales o CG son recursos reutilizables invocables desde scripts. Pueden ocupar toda la pantalla o una región, sustituir temporalmente fondos y personajes y mantener visibles los diálogos. Admiten capas animadas, movimientos de cámara, transiciones y sincronización con música, voces, sonidos y eventos. El jugador puede consultarlas en la galería una vez desbloqueadas.
+
+#### N-31. Galería de contenido desbloqueable
+
+El proyecto puede ofrecer desde el menú principal una galería de CG, videos, cinemáticas, escenas narrativas ya vistas, música, pistas de sonido, ilustraciones de personajes y retratos. El contenido puede desbloquearse por acontecimientos narrativos, misiones, decisiones o condiciones específicas. El progreso de la galería puede conservarse entre partidas de un mismo perfil. La reproducción se aísla del progreso real y deja intactos los guardados, misiones, inventarios, decisiones y consecuencias del mundo de cada partida.
+
+#### N-32. Reproducción de video
+
+El diseño amplía el [antecedente de video MPEG con audio en Dreamcast](ARCHITECTURE.md#prototipo-de-dreamcast). Contempla video a pantalla completa, en una región o como fondo animado, con diálogos superpuestos, subtítulos y eventos sincronizados con momentos de la reproducción. El diseñador puede permitir la omisión y configurar acciones diferenciadas para el final y la omisión, respetando D-26 cuando forme parte de una cinemática. Cada modalidad, sus formatos, sincronización, memoria y rendimiento requieren comprobación en destino.
+
+### Localización
+
+#### N-33. Variantes por idioma
+
+El editor permite gestionar en el mismo proyecto un idioma predeterminado y otros adicionales. Pueden variar por idioma diálogos, narraciones, nombres de personajes, opciones de respuesta, subtítulos, imágenes con texto, voces y fuentes. Se conservan las identidades y referencias sin exigir copias de escenas ni scripts por idioma. Si falta una traducción se puede recurrir al idioma predeterminado y generar un diagnóstico. El modelo de recursos localizados, las reglas de resolución, los formatos y la exportación por destino quedan en P-119.
+
+### Herramientas de autoría narrativa
+
+#### N-34. Editor gráfico de diálogos ramificados
+
+El grafo representa intervenciones, elecciones, condiciones, acciones, eventos, consultas de temas, saltos a otros diálogos y finales de conversación mediante nodos y conexiones. Permite ver caminos, reorganizar nodos, editar conexiones, detectar enlaces incompletos y ramas inaccesibles e integrar operaciones de A-133. Los nodos narrativos son distintos de los nodos de una jerarquía 3D. La disposición visual y los metadatos de edición no determinan el formato de ejecución en Dreamcast.
+
+#### N-35. Editor de composición narrativa
+
+El diseñador puede arrastrar y colocar personajes, ubicar fondos e ilustraciones, ajustar escala y transparencia, ordenar capas, cambiar expresiones y poses, editar cuadros de diálogo y configurar movimientos de cámara. Puede previsualizar animaciones y transiciones y reproducir desde una intervención seleccionada. La vista se sincroniza con el grafo de diálogos, los scripts y la línea de tiempo cinematográfica. Las herramientas comparten la información funcional y conservan la equivalencia de las operaciones disponibles entre vistas.
+
+#### N-36. Plantillas narrativas
+
+El editor permite crear plantillas reutilizables para conversaciones de dos o más personajes, interrogatorios, monólogos, llamadas o recuerdos. Pueden conservar distribución de personajes, estilos, fondos, animaciones, transiciones y cámara. Al usarlas se pueden reemplazar recursos y personalizar la escena. Se aplican los principios de las plantillas existentes (A-117 y A-130). El diseñador puede consultar, comparar y recuperar versiones, identificar la que usa cada instancia y detectar cuáles están desactualizadas. Puede actualizar todas las instancias vinculadas o solo las seleccionadas sin perder sus personalizaciones. También puede desvincular instancias.
+
+#### N-37. Simulación y depuración narrativa
+
+Se amplían las [pruebas de misiones](#herramientas-de-autoría-validación-y-simulación) y la [depuración de eventos y scripts](#depuración-y-pruebas-d-39-y-d-40) de A-132 y A-133 en coordinación con P-93, P-105 y P-121. Las simulaciones se mantienen aisladas de partidas, guardados y recursos reales.
+
+- Iniciar una conversación en distintas intervenciones, simular decisiones anteriores, modificar variables temporalmente y preparar inventarios y estados de misiones.
+- Recorrer ramas paso a paso, comprobar opciones ocultas o bloqueadas y detectar diálogos inaccesibles, referencias inválidas y ciclos problemáticos. Volver al listado de temas puede ser un ciclo legítimo.
+- Comprobar la sincronización entre texto, voces y animaciones, guardar y repetir configuraciones de prueba y consultar la cobertura de caminos narrativos.
+
+### Versiones y dependencias narrativas
+
+#### N-39. Versionado de contenido
+
+Diálogos y escenas narrativas tienen historial de contenido. El editor permite consultar, comparar y recuperar versiones, identificar la utilizada por una conversación en curso y detectar incompatibilidades tras modificar recursos relacionados. Se conserva la versión correspondiente a cada conversación guardada. Los cambios de autoría no modifican automáticamente las conversaciones ya iniciadas. Se distinguen la identidad estable, la versión del contenido y las [versiones de esquema](#6-persistencia-y-versionado) (A-35 y A-36).
+
+#### N-40. Duplicación, retiro y eliminación
+
+Duplicar un diálogo o escena crea una identidad independiente. Se aplican las [reglas de identidad y remapeo](#5-identificadores) a los elementos duplicados, incluidas las entidades de una escena. Solo se remapean referencias internas que correspondan a las copias. Las externas a personajes, imágenes, sonidos y otros recursos se conservan salvo cambio explícito.
+
+El editor identifica las dependencias antes de eliminar, incluidas las referencias necesarias para conversaciones guardadas. Retirar impide usos nuevos y conserva las instancias existentes. La eliminación definitiva exige que no queden referencias dependientes. Rigen las [operaciones recuperables del catálogo](#integridad-compatibilidad-y-escritura) y los principios de D-44 y D-45.
+
+### Validación narrativa previa a la exportación
+
+#### N-41. Comprobaciones por destino
+
+El editor comprueba el contenido y sus dependencias para el alcance de exportación solicitado.
+
+| Área | Comprobaciones |
+|---|---|
+| Flujo y referencias | Diálogos y ramificaciones inaccesibles, conexiones incompletas, referencias inválidas, personajes y recursos inexistentes. |
+| Texto e idiomas | Traducciones faltantes, caracteres sin cobertura en las fuentes disponibles, desbordamientos y problemas de paginación con formato y valores dinámicos. |
+| Presentación y medios | Incompatibilidades de audio y video, animaciones y efectos sin soporte en el destino. |
+| Memoria | Posibles excesos de RAM y VRAM cuando puedan estimarse, con indicación de la evidencia y sus límites. |
+
+Se aplican [D-53 y D-54](#catálogo-diagnóstico-y-exportación-d-52-a-d-54) y las [reglas de validación y exportación](#integridad-compatibilidad-y-escritura). Los diagnósticos estructurados distinguen severidad, impacto por operación, compatibilidad, evidencia disponible y resultado de validación. No se descarta contenido silenciosamente. Una estimación o una previsualización de Windows no acredita soporte en Dreamcast. Si falta evidencia se informa un resultado incompleto o no evaluable según corresponda. La ausencia de un requisito obligatorio impide declarar válida la exportación. Validar el contenido, generar el paquete y verificarlo son operaciones distintas.
+
+### Propuestas rechazadas de A-134
+
+Estas dos propuestas delimitan el alcance. No forman parte del trabajo pendiente.
+
+#### N-20. Elecciones con límite de tiempo — Propuesta rechazada
+
+El jugador dispone del tiempo que necesite para elegir. No hay temporizador de respuesta, selección automática al vencer un plazo, respuesta predeterminada por inacción, interpretación automática del silencio ni ruta activada por agotamiento del tiempo de respuesta. Los [plazos de misiones y objetivos](#recompensas-y-plazos) y los [vencimientos de esperas de scripts](#invocaciones-y-esperas-d-12-a-d-15) mantienen sus propias reglas. Un vencimiento no puede decidir por el jugador.
+
+#### N-38. Importador de escenas de VisualNovel_v6 — Propuesta rechazada
+
+Se descarta el importador automático de escenas JSON de `VisualNovel_v6`. No se exige convertir scripts antiguos ni admitir directamente todos los JSON históricos. Tampoco se incorporan migraciones específicas desde ese prototipo. A-08 permite estudiar sus algoritmos y recuperar conceptos de autoría, ejecución y comportamientos que ya funcionaban en Dreamcast. JSON sigue siendo un candidato sin que el formato histórico sea obligatorio. La representación futura sigue abierta conforme a A-133 y P-95.
+
+## Interfaces de usuario, menús y HUD (A-135)
+
+Esta sección reúne las **25 decisiones funcionales** para un juego de un jugador. El HUD presenta información durante el juego. Puede combinar elementos fijos, indicadores del mundo y controles interactivos. Las capacidades se diseñan para el futuro. Los [antecedentes de los menús](ARCHITECTURE.md#11-antecedentes-de-interfaces-menús-y-hud) ilustran casos concretos. Los [pendientes P-123 a P-133](TECHNICAL_DECISIONS.md#aspectos-pendientes) mantienen abiertos los contratos técnicos y las pruebas por destino.
+
+### Composición y presentación
+
+#### UI-01. Editor visual de interfaces reutilizables
+
+En la aplicación de Windows, el autor podrá componer menús y HUD gráficamente, registrar cada definición en el catálogo y reutilizarla en distintas escenas. Podrá asociarla a estados del juego y abrirla o controlarla mediante [eventos de A-133](#eventos-y-scripting-a-133). Los scripts podrán cambiar contenido, visibilidad y comportamiento. La definición será independiente de Qt y del renderizador de destino.
+
+#### UI-02. Interfaces superpuestas y composición por capas
+
+Podrán coexistir varias interfaces. El autor determinará por separado el orden de dibujo, si una interfaz permanece visible al abrir otra, si bloquea los controles del personaje, si impide interactuar con otras interfaces y si pausa el juego. Una capa encima de otra puede dejar pasar las acciones. Por ejemplo, un inventario puede pausar el mundo y una notificación puede superponerse sin interrumpir la exploración.
+
+Se mantienen [D-23](#concurrencia-y-cancelación-d-21-a-d-23) y [D-30](#errores-y-continuidad-de-la-partida-d-27-a-d-30). Al pausar el juego se suspenden los eventos de juego, sus esperas, temporizadores, movimientos y animaciones. Los scripts del menú de pausa y de su interfaz pueden continuar. Los [plazos de misiones y objetivos](#recompensas-y-plazos) solo se detienen al pausar el juego. Siguen corriendo durante la suspensión de una misión, un evento o una interfaz si el juego sigue activo.
+
+#### UI-03. Biblioteca extensible de componentes
+
+La biblioteca incluirá imagen, texto estático o dinámico, botón, panel, lista, cuadrícula, barra de progreso, deslizador, casilla de verificación, selector, pestañas, cursor, indicador numérico y vista de modelo 3D. El autor podrá personalizar apariencia, dimensiones, posición, visibilidad y comportamiento. Se admitirán nuevos tipos. La viabilidad de representar un modelo 3D dentro de una región de la interfaz en Dreamcast requiere una investigación propia, independiente de la proyección de indicadores de UI-09.
+
+#### UI-04. Posicionamiento y distribución
+
+En una misma interfaz se podrán combinar coordenadas absolutas, posiciones proporcionales a la pantalla o al contenedor y anclajes a esquinas, bordes o centro. Los paneles podrán anidarse y distribuir elementos en vertical, horizontal o cuadrícula, con márgenes, separación, alineación y dimensiones fijas o proporcionales. El lienzo permitirá arrastrar y soltar, usar guías visuales y ajustar a una cuadrícula.
+
+#### UI-05. Resolución de referencia y adaptación
+
+Cada proyecto podrá elegir una resolución de diseño y previsualizar otras resoluciones y relaciones de aspecto. Se ofrecerán escalado proporcional, adaptación por anclajes, espacio de diseño fijo, distribuciones alternativas y márgenes de seguridad para el recorte de los bordes de pantalla (*overscan*). Los 640 × 480 en 4:3 del prototipo sirven como referencia inicial. Se validará la salida real de cada destino sin presuponer HD ni pantalla panorámica en Dreamcast.
+
+#### UI-06. Estilos y temas visuales
+
+Un estilo reutilizable podrá definir colores, transparencias, texturas, fondos, bordes, marcos, fuentes, tamaños, iconos, cursores, animaciones y sonidos de navegación, confirmación y cancelación. Contemplará los estados normal, seleccionado, presionado y deshabilitado. Los temas agruparán estilos. El proyecto podrá elegir un tema predeterminado, ofrecer alternativas y admitir personalizaciones por interfaz o componente.
+
+Los cambios compartidos se propagarán a los usos vinculados respetando sus personalizaciones. Por ejemplo, cambiar el marco común podrá actualizar todos los botones vinculados y conservar el tamaño particular de uno de ellos. Se compartirán los recursos de [estilos, fuentes y texto de A-134](#cuadros-de-diálogo-y-texto).
+
+### Datos, controles y contexto espacial
+
+#### UI-07. Vinculación dinámica con datos del juego
+
+Se podrán vincular propiedades de componentes a recursos, estadísticas, inventarios, habilidades, retratos, munición, misiones y disponibilidad de acciones. Los cambios de datos actualizarán la presentación automáticamente, sin escribir un script para cada actualización. Las condiciones podrán modificar apariencia, visibilidad y disponibilidad.
+
+Las vinculaciones consultan los datos que el sistema permite presentar. Para modificar el juego se solicitará una acción autorizada o se usará un script que invoque las reglas del sistema responsable. La interfaz carece de acceso de escritura directo al estado interno. Por ejemplo, habilitar el botón de uso de un objeto no garantiza que siga disponible al confirmar.
+
+#### UI-08. Navegación mediante controles
+
+Toda interfaz interactiva podrá operarse con mando sin depender del ratón. La navegación automática según la distribución podrá combinarse con conexiones manuales por dirección. Se configurarán selección inicial, recorrido circular, memoria de selección y posibilidad de enfocar elementos deshabilitados para consultar su ayuda sin ejecutarlos.
+
+La interfaz utilizará acciones lógicas de confirmación, cancelación, cambio de pestaña y acciones personalizadas. El sistema de controles resolverá las asignaciones físicas por dispositivo. Al liberar una restricción se respetarán las demás restricciones activas de A-133. La gestión del foco o de los controles no podrá interrumpir una habilidad iniciada en combate táctico o exploración libre (A-120).
+
+#### UI-09. HUD fijo y elementos vinculados al mundo 3D
+
+Será posible [combinar elementos de pantalla 2D, referencias 3D proyectadas a pantalla y elementos integrados en el espacio 3D](SCENE_MODEL.md#interfaces-y-hud-en-la-escena). Se podrá indicar una entidad, nodo o posición de referencia, desplazamiento relativo, orientación fija o hacia la cámara, tamaño constante en pantalla o dependiente de la distancia, distancia máxima, ocultamiento por obstáculos o dibujo superpuesto. Eventos y estados podrán condicionar la visibilidad. Los nodos se resolverán en la instancia importada correspondiente. Se evaluará el costo por destino.
+
+El [diario de A-132](#diario-e-interfaz-del-jugador), los avisos y los indicadores respetarán la visibilidad de los objetivos y el seguimiento de un solo objetivo a la vez. Un marcador sobre una puerta no añade brújula, rutas ni navegación hacia objetivos. La dificultad, si se muestra, sigue siendo informativa.
+
+### Reutilización y flujo de interacción
+
+#### UI-10. Plantillas y componentes compuestos
+
+Un estilo configura la presentación y un tema agrupa estilos. Una plantilla reutiliza una composición, desde una casilla hasta un menú completo, con jerarquía, distribución, estilos, animaciones, vinculaciones, acciones, condiciones, scripts y navegación. Cada instancia podrá recibir parámetros y mantendrá su propio estado.
+
+El autor podrá consultar el historial, comparar y recuperar versiones, identificar la versión usada y localizar usos desactualizados. Podrá actualizar todas las instancias vinculadas o solo las seleccionadas, conservar las personalizaciones y desvincular una instancia para que deje de recibir cambios de la plantilla (UI-24).
+
+#### UI-11. Ciclo de vida y eventos
+
+| Estado | Efecto sobre la instancia |
+|---|---|
+| Cerrada | Finaliza la instancia. |
+| Abierta | Está disponible según las reglas de visibilidad e interacción. |
+| Oculta | Conserva su estado sin representación visible. |
+| Suspendida | Conserva su estado sin aceptar interacción. Puede seguir visible. |
+
+Mediante A-133 se podrán configurar acciones de apertura, cierre, aparición, ocultamiento, selección, pérdida de selección, confirmación, cancelación, cambio de valor, habilitación y deshabilitación. Por ejemplo, una ventana de confirmación suspende el inventario, que permanece visible detrás de ella. Al cancelar, el inventario recupera el control con la selección anterior. Si la colección cambió, se aplica la regla de selección de UI-14.
+
+Suspender la interfaz afecta a su interacción. La suspensión de eventos y la de misiones se rigen por sus propios contratos. La pausa del juego se configura aparte en UI-02. El modelo técnico de transiciones sigue abierto.
+
+#### UI-12. Animaciones y transiciones
+
+Se podrán animar interfaces completas y componentes. Las propiedades incluyen posición, escala, rotación, transparencia, color, dimensiones, fotogramas de sprites y representación de valores en barras e indicadores. El autor controlará duración, interpolación, retraso, repetición, reproducción inversa, combinación y sincronización con sonidos o eventos.
+
+Se reutilizarán los sistemas comunes de animación y línea de tiempo para previsualizar las secuencias. Una barra de vida podrá animarse después de que combate resuelva el daño. El final de la animación no vuelve a aplicarlo. Los efectos deberán validarse en destino.
+
+#### UI-13. Historial de navegación
+
+Cada interfaz podrá participar o quedar fuera del recorrido, como puede ocurrir con el HUD, las notificaciones y los indicadores. Se podrá abrir otra interfaz, regresar, reemplazar la actual, retroceder hasta una específica y cerrar el recorrido completo. Se conservarán la selección, la pestaña, el desplazamiento de las listas y el contexto pertinente.
+
+Al regresar se presentarán los datos actuales. Si se consumió un objeto, volver al inventario reflejará ese consumo. Este historial es independiente del guardado de partida y del [historial de diálogos](#n-23-historial-de-diálogos). No revierte operaciones del juego ni prescribe una estructura de almacenamiento.
+
+#### UI-14. Generación dinámica de componentes
+
+Se podrán representar colecciones de inventario, comercios, habilidades, equipo, misiones, enciclopedia, partidas y miembros del grupo mediante plantillas. Se configurarán origen, filtros, orden, espacios vacíos, cantidad visible, desplazamiento, paginación y respuesta de la selección a altas o bajas. Filtrar u ordenar la vista preservará la colección original y las reglas de inventario. Se evaluarán las listas vacías, la reutilización de componentes visibles y sus costos en Dreamcast sin fijar una estrategia.
+
+#### UI-15. Confirmaciones y resultados tipados
+
+Las ventanas serán reutilizables y personalizables. Podrán devolver confirmación, cancelación, selección individual o múltiple, cantidad, texto o un resultado personalizado. El sistema o script invocador podrá esperar y continuar según el resultado. Se compartirán las [esperas y resultados](#invocaciones-y-esperas-d-12-a-d-15), la cancelación y el tratamiento de errores de A-133.
+
+Incluso con confirmación, el sistema responsable validará la operación con los datos vigentes antes de ejecutarla. Por ejemplo, al recibir una cantidad de compra, comercio comprobará las existencias y los recursos disponibles. Volver al menú tras un fallo no convierte el intento en una compra.
+
+### Información y configuración del proyecto
+
+#### UI-16. Notificaciones y mensajes temporales
+
+Los sistemas del motor, eventos y scripts podrán emitir avisos. Se configurarán plantilla, posición, sonidos, animaciones, duración fija o permanencia hasta confirmación, prioridad, máximo simultáneo, presentación concurrente o en cola, agrupación de mensajes repetidos y condiciones de aparición y ocultamiento. Mostrar o agrupar avisos no repetirá el acontecimiento ni otorgará de nuevo una recompensa.
+
+La duración de un aviso o el plazo de una espera de A-133 no habilita elecciones narrativas temporizadas ni respuestas por inacción. Siguen vigentes las [exclusiones N-20 y N-38](#propuestas-rechazadas-de-a-134), incluido el rechazo del importador de escenas de `VisualNovel_v6`.
+
+#### UI-17. Ayudas contextuales e indicadores de controles
+
+El autor podrá mostrar descripciones, requisitos, restricciones, motivos de deshabilitación, acciones disponibles y ayuda para exploración, combate y tutoriales. Los iconos se actualizarán según el dispositivo y la asignación de acciones lógicas. Las ayudas e indicaciones admitirán personalización y desactivación dentro de los límites de UI-20.
+
+Se respetarán las reglas de conocimiento, precisión y visibilidad (A-106 a A-111). Por ejemplo, si el jugador solo conoce un indicio de vulnerabilidad, ni la ayuda ni un indicador de combate revelarán su valor exacto. Tampoco presentarán como actual un valor invalidado por una transformación.
+
+#### UI-18. Interfaces predeterminadas del proyecto
+
+El proyecto dispondrá de plantillas funcionales iniciales, opcionales, modificables y reemplazables. Cada función se podrá asignar a una interfaz mediante una referencia estable de catálogo. La previsión de una plantilla no acredita que su subsistema esté implementado.
+
+| Área | Interfaces previstas |
+|---|---|
+| Acceso y partida | Inicio, nueva partida, selección de partida, pausa, guardado y carga de partidas. |
+| Personajes y progreso | Inventario, equipo, habilidades, estadísticas, desarrollo, experiencia y niveles. |
+| Consulta y exploración | Misiones, enciclopedia, historial de diálogos, HUD de exploración, interacción y recursos. |
+| Combate | Comandos tácticos, objetivos de combate, orden de turnos y combatientes. |
+| Comercio | Comercio y elección de cantidades. |
+| Configuración | Audio, controles, pantalla e idioma. |
+| Conversaciones | Diálogos, elecciones y temas de conversación según A-134. |
+| Resultados y transiciones | Victoria, derrota, Game Over, pantalla de carga y espera. |
+| Galerías | Imágenes, videos y música. |
+
+#### UI-19. Interfaces según el contexto
+
+Una función podrá utilizar la misma interfaz en todos los contextos o tener variantes por modo de juego, escena, ubicación, personaje, vehículo, transformación o estado. Podrán intervenir condiciones, variables, interruptores, eventos y scripts. Las condiciones y prioridades determinarán la variante aplicable. Si ninguna corresponde, se usará la predeterminada cuando exista.
+
+Las variantes compartirán los datos del juego y respetarán las reglas del contexto. Por ejemplo, cambiar del HUD de exploración al táctico mantiene el estado del personaje y las restricciones de uso de sus habilidades (A-127). Los ejemplos de contexto no aprueban mecánicas nuevas.
+
+#### UI-20. Personalización por el jugador
+
+El autor elegirá qué propiedades exponer al jugador, sus límites y valores predeterminados. Podrá ofrecer escala y opacidad del HUD, visibilidad de indicadores, tamaño del texto, temas alternativos, intensidad o desactivación de animaciones decorativas, colores, contraste y posición de elementos autorizados. Podrá proteger indicaciones indispensables. Las preferencias se integrarán con la futura configuración y persistencia del juego. Quedan abiertos el soporte y el formato.
+
+#### UI-21. Localización de interfaces
+
+Se compartirá la [localización de A-134](#localización) para textos, botones, títulos, descripciones, imágenes y texturas con texto, fuentes, caracteres, formatos de números, fechas y cantidades, sonidos y voces. Se podrán ajustar las distribuciones por idioma sin duplicar menús. El editor permitirá previsualizar las variantes y detectar desbordamientos, traducciones ausentes y glifos faltantes. Cambiar de idioma conservará identidades, referencias, acciones y scripts.
+
+### Autoría, integridad y destino
+
+#### UI-22. Herramientas del editor visual
+
+La aplicación principal de Windows integrará lienzo, árbol jerárquico, inspector de propiedades, biblioteca de componentes y plantillas, explorador de recursos, editores de vinculaciones, navegación y eventos, línea de tiempo y previsualización. Compartirá el catálogo y las herramientas existentes de autoría. Los bocetos previos son ilustrativos.
+
+Se admitirán selección múltiple, copiar, pegar, duplicar, alinear, distribuir, guías, zoom, bloqueo de edición, deshacer y rehacer. Las modificaciones se regirán por las [operaciones recuperables de A-93 a A-96](#operaciones-y-consistencia-a-93a-96). El bloqueo de edición es una herramienta del autor, independiente de la disponibilidad del componente durante la partida.
+
+#### UI-23. Simulación y depuración
+
+Desde el editor se podrán simular personajes, inventarios, habilidades, misiones y variables sin iniciar una partida completa ni compilar o exportar por cada cambio. Se probarán teclado y mando, apertura, cierre, suspensión y superposición de capas. El autor podrá inspeccionar límites, anclajes, jerarquía, orden de dibujo, foco, vinculaciones, condiciones y valores resueltos, y consultar un registro de eventos, acciones y scripts.
+
+Los escenarios de prueba podrán guardarse, repetirse, pausarse y recorrerse paso a paso. Se reutilizarán la [simulación de misiones](#herramientas-de-autoría-validación-y-simulación), la [depuración de eventos](#depuración-y-pruebas-d-39-y-d-40) y las [pruebas narrativas](#n-37-simulación-y-depuración-narrativa). La ejecución estará aislada del contenido original y de las partidas reales. La previsualización en Windows no acredita el comportamiento en consola.
+
+#### UI-24. Identidad, versiones y dependencias
+
+Interfaces, plantillas, estilos y temas tendrán cada uno UUID propio en el catálogo responsable. Las referencias conservarán tipo, catálogo y UUID. Los componentes de interfaz serán subrecursos de su definición, identificados por `(parentResourceUuid, subresourceUuid)` conforme al [contrato de identidad](#5-identificadores). Esto mantiene A-26 para los componentes de entidades de escena. Cada instancia de interfaz o plantilla tendrá identidad contextual y estado independiente. Renombrar o reordenar conservará las referencias.
+
+El editor permitirá consultar, comparar y recuperar versiones. El historial de contenido se distinguirá de las versiones de esquema de proyecto y catálogo de A-35. Al duplicar se crearán identidades nuevas y se remapearán las referencias internas dentro de la copia, incluidas las conexiones de navegación. Se conservarán las externas según el contrato general de remapeo tipado y contextual.
+
+Se rastrearán dependencias y usos. Retirar un recurso impedirá nuevos usos y preservará los existentes. Antes de eliminarlo se comprobarán las referencias. Se diagnosticarán conflictos, incompatibilidades y referencias rotas. Se conservarán los datos desconocidos y se bloquearán las escrituras que no permitan preservarlos.
+
+#### UI-25. Validación y exportación a Dreamcast
+
+Se aplicarán los [diagnósticos y reglas generales de validación y exportación](#integridad-compatibilidad-y-escritura) a las interfaces requeridas y al cierre de sus dependencias. El informe distinguirá el alcance evaluado y lo que no pudo comprobarse.
+
+| Área | Comprobaciones |
+|---|---|
+| Estructura y datos | Referencias, ciclos jerárquicos, orígenes y tipos de vinculaciones, eventos y funciones que requieren una interfaz asignada. |
+| Interacción | Navegación con mando, acceso a las acciones, prioridades y recepción de controles entre capas y sistemas. Un recorrido circular configurado es válido. |
+| Presentación | Recortes involuntarios según resolución, márgenes y visibilidad intencional. Verificar localización, fuentes, glifos y espacio con los valores resueltos. |
+| Recursos y compatibilidad | Cuando sea posible, estimar RAM y VRAM, analizar texturas y atlas, fuentes, componentes simultáneos, animaciones, transparencia, efectos, vistas de modelos 3D y compatibilidad del renderizador. Investigar acumulación de recursos al abrir y cerrar repetidamente. |
+
+Cada diagnóstico indicará el elemento afectado, causa, consecuencias, impacto sobre la operación y acciones seguras. Se explicitará toda conversión o pérdida prevista según las políticas generales (P-58 a P-60). Se prohíben las degradaciones silenciosas. Una dependencia obligatoria sin resolver impide declarar válida la exportación. Validar, generar el paquete y verificarlo son operaciones distintas.
+
+Se separarán estimaciones, capacidades desconocidas y resultados medidos, sin fijar presupuestos por interfaz ni prometer compatibilidad. La [hoja de ruta](ROADMAP.md#etapa-6--runtime-y-exportación-dreamcast) prevé contrastar el entorno local de KallistiOS, situado aproximadamente en noviembre de 2025, con pruebas en Flycast y en Dreamcast real. En cada prueba se verificarán las revisiones efectivas del entorno y del contenido.
+
+## Sistema de controles y dispositivos de entrada (A-136)
+
+El usuario aprobó las **16 decisiones funcionales IN-01 a IN-16**, sin rechazos dentro del bloque. Esta sección es la referencia para un juego de un solo jugador. El [flujo de entrada](ARCHITECTURE.md#controles-y-sistemas-de-juego) separa el estado físico, la intención del jugador y la ejecución de la acción de juego. Los [antecedentes de los prototipos](ARCHITECTURE.md#12-antecedentes-de-controles-y-dispositivos-de-entrada) aportan casos de prueba. El diseño técnico y la verificación por destino siguen abiertos en [P-134 a P-142](TECHNICAL_DECISIONS.md#aspectos-pendientes).
+
+### Acciones y contextos
+
+#### IN-01. Sistema centralizado de acciones lógicas
+
+El sistema de entrada resolverá acciones lógicas independientes del dispositivo. Cada proyecto podrá ampliar el conjunto de acciones y definir las suyas. Windows y Dreamcast compartirán las definiciones. Varios controles físicos podrán activar una misma acción y un mismo control podrá representar acciones distintas según el contexto.
+
+Los sistemas de juego, las interfaces, los eventos y los scripts utilizarán esas acciones sin depender de teclas o botones concretos. Los [indicadores de UI-17](#ui-17-ayudas-contextuales-e-indicadores-de-controles) reflejarán las asignaciones vigentes. Quedan abiertas las asignaciones físicas.
+
+#### IN-02. Contextos de entrada
+
+Cada contexto determinará qué acciones están disponibles y cómo se asignan los controles. El proyecto podrá crear contextos propios. Exploración libre, combate táctico, menús, diálogos, reproducción de video y cinemáticas son ejemplos. Los sistemas, eventos y scripts podrán activarlos y desactivarlos durante la ejecución. Podrán coexistir varios contextos activos y procesar acciones compatibles de distintos contextos.
+
+#### IN-03. Prioridades y consumo de entradas
+
+Cada contexto tendrá prioridad configurable. Los eventos y scripts podrán modificar temporalmente las prioridades. El sistema resolverá los empates de forma explícita y determinista. La regla de procesamiento se configurará por contexto y acción.
+
+| Regla | Efecto en el contexto actual | Efecto sobre la misma entrada en otros contextos |
+|---|---|---|
+| Consumir | Procesa la entrada. | Impide que la procesen los de menor prioridad. |
+| Compartir | Procesa la entrada. | Permite que otros también la procesen. |
+| Ignorar | Deja pasar la entrada sin procesarla. | Permite que continúe hacia otros contextos. |
+| Bloquear | Impide que la entrada produzca acciones. | También impide que produzca acciones en los de menor prioridad. |
+
+Consumir conserva el estado físico del dispositivo. Las reglas se coordinan con la [superposición de capas](#ui-02-interfaces-superpuestas-y-composición-por-capas), la [navegación y el foco](#ui-08-navegación-mediante-controles) y el [estado de interacción](#ui-11-ciclo-de-vida-y-eventos) de A-135. El orden de dibujo por sí solo no reparte las entradas. Ninguna prioridad permite eludir restricciones de habilidades, combate, eventos u otros sistemas.
+
+### Activación y tratamiento de los controles
+
+#### IN-04. Tipos de activación de acciones
+
+El autor podrá configurar ocho modalidades. Las temporizaciones serán independientes de la frecuencia de fotogramas.
+
+| Modalidad | Qué se reconoce o configura |
+|---|---|
+| Pulsación | El instante en que se presiona el control. |
+| Liberación | El momento en que se suelta el control. |
+| Mantenida | El estado mientras el control sigue activo. |
+| Repetición | El retraso inicial y el intervalo entre repeticiones. |
+| Pulsación prolongada | La duración mínima de la pulsación. |
+| Pulsación múltiple | La cantidad de pulsaciones y el tiempo máximo entre ellas. |
+| Combinación de controles | Los controles que forman la combinación. |
+| Analógica | La intensidad o dirección y los umbrales aplicables. |
+
+La activación expresa una intención. Por ejemplo, si se repite una solicitud de habilidad, el sistema de habilidades sigue comprobando sus costos, límites y tiempos de reutilización. No se fijan valores predeterminados.
+
+#### IN-05. Prevención de entradas heredadas entre contextos
+
+Al cambiar de contexto, el tratamiento de un control que siga activo se podrá configurar por contexto, acción y transición. En todos los casos se conservará el estado físico real del dispositivo.
+
+| Modalidad | Cuándo podrá utilizarse la entrada en el contexto de destino |
+|---|---|
+| Esperar liberación y nueva pulsación | Después de soltar el control y volver a pulsarlo. |
+| Conservar estado | El control mantenido podrá seguir actuando según las reglas del destino. |
+| Esperar retorno a posición neutra | El control deberá volver a la posición neutra antes de admitir una nueva activación. |
+
+Cuando la transición lo requiera, se impedirán las activaciones heredadas y se reiniciarán las temporizaciones de repetición o pulsación prolongada. Por ejemplo, al pasar de video a menú, se puede exigir una nueva pulsación para que el control usado para omitir el video no confirme también una opción. La prevención de confirmaciones accidentales no dependerá de retrasos artificiales. También se contemplan los cambios entre menú, diálogo, exploración y combate.
+
+#### IN-06. Procesamiento de controles analógicos
+
+La configuración será independiente del dispositivo. Para los *sticks* se podrán ajustar zona muerta radial o por eje, sensibilidad, curva de respuesta, inversión de ejes, umbral de saturación y normalización de direcciones diagonales. Según el contexto se podrá interpretar el movimiento de forma continua o convertirlo en direcciones discretas. La conversión digital tendrá umbrales configurables de activación y liberación para evitar oscilaciones.
+
+Los gatillos analógicos podrán expresar intensidad variable o actuar como controles digitales. La intensidad por sí sola no determina la velocidad del personaje ni permite superar sus capacidades o restricciones. Quedan abiertos los algoritmos, las curvas matemáticas, los valores predeterminados y el tratamiento concreto en KallistiOS.
+
+### Perfiles, restricciones y movimiento
+
+#### IN-07. Perfiles de controles y reasignación de acciones
+
+Los perfiles reutilizables reunirán asignaciones y ajustes de entrada. Podrá haber varios perfiles por dispositivo y un perfil predeterminado. El autor podrá duplicar y modificar perfiles, asignar controles por contexto y asociar varios controles a una acción. Podrá autorizar la reasignación por el jugador y proteger asignaciones. Se podrá restablecer la configuración original.
+
+El sistema detectará conflictos teniendo en cuenta los contextos y las reglas de procesamiento. No eliminará ni sustituirá asignaciones automáticamente. Los indicadores reflejarán los cambios vigentes. Las preferencias del jugador persistirán con independencia de las partidas guardadas. El uso de la VMU y los formatos quedan pendientes.
+
+#### IN-08. Bloqueo temporal de controles
+
+Los sistemas, eventos y scripts podrán aplicar bloqueos selectivos, temporales, acumulables e independientes. Cada bloqueo identificará las acciones o grupos de acciones afectados, los contextos a los que se aplica, la duración o condición de finalización, el responsable y las condiciones de liberación.
+
+Varios responsables podrán bloquear la misma acción a la vez. Liberar un bloqueo conservará los demás y aplicará IN-05. Esto respeta las [restricciones de D-23](#concurrencia-y-cancelación-d-21-a-d-23). La regla «Bloquear» de IN-03 se refiere al paso de una entrada entre contextos. Aquí se controla la disponibilidad de acciones mientras duren los bloqueos.
+
+El bloqueo de controles se distingue de la pausa del juego, la visibilidad de las interfaces, las restricciones funcionales, el movimiento programado y la ejecución de scripts. Por ejemplo, bloquear el desplazamiento manual puede dejar que un evento guíe al personaje por una ruta permitida.
+
+#### IN-09. Interpretación direccional del movimiento
+
+La dirección se podrá interpretar respecto del **escenario**, de la **cámara** o del **personaje**. La modalidad se configurará por proyecto, contexto o acción y podrá cambiarse mediante eventos y scripts. Se aplicará al desplazamiento continuo y, cuando corresponda, al cursor táctico discreto. El cursor relativo a la cámara conserva el antecedente de `Motor_rpg_3d`.
+
+Si la cámara cambia de orientación mientras se mantiene una dirección, se podrá recalcular la dirección inmediatamente o conservar la anterior hasta que el jugador suelte el control o vuelva a la posición neutra. La interpretación respetará las [reglas de movimiento de la escena](SCENE_MODEL.md#controles-y-entidades-en-la-escena). Se mantienen las superficies transitables, conexiones entre alturas, capacidades, transiciones y restricciones de cada modo.
+
+### Dispositivos y plataformas
+
+#### IN-10. Detección, desconexión y reconexión de dispositivos
+
+El sistema gestionará de forma centralizada la disponibilidad de dispositivos. Al desconectarse uno, neutralizará sus entradas y cancelará sus temporizaciones pendientes. Evitará tanto los estados mantenidos indefinidamente como las acciones de liberación involuntarias.
+
+El proyecto podrá configurar y combinar las respuestas ante una desconexión. Podrá pausar la partida o mantener la ejecución, mostrar una advertencia, permitir otro dispositivo compatible y ejecutar eventos o scripts. Al reconectar se recuperarán las asignaciones correspondientes y se aplicará IN-05.
+
+Una desconexión no cancela una habilidad iniciada. Se mantienen la resolución íntegra de A-120 y las [reglas de pausa de D-30](#errores-y-continuidad-de-la-partida-d-27-a-d-30). Cambiar de dispositivo sigue siendo una operación de un único jugador. La detección concreta mediante Maple y KallistiOS requiere investigación y pruebas.
+
+#### IN-11. Compatibilidad entre dispositivos y plataformas
+
+Las mismas acciones lógicas se usarán con teclado y mandos compatibles en Windows y con el mando original de Dreamcast como referencia del destino. Windows permitirá simular las capacidades y limitaciones de los dispositivos de Dreamcast.
+
+Se detectarán acciones indispensables sin asignación compatible, controles físicos inexistentes, combinaciones imposibles, entradas analógicas sin alternativa compatible cuando se necesite e interfaces inaccesibles con los controles disponibles. Se informarán las incompatibilidades sin reasignar automáticamente ni eliminar funciones en silencio. Quedan abiertas las bibliotecas de entrada de Windows. No se exige soporte de periféricos adicionales de Dreamcast.
+
+### Eventos y herramientas de autoría
+
+#### IN-12. Consulta de entradas mediante eventos y scripting
+
+Desde el [motor común de A-133](#scripting-centralizado-d-16-a-d-20), los eventos y scripts podrán consultar la activación, liberación, estado mantenido y duración de una acción, su intensidad y dirección analógicas, su disponibilidad y bloqueo, la inactividad del jugador y las asignaciones vigentes. Podrán esperar acciones, reaccionar ante ellas, activar o desactivar contextos y solicitar o liberar bloqueos.
+
+Los eventos y scripts respetarán las prioridades, el consumo, los bloqueos y las restricciones en todas estas operaciones. Un script no podrá recuperar una entrada consumida para provocar una acción involuntaria. Consultar la inactividad no permite decidir una [elección narrativa por el jugador](#propuestas-rechazadas-de-a-134). Se conservan las instrucciones propias de movimiento programado, uso de habilidades y manipulación de interfaces. El lenguaje, la sintaxis y la API siguen abiertos.
+
+#### IN-13. Editor visual de controles
+
+La aplicación principal de Windows incluirá una sección de controles con las siguientes herramientas.
+
+- Catálogo de acciones con búsqueda y filtrado, editor de contextos y editor de perfiles con opción de duplicarlos.
+- Captura directa de entradas físicas para asignarlas, detección de conflictos y biblioteca de indicadores gráficos de controles.
+- Inspectores de tipos de activación y de transiciones, configuración analógica, deshacer y rehacer.
+
+Los editores de eventos, scripting e interfaces utilizarán las mismas definiciones de acciones. El diseño de ventanas, widgets y clases Qt queda abierto.
+
+#### IN-14. Simulación, pruebas y depuración
+
+El editor permitirá probar entradas de forma aislada sin iniciar una partida completa, compilar ni exportar. Reutilizará la [infraestructura común de simulación y depuración](#ui-23-simulación-y-depuración).
+
+| Monitor | Información observable |
+|---|---|
+| Dispositivos | Estado físico, conexiones y desconexiones, valores analógicos originales y procesados. |
+| Acciones | Activaciones, contextos activos, prioridades y temporizaciones. |
+| Procesamiento | Entradas consumidas, compartidas, ignoradas y bloqueadas, con los responsables de los bloqueos. |
+
+Se podrán registrar secuencias de entradas y acontecimientos, guardar las pruebas, reproducirlas, ejecutarlas paso a paso y comparar los resultados esperados con los obtenidos. Las pruebas dejarán intactos los datos originales del proyecto y las partidas reales. Probar en Windows no sustituye las pruebas en Flycast y en Dreamcast real.
+
+### Identidad y validación por destino
+
+#### IN-15. Identidad, versionado y dependencias
+
+Las acciones, los contextos y los perfiles tendrán identidades persistentes independientes de sus nombres visibles. El autor podrá consultar las dependencias y el historial de cada definición, comparar y recuperar versiones, duplicar con identidad nueva y retirar la definición conservando los usos existentes. La eliminación definitiva solo será posible si las dependencias lo permiten. Se detectarán referencias inexistentes o incompatibles.
+
+| Ámbito | Contenido y límites |
+|---|---|
+| Definiciones del proyecto | Acciones, contextos y perfiles reutilizables sujetos a las [reglas de identidad del catálogo](#5-identificadores). |
+| Preferencias persistentes del jugador | Ajustes y reasignaciones autorizados, independientes de las partidas. Mantienen intactas las definiciones originales. |
+| Estado mutable de ejecución | Pulsaciones, valores analógicos, temporizaciones, contextos activos y bloqueos vigentes. Una pulsación física no se convierte en preferencia permanente. |
+
+Tras una actualización se detectarán las preferencias incompatibles sin sustituirlas silenciosamente. El catálogo general y el historial de versiones serán los mismos que para el resto del proyecto, sin mecanismos paralelos. El historial de contenido se distingue de las [versiones de esquema](#6-persistencia-y-versionado) de A-35. La granularidad de versionado, el tratamiento de incompatibilidades y los formatos quedan pendientes.
+
+#### IN-16. Validación y exportación
+
+Se aplicarán los [diagnósticos y la validación general](#integridad-compatibilidad-y-escritura) al contenido y las dependencias del alcance solicitado, en coordinación con [UI-25](#ui-25-validación-y-exportación-a-dreamcast). Las comprobaciones distinguirán errores demostrables por análisis estático y riesgos dinámicos que requieran simulación o pruebas.
+
+| Área | Qué comprobar |
+|---|---|
+| Definiciones y dispositivos | Referencias, asignaciones indispensables y compatibilidad física según IN-11. |
+| Contextos | Prioridades, conflictos, consumo incompatible y bloqueos que puedan impedir continuar. |
+| Activación y transiciones | Temporizaciones y combinaciones inválidas, configuraciones analógicas incoherentes y entradas heredadas problemáticas. |
+| Interacción | Acceso a las interfaces con los controles disponibles y reasignaciones que dejen acciones indispensables inaccesibles. |
+
+Por ejemplo, una referencia inexistente puede detectarse sin ejecutar el juego. Para comprobar si un menú pierde toda vía de salida al coincidir dos bloqueos de scripts puede hacer falta reproducir la secuencia. Se informará qué pudo verificarse. Un requisito obligatorio ausente impide declarar válida la exportación. La exportación no hará reasignaciones automáticas. Tampoco eliminará ni modificará funcionalidades de forma silenciosa.
+
+En Dreamcast se evaluarán las capacidades físicas de los dispositivos admitidos, la frecuencia y el costo de procesamiento, el uso de memoria, las combinaciones y temporizaciones, la detección mediante Maple y la compatibilidad con KallistiOS. La [verificación en destino](ROADMAP.md#etapa-6--runtime-y-exportación-dreamcast) complementará las pruebas de Windows con Flycast y hardware real. Las estimaciones no certifican compatibilidad. No se fijarán presupuestos de memoria o procesamiento sin evidencia experimental.
+
+## Sistema de audio (A-137)
+
+Esta sección reúne las **19 decisiones funcionales aprobadas por el usuario** para un juego de un jugador. El sistema está pendiente de implementación. Se mantiene el motor único de A-133 y la exclusión del generador integrado de scripts con IA de [D-41](#codex-edición-externa-y-api-d-41-a-d-43). Los [antecedentes y resultados del laboratorio](ARCHITECTURE.md#13-antecedentes-e-investigación-de-audio) orientan las pruebas. Los [pendientes P-143 a P-153](TECHNICAL_DECISIONS.md#aspectos-pendientes) mantienen abiertos el esquema físico, las bibliotecas, el transporte y las capacidades de cada destino.
+
+### Recursos, mezcla y reproducción
+
+#### AU-01. Sistema centralizado de audio y recursos reutilizables
+
+Exploración, combate táctico, novela visual, interfaces, eventos y cinemáticas compartirán un sistema de audio. El [catálogo general](#4-escenas-y-referencias) registrará cada recurso reutilizable. El modelo neutral distinguirá estos conceptos con independencia de las bibliotecas de reproducción.
+
+| Concepto | Ejemplo de uso |
+|---|---|
+| Recurso original | Una grabación de pasos conservada en el catálogo. |
+| Representación derivada | Los datos preparados a partir de esa fuente para una plataforma. |
+| Emisor | El punto de la escena desde el que se oye un paso. |
+| Instancia de reproducción | Cada ejecución del sonido, con estado y operaciones propios. |
+| Recursos físicos temporales | Canales, memoria, búferes y lectores asignados mientras se necesiten. |
+
+Dos personajes podrán usar la misma fuente a la vez. Detener el paso de uno conservará la fuente y permitirá que continúe el del otro. Las operaciones colectivas podrán afectar a varias instancias según su alcance explícito.
+
+#### AU-02. Categorías y mezclador
+
+El autor podrá organizar categorías y subcategorías personalizadas en una jerarquía acíclica, asignarlas a recursos y reproducciones y configurar valores predeterminados. Música, efectos, ambiente, voces, interfaz y video son ejemplos. Habrá volumen general, volumen por categoría y silenciamiento. Los eventos podrán modificarlos y la interfaz expondrá al jugador los controles de volumen que autorice el diseñador.
+
+La ganancia de cada reproducción combinará su volumen individual, el de su categoría y el de cada antecesora con el volumen general. Una reducción temporal conservará las preferencias persistentes del jugador. Quedan por determinar la distribución física de la mezcla y la prevención de saturación de amplitud.
+
+#### AU-03. Propiedades, operaciones y estados de instancia
+
+Cada reproducción admitirá volumen, panoramización, velocidad, posición de inicio, retraso y categoría. Podrá sonar una vez, un número determinado de veces o indefinidamente. El autor podrá delimitar visualmente una región para la repetición.
+
+Se podrá iniciar, pausar, reanudar, detener, reiniciar, cambiar la posición y modificar propiedades. El invocador podrá consultar el estado y la posición temporal y esperar la finalización efectiva. Se distinguirán los estados **pendiente**, **reproduciendo**, **pausada**, **finalizada naturalmente**, **detenida explícitamente** y **fallida**.
+
+El único motor de [eventos y scripting de A-133](#eventos-y-scripting-a-133) distinguirá el fin real, la detención, la cancelación, el fallo, la respuesta ante saturación o desplazamiento de AU-13 y el vencimiento del [temporizador de espera](#invocaciones-y-esperas-d-12-a-d-15). El tiempo previsto o la última lectura del archivo no prueban que haya terminado de sonar. La precisión audible de pausa, posición, cambios de frecuencia y repetición regional se verificará por destino tanto en muestras residentes como en *streams*.
+
+#### AU-04. Fundidos y transiciones
+
+Se admitirán fundidos de entrada y salida y fundidos cruzados. Cuando el destino lo permita se podrán variar gradualmente volumen, panoramización y velocidad. Se aplicarán a instancias, categorías o volumen general según la propiedad, manteniendo independientes los ajustes del jugador.
+
+Para cada transición se configurarán duración, retraso, valores inicial y objetivo, interpolación, respuesta a otras transiciones concurrentes sobre la misma propiedad y acción al finalizar. Se podrá continuar, detener, pausar o invocar un evento. Se reutilizarán relojes, interpolaciones y [líneas de tiempo comunes](#cámara-y-cinemáticas-d-24-a-d-26) con tiempos independientes de la frecuencia de fotogramas. Se verificará en destino la reproducción simultánea durante el cruce. Si resulta inviable se informará sin sustituirla silenciosamente por otra transición.
+
+### Música, ambientes y espacio
+
+#### AU-05. Música dinámica según contexto
+
+El autor podrá activar contextos musicales según escenario, zona, combate, enemigo, jefe, situación narrativa, estado, variables, horario del juego u otras condiciones. Definirá recursos, condiciones de inicio y fin, prioridad, volumen, repetición, transiciones y recuperación. Al reutilizar la misma música podrá conservar la reproducción en curso. Los scripts podrán solicitar cambios explícitos. La clasificación será independiente del nombre y la ruta del archivo.
+
+Al terminar un contexto, incluso dentro de otros, se reevaluarán las condiciones y prioridades vigentes. Solo podrá recuperarse un contexto válido. Se podrá reanudar desde la posición anterior, reiniciar, continuar virtualmente desde la posición que habría alcanzado o prescindir de la recuperación. Por ejemplo, si durante el combate se hizo de noche, la música diurna anterior puede haber dejado de corresponder. La precisión de posición y recuperación requiere pruebas.
+
+#### AU-06. Ambientes y capas
+
+Se podrán asociar ambientes reutilizables a escenas, zonas, condiciones y eventos. Varias instancias parametrizables podrán coexistir, cada una con capas independientes y transiciones de AU-04. Una capa podrá ser continua, periódica, aleatoria, condicional, secuencial o activada por eventos.
+
+Cada capa admitirá recursos alternativos con probabilidades, intervalos mínimos y máximos, variaciones aleatorias de volumen y velocidad, reglas de superposición y prevención de repeticiones inmediatas del mismo recurso. Se evaluarán la programación de estas reproducciones, la memoria y la lectura simultánea de varias capas por *streaming*.
+
+#### AU-07. Emisores espaciales y no espaciales
+
+Se admitirán sonidos sin localización y [emisores de escena](SCENE_MODEL.md#audio-en-la-escena) asociados a una posición, entidad, nodo de una instancia de jerarquía 3D, objeto móvil o zona. Se configurarán referencia, desplazamiento, distancias mínima y máxima, curva de atenuación, panoramización espacial y activación.
+
+El receptor podrá ubicarse en el personaje, la cámara u otra entidad o posición y cambiar por eventos. Se tendrá en cuenta su orientación, incluso al usar la cámara táctica. En Dreamcast se investigarán primero la atenuación y la panoramización estéreo, coordinadas con AU-08. No se exige simulación acústica física.
+
+#### AU-08. Oclusión y zonas acústicas
+
+Cada elemento podrá configurarse desde la transmisión sonora completa hasta la barrera completa, independientemente de su aspecto y de las restricciones de movimiento. Las zonas acústicas 3D admitirán superposición, prioridades y propiedades sonoras propias para interiores, exteriores y distintos pisos. Eventos y scripts podrán introducir cambios inmediatos o graduales.
+
+Se investigará la reducción de volumen para la oclusión básica. Los filtros de frecuencia, el eco y la reverberación dependerán de capacidades comprobadas. Quedan abiertos algoritmos, porcentajes y uso del DSP. No se requiere simulación de ondas.
+
+### Contacto, animación y narrativa
+
+#### AU-09. Perfiles sonoros de superficies y materiales
+
+Los perfiles reutilizables serán independientes de las texturas visuales. El autor podrá definir acciones como caminar, correr, aterrizar, arrastrar o impactar y asociarles sonidos, variaciones, probabilidades, volumen y velocidad. Podrá asignar perfiles a superficies transitables, plataformas, zonas, objetos y geometría.
+
+Se resolverá la superficie efectiva de contacto, considerando alturas y pisos tanto en exploración continua como en combate por casillas. La selección tendrá en cuenta al personaje, calzado, equipamiento, transformación y objetos en contacto. Se coordinará con AU-10 sin exigir un motor de físicas.
+
+#### AU-10. Sincronización con animaciones
+
+Las animaciones 2D y 3D admitirán marcadores temporales opcionales con sonido directo o acontecimiento asociado, instante, condiciones, volumen, variaciones, emisor y políticas para repeticiones y transiciones. Los marcadores seguirán la velocidad de la animación sin cambiar automáticamente la del sonido. Se evitarán omisiones y duplicados al saltar fotogramas, repetir ciclos o mezclar animaciones. Los sonidos de contacto usarán la superficie de AU-09.
+
+Los marcadores reflejarán los resultados que resuelva el juego. Por sí solos no determinan impacto, daño ni éxito. Ni el audio ni los eventos asociados podrán interrumpir una habilidad iniciada, eludir contextos, requisitos, costos o límites, ni cambiar las reglas de activación automática (A-120, A-127 y A-128). Se respetarán las [rutas programadas](#rutas-de-movimiento-programadas-d-46-a-d-51) y las restricciones del jugador. Se reutilizará A-133. La representación de los marcadores y su correspondencia con clips importados desde Blender quedan abiertas.
+
+#### AU-11. Voces y audio de diálogos
+
+Se integrarán en [A-134](#sistema-de-novela-visual-y-diálogos-a-134) intervenciones completas, expresiones breves, reacciones, voces contextuales y de combate, narración y sonidos de escritura. Los perfiles de voz reutilizables admitirán variantes por acontecimiento, personaje, transformación, estado y equipamiento. El juego deberá funcionar sin grabaciones.
+
+Se podrán asociar voces por intervención o página, configurar volumen y retraso y coordinar texto, animación facial y [avance manual y automático](#avance-y-voz). Ante el avance anticipado se podrá detener la voz, aplicar un fundido o dejarla continuar. Se respetarán las condiciones de omisión y el [historial de diálogos](#n-23-historial-de-diálogos). Volver a escuchar una voz no repetirá consecuencias. Ni el fin de la voz ni el vencimiento de una espera elegirán por el jugador.
+
+Se compartirá la [localización](#n-33-variantes-por-idioma) con narrativa e interfaces. Si el autor lo permite, el jugador podrá elegir para las voces un idioma independiente del texto. Durante la voz se podrá reducir temporalmente la música y el ambiente (*ducking*) conservando las preferencias. Se investigará la reproducción simultánea de las tres fuentes junto con [P-113 sobre audio narrativo y P-119 sobre localización](TECHNICAL_DECISIONS.md#aspectos-pendientes).
+
+#### AU-12. Video y cinemáticas
+
+El video admitirá audio integrado cuando sea compatible, audio externo mediante uno o varios recursos o reproducción sin audio. La exportación podrá separar audio y video del original. El antecedente de MPEG con WAV externo queda como referencia. La línea de tiempo común combinará pistas de video, música, efectos, voces, diálogos, cámara, animaciones y eventos.
+
+Se coordinarán pausa, reanudación, reinicio, cambio de posición cuando se admita, omisión, finalización y liberación de recursos conforme a [D-25 y D-26](#cámara-y-cinemáticas-d-24-a-d-26) y [N-32](#n-32-reproducción-de-video). Se distinguirán final y omisión, preservando el estado y las consecuencias necesarias sin duplicarlas. Los sonidos independientes podrán continuar según su ámbito. Se mantienen los [rechazos N-20 y N-38](#propuestas-rechazadas-de-a-134), sin elecciones temporizadas ni importación automática de escenas antiguas.
+
+Se investigarán el reloj de referencia y la corrección de desfases bajo carga junto con [P-103, P-116 y P-118 sobre secuencias, efectos y video](TECHNICAL_DECISIONS.md#aspectos-pendientes). Habrá que contemplar caídas de fotogramas, retrasos de lectura, diferencias en el avance de las pistas y fallos para evitar que se acumule el desfase.
+
+### Simultaneidad y ciclo de vida
+
+#### AU-13. Prioridades y simultaneidad
+
+Se configurarán prioridades por categoría y reproducción, límites por categoría, recurso, emisor, entidad, grupo y plataforma, protección frente al reemplazo y reservas para categorías. Se distinguirán límites lógicos y recursos físicos. Los empates se resolverán de manera explícita y determinista según los criterios configurados, como antigüedad, distancia o volumen efectivo.
+
+Al alcanzar un límite se podrá reemplazar una reproducción de menor prioridad, rechazar la nueva o aplazarla. Los scripts conocerán la aceptación, el rechazo o el aplazamiento de la solicitud y, si corresponde, el desplazamiento de la instancia anterior. Desplazarla no equivale a su fin natural. El arbitraje respetará las restricciones de los demás sistemas. No se garantiza una polifonía concreta sin mediciones.
+
+#### AU-14. Carga, precarga, streaming, caché y liberación
+
+El autor podrá elegir políticas permanentes, de precarga, bajo demanda, de caché temporal, de *streaming* o automáticas según reglas y restricciones. Se distinguirá cuándo cargar y conservar los datos de cómo representarlos y leerlos. Su combinación técnica queda abierta. Las estrategias podrán variar por recurso y plataforma conservando la identidad.
+
+Se podrán definir grupos reutilizables para escenas, combates, cinemáticas, personajes o eventos. Se evitarán duplicaciones compartiendo los datos cuando sea viable. Se protegerán los usos activos y se liberarán los recursos según sus referencias y políticas. Que termine una instancia no obliga a descargar la fuente. Se gestionarán caché, presupuesto y errores de lectura, carga y memoria. Falta medir memoria disponible y evaluar búferes y políticas de liberación.
+
+#### AU-15. Ciclo de vida
+
+El autor configurará qué se detiene, mantiene, pausa, atenúa, reemplaza o recupera al cambiar de escena, pausar, entrar o salir de combate o diálogo, destruir una entidad, cargar una partida o regresar al menú. Los ámbitos de duración serán extensibles e independientes de la mezcla y la ubicación espacial. Podrán abarcar el juego, una partida, escenario, entidad, evento, diálogo, interfaz o cinemática.
+
+| Situación | Efecto y coordinación |
+|---|---|
+| Silenciar | Suprime la salida correspondiente sin imponer una pausa lógica. |
+| Pausar una reproducción | Suspende su avance lógico. Si coinciden varios responsables de pausas o restricciones, cada uno libera únicamente las suyas. |
+| Pausar el juego | [D-30](#errores-y-continuidad-de-la-partida-d-27-a-d-30) suspende eventos de juego, esperas, temporizadores, movimientos y animaciones. Los scripts del menú de pausa y su interfaz pueden continuar. Cada audio sigue la política configurada. |
+| Bloquear controles o desconectar el mando | Rigen [IN-08](#in-08-bloqueo-temporal-de-controles) e [IN-10](#in-10-detección-desconexión-y-reconexión-de-dispositivos). La respuesta al evento y las políticas de audio son configurables. La desconexión no cancela una habilidad iniciada. |
+
+La navegación, las transiciones y los avisos de [A-135](#interfaces-de-usuario-menús-y-hud-a-135) usarán el mismo sistema y las preferencias autorizadas de volumen y voz, en coordinación con [P-130 y P-131](TECHNICAL_DECISIONS.md#aspectos-pendientes). Reproducir, agrupar o silenciar avisos no altera recompensas, plazos ni el seguimiento de un único objetivo de A-132. Los [plazos de misión](#recompensas-y-plazos) solo se detienen cuando el juego está pausado.
+
+Al cargar, el autor podrá determinar qué audio necesita restaurar su estado y cuál se reconstruye según el contexto. Se conservará la continuidad de las esperas y de la narrativa sin repetir efectos del juego. No se exige guardar la posición de cada efecto sonoro. Quedan abiertos el almacenamiento, la precisión recuperable y la viabilidad en VMU, en coordinación con [P-99, P-100, P-115 y P-139](TECHNICAL_DECISIONS.md#aspectos-pendientes).
+
+### Autoría, identidad y destino
+
+#### AU-16. Herramientas de edición
+
+La aplicación de Windows integrará las herramientas de audio con escenas 3D, personajes, habilidades, animaciones, narrativa, interfaces y eventos. Se compartirán las operaciones de selección, duplicación, deshacer y rehacer.
+
+| Tarea | Herramientas previstas |
+|---|---|
+| Organizar e inspeccionar | Exploración, importación, búsqueda, clasificación e inspector de dependencias y propiedades técnicas. |
+| Escuchar y ajustar | Reproducción, pausa, parada, repetición, forma de onda y edición visual de posiciones y regiones. |
+| Componer | Mezclador jerárquico, ambientes y capas, emisores y alcance, fundidos y curvas, perfiles sonoros y de voz y grupos de precarga. |
+
+La edición será no destructiva. Se conservarán los archivos originales y se producirán representaciones derivadas para el destino. Quedan fuera un editor general de ondas y la elección definitiva de diseños de Qt.
+
+#### AU-17. Simulación, monitorización y depuración
+
+El monitor mostrará reproducciones activas, estados, origen, prioridad, modo de carga, canales, caché, memoria y *streams*. Permitirá desglosar el volumen efectivo en ganancia general, jerarquía de categorías, instancia, distancia, transmisión, transiciones y reducciones aplicables. El autor podrá aislar categorías o instancias, visualizar en 3D emisores, receptores, alcance y zonas acústicas y detectar duplicados o estados inesperados.
+
+Se registrarán instante, acontecimiento, origen y resultado. Se podrá observar la sincronización con animación y video, simular restricciones del destino y guardar y repetir pruebas, incluidas las variaciones aleatorias. Se reutilizarán las [pruebas aisladas](#ui-23-simulación-y-depuración). Los cambios simulados dejarán intactos el proyecto y las partidas reales. Los informes distinguirán estimaciones de Windows, pruebas en emulador y mediciones en consola.
+
+#### AU-18. Identidad, versionado y dependencias
+
+El catálogo general admitirá como recursos independientes fuentes sonoras, ambientes, perfiles de superficie, de voz y acústicos, contextos musicales, grupos de precarga y plantillas de emisor y transición. La [identidad estable](#5-identificadores) será independiente del nombre, la ruta y el contenido. Se conservarán tipo, catálogo y UUID, y el contexto del padre para los subrecursos que correspondan. Los identificadores físicos temporales (*handles*) nunca se usarán como identidad persistente.
+
+Se podrán consultar usos, versiones, dependencias tipadas, cambios de fuente y derivados desactualizados. Cada representación conservará su procedencia por plataforma. Se distinguirán las versiones de contenido de las [versiones de esquema](#6-persistencia-y-versionado), las definiciones del estado mutable de cada instancia y las preferencias persistentes del jugador de ambos. Las plantillas admitirán actualización preservando personalizaciones y desvinculación.
+
+Al duplicar recursos se asignarán identidades nuevas a las copias y solo se remapearán las referencias afectadas mediante correspondencias tipadas y contextuales. Se mantendrán los vínculos externos salvo cambio explícito. Retirar impedirá nuevos usos y preservará los existentes. Antes de eliminar se comprobarán las dependencias directas e indirectas, incluidas las necesarias para partidas conservadas. Se diagnosticarán incompatibilidades, como una nueva duración que deje marcadores fuera de la fuente, sin corregirlas en silencio. Rigen las [operaciones recuperables](#operaciones-y-consistencia-a-93a-96) y la preservación de datos desconocidos. Se bloqueará toda escritura que pueda perder información desconocida.
+
+#### AU-19. Validación, conversión y exportación
+
+Se admitirán perfiles reutilizables por categoría o recurso y plataforma para formato y codificación, frecuencia, bits, mono o estéreo, compresión, carga, calidad y tamaño, conservación de regiones y sincronización. Se aplicarán las [reglas comunes de validación y exportación](#integridad-compatibilidad-y-escritura) al alcance solicitado y al cierre de sus dependencias, en coordinación con [P-107, P-122, P-133 y P-142](TECHNICAL_DECISIONS.md#aspectos-pendientes).
+
+| Comprobación | Alcance |
+|---|---|
+| Fuentes y relaciones | Integridad, referencias, ciclos según su semántica, disponibilidad de grabaciones por idioma, regiones y marcadores válidos para la versión actual. |
+| Reproducción | Memoria, simultaneidad, *streaming*, audio espacial y sincronización con voces, animaciones, eventos y video. |
+| Conversión y entrega | Procedencia, vigencia y validez de derivados, regiones y tiempos conservados, archivos generados y paquete de destino. Abrir un WAV no garantiza que se decodifique correctamente al reproducirlo. |
+
+Los diagnósticos distinguirán estimaciones, capacidades verificadas y desconocidas. La falta de evidencia dará un resultado incompleto o no evaluable según corresponda. Se planificarán las conversiones, se aplicarán las políticas generales de aprobación y pérdidas pendientes en P-58 a P-60, se generarán y comprobarán los archivos y se verificará el paquete por separado. Un requisito obligatorio ausente o una conversión necesaria fallida impedirá declarar válido el resultado. Se informará cada conversión o pérdida. Se prohíbe degradar la calidad, quitar capas o efectos o sustituir sonidos silenciosamente.
+
+La [evaluación de Dreamcast](ROADMAP.md#etapa-6--runtime-y-exportación-dreamcast) abarcará AICA, KallistiOS activo, formatos y conversores, memoria, canales, *streams* concurrentes, carga de E/S, posición, regiones, fundidos, filtros, reverberación y sincronización en Flycast y hardware real. El [entorno identificado en diciembre de 2026](ARCHITECTURE.md#entorno-y-fuentes-del-laboratorio) precisa la referencia histórica aproximada de UI-25. Cada prueba verificará su instalación efectiva. Siguen abiertos formatos, presupuestos y algoritmos.

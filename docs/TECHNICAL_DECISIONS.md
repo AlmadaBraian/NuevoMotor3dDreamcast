@@ -162,6 +162,7 @@ La evidencia experimental y sus límites se documentan por separado en los infor
 | A-135 | Sistema de interfaces de usuario, menús y HUD. | Se aprueban las [25 decisiones funcionales UI-01 a UI-25](PROJECT_FORMAT.md#interfaces-de-usuario-menús-y-hud-a-135) sobre autoría visual, composición, interacción con mando, datos, reutilización, personalización, simulación y validación. Se mantienen A-120, A-132, A-133 y las exclusiones de A-134. Los [antecedentes](ARCHITECTURE.md#11-antecedentes-de-interfaces-menús-y-hud) no acreditan implementación ni compatibilidad en consola. P-123 a P-133 reúnen los aspectos técnicos pendientes. |
 | A-136 | Sistema de controles y dispositivos de entrada para un jugador. | El usuario aprobó expresamente las [16 decisiones funcionales IN-01 a IN-16](PROJECT_FORMAT.md#sistema-de-controles-y-dispositivos-de-entrada-a-136), sin rechazos en este bloque. Windows y Dreamcast comparten acciones lógicas. Se mantienen las reglas de ejecución de A-120 y la integración con A-133 a A-135. P-134 a P-142 agrupan el trabajo técnico pendiente. |
 | A-137 | Sistema centralizado de audio. | El usuario aprobó las [19 decisiones funcionales AU-01 a AU-19](PROJECT_FORMAT.md#sistema-de-audio-a-137) sobre recursos, mezcla, reproducción, espacio, sincronización, autoría y validación. Se mantienen A-120, A-127, A-128 y A-132 a A-136, incluidas sus exclusiones. La [ejecución parcial en Flycast](ARCHITECTURE.md#ejecución-parcial-en-flycast) no cierra los pendientes técnicos P-143 a P-153 ni acredita implementación del sistema. |
+| A-138 | Sistema de persistencia de proyectos y catálogos. | Se aprueban las [diez decisiones PE-01 a PE-10](#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) de la etapa 6B del prototipo. La implementación queda pendiente. |
 
 ### Restricciones de alcance de A-134
 
@@ -171,19 +172,39 @@ La evidencia experimental y sus límites se documentan por separado en los infor
 - Se conserva el alcance para un jugador, sin multijugador ni requisito de un sistema de físicas. Siguen vigentes las reglas de misiones, combate y movimiento. No se permite descartar contenido silenciosamente ni asumir como límites del modelo las restricciones de los prototipos.
 - La aprobación es funcional. Los [antecedentes y pruebas aisladas](ARCHITECTURE.md#10-antecedentes-narrativos) no acreditan implementación en el nuevo editor ni viabilidad de sus capacidades en consola.
 
+### A-138 — Sistema de persistencia de proyectos y catálogos
+
+El [contrato de almacenamiento](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138) desarrolla las diez decisiones aprobadas. Se aplican a la autoría del editor. La exportación, las partidas y las preferencias del jugador mantienen sus propios contratos.
+
+| Decisión | Requisito aprobado |
+|---|---|
+| [PE-01. Formato de proyectos y escenas](PROJECT_FORMAT.md#pe-01-formato-de-proyectos-y-escenas) | Manifiesto y escenas independientes en JSON versionado, con binarios separados. |
+| [PE-02. Persistencia de catálogos](PROJECT_FORMAT.md#pe-02-persistencia-de-catálogos) | Manifiesto y un JSON por recurso bajo la autoridad de cada catálogo. |
+| [PE-03. Originales y representaciones derivadas](PROJECT_FORMAT.md#pe-03-originales-y-representaciones-derivadas) | Originales, dependencias y ediciones no reconstruibles permanentes. Solo se descartan derivados regenerables. |
+| [PE-04. Organización física](PROJECT_FORMAT.md#pe-04-organización-física) | Raíces diferenciadas, vínculos múltiples y traslados explícitos sin cambio de identidad. |
+| [PE-05. Primitivas geométricas](PROJECT_FORMAT.md#pe-05-primitivas-geométricas) | Catálogo básico de solo lectura y generadores versionados para las cuatro primitivas existentes. |
+| [PE-06. Identidades y correspondencias](PROJECT_FORMAT.md#pe-06-identidades-y-correspondencias) | Identidades persistentes y correspondencias permanentes. Reabrir o regenerar conserva los UUID. |
+| [PE-07. Estado del editor](PROJECT_FORMAT.md#pe-07-estado-del-editor) | Datos de juego, metadatos compartidos, preferencias locales y trabajo temporal separados. |
+| [PE-08. Versionado y compatibilidad](PROJECT_FORMAT.md#pe-08-versionado-y-compatibilidad) | JSON UTF-8 determinista, formatos por tipo, preservación de desconocidos y migraciones autorizadas. |
+| [PE-09. Acceso y concurrencia](PROJECT_FORMAT.md#pe-09-acceso-y-concurrencia) | Un escritor y múltiples lectores por autoridad, con detección de conflictos externos. |
+| [PE-10. Integridad y recuperación](PROJECT_FORMAT.md#pe-10-integridad-y-recuperación) | Guardado manual seguro, registro previo, staging, publicación coordinada y recuperación verificable desde 6C. |
+
+La [arquitectura](ARCHITECTURE.md#autoridades-y-persistencia-de-autoría) delimita responsabilidades y el [modelo de escenas](SCENE_MODEL.md#persistencia-de-escenas) aplica A-51 y A-52. Las [etapas 6C a 6E del prototipo](ROADMAP.md#persistencia-del-prototipo-de-windows) son futuras. Los esquemas físicos, las bibliotecas y los mecanismos concretos permanecen abiertos.
+
+Los antecedentes sobre JSON de A-134 se refieren a las escenas históricas y al lenguaje de scripts. PE-01 no incorpora el importador rechazado en N-38 ni decide P-95.
 
 ## Aspectos pendientes
 
-Los siguientes puntos no están aprobados ni se deben inferir de los principios anteriores:
+Las cuestiones de la columna «Qué falta definir» permanecen abiertas. Cuando una decisión posterior precisa parte de un pendiente, se conserva su número y se indica el trabajo restante.
 
 | ID | Tema pendiente | Qué falta definir |
 |---|---|---|
-| P-01 | Reglas operativas del catálogo y referencias. | Especificar formato/esquema, reconstrucción y consistencia del catálogo, y comportamiento al mover/renombrar recursos; las políticas de identidad y confirmación aprobadas no se reabren. |
+| P-01 | Reglas operativas del catálogo y referencias. | Precisar el esquema JSON modular, la verificación de consistencia y las operaciones para mover o renombrar recursos. Distinguir datos permanentes de índices reconstruibles (PE-02 y PE-03). |
 | P-02 | Procedimiento de remapeo contextual al copiar, importar e integrar. | A-60–A-63 fijan correspondencias tipadas/contextuales, referencias afectadas y diagnóstico sin resolución automática ante ambigüedad. Siguen pendientes el procedimiento operativo, alcance transaccional y experiencia de resolución explícita. |
 | P-03 | Representación matemática definitiva de Transform y matrices. | Definir espacios, convenciones, pivotes, escalas y orden de composición. A-41 fija la fuente jerárquica, no estas convenciones. |
 | P-04 | Reglas completas de reparentado. | Definir preservación de transformaciones y manejo de cambios de padre. |
-| P-05 | Formato de autoría definitivo y migraciones. | Seleccionar formato, versionado y estrategia de evolución. |
-| P-06 | Ubicación física definitiva de los metadatos. | Definir almacenamiento por proyecto, escena o usuario. |
+| P-05 | Esquemas de autoría y migraciones. | Definir esquemas por tipo, compatibilidad, evolución, respaldos y pruebas de migración bajo PE-01, PE-02 y PE-08. |
+| P-06 | Ubicación física de los metadatos. | Precisar documentos, asociación, ámbitos locales y seguimiento de cambios respetando las cuatro categorías de PE-07. |
 | P-07 | Catálogo inicial y dependencias de componentes. | Definir alcance y restricciones de primera versión. |
 | P-08 | Composición y renderizado 2D/3D en PVR. | Investigar y definir comportamiento del destino. |
 | P-09 | Formato de intercambio e importación desde Blender/glTF/GLB. | Validar cobertura del pipeline, jerarquías, identidad/correspondencias, bindings, targets y conversiones; A-41–A-55 fijan contratos semánticos sin afirmar soporte de herramientas. |
@@ -193,10 +214,10 @@ Los siguientes puntos no están aprobados ni se deben inferir de los principios 
 | P-13 | Formato binario de exportación Dreamcast. | Definir junto con runtime y requisitos de destino. |
 | P-14 | Sistema de física y resolución de colisiones. | Definir comportamiento y alcance. |
 | P-15 | Cobertura y reconciliación de identidad en importación. | El contrato lógico y la necesidad de correspondencias están aprobados. Ampliar pruebas con operaciones estructurales, terceros y versiones adicionales; definir cómo validar y reconciliar sin automatismos no aprobados. |
-| P-16 | Mecanismo físico del catálogo. | Evaluar JSON único, JSON por categorías, SQLite o alternativa híbrida; ninguna opción está aprobada. |
+| P-16 | Almacenamiento físico del catálogo. | Concretar distribución, nombres, extensiones y costos del JSON modular. Evaluar si conviene un índice regenerable como SQLite u otra alternativa explícita (PE-02). |
 | P-17 | Esquema físico de correspondencias/auxiliares y manifiesto de recursos compuestos. | Persistir correspondencias y evidencia es requisito conceptual; definir su estructura solo tras validar necesidades. El manifiesto determinista es opcional y su formato sigue abierto. |
 | P-18 | Política de integridad. | Determinar frecuencia/costo de verificación de SHA-256 y rendimiento en catálogos grandes. |
-| P-19 | Concurrencia y colaboración Git. | Evaluar conflictos y estrategia para cambios simultáneos. |
+| P-19 | Concurrencia y colaboración Git. | Precisar detección y tratamiento de conflictos de edición y de control de versiones con independencia de Git para la recuperación (PE-09 y PE-10). |
 | P-20 | Pipeline completo de exportación Dreamcast. | Determinar importadores, conversiones, manifiesto final y validación contra runtime; DMS no se presume suficiente. |
 | P-21 | Evaluación matemática de transformaciones y skinning. | Validar espacios, convenciones y fórmulas candidatas con fixtures. La fórmula `D_j(t) = inverse(G_m(t)) * G_j(t) * IBM_j` es una hipótesis de investigación, no un contrato aprobado. |
 | P-22 | Cobertura de curvas y modos de interpolación en importadores/exportadores. | Verificar preservación de tiempos, valores y tangentes para `STEP`, `LINEAR` y `CUBICSPLINE`, y que toda conversión se informe. |
@@ -206,7 +227,7 @@ Los siguientes puntos no están aprobados ni se deben inferir de los principios 
 | P-26 | Resolución de targets y compatibilidad entre clips y definiciones distintas. | Validar correspondencias explícitas con procedencia/evidencia y diagnósticos de targets perdidos, duplicados o ambiguos; no inferir por nombre/índice ni fijar algoritmo universal. |
 | P-27 | Pipeline de `SkinDefinition`, roles de joint y `SkinBinding`. | Validar correspondencias de roles y datos del binding; definir formatos y algoritmos solo tras pruebas. Las inverse-bind matrices pertenecen al binding concreto. |
 | P-28 | Identidad y ámbito de `ImportedHierarchyInstance`. | Determinar si requiere identidad persistente y, solo si corresponde, su ámbito; A-51 establece independencia conceptual, no UUID ni ámbito. |
-| P-29 | Condiciones de identidad persistente de `NodeDefinition`. | Determinar cuándo requiere identidad persistente y su relación con subrecursos; no asignar UUID ni ámbito por analogía. |
+| P-29 | Identidad de `NodeDefinition`. | PE-06 exige persistencia para los nodos de modelos importados. Precisar su representación, correspondencias y relación con los subrecursos visibles conforme a A-28 y A-37. No extrapolar a otros tipos de nodo. |
 | P-30 | Identidad de `SkinDefinition`. | Determinar si tiene identidad persistente y ámbito; la identidad conceptual del rol joint de A-55 no resuelve esta cuestión. |
 | P-31 | Identidad de `SkinBinding`. | Determinar si tiene identidad persistente y ámbito; A-43/A-48 definen función y datos, no UUID propio. |
 | P-36 | Política operativa para UUID de proyecto. | Definir generación y detección de duplicados, alcance de la comprobación y tratamiento de carpetas duplicadas abiertas simultáneamente; A-64 fija clase/ámbito y prohíbe reasignación automática sin resolver la intención. Integra el ámbito antes registrado en P-35. |
@@ -215,7 +236,7 @@ Los siguientes puntos no están aprobados ni se deben inferir de los principios 
 | P-39 | Diagnóstico y recuperación de catálogos ausentes, inaccesibles o con identidad duplicada. | Definir recuperación de localizadores y diagnóstico sin alterar identidad ni resolver por heurísticas; no implica recuperación automática aprobada. |
 | P-40 | Actualización frente a fork al reemplazar un catálogo por una versión más reciente. | Definir cómo distinguir continuidad de autoridad y clonación independiente sin inferirla por ubicación, nombre o contenido. |
 | P-41 | Transacción e historial de importaciones y actualización de referencias. | Especificar límites transaccionales, historial y recuperación al importar recursos/proyectos y actualizar solo referencias afectadas conforme a A-63/A-68. |
-| P-42 | Concurrencia, autoridad de escritura y sincronización de catálogos editables múltiples. | Definir si se admiten copias editables, cómo se establece autoridad y si/cuándo existe sincronización o replicación; A-65/A-66 no fijan estas políticas. |
+| P-42 | Autoridad de escritura y sincronización. | Concretar la exclusividad por proyecto y catálogo de PE-09 y el tratamiento de copias divergentes. Siguen abiertos la replicación, sincronización distribuida, colaboración en tiempo real y escritura en red. |
 | P-43 | Migración de referencias UUID-only al modelo calificado. | Definir migración concreta para referencias actuales que solo contienen UUID de recurso, recuperando contexto de catálogo sin búsquedas implícitas ni reasignación silenciosa, conforme a A-67. |
 | P-44 | Granularidad y metodología de validación de integridad. | Precisar validaciones de catálogo, recurso y subestructura, y cómo la integridad global refleja resultados locales; A-74 fija el aislamiento conceptual, no algoritmos ni umbrales. Reutiliza P-18 para política/costo de verificación de hashes. |
 | P-45 | Representación de diagnósticos y estados parciales. | Definir esquema de datos, contenido, severidad y presentación del diagnóstico conforme a A-77–A-84, preservando ocurrencias individuales, dimensiones y alcances; no fijar códigos antes de resolver P-49. |
@@ -327,10 +348,17 @@ Los siguientes puntos no están aprobados ni se deben inferir de los principios 
 | P-151 | Carga y propiedad de recursos ([AU-14](PROJECT_FORMAT.md#au-14-carga-precarga-streaming-caché-y-liberación), [AU-13](PROJECT_FORMAT.md#au-13-prioridades-y-simultaneidad), [AU-15](PROJECT_FORMAT.md#au-15-ciclo-de-vida)). | Comparar SFX de KOS con libwav y SFX con lector propio sobre `snd_stream` bajo el mismo contrato. Medir caudal, búferes, memoria real, fragmentación y errores. Resolver precarga, caché, referencias, liberación, control común de canales y apagado con P-107, P-113, P-118 y P-150. |
 | P-152 | Autoría, monitorización y pruebas ([AU-16](PROJECT_FORMAT.md#au-16-herramientas-de-edición), [AU-17](PROJECT_FORMAT.md#au-17-simulación-monitorización-y-depuración)). | Diseñar la visualización de formas de onda y la edición de regiones sin modificar originales, preescucha, inspectores, aislamiento, registro y repetición de pruebas con variaciones. Integrar P-45, P-53, P-93, P-105, P-120, P-121, P-132 y P-141. Medir el costo del diagnóstico con P-107. |
 | P-153 | Conversión y evidencia por destino ([AU-19](PROJECT_FORMAT.md#au-19-validación-conversión-y-exportación)). | Validar formatos, codificación, regiones, marcadores, sincronía y derivados. Revisar licencias, pérdidas, perfiles, diagnóstico y paquete con P-13, P-20, P-45, P-49 a P-60, P-107, P-122, P-133 y P-142. Contrastar estimaciones y [pruebas de destino](ROADMAP.md#etapa-6--runtime-y-exportación-dreamcast). |
+| P-154 | Serialización JSON (PE-01, PE-02 y PE-08). | Evaluar biblioteca C++, detección de claves duplicadas, orden determinista, precisión, ausencias, nulos y valores predeterminados. Probar conservación de datos desconocidos con P-05 y P-46. |
+| P-155 | Conservación de originales y dependencias (PE-03). | Precisar cómo comprobar copias y cambios de origen, distinguir la fuente externa de la copia conservada y evaluar vínculos directos sin copia con P-09, P-18 y P-41. |
+| P-156 | Reconstrucción de derivados (PE-03 y PE-08). | Definir evidencia de reconstrucción sin pérdidas, versiones, separación por destino e invalidación segura ante cambios del importador o ediciones no reproducibles. |
+| P-157 | Traslado de catálogos (PE-04). | Especificar actualización de localizadores, conflictos, proyectos compartidos y recuperación de traslados entre raíces con P-38 a P-42 y P-65. |
+| P-158 | Catálogo básico y generadores (PE-05). | Definir distribución, parámetros, disponibilidad y compatibilidad de versiones sin alterar recursos previos. Estudiar variantes independientes. |
+| P-159 | Exclusividad y cambios externos (PE-09). | Evaluar mecanismos para verificar al escritor, detectar cambios, revalidar precondiciones y recuperar acceso tras interrupciones con P-19, P-42 y P-57. |
+| P-160 | Guardado y continuidad de sesión (PE-10). | Precisar garantías de durabilidad, respaldo y verificación del guardado manual junto con P-61 a P-69. Diseñar por separado el autoguardado configurable y la recuperación de trabajo sin guardar. |
 
 La aprobación de A-102–A-131 fija el comportamiento funcional descrito, pero no define esquemas de datos, fórmulas de evaluación, serialización, políticas temporales detalladas ni algoritmos de actualización de plantillas. Esos aspectos permanecen abiertos en P-70–P-88; no autorizan inferencias ni implementación por sí solos. A-132 aprueba el diseño funcional de misiones; los detalles técnicos permanecen abiertos en P-89–P-94 y tampoco autorizan inferencias de esquema o implementación.
 
-La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdidas de exportación (P-58/P-59), las políticas de conversión o importación parcial aún no definidas para importación (P-09/P-15), la actualización o reemplazo de recursos (P-40/P-41), el tratamiento final de elementos desconocidos, los algoritmos de correspondencias ni las estrategias técnicas de importación. Para la composición visual de escenarios 3D siguen sin definirse las herramientas, el formato de persistencia de instancias, la selección, snapping, edición masiva ni la integración del editor con el renderer; este requisito funcional no constituye una decisión A nueva.
+La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdidas de exportación (P-58/P-59), las políticas de conversión o importación parcial aún no definidas para importación (P-09/P-15), la actualización o reemplazo de recursos (P-40/P-41), el tratamiento final de elementos desconocidos, los algoritmos de correspondencias ni las estrategias técnicas de importación. Para la composición visual de escenarios 3D siguen abiertos el esquema de instancias y el diseño definitivo de las herramientas de selección, ajuste, edición masiva e integración con el renderer. El prototipo ya ensaya parte de estas herramientas en memoria.
 
 ## Investigación o pruebas requeridas
 
@@ -353,13 +381,13 @@ La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdid
 5. **Componentes desconocidos:** preservación y advertencia están aprobadas; formato de autoría/migraciones deben especificar cómo preservar esos datos.
 6. **Compatibilidad por plataforma:** la validación está aprobada; capacidades exactas OpenGL/KGL/PVR y formato de exportación siguen pendientes.
 7. **Subrecursos:** A-28/A-37 aprueban las doce reglas del contrato lógico y de correspondencias. La evidencia experimental acotada de Blender 3.0.0/4.3.1 está en los dos informes enlazados en README; no garantiza otras versiones/herramientas. Siguen abiertos namespace de `extras`, continuidad semántica, automatización/umbrales, lista de subrecursos visibles, formato físico, retención del linaje y versiones soportadas. No hay unicidad global de `subresourceUuid`.
-8. **Almacenamiento del catálogo:** la interfaz y semántica lógica están aprobadas; el medio físico, esquema, auxiliares, concurrencia y costos siguen abiertos.
+8. **Almacenamiento del catálogo.** PE-02 aprueba JSON modular y PE-09 delimita el acceso. Siguen abiertos el esquema, los índices auxiliares, los mecanismos de exclusividad y sus costos.
 9. **Estados, capacidades y validación:** A-73–A-76 separan dimensiones; A-77–A-86 y A-88–A-92 establecen diagnósticos, impactos, estados, validadores componibles, compatibilidad contextual, exportación integral, dependencias, reutilización demostrable, perfiles y consistencia temporal. Permanecen pendientes P-45, P-47, P-49–P-60.
 10. **Preservación y operaciones:** las escrituras que pierdan datos desconocidos se bloquean; las operaciones multiarchivo usan journal/staging y no se publican parcialmente.
 11. **Nodos, mallas, skins y animación:** A-41–A-55 son decisiones aprobadas. La implementación, cobertura de herramientas, correspondencias de compatibilidad y validación matemática/rendimiento continúan pendientes; consultar P-03, P-09–P-13 y P-21–P-27. Blending, retargeting, looping y múltiples reproductores no están definidos.
 
 12. **Ámbitos, identidades y validación pendientes:** A-60–A-68 fijan ámbitos de identidad y referencias; A-69–A-86 y A-88–A-92 precisan resolución, dimensiones independientes, integridad parcial, diagnósticos, composición de validadores, compatibilidad contextual, exportación integral, dependencias, reutilización, perfiles y consistencia temporal. Siguen pendientes P-28–P-31 y P-36–P-60. A-87 no es una decisión independiente: su contenido queda absorbido por A-80 y A-92.
-13. **Operaciones:** A-93–A-96 establecen ciclo de vida, identidad/plan, consistencia y recuperación conceptuales, en complemento de A-39/A-80 y P-41. Permanecen abiertos P-61–P-69; no se fija formato, journal, estrategia de recuperación, política de confirmación ni mecanismo de publicación.
+13. **Operaciones:** A-93–A-96 establecen ciclo de vida, identidad/plan, consistencia y recuperación conceptuales, en complemento de A-39/A-80 y P-41. Permanecen abiertos P-61–P-69; PE-10 exige un journal previo y recuperación desde 6C. Su formato, las estrategias por operación, la confirmación y el mecanismo de publicación siguen abiertos.
 14. **Importación:** A-97–A-101 requieren alcance explícito, inspección de lectura, tratamiento clasificado de elementos, separación entre reconocimiento y modificación, y evaluación de dependencias antes de publicar. Los detalles de implementación y políticas enumerados arriba siguen abiertos.
 15. **Vulnerabilidades, conocimiento e investigación:** A-102–A-118 aprueban propiedades defensivas independientes y extensibles, criterios de explotación, aturdimiento/acciones adicionales, descubrimiento, alcance/intercambio/persistencia del conocimiento, visibilidad/precisión, transformaciones dinámicas y sus duraciones/prioridades, resultados de investigación y plantillas versionadas independientes. Especificación técnica y representación permanecen abiertas en P-70–P-77.
 16. **Habilidades y comportamiento de IA:** A-119–A-131 fijan recursos de habilidad reutilizables y aprendizaje/progreso por instancia, reglas globales con excepciones, dominio opcional, olvido/tienda, restricciones sin borrar aprendizaje, contextos, ejecución no interrumpible, acciones adicionales centralizadas, automatismos y plantillas/coordinación de IA sin memoria individual. El modelo mantiene separados conocimiento, elegibilidad para aprender, registro en tienda, bloqueo temporal, habilitación contextual y ejecución automática. Los contratos técnicos permanecen abiertos en P-78–P-88.
@@ -381,8 +409,8 @@ La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdid
 
 ## Próximos trabajos de definición antes de implementar
 
-1. Resolver el formato de autoría y migraciones, junto con el tratamiento de datos desconocidos.
-2. Especificar interfaz lógica del catálogo, referencias, esquema y adaptador de almacenamiento tras investigar opciones; mantener independientes formato de proyecto y esquema de catálogo.
+1. Precisar los esquemas JSON por tipo, las migraciones y la preservación de datos desconocidos.
+2. Especificar la interfaz del catálogo, referencias y adaptador JSON modular con versiones independientes para proyecto y catálogo.
 3. Diseñar validación/resolución de referencias, política de hashes y recursos externos, importación con colisiones, journal/staging y recuperación.
 4. Definir catálogo y dependencias de componentes, y ubicación física de metadatos.
 5. Ampliar pruebas Blender/GLTF/GLB de identidad y reconciliación; investigar DMS, OpenGL, KGL/PVR, animación y composición 2D/3D.

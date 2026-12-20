@@ -1,4 +1,9 @@
 ﻿#include "MainWindow.h"
+#include "import/Gltf.h"
+#include <QFileDialog>
+#include <QMessageBox>
+#include <cmath>
+#include <algorithm>
 #include "Viewport.h"
 #include "scene/SampleScene.h"
 #include <QButtonGroup>
@@ -19,8 +24,8 @@ namespace en {
 const std::array<Asset, 4>& assets()
 {
     static const std::array<Asset, 4> registry{{
-        {"Cubo", "Volúmenes", sample::cube}, {"Esfera", "Volúmenes", sample::sphere},
-        {"Cilindro", "Volúmenes", sample::cylinder}, {"Plano", "Superficies", sample::plane}
+        {"Cubo", "Volúmenes", basic[0].ref}, {"Esfera", "Volúmenes", basic[1].ref},
+        {"Cilindro", "Volúmenes", basic[2].ref}, {"Plano", "Superficies", basic[3].ref}
     }};
     return registry;
 }
@@ -98,7 +103,7 @@ public:
         view->cancelPlacement();
         QDrag drag(this);
         auto* mime = new QMimeData;
-        mime->setData(assetMime, assets().at(row(tile)).key());
+        mime->setData(assetMime, view->catalog().at(row(tile)).key());
         drag.setMimeData(mime);
         drag.setPixmap(tile->icon().pixmap(48, 34));
         drag.setHotSpot({-10,-10});
@@ -106,6 +111,59 @@ public:
         view->cancelPlacement();
     }
 };
+}
+
+void Viewport::resetModels(){
+    cancelPlacement();
+    if(context()){makeCurrent();textures_.clear();doneCurrent();}
+    geometry_=Geometry();
+    catalog_={assets().begin(),assets().end()};
+    icons.clear();dirty_=true;update();
+}
+
+QPixmap Viewport::registerModel(QString name, std::shared_ptr<const StaticModel> model)
+{
+    if (geometry_.find(model->ref)) throw std::runtime_error("Identidad de modelo duplicada");
+    geometry_.append(model);
+    const auto& shape = geometry_.models.back();
+    QPixmap icon(160,112);
+    icon.fill(Qt::transparent);
+    QPainter painter(&icon);
+    painter.setRenderHint(QPainter::Antialiasing);
+    QMatrix4x4 view;
+    view.rotate(20,1,0,0);
+    view.rotate(-30,0,1,0);
+    struct Face { float z; QPolygonF points; QColor color; };
+    std::vector<Face> faces;
+    const int stride = 3*std::max(1,shape.range.count/18000);
+    for (auto& part : shape.sections) {
+        const auto& mat = model->materials[part.material];
+        const auto& c = mat.color;
+        for (int i=0;i<part.range.count;i+=stride) {
+            Face f{};
+            for (int j=0;j<3;++j) {
+                auto& vertex = geometry_.data[part.range.first+i+j];
+                const auto p = view.map(vertex.position-shape.center)*(52.f/shape.radius);
+                f.points << QPointF(80+p.x(),56-p.y());
+                f.z += p.z();
+                const float light = .55f+.4f*std::abs(view.mapVector(vertex.normal).z());
+                f.color = QColor::fromRgbF(light*std::sqrt(c[0]),light*std::sqrt(c[1]),light*std::sqrt(c[2]));
+            }
+            faces.push_back(std::move(f));
+        }
+    }
+    std::sort(faces.begin(),faces.end(),[](auto& a,auto& b){return a.z<b.z;});
+    for (auto& face : faces) {
+        painter.setPen(face.color);
+        painter.setBrush(face.color);
+        painter.drawPolygon(face.points);
+    }
+    painter.end();
+    catalog_.push_back({name,tr("Modelos"),model->ref});
+    dirty_ = true;
+    update();
+    icons[catalog_.back().key()]=icon;
+    return icon;
 }
 
 void MainWindow::openLibrary()
@@ -125,6 +183,9 @@ void MainWindow::openLibrary()
             background: #242e40; border: 1px solid #414d60; padding: 6px; border-radius: 4px;
             selection-background-color: #365f96; selection-color: white;
         }
+        QScrollBar:vertical { background: #171c27; width: 10px; }
+        QScrollBar::handle:vertical { background: #536581; border-radius: 4px; min-height: 24px; }
+        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
         QListWidget { background: #171c27; border: none; padding: 0; }
         QListWidget::item { background: #242e40; border: 1px solid #394458; border-radius: 6px; }
         QListWidget::item:hover, QPushButton:hover { background: #303d53; }
@@ -150,9 +211,13 @@ void MainWindow::openLibrary()
     tiles->setIconSize({80,56});
     tiles->setSpacing(4);
     tiles->setMinimumSize(288, 215);
-    for (const auto& asset : assets()) {
+    auto* importButton = new QPushButton(tr("Importar modelo…"));
+    importButton->setObjectName("importModel");
+    layout->addWidget(importButton);
+    for (const auto& asset : viewport_->catalog()) {
         if (category->findText(asset.category) < 0) category->addItem(asset.category);
-        auto* item = new QListWidgetItem(thumbnail(asset.mesh), asset.name, tiles);
+        auto* item = new QListWidgetItem(viewport_->icons.contains(asset.key()) ? viewport_->icons[asset.key()] : thumbnail(asset.mesh), asset.name, tiles);
+        item->setToolTip(asset.name+" · "+QString::fromStdString(asset.mesh.catalog));
         item->setSizeHint({132, 96});
     }
     layout->addWidget(category);
@@ -199,7 +264,7 @@ void MainWindow::openLibrary()
         viewport_->cancelPlacement();
         int count = 0;
         for (int i=0; i<tiles->count(); ++i) {
-            const auto& asset = assets()[i];
+            const auto& asset = viewport_->catalog()[i];
             const bool match = asset.name.contains(search->text().trimmed(), Qt::CaseInsensitive)
                 && (!category->currentIndex() || category->currentText()==asset.category);
             tiles->setRowHidden(i, !match);
@@ -211,7 +276,7 @@ void MainWindow::openLibrary()
     connect(category, &QComboBox::currentIndexChanged, panel, filter);
     auto choose = [=](QListWidgetItem* item) {
         if (!item || item->isHidden()) return;
-        viewport_->arm(&assets().at(tiles->row(item)));
+        viewport_->arm(&viewport_->catalog().at(tiles->row(item)));
         status->setText(item->text() + tr("   ·   Clic para colocar   ·   Esc para salir"));
     };
     connect(tiles, &QListWidget::itemClicked, panel, choose);
@@ -220,7 +285,46 @@ void MainWindow::openLibrary()
         tiles->clearSelection();
         status->setText(tr("Elegí o arrastrá un recurso"));
     });
-    panel->resize(324, 470);
+    connect(importButton,&QPushButton::clicked,panel,[=] {
+        const auto path = QFileDialog::getOpenFileName(panel,tr("Importar un modelo estático"),{},
+                                                        tr("Modelo glTF 2.0 (*.gltf *.glb)"));
+        if (path.isEmpty()) return;
+        try {
+            auto target=chooseCatalog();
+            if(target.empty()) return;
+            QMap<QString,QByteArray> originals;
+            auto model = std::make_shared<StaticModel>(readGltf(path,target,&originals));
+            QStringList notes;
+            for (auto& warning : model->warnings) notes << QString::fromStdString(warning);
+            notes.removeDuplicates();
+            if (!notes.isEmpty()) {
+                const auto answer = QMessageBox::warning(panel,tr("Importación con limitaciones"),
+                    notes.join("\n")+tr("\n¿Incorporar como modelo estático nuevo?"),
+                    QMessageBox::Ok|QMessageBox::Cancel,QMessageBox::Cancel);
+                if (answer!=QMessageBox::Ok) return;
+            }
+            const auto name = QFileInfo(path).completeBaseName();
+            if(store_.project.readable) {
+                store_.publish(*model,path,originals);
+                if(manager_ && manager_->isVisible()) catalogs();
+            }
+            const auto icon = viewport_->registerModel(name,model);
+            const auto& entry = viewport_->catalog().back();
+            if (category->findText(entry.category)<0) category->addItem(entry.category);
+            auto* item = new QListWidgetItem(icon,name,tiles);
+            item->setSizeHint({132,96});
+            item->setToolTip(name+"\n"+QString::fromStdString(entry.mesh.catalog+"/"+entry.mesh.resource));
+            search->clear();
+            category->setCurrentIndex(0);
+            filter();
+            tiles->setCurrentItem(item);
+            tiles->scrollToItem(item);
+            choose(item);
+        } catch (const std::exception& error) {
+            QMessageBox::critical(panel,tr("No se pudo importar el modelo"),QString::fromUtf8(error.what()));
+        }
+    });
+    panel->resize(336, 612);
     panel->move(mapToGlobal(QPoint(12, 84)));
     panel->show();
 }

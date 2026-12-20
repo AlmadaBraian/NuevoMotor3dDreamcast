@@ -8,7 +8,47 @@ A-60–A-86, A-88–A-92 y A-93–A-134 fijan identidad, referencias, resolució
 
 [A-137](PROJECT_FORMAT.md#sistema-de-audio-a-137) incorpora el diseño funcional del audio. Los [pendientes P-143 a P-153](TECHNICAL_DECISIONS.md#aspectos-pendientes) abarcan contratos, autoría y pruebas. La [investigación de diciembre de 2026](ARCHITECTURE.md#13-antecedentes-e-investigación-de-audio) ya aporta inspección, enlaces y ejecución parcial en emulación. Las pruebas descritas a continuación son trabajo futuro.
 
-La composición visual de escenarios 3D mediante assets reutilizables es un requisito funcional de autoría. El flujo de catálogo/importación, creación de instancias, colocación/organización en escenas y edición de composición debe considerarse en las etapas de contrato y herramientas, sin anticipar formato de persistencia ni herramientas concretas. El antecedente de composición fue informado por el usuario. La [revisión estática de Motor_rpg_3d](ARCHITECTURE.md#9-antecedentes-del-prototipo) acota los hallazgos de eventos y movimiento a la revisión citada.
+La composición visual de escenarios 3D mediante assets reutilizables es un requisito funcional de autoría. El flujo de catálogo/importación, creación de instancias, colocación/organización en escenas y edición de composición debe considerarse en las etapas de contrato y herramientas, según el contrato de A-138 y sin fijar las herramientas definitivas. El antecedente de composición fue informado por el usuario. La [revisión estática de Motor_rpg_3d](ARCHITECTURE.md#9-antecedentes-del-prototipo) acota los hallazgos de eventos y movimiento a la revisión citada.
+
+## Persistencia del prototipo de Windows
+
+**La serie del prototipo y las etapas arquitectónicas 0 a 7 tienen numeraciones independientes.** El [prototipo de Windows](../PROTOTIPO.md) llegó en su etapa 5 a la importación estática en memoria. La investigación 6A concluyó y la etapa 6B consolidó [A-138](TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos). Las etapas 6C, 6D y 6E del prototipo están planificadas. La [etapa 6 general](#etapa-6--runtime-y-exportación-dreamcast) trata el runtime y la exportación a Dreamcast. El avance del prototipo no acredita la salida de ninguna etapa general.
+
+La implementación de 6C espera autorización expresa. Los criterios siguientes son comprobaciones propuestas para verificar el [contrato aprobado](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138). Las pruebas de 6E amplían las de cada entrega.
+
+### Etapa 6C — Proyectos y catálogos
+
+- Crear y abrir proyectos con un modelo neutral y un catálogo autoritativo independiente del viewport. Crear, vincular y resolver catálogos internos y externos, verificar el UUID esperado y gestionar por separado lectura y exclusividad de escritura (PE-01, PE-02, PE-04 y PE-09).
+- Incorporar el catálogo básico de solo lectura y las cuatro primitivas. Persistir los recursos del perfil estático de la etapa 5 con sus originales, dependencias, identidades de nodos y subrecursos, materiales generados y correspondencias. Separar importación nueva, reapertura y regeneración de caché (PE-03, PE-05 y PE-06).
+- Desde la primera operación persistente, aplicar compatibilidad y preservación de datos, guardado manual seguro, journal previo, staging, validación, publicación coordinada, verificación y recuperación mínima. Rechazar planes que no permitan recuperar el conjunto (PE-08 a PE-10).
+
+**Criterio de salida propuesto.** Sin iniciar el viewport, reabrir un proyecto con dos catálogos, uno de solo lectura. Verificar las identidades y correspondencias del modelo de prueba `Faro.gltf` con `Faro.bin` y `Mosaico.png`, también al reconstruir una caché prescindible. Comprobar que un segundo escritor no publica, que un lector no modifica los datos y que una interrupción permite completar, revertir o conservar evidencia y bloquear escrituras sin declarar éxito.
+
+### Etapa 6D — Escenas
+
+- Sobre la base recuperable de 6C, crear, guardar y reabrir [escenas independientes](SCENE_MODEL.md#persistencia-de-escenas) con entidades, jerarquías, transformaciones y referencias calificadas (PE-01, PE-06 y PE-08).
+- Representar instancias explícitas de jerarquías importadas y conservar referencias no resueltas. Detectar cambios sin guardar por documento y persistir ocultación y bloqueo sin incorporar preferencias personales al contenido compartido (PE-07).
+
+**Criterio de salida propuesto.** Comparar antes y después de reabrir una composición con varias instancias de una definición compartida. Verificar UUID en todo el proyecto, relaciones, valores locales, contribución de raíz, estado independiente y metadatos. Repetir con un catálogo ausente y comprobar que las referencias sobreviven. Mover la cámara de edición no debe marcar cambios. Bloquear una entidad sí debe hacerlo.
+
+### Etapa 6E — Integridad y recuperación
+
+Ampliar la recuperación de 6C y 6D y verificar sus límites. Se proponen las siguientes pruebas para PE-03 a PE-10.
+
+| Escenario | Qué comprobar |
+|---|---|
+| Inyectar fallos durante el registro, preparación, validación, publicación, verificación y limpieza | Al reiniciar, completar o revertir solo con evidencia suficiente. Si el estado es ambiguo, preservar la información, bloquear las escrituras afectadas y evitar un falso éxito. Incluir varias autoridades. |
+| Archivos truncados o dañados, disco lleno y permisos insuficientes | Aislar daños, mantener recuperable el estado anterior y diagnosticar qué operaciones siguen disponibles. |
+| Lectores concurrentes, dos escritores, bloqueo pendiente y modificación externa antes de publicar | Verificar exclusividad y precondiciones sin sobrescribir ni fusionar cambios externos. |
+| Catálogo ausente, UUID inesperado o duplicado, copias divergentes, original alterado y generador incompatible | Conservar vínculos y referencias sin sustituciones automáticas ni actualización silenciosa. |
+| Versiones futuras, claves duplicadas e información desconocida anidada | Detectar ambigüedad, preservar lo desconocido o bloquear operaciones con riesgo de pérdida. Verificar lectura segura y ausencia de migración al abrir. |
+| Proyectos y catálogos de tamaño creciente | Medir tiempos de apertura, guardado, verificación y recuperación, memoria y espacio temporal. Registrar volumen de datos y condiciones sin fijar umbrales anticipados. |
+
+**Criterio de salida propuesto.** Documentar para cada prueba el estado inicial, fallo, evidencia disponible, resultado verificado y operaciones bloqueadas. Registrar las limitaciones de recuperación y las mediciones de escalabilidad.
+
+## Plan arquitectónico general
+
+Las etapas 0 a 7 que siguen agrupan objetivos de arquitectura y validación por destino. Por ejemplo, el trabajo de persistencia del prototipo aporta casos para las etapas generales 2, 3 y 4.
 
 ## Etapa 0 — Aprobación de fundamentos
 
@@ -26,7 +66,7 @@ La composición visual de escenarios 3D mediante assets reutilizables es un requ
 
 **Estado de identidad de subrecursos:** ya se realizaron la investigación experimental inicial Blender/GLTF/GLB y la investigación complementaria de Actions/NLA, Images, Textures, Materials y un fixture GLTF de terceros. El contrato lógico de identidad y correspondencias está aprobado. Los resultados son acotados a las versiones y casos descritos en [la investigación inicial](../research/BLENDER_GLTF_SUBRESOURCE_IDENTITY.md) y [su seguimiento](../research/BLENDER_GLTF_SUBRESOURCE_IDENTITY_FOLLOWUP.md). No equivalen a validación completa del pipeline.
 
-**Trabajo:** estudiar alternativas físicas para el catálogo (JSON único, JSON por categorías, SQLite u opción híbrida) sin seleccionar hasta contar con criterios/evidencia; evaluar costos en catálogos grandes y conflictos Git/concurrencia. Estudiar pipeline Blender, conversor DMS, KGL/PVR, límites Dreamcast y alternativas de formato intermedio. Preparar fixtures controlados 2D, jerarquía con nodos auxiliares, varias mallas y bindings, rig, targets no joint y clips con `STEP`, `LINEAR` y `CUBICSPLINE`. Verificar transformaciones, identidad/correspondencias, datos de binding, tangentes, conversiones y pérdidas; la preparación no presupone resultados.
+**Trabajo:** medir el costo del JSON modular y estudiar índices auxiliares, conflictos Git y concurrencia bajo PE-02 y PE-09. Estudiar pipeline Blender, conversor DMS, KGL/PVR, límites Dreamcast y alternativas de formato intermedio. Preparar fixtures controlados 2D, jerarquía con nodos auxiliares, varias mallas y bindings, rig, targets no joint y clips con `STEP`, `LINEAR` y `CUBICSPLINE`. Verificar transformaciones, identidad/correspondencias, datos de binding, tangentes, conversiones y pérdidas; la preparación no presupone resultados.
 
 **Criterios de salida:**
 
@@ -35,7 +75,7 @@ La composición visual de escenarios 3D mediante assets reutilizables es un requ
 - Límites objetivo preliminares para memoria, texturas, geometría y animación.
 - Recomendación de pipeline con conversiones y pérdidas conocidas.
 - Ampliación de la investigación de identidad con pruebas adicionales de operaciones estructurales, reconciliación con recursos de terceros y herramientas/versiones adicionales; no marcar capacidades no probadas como soportadas.
-- Comparación de alternativas de almacenamiento y auxiliares con datos de rendimiento/concurrencia; registrar la decisión física como pendiente hasta su aprobación.
+- Comparación de rendimiento y concurrencia con y sin índices regenerables. Cualquier alternativa futura requiere evaluación explícita.
 - Informe de validación por importador/exportador sobre conservación de jerarquía completa, identidad estable de nodos/targets, mallas múltiples, bindings y modos de interpolación; separar lo comprobado de lo no soportado o no probado.
 - Perfil preliminar Dreamcast basado en fixtures y mediciones de deformación, memoria y rendimiento; no fijar límites sin evidencia.
 - Evaluar alternativas de lenguaje y representación que permitan edición visual y textual equivalente y conserven las capacidades narrativas del prototipo basado en JSON sin exigir su formato ni un importador de escenas antiguas. Contrastar los ejemplos del prototipo con los requisitos de movimiento 3D y definir qué medir en Dreamcast, sin seleccionar tecnologías ni iniciar reutilización de código (P-95, P-96, P-104 y P-107).
@@ -49,9 +89,9 @@ La composición visual de escenarios 3D mediante assets reutilizables es un requ
 
 ## Etapa 2 — Contrato lógico y formatos
 
-**Estado:** el contrato lógico de identidad de subrecursos y correspondencias está aprobado y reflejado en decisiones técnicas. Su persistencia e integración física con el catálogo siguen pendientes.
+**Estado.** A-138 exige conservar permanentemente las identidades y correspondencias en el catálogo JSON modular. El esquema detallado y su implementación siguen pendientes.
 
-**Trabajo:** especificar los contratos restantes para manifiesto, catálogo, referencias, archivos asociados, dependencias, recursos externos/derivados, entidades/componentes, metadatos editor y operaciones. Aplicar A-60–A-86, A-88–A-92 y A-93–A-96: representar identidades, vínculos, referencias, diagnósticos localizados, capacidades por operación, planes autorizados, consistencia y evidencia de recuperación; conservar datos desconocidos; aplicar validadores componibles y validación contextual/integral de exportación; mantener validación no destructiva y correcciones explícitas, sin definir estructuras JSON ni persistencia física. Mantener abiertos P-28–P-31, P-36–P-77; no inferir UUID o ámbitos por analogía ni cerrar detalles técnicos sin evidencia. Diseñar persistencia de correspondencias sin seleccionar backend antes de investigación y decisión explícita.
+**Trabajo:** especificar los contratos restantes para manifiesto, catálogo, referencias, archivos asociados, dependencias, recursos externos/derivados, entidades/componentes, metadatos editor y operaciones. Aplicar A-60–A-86, A-88–A-92 y A-93–A-96: representar identidades, vínculos, referencias, diagnósticos localizados, capacidades por operación, planes autorizados, consistencia y evidencia de recuperación; conservar datos desconocidos; aplicar validadores componibles y validación contextual/integral de exportación; mantener validación no destructiva y correcciones explícitas, sin definir estructuras JSON ni persistencia física. Mantener abiertos P-28–P-31, P-36–P-77; no inferir UUID o ámbitos por analogía ni cerrar detalles técnicos sin evidencia. Precisar la integración de correspondencias en el catálogo de PE-02 y PE-06.
 
 Las reglas funcionales A-102–A-131 sobre gameplay deben reflejarse en contratos conceptuales para habilidades, aprendizaje/dominio, tienda, cambios de clase/forma, contextos, automatismos, IA individual/grupal, conocimiento y plantillas, conservando pendientes P-70–P-88. A-132 añade el contrato funcional de misiones y requiere especificar definición/instancias, eventos, objetivos, integración narrativa, decisiones, guardado, diario, generación, validación, simulación y depuración, conservando P-89–P-94. Esto no selecciona esquema, serialización, fórmulas ni algoritmo de runtime y no marca implementación como completada.
 
@@ -85,7 +125,7 @@ Para novela visual y diálogos, los [pendientes P-108 a P-122](TECHNICAL_DECISIO
 
 ## Etapa 3 — Prototipo sin interfaz ni renderer
 
-**Trabajo futuro:** implementar identidades y vínculos conforme al contrato aprobado, referencias calificadas y su validación; implementar interfaz lógica del catálogo y, una vez elegida, el almacenamiento inicial mediante adaptador separado. Incorporar resolución/validación de referencias, registro de recursos internos y externos, dependencias, integridad SHA-256, staging, journal persistente y recuperación. Sin ventana gráfica.
+**Trabajo futuro:** implementar identidades y vínculos conforme al contrato aprobado, referencias calificadas y su validación; implementar interfaz lógica del catálogo y el almacenamiento JSON modular mediante adaptador separado. Incorporar resolución/validación de referencias, registro de recursos internos y externos, dependencias, integridad SHA-256, staging, journal persistente y recuperación. Sin ventana gráfica.
 
 Los subsistemas de misiones solo pasan a prototipo después de especificar P-89–P-91 y decidir el alcance inicial de runtime. Las funciones de generación, simulación y depuración permanecen como herramientas de autoría de etapas posteriores.
 

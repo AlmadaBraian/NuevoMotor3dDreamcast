@@ -230,6 +230,7 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
 void MainWindow::createActions()
 {
     auto* file = menuBar()->addMenu(tr("&Archivo"));
+    projectActions(file);
     entityActions(file);
     auto* library = entities_->addAction(tr("Biblioteca"), QKeySequence("Ctrl+B"), this, &MainWindow::openLibrary);
     connect(viewport_, &Viewport::placed, this, [this](const Asset& asset, QVector3D p) {
@@ -417,7 +418,7 @@ void MainWindow::rebuild()
         if (locked_.count(entity.id)) row->setText(0, row->text(0) + "  🔒");
         row->setIcon(0, icon(entity.mesh.resource.empty() ? Icon::Axes :
                              entity.mesh == sample::plane ? Icon::Grid : entity.mesh == sample::cube ? Icon::Cube :
-                             entity.mesh == sample::sphere ? Icon::Sphere : Icon::Cylinder));
+                             entity.mesh == sample::sphere ? Icon::Sphere : entity.mesh == sample::cylinder ? Icon::Cylinder : Icon::Frame));
         rows_.emplace(entity.id, row);
     }
     tree_->expandAll();
@@ -535,9 +536,9 @@ void MainWindow::sync()
     const auto& entity = scene_.entity(id);
     name_->setText(QString::fromStdString(entity.name));
     name_->setToolTip(QString::fromStdString(id));
-    const QString type = entity.mesh.resource.empty() ? tr("Sin malla") :
-                         entity.mesh == sample::plane ? tr("Plano") : entity.mesh == sample::cube ? tr("Cubo") :
-                         entity.mesh == sample::sphere ? tr("Esfera") : tr("Cilindro");
+    QString type = entity.mesh.resource.empty() ? tr("Sin malla") : tr("Recurso no disponible");
+    for (const auto& asset : viewport_->catalog())
+        if (asset.mesh==entity.mesh) { type = asset.name; break; }
     mesh_->setText(tr("Malla   ·   %1").arg(type));
     mesh_->setToolTip(QString::fromStdString(entity.mesh.resource));
 }

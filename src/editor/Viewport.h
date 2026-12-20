@@ -12,6 +12,8 @@
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLWidget>
 #include <memory>
+#include <deque>
+#include <QOpenGLTexture>
 #include <optional>
 
 namespace en {
@@ -34,6 +36,10 @@ public:
     bool dragging() const { return drag_.has_value(); }
     bool ready() const { return program_ && program_->isLinked() && vao_.isCreated(); }
 
+    const std::deque<Asset>& catalog() const { return catalog_; }
+    void resetModels();
+    QMap<QByteArray,QPixmap> icons;
+    QPixmap registerModel(QString name, std::shared_ptr<const StaticModel> model);
     void arm(const Asset* asset);
     void configure(Placement options);
     void cancelPlacement();
@@ -84,6 +90,10 @@ private:
     bool grid_ = true;
     bool axes_ = true;
     Geometry geometry_;
+    std::deque<Asset> catalog_{assets().begin(),assets().end()};
+    std::unordered_map<const ImageData*,std::unique_ptr<QOpenGLTexture>> textures_;
+    bool dirty_ = false;
+    void drawSection(const ModelGeometry& model, const Section& section, const QMatrix4x4& world);
     Placement placement_;
     const Asset* asset_ = nullptr;
     std::optional<QPointF> cursorPoint_;

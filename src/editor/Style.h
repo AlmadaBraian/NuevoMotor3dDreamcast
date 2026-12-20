@@ -4,10 +4,16 @@ namespace {
 constexpr auto applicationStyle = R"(
 QWidget { color: #e2e7f2; font-size: 13px; }
 QDialog { background: #202633; }
+QFileDialog QAbstractItemView, QFileDialog QComboBox, QFileDialog QHeaderView::section {
+    background: #161c27; alternate-background-color: #252e3f; color: #e2e7f2;
+    selection-background-color: #365f96; selection-color: white;
+}
+QFileDialog QToolButton:hover { background: #365f96; }
 QDialog QLabel { background: transparent; }
 QDialog QLineEdit, QDialog QPushButton {
     border: 1px solid #65758e; border-radius: 4px; padding: 6px 10px;
 }
+QInputDialog QComboBox, QInputDialog QComboBox QAbstractItemView { background:#252e3f; color:white; }
 QDialog QLineEdit {
     background: #161c27; selection-background-color: #365f96; selection-color: white;
 }

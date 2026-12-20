@@ -1,12 +1,60 @@
 # Enlace Nocturno Editor para Windows
 
-## Etapa 4 · Biblioteca y colocación visual
+## Etapa 6C · Proyectos y catálogos
 
-Abrí `build\portable-etapa4\EnlaceNocturnoEditor.exe` o extraé el contenido completo
-de `build\EnlaceNocturnoEditor-etapa4.zip` y ejecutá el mismo archivo.
+Extraé `build/EnlaceNocturnoEditor-etapa6C.zip` completo en una carpeta local de Windows. Abrí `EnlaceNocturnoEditor.exe`. El portable sin comprimir está en `build/portable-etapa6C-rev1`.
+
+**La escena sigue en memoria.** Al cerrar o cambiar de proyecto se pierde la composición. Guardar proyecto escribe el manifiesto y permite editar el nombre. No guarda entidades, posiciones ni historial. Los cambios de catálogo se publican al confirmar cada operación. Deshacer una colocación deja intacto el recurso.
+
+Nuevo, Abrir, Recientes y Guardar vuelven al editor. Abrí **Archivo → Administrar catálogos** solo cuando lo necesites. **Cerrar** vuelve al editor sin cerrar el proyecto.
+
+Al guardar, confirmá el nombre. La barra indica «Proyecto guardado correctamente.» tras verificar la escritura o «No hay cambios pendientes.» si el manifiesto sigue igual. «Proyecto de solo lectura.» indica que no tenés acceso de escritura. Si aparece «No se pudo guardar el proyecto.», revisá el detalle antes de reintentar.
+
+1. Desde **Archivo → Abrir proyecto** elegí `Ejemplo6C/project.json`. En **Administrar catálogos** revisá el catálogo Básico y Puerto. Cerrá esa ventana y abrí **Biblioteca** con Ctrl+B. Las dos fichas del faro provienen de un glTF con dependencias y de un GLB. El texto emergente identifica el catálogo.
+2. Para empezar de cero elegí **Nuevo proyecto** y escribí un nombre de carpeta que todavía no exista. Desde **Archivo → Administrar catálogos** creá uno interno o externo o vinculá un `catalog.json` existente. El básico integrado es de solo lectura. Los proyectos nuevos lo vinculan para usar las primitivas.
+3. Seleccioná una fila editable y pulsá **Usar para importar** o elegí destino al importar. El pie muestra el nombre y el UUID del destino elegido. Al confirmar se copian los originales. Si no hay proyecto abierto, la importación sigue siendo temporal como en la etapa 5.
+4. Para recuperar un vínculo roto, seleccioná su fila y usá **Localizar…**. Verificá que sea la copia correcta antes de confirmar. El UUID debe coincidir. La operación actualiza el vínculo sin mover archivos.
+5. Cerrá y reabrí desde **Archivo → Recientes**. Verificá los recursos en la biblioteca. Si hay conflictos, conservá el directorio completo y revisá los diagnósticos. No borres el journal ni el archivo `writer` para forzar el acceso.
+
+La [guía de la etapa 5](#etapa-5--importación-de-modelos-estáticos-gltf-20) conserva los controles y límites del importador. Para compilar 6C usá las mismas rutas del kit de [compilación](#compilación-en-powershell) y estos comandos desde la raíz, con el PATH ya configurado.
+
+```powershell
+cmake -S . -B build/stage6C -G Ninja "-DCMAKE_PREFIX_PATH=$qt" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/stage6C --parallel 4
+ctest --test-dir build/stage6C --output-on-failure
+& .\build\stage6C\EnlaceNocturnoEditor.exe
+```
+
+El [informe de 6C](INFORME_ETAPA6C.md) describe la recuperación y las limitaciones. Las secciones siguientes documentan la etapa 5 histórica.
+
+## Etapa 5 · Importación de modelos estáticos glTF 2.0
+
+Abrí `build\portable-etapa5\EnlaceNocturnoEditor.exe` o extraé el contenido completo
+de `build\EnlaceNocturnoEditor-etapa5.zip` y ejecutá el mismo archivo.
 Conservá las DLL y las subcarpetas junto al ejecutable. La escena y el
 historial viven en memoria. Al cerrar se pierden las ediciones y al iniciar
-se recupera la muestra original. Las capturas están en `build\etapa4`.
+se recupera la muestra original. Las capturas están en `build\etapa5`.
+
+### Importar un modelo
+
+1. Abrí **Biblioteca** con **Ctrl+B** y pulsá **Importar modelo…**.
+2. Para comenzar, elegí `tests/models/Faro.glb` del repositorio o
+   `Modelos/Faro.glb` de la distribución. Es autocontenido. Para probar
+   `Faro.gltf`, mantené `Faro.bin` y `Mosaico.png` en la misma carpeta.
+3. Al importar se activa el modelo nuevo en **Modelos**. Mové el cursor
+   al viewport y hacé clic. Cada faro es una entidad raíz, con el conjunto
+   de nodos, mallas y materiales compartido entre sus instancias.
+4. Pulsá **Esc** para detener la colocación, **F** para encuadrar la selección
+   y **Ctrl+Z** para deshacer un alta. El modelo sigue en la biblioteca
+   durante la sesión, incluso al cambiar de escena. Otra importación crea
+   un recurso independiente.
+
+Se admiten triángulos estáticos en metros, Y arriba, color base, textura
+PNG o JPEG con TEXCOORD_0, opacidad, máscara y mezcla básica. No hay
+reproducción, deformaciones, PBR completo ni reconciliación al volver a
+importar. Si hay avisos, revisalos antes de aceptar. Una importación
+rechazada no agrega una ficha. Los ejemplos negativos están identificados
+en [el informe](INFORME_ETAPA5.md). El registro es temporal.
 
 ### Colocar recursos
 
@@ -125,24 +173,27 @@ verificación local. Las asignaciones de entorno afectan solo a la sesión.
 $qt = 'C:\Qt\6.12.1\mingw_64'
 $mingw = 'C:\Qt\Tools\mingw1510_64\bin'
 $env:Path = "$mingw;$qt\bin;C:\Qt\Tools\CMake_64\bin;C:\Qt\Tools\Ninja;$env:Path"
-cmake -S . -B build/stage4 -G Ninja "-DCMAKE_PREFIX_PATH=$qt" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/stage4 --parallel 4
-ctest --test-dir build/stage4 --output-on-failure
-New-Item -ItemType Directory -Path build\etapa4 -Force
-$env:EN_CAPTURE = "$PWD\build\etapa4"
-& .\build\stage4\assets_test.exe
+cmake -S . -B build/stage5 -G Ninja "-DCMAKE_PREFIX_PATH=$qt" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/stage5 --parallel 4
+ctest --test-dir build/stage5 --output-on-failure
+New-Item -ItemType Directory -Path build\etapa5 -Force
+$env:EN_CAPTURE = "$PWD\build\etapa5"
+& .\build\stage5\import_test.exe
 Remove-Item Env:EN_CAPTURE
-& .\build\stage4\editor_test.exe build\etapa4\editor.png
-& .\build\stage4\EnlaceNocturnoEditor.exe
+& .\build\stage5\editor_test.exe build\etapa5\editor.png
+& .\build\stage5\EnlaceNocturnoEditor.exe
 ```
 
 La carpeta portable incluye las bibliotecas del kit. Estos comandos vuelven a generar la carpeta local de ejecución con el kit probado.
 
 ```powershell
-New-Item -ItemType Directory -Path build\portable-etapa4 -Force
-Copy-Item build\stage4\EnlaceNocturnoEditor.exe build\portable-etapa4\
-windeployqt --release --compiler-runtime --no-translations --no-opengl-sw --no-system-d3d-compiler --no-system-dxc-compiler build\portable-etapa4\EnlaceNocturnoEditor.exe
-Compress-Archive -Path build\portable-etapa4\* -DestinationPath build\EnlaceNocturnoEditor-etapa4.zip -Force
+New-Item -ItemType Directory -Path build\portable-etapa5 -Force
+Copy-Item build\stage5\EnlaceNocturnoEditor.exe build\portable-etapa5\
+windeployqt --release --compiler-runtime --no-translations --no-opengl-sw --no-system-d3d-compiler --no-system-dxc-compiler build\portable-etapa5\EnlaceNocturnoEditor.exe
+Copy-Item third_party\cgltf\LICENSE.txt build\portable-etapa5\LICENSE-cgltf.txt
+New-Item -ItemType Directory -Force build\portable-etapa5\Modelos
+Copy-Item tests\models\* build\portable-etapa5\Modelos
+Compress-Archive -Path build\portable-etapa5\* -DestinationPath build\EnlaceNocturnoEditor-etapa5.zip -Force
 ```
 
 Para compilar **solo el modelo**, basta un compilador C++17, CMake y Ninja.
@@ -161,6 +212,7 @@ ctest --test-dir build/scene --output-on-failure
   se identifica por el UUID del catálogo de prueba y el UUID del recurso.
   Los UUID de la muestra son constantes. El nombre, la fila y la posición
   en el buffer no identifican recursos ni entidades.
+- `en_import` inspecciona un recurso con cgltf y Qt Core/Gui. Devuelve datos estándar de `StaticModel` sin objetos Qt ni OpenGL.
 - `en_editor` contiene la ventana Qt Widgets, la selección por UUID, la
   cámara de edición, la cuadrícula y el historial. `MainWindow` aplica
   los cambios a la escena, sincroniza los controles con las señales
@@ -169,9 +221,9 @@ ctest --test-dir build/scene --output-on-failure
   Solo se registra el resultado final si hubo un cambio.
 - `Viewport` lee la escena y emite solicitudes de selección, avances y fin
   de gesto. Es dueño del contexto, los shaders y los buffers. `Geometry`
-  conserva los triángulos de las primitivas que se suben a OpenGL. Para
+  conserva los triángulos de primitivas y modelos que se suben a OpenGL. Para
   seleccionar, transforma el segmento entre los planos de recorte al
-  espacio de cada instancia y compara el primer impacto frontal. Las guías
+  espacio de cada instancia y compara el primer impacto visible, incluyendo materiales de doble cara. Las guías
   y el contorno quedan fuera de esa prueba.
 - `Manipulator` proyecta los ejes y aros en píxeles lógicos y comparte los
   mismos trazos entre el dibujo y la detección del ratón. Al pulsar fija
@@ -188,6 +240,7 @@ Resultados y límites en [INFORME_ETAPA3.md](INFORME_ETAPA3.md).
 | `manipulation_test` | Profundidad de las superficies en ambos órdenes, siluetas, recorte, transformaciones con padre, nueve ejes, solapamiento, ajuste positivo y negativo, proyección y zoom |
 | `editor_test` | Ventana, ratón y teclado, contorno, selección y deselección, inspector en vivo, vistas, herramientas, cámara, ajuste durante el gesto, historial por UUID y comparación de fotogramas |
 | `entities_test` | Creación, UUID, ramas, reparentado, rechazo de ciclos y cizallamiento, filtrado, selección múltiple, metadatos, confirmaciones e historial |
+| `import_test` | Archivos, dependencias, identidades, jerarquía interna, alfa, interfaz, instancias, selección e historial |
 | `assets_test` | Biblioteca, filtros, colocación, superficies superpuestas, cancelación, arrastre, referencias, inspector e historial |
 
 Las pruebas gráficas requieren un escritorio con OpenGL. La captura de
@@ -221,6 +274,6 @@ mantienen las singularidades de Euler. La selección recorre los triángulos
 de la escena de muestra en CPU, sin índice espacial. Quedan pendientes P-03, P-04 y las capacidades gráficas por
 destino.
 
-El prototipo no define persistencia, importación, catálogo definitivo, ECS ni runtime.
+El prototipo no define persistencia, catálogo definitivo, ECS ni runtime.
 La previsualización en Windows no demuestra compatibilidad con Dreamcast.
-El registro de primitivas es provisional y vive en memoria. Los documentos oficiales conservan su estado.
+El registro de primitivas y modelos es provisional y vive en memoria. Los documentos oficiales conservan su estado.

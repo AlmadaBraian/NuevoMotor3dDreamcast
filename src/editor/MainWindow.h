@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Hierarchy.h"
+#include "store/Store.h"
 class QLineEdit;
 class QCheckBox;
 #include <QMainWindow>
@@ -19,7 +20,16 @@ class MainWindow final : public QMainWindow {
 public:
     explicit MainWindow(Scene& scene);
 
+    bool switchProject(QString root);
+    void catalogs();
 private:
+    Store store_;
+    Uuid destination_;
+    QWidget* manager_=nullptr;
+    void projectActions(QMenu*);
+    void reloadLibrary();
+    void closeEvent(QCloseEvent*) override;
+    Uuid chooseCatalog();
     struct State {
         Scene scene;
         Ids selection, hidden, locked;

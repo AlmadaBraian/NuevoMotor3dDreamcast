@@ -97,7 +97,8 @@ void run()
     check(scene.entities().back().id==first.id,"Rehacer");
     combos[1]->setCurrentIndex(1);
     values[1]->setValue(.5);
-    panel->findChildren<QPushButton*>()[1]->click();
+    for (auto* button : panel->findChildren<QPushButton*>())
+        if (button->text()=="Continua") button->click();
     choose(1);
     for (int x : {-100, 55}) {
         const QPoint pos = center + QPoint(x,125);

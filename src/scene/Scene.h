@@ -31,13 +31,13 @@ struct Entity {
     Uuid id;
     std::string name;
     Uuid parent; // Vacío para entidades raíz.
-    MeshRef mesh;
+    MeshRef mesh; // Ambos UUID vacíos indican ausencia de malla.
     Transform local;
 };
 
 class Scene {
 public:
-    // Topología fija en este prototipo. Cada padre precede a sus hijos.
+    // Cada padre precede a sus hijos.
     Scene(Uuid id, std::vector<Entity> entities);
     const Uuid& id() const { return id_; }
     const std::vector<Entity>& entities() const { return entities_; }

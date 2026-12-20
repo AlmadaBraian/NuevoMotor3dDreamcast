@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Assets.h"
 #include "EditorCamera.h"
 #include "Geometry.h"
 #include "Manipulator.h"
@@ -21,7 +22,8 @@ public:
     explicit Viewport(const Scene& scene, QWidget* parent = nullptr);
     ~Viewport() override;
     static QSurfaceFormat surfaceFormat();
-    void select(const Uuid& id);
+    void select(const Uuid& id, const std::unordered_set<Uuid>& selection,
+                const std::unordered_set<Uuid>& hidden);
     void frameSelection();
     void resetCamera();
     void showGrid(bool visible);
@@ -32,13 +34,24 @@ public:
     bool dragging() const { return drag_.has_value(); }
     bool ready() const { return program_ && program_->isLinked() && vao_.isCreated(); }
 
+    void arm(const Asset* asset);
+    void configure(Placement options);
+    void cancelPlacement();
+    bool placing() const { return asset_ != nullptr; }
+
 signals:
+    void placed(const Asset& asset, QVector3D position);
+    void placementEnded();
     void selectionRequested(const Uuid& id);
     void viewChanged(View mode);
     void transformPreview(const Uuid& id, const Transform& value);
     void transformFinished(const Uuid& id, const Transform& before, const Transform& after);
 
 protected:
+    void dragEnterEvent(QDragEnterEvent*) override;
+    void dragMoveEvent(QDragMoveEvent*) override;
+    void dragLeaveEvent(QDragLeaveEvent*) override;
+    void dropEvent(QDropEvent*) override;
     void initializeGL() override;
     void paintGL() override;
     void mousePressEvent(QMouseEvent* event) override;
@@ -57,7 +70,8 @@ private:
     void highlight(int axis);
 
     const Scene& scene_;
-    Uuid selected_;
+    Uuid selected_; // Único objetivo habilitado para el manipulador.
+    std::unordered_set<Uuid> selection_, hidden_;
     EditorCamera camera_;
     enum class Gesture { Idle, Select, Orbit, Pan, Transform };
     Gesture gesture_ = Gesture::Idle;
@@ -70,6 +84,11 @@ private:
     bool grid_ = true;
     bool axes_ = true;
     Geometry geometry_;
+    Placement placement_;
+    const Asset* asset_ = nullptr;
+    std::optional<QPointF> cursorPoint_;
+    std::optional<QVector3D> target() const;
+    bool confirm(QPointF point, bool drop);
     std::unique_ptr<QOpenGLShaderProgram> program_;
     QOpenGLBuffer vertices_;
     QOpenGLVertexArrayObject vao_;

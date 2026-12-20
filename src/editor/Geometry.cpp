@@ -77,17 +77,25 @@ Geometry::Geometry()
                                  {-h, -up}, {p-h, -up}, {q-h, -up}});
     }
     cylinder = finish();
+    const QVector3D x(.5f,0,0), z(0,0,.5f);
+    for (auto n : {up, -up}) {
+        const auto v = n.y() * z;
+        quad({-x-v,n}, {-x+v,n}, {x+v,n}, {x-v,n});
+    }
+    plane = finish();
 }
 
 Range Geometry::mesh(const MeshRef& ref) const
 {
+    if (ref == sample::plane) return plane;
     if (ref == sample::cube) return cube;
     if (ref == sample::sphere) return sphere;
     if (ref == sample::cylinder) return cylinder;
     return {};
 }
 
-Uuid Geometry::pick(const Scene& scene, const QMatrix4x4& vp, QPointF ndc) const
+Uuid Geometry::pick(const Scene& scene, const QMatrix4x4& vp, QPointF ndc,
+              const std::unordered_set<Uuid>& hidden, QVector3D* point) const
 {
     // Segmento entre los planos de recorte. Su parámetro se conserva al
     // llevarlo a cada espacio local, incluso con escalas distintas.
@@ -97,6 +105,7 @@ Uuid Geometry::pick(const Scene& scene, const QMatrix4x4& vp, QPointF ndc) const
     float closest = 1;
     Uuid hit;
     for (const auto& entity : scene.entities()) {
+        if (hidden.count(entity.id)) continue;
         const auto range = mesh(entity.mesh);
         bool ok;
         const auto local = QMatrix4x4(scene.worldMatrix(entity.id).data()).inverted(&ok);
@@ -126,6 +135,7 @@ Uuid Geometry::pick(const Scene& scene, const QMatrix4x4& vp, QPointF ndc) const
             }
         }
     }
+    if (point && !hit.empty()) *point = nearPoint + closest * (farPoint - nearPoint);
     return hit;
 }
 

@@ -23,7 +23,10 @@ endif()
 if(EN_BUILD_EDITOR)
     find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets OpenGL)
     add_library(en_editor STATIC
+        src/editor/Assets.cpp
         src/editor/MainWindow.cpp
+        src/editor/Hierarchy.cpp
+        src/editor/Entities.cpp
         src/editor/Viewport.cpp
         src/editor/Geometry.cpp
         src/editor/EditorCamera.cpp
@@ -44,6 +47,12 @@ if(EN_BUILD_EDITOR)
         add_executable(editor_test tests/EditorTest.cpp)
         target_link_libraries(editor_test PRIVATE en_editor Qt6::Test)
         add_test(NAME editor COMMAND editor_test)
-        set_tests_properties(editor PROPERTIES TIMEOUT 45)
+        add_executable(entities_test tests/EntitiesTest.cpp)
+        target_link_libraries(entities_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME entities COMMAND entities_test)
+        add_executable(assets_test tests/AssetsTest.cpp)
+        target_link_libraries(assets_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME assets COMMAND assets_test)
+        set_tests_properties(editor entities assets PROPERTIES TIMEOUT 45)
     endif()
 endif()

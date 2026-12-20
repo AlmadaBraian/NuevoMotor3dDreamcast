@@ -1,12 +1,65 @@
 # Enlace Nocturno Editor para Windows
 
-## Etapa 2 · Manipulación visual de entidades
+## Etapa 4 · Biblioteca y colocación visual
 
-Abrí `build\portable\EnlaceNocturnoEditor.exe` o extraé el contenido completo
-de `build\EnlaceNocturnoEditor-etapa2.zip` y ejecutá el mismo archivo.
+Abrí `build\portable-etapa4\EnlaceNocturnoEditor.exe` o extraé el contenido completo
+de `build\EnlaceNocturnoEditor-etapa4.zip` y ejecutá el mismo archivo.
 Conservá las DLL y las subcarpetas junto al ejecutable. La escena y el
 historial viven en memoria. Al cerrar se pierden las ediciones y al iniciar
-se recupera la muestra original. La captura está en `build\etapa2.png`.
+se recupera la muestra original. Las capturas están en `build\etapa4`.
+
+### Colocar recursos
+
+1. Abrí **Biblioteca** desde la barra, el menú **Entidad** o **Ctrl+B**.
+   Podés mover la ventana por su barra de título para despejar la jerarquía.
+2. Filtrá por categoría o por parte del nombre. Elegí **Individual** para
+   volver a seleccionar después de un clic válido, o **Continua** para
+   crear una instancia por clic hasta pulsar **Esc**.
+3. Elegí **Libre** para intersectar el plano horizontal a la altura Y indicada.
+   **Cuadrícula** redondea X y Z al paso elegido (0,01 a 100 m) en ese plano.
+   El paso es independiente de **Ajuste** en la barra de herramientas.
+   **Superficie** toma el primer triángulo visible bajo el puntero.
+4. Hacé clic en una miniatura y mové el cursor sobre el escenario.
+   La malla verde y las coordenadas anticipan la posición del pivote.
+   Confirmá con el botón izquierdo o cancelá con **Esc**. También podés
+   arrastrar una miniatura al escenario y soltarla para crear una sola instancia.
+5. Si aparece **Sin posición válida**, cambiá de vista o de destino.
+   En vistas frontal y lateral los rayos son paralelos al plano XZ.
+   Usá perspectiva o vista superior para los modos Libre y Cuadrícula.
+
+Cada instancia aparece seleccionada en la raíz. **Ctrl+Z** y **Ctrl+Y**
+en el editor deshacen y rehacen cada alta. El pivote puede quedar dentro
+de otra malla. No hay desplazamiento a la base ni orientación automática.
+Las superficies sirven para editar y no determinan transitabilidad.
+
+### Administración en memoria
+
+- **Archivo → Nueva escena** (Ctrl+N) y **Cargar escena de prueba** reemplazan
+  la escena y reinician el historial. Si hay cambios se pide confirmación.
+  Al salir no hay guardado ni recuperación.
+- En **Entidad** o con clic derecho en la jerarquía, elegí **Crear** y
+  una entidad vacía, cubo, esfera, cilindro o plano. Nacen en la raíz y en el
+  origen con escala uno. Las coincidencias exactas pueden ocultarse entre sí.
+- Usá F2 para renombrar, Ctrl+D para duplicar toda una rama, Supr para borrar
+  y Ctrl+F para buscar por nombre. El filtro conserva los ancestros de cada
+  coincidencia. Las operaciones estructurales se hacen de a una raíz por vez.
+  Una copia conserva la posición y recibe UUID nuevos en toda la rama.
+  El borrado con descendientes requiere confirmación.
+- Arrastrá una fila al centro de otra para cambiar de padre, incluso si es
+  una entidad vacía. Soltá sobre el fondo o elegí **Mover a la raíz** para
+  separarla. Si la transformación necesaria no es representable, el editor
+  explica el rechazo y conserva la escena.
+- Ctrl alterna filas y Shift selecciona un rango. El inspector usa **—**
+  para diferencias. Confirmar un eje modifica solo ese eje local en toda
+  la selección. Los gizmos se habilitan para una sola entidad visible
+  y desbloqueada. Las vacías se seleccionan en el árbol.
+- **Visible** controla dibujo y selección con el ratón en el viewport.
+  **Bloqueada** protege la edición directa. Una selección con bloqueo
+  deshabilita los campos comunes. Los indicadores son por entidad, sin
+  herencia. Mover al padre sigue afectando la matriz global de los hijos.
+  Para borrar una rama hay que desbloquear todos sus miembros.
+- Ctrl+Z y Ctrl+Y incluyen operaciones estructurales y ambos indicadores.
+  Los cambios estructurales reconstruyen la jerarquía y limpian el filtro.
 
 ### Controles
 
@@ -25,7 +78,7 @@ se recupera la muestra original. La captura está en `build\etapa2.png`.
 | Alternar el ajuste de traslación | **Ajuste** o Ctrl+G, incluso durante el arrastre |
 | Configurar el intervalo | Campo en metros situado junto a **Ajuste** |
 | Confirmar un número | Intro, cambio de foco o flechas del control |
-| Deshacer o rehacer una transformación | Ctrl+Z o Ctrl+Y, también en el menú **Edición** |
+| Deshacer o rehacer una edición | Ctrl+Z o Ctrl+Y, también en el menú **Edición** |
 
 ### Recorrido de prueba
 
@@ -58,39 +111,38 @@ Al perder la captura del ratón se finaliza el gesto con el último valor.
 
 ## Compilación en PowerShell
 
-Se usaron C++17, Qt Base 6.8.3 para MinGW x64, MinGW 13.1, CMake 4.0.3 y
-Ninja 1.13.0. El proyecto pide CMake 3.21 o superior y Qt 6.4 o superior con
+Se usaron C++17, Qt 6.12.1 para MinGW x64, GCC 15.1.0, CMake 3.30.5 y
+Ninja 1.12.1. El proyecto pide CMake 3.21 o superior y Qt 6.4 o superior con
 Widgets, OpenGL, OpenGLWidgets y, para la prueba gráfica, Test.
 El viewport solicita OpenGL de escritorio 3.3 Core, profundidad de 24 bits
 y cuatro muestras si el controlador las admite.
 
 Desde la raíz del repositorio, con CMake y Ninja disponibles, adaptá las dos
-rutas al kit de Qt y su compilador. Este ejemplo usa el kit temporal de la
+rutas al kit de Qt y su compilador. Este ejemplo usa el kit instalado de la
 verificación local. Las asignaciones de entorno afectan solo a la sesión.
 
 ```powershell
-$qt = Join-Path $env:TEMP 'EnlaceQt683'
-$mingw = Join-Path $qt 'Tools\mingw1310_64\bin'
-$env:Path = "$mingw;$qt\bin;C:\DreamSDK\mingw64\bin;$env:Path"
-cmake -S . -B build/windows -G Ninja "-DCMAKE_PREFIX_PATH=$qt" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/windows --parallel 4
-ctest --test-dir build/windows --output-on-failure
-& .\build\windows\editor_test.exe build\etapa2.png
-& .\build\windows\EnlaceNocturnoEditor.exe
+$qt = 'C:\Qt\6.12.1\mingw_64'
+$mingw = 'C:\Qt\Tools\mingw1510_64\bin'
+$env:Path = "$mingw;$qt\bin;C:\Qt\Tools\CMake_64\bin;C:\Qt\Tools\Ninja;$env:Path"
+cmake -S . -B build/stage4 -G Ninja "-DCMAKE_PREFIX_PATH=$qt" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/stage4 --parallel 4
+ctest --test-dir build/stage4 --output-on-failure
+New-Item -ItemType Directory -Path build\etapa4 -Force
+$env:EN_CAPTURE = "$PWD\build\etapa4"
+& .\build\stage4\assets_test.exe
+Remove-Item Env:EN_CAPTURE
+& .\build\stage4\editor_test.exe build\etapa4\editor.png
+& .\build\stage4\EnlaceNocturnoEditor.exe
 ```
 
-En este equipo se usaron únicamente CMake y Ninja de `C:\DreamSDK\mingw64\bin`.
-Podés reemplazar esa ruta por las de instalaciones independientes.
-El contenido de `%TEMP%` puede desaparecer. La carpeta portable incluye sus
-bibliotecas y se ejecuta sin el kit de desarrollo.
-
-Estos comandos vuelven a generar la carpeta local de ejecución con el kit probado.
+La carpeta portable incluye las bibliotecas del kit. Estos comandos vuelven a generar la carpeta local de ejecución con el kit probado.
 
 ```powershell
-New-Item -ItemType Directory -Path build\portable -Force
-Copy-Item build\windows\EnlaceNocturnoEditor.exe build\portable\
-windeployqt --release --compiler-runtime --no-translations --no-opengl-sw --no-system-d3d-compiler --no-system-dxc-compiler build\portable\EnlaceNocturnoEditor.exe
-Compress-Archive -Path build\portable\* -DestinationPath build\EnlaceNocturnoEditor-etapa2.zip -Force
+New-Item -ItemType Directory -Path build\portable-etapa4 -Force
+Copy-Item build\stage4\EnlaceNocturnoEditor.exe build\portable-etapa4\
+windeployqt --release --compiler-runtime --no-translations --no-opengl-sw --no-system-d3d-compiler --no-system-dxc-compiler build\portable-etapa4\EnlaceNocturnoEditor.exe
+Compress-Archive -Path build\portable-etapa4\* -DestinationPath build\EnlaceNocturnoEditor-etapa4.zip -Force
 ```
 
 Para compilar **solo el modelo**, basta un compilador C++17, CMake y Ninja.
@@ -128,40 +180,18 @@ ctest --test-dir build/scene --output-on-failure
 
 ## Verificación en Windows
 
-Se verificó una compilación Release limpia en Windows x64 con OpenGL 3.3
-en una NVIDIA GeForce RTX 3060 Ti y controlador 566.36. Pasaron las tres
-pruebas de CTest. También pasó la prueba gráfica con
-`QT_SCALE_FACTOR=1.25` y la prueba de escena compilada sin editor.
+Resultados y límites en [INFORME_ETAPA3.md](INFORME_ETAPA3.md).
 
 | Prueba | Cobertura comprobada |
 |---|---|
 | `scene_test` | Identidad, ámbito de catálogo, instancias, jerarquía y matrices heredadas |
 | `manipulation_test` | Profundidad de las superficies en ambos órdenes, siluetas, recorte, transformaciones con padre, nueve ejes, solapamiento, ajuste positivo y negativo, proyección y zoom |
 | `editor_test` | Ventana, ratón y teclado, contorno, selección y deselección, inspector en vivo, vistas, herramientas, cámara, ajuste durante el gesto, historial por UUID y comparación de fotogramas |
+| `entities_test` | Creación, UUID, ramas, reparentado, rechazo de ciclos y cizallamiento, filtrado, selección múltiple, metadatos, confirmaciones e historial |
+| `assets_test` | Biblioteca, filtros, colocación, superficies superpuestas, cancelación, arrastre, referencias, inspector e historial |
 
-La prueba gráfica requiere un escritorio con OpenGL. Para obtener la
-captura, toma los paneles de la ventana y el fotograma del propio viewport
-con sus guías superpuestas. Se extrajo el ZIP, se cotejaron sus 19 archivos
-con la carpeta portable y se verificó el arranque de la escena con el kit
-fuera del PATH. Las DLL de Qt y MinGW se cargaron desde la copia extraída.
-La ventana respondió al cierre normal y el proceso terminó con código 0.
-La comprobación se realizó en el mismo equipo de desarrollo.
-
-### Archivos de la etapa
-
-| Archivos | Cambio |
-|---|---|
-| `CMakeLists.txt` | Incorporación de `Manipulator`, procesamiento de señales Qt en `en_editor` y registro de la nueva prueba |
-| `src/editor/EditorCamera.h` y `.cpp` | Vistas ortográficas, perspectiva y transición al orbitar |
-| `src/editor/Geometry.h` y `.cpp` | Datos compartidos por dibujo y selección por profundidad |
-| `src/editor/Manipulator.h` y `.cpp` | Archivos nuevos con proyección, detección de ejes y cálculos de transformación |
-| `src/editor/Viewport.h` y `.cpp` | Gestos, guías, visualización y comunicación con la ventana |
-| `src/editor/MainWindow.h` y `.cpp` | Controles, selección, inspector e historial |
-| `tests/EditorTest.cpp` | Adaptación de la órbita a Alt, ampliación de las pruebas de ventana y captura |
-| `tests/ManipulationTest.cpp` | Nueva prueba de geometría, cámara y manipuladores |
-| `PROTOTIPO.md` | Uso, compilación, verificación y decisiones de esta etapa |
-
-Los archivos de `src/scene` y `tests/SceneTest.cpp` se conservaron sin cambios.
+Las pruebas gráficas requieren un escritorio con OpenGL. La captura de
+`editor_test` combina los paneles con el fotograma del viewport.
 
 ## Alcance de las decisiones
 
@@ -176,7 +206,7 @@ y estado pertenecen al editor y carecen de significado táctico.
 Para este ensayo se usa un origen local fijo, ángulos Euler en grados,
 vectores columna y matrices por filas. El cálculo local es
 `T × Rz × Ry × Rx × S`. El global es `globalPadre × local`.
-La jerarquía es fija y exige que el padre aparezca antes del hijo.
+La jerarquía admite cambios y exige que el padre aparezca antes del hijo.
 **Mover** opera en ejes globales. El ajuste redondea la coordenada mundial
 del pivote en el eje arrastrado al múltiplo más próximo y convierte el
 desplazamiento con la inversa del padre. **Rotar** cambia un campo Euler
@@ -188,11 +218,9 @@ Posiciones y ángulos se acotan a ±9999 y la escala positiva a 0,01–100.
 Son convenciones provisionales del ensayo. Separar visualmente los aros
 cerca de ±90° de rotación Y permite elegir los campos X y Z, pero se
 mantienen las singularidades de Euler. La selección recorre los triángulos
-de la escena de muestra en CPU, sin índice espacial. La jerarquía sigue
-fija. Quedan pendientes P-03, el reparentado y las capacidades gráficas por
+de la escena de muestra en CPU, sin índice espacial. Quedan pendientes P-03, P-04 y las capacidades gráficas por
 destino.
 
-El prototipo no define persistencia, importación, catálogo, ECS ni runtime.
+El prototipo no define persistencia, importación, catálogo definitivo, ECS ni runtime.
 La previsualización en Windows no demuestra compatibilidad con Dreamcast.
-Los editores especializados y la biblioteca de recursos quedan fuera de
-esta ventana y de este ensayo. Los documentos oficiales conservan su estado.
+El registro de primitivas es provisional y vive en memoria. Los documentos oficiales conservan su estado.

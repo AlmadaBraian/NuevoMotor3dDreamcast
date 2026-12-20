@@ -3,6 +3,12 @@
 #include "scene/SampleScene.h"
 
 #include <QApplication>
+#include <QCheckBox>
+#include <QLineEdit>
+#include <QDropEvent>
+#include <QDrag>
+#include <QMimeData>
+#include <functional>
 #include <QActionGroup>
 #include <QDoubleSpinBox>
 #include <QGridLayout>
@@ -43,7 +49,6 @@ class TransformField final : public QDoubleSpinBox {
 
 constexpr auto editorStyle = R"(
 QMainWindow, QWidget#panels { background: #0d1119; }
-QWidget { color: #e2e7f2; font-size: 13px; }
 QWidget#panel, QTreeWidget { background: #202633; border: none; }
 QMenuBar, QMenu, QStatusBar { background: #171c27; }
 QMenuBar::item { padding: 5px 10px; }
@@ -67,7 +72,7 @@ QTreeWidget { padding: 6px 0; outline: none; }
 QTreeWidget::item { height: 32px; padding-left: 3px; }
 QTreeWidget::item:hover { background: #2b3548; }
 QTreeWidget::item:selected { background: #345783; color: white; }
-QDoubleSpinBox { background: #161c27; border: 1px solid #394458;
+QLineEdit#search, QDoubleSpinBox { background: #161c27; border: 1px solid #394458;
                  border-radius: 4px; padding: 5px 2px; selection-background-color: #365f96; }
 QDoubleSpinBox:focus { border-color: #76adff; }
 QToolTip { color: white; background: #303d53; border: 1px solid #53617b; padding: 4px; }
@@ -211,7 +216,9 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     layout->addWidget(createInspector());
     setCentralWidget(panels);
     statusBar()->addWidget(new QLabel(tr("   Clic para seleccionar    ·    Alt + izquierdo para girar    ·    Derecho o central para desplazar    ·    Rueda para zoom")));
-    statusBar()->addPermanentWidget(new QLabel(tr("%1 entidades    ·    Solo en memoria   ").arg(scene.entities().size())));
+    count_ = new QLabel;
+    statusBar()->addPermanentWidget(count_);
+    rebuild();
     connect(viewport_, &Viewport::selectionRequested, this, &MainWindow::select);
     connect(viewport_, &Viewport::transformPreview, this, &MainWindow::apply);
     connect(viewport_, &Viewport::transformFinished, this, &MainWindow::commit);
@@ -223,6 +230,11 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
 void MainWindow::createActions()
 {
     auto* file = menuBar()->addMenu(tr("&Archivo"));
+    entityActions(file);
+    auto* library = entities_->addAction(tr("Biblioteca"), QKeySequence("Ctrl+B"), this, &MainWindow::openLibrary);
+    connect(viewport_, &Viewport::placed, this, [this](const Asset& asset, QVector3D p) {
+        instantiate(asset.name, asset.mesh, {p.x(), p.y(), p.z()});
+    });
     file->addAction(tr("&Salir"), QKeySequence::Quit, this, &QWidget::close);
     auto* edit = menuBar()->addMenu(tr("&Edición"));
     auto* undo = edit->addAction(tr("Deshacer"), QKeySequence("Ctrl+Z"), this, [this] {
@@ -318,6 +330,8 @@ void MainWindow::createActions()
     interval->setSuffix(tr(" m"));
     interval->setKeyboardTracking(false);
     bar->addWidget(interval);
+    bar->addSeparator();
+    bar->addAction(library);
     auto updateSnap = [this, snap, interval] {
         viewport_->setSnap(snap->isChecked() ? float(interval->value()) : 0.f);
     };
@@ -325,34 +339,93 @@ void MainWindow::createActions()
     connect(interval, &QDoubleSpinBox::valueChanged, this, updateSnap);
 }
 
+// Qt no debe borrar las filas de origen al terminar el arrastre.
+class EntityTree final : public QTreeWidget {
+public:
+    std::function<void(Uuid)> move;
+private:
+    QItemSelectionModel::SelectionFlags selectionCommand(const QModelIndex& index,
+                                                        const QEvent* event) const override
+    {
+        // setCurrentItem sin gesto debe sustituir la selección anterior.
+        if (!event && index.isValid() && !QApplication::mouseButtons())
+            return QItemSelectionModel::ClearAndSelect;
+        return QTreeWidget::selectionCommand(index, event);
+    }
+    void startDrag(Qt::DropActions) override
+    {
+        if (selectedItems().size() != 1) return;
+        QDrag drag(this);
+        drag.setMimeData(mimeData(selectedItems()));
+        drag.exec(Qt::MoveAction);
+    }
+    void dropEvent(QDropEvent* event) override
+    {
+        if (event->source() != this) return;
+        auto* row = itemAt(event->position().toPoint());
+        if (row && dropIndicatorPosition() != OnItem) row = row->parent();
+        event->acceptProposedAction();
+        move(row ? row->data(0, Qt::UserRole).toString().toStdString() : Uuid{});
+    }
+};
+
 QWidget* MainWindow::createHierarchy()
 {
     auto* pane = new QWidget;
     pane->setFixedWidth(210);
-    tree_ = new QTreeWidget;
+    auto* tree = new EntityTree;
+    tree_ = tree;
+    tree->move = [this](const Uuid& parent) { moveUnder(parent); };
+    tree_->setDragDropMode(QAbstractItemView::InternalMove);
+    tree_->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(tree_, &QWidget::customContextMenuRequested, this, [this](QPoint p) {
+        if (auto* row = tree_->itemAt(p); row && !row->isSelected())
+            tree_->setCurrentItem(row, 0, QItemSelectionModel::ClearAndSelect);
+        entities_->exec(tree_->viewport()->mapToGlobal(p));
+    });
     tree_->setHeaderHidden(true);
-    tree_->setSelectionMode(QAbstractItemView::SingleSelection);
+    tree_->setSelectionMode(QAbstractItemView::ExtendedSelection);
     tree_->setIndentation(18);
     tree_->setIconSize(QSize(18,18));
     tree_->setAccessibleName(tr("Jerarquía de entidades"));
+    connect(tree_, &QTreeWidget::itemSelectionChanged, this, &MainWindow::sync);
+    connect(tree_, &QTreeWidget::itemDoubleClicked, viewport_, &Viewport::frameSelection);
+    auto* layout = panel(tr("Jerarquía"), pane);
+    search_ = new QLineEdit;
+    search_->setObjectName("search");
+    search_->setPlaceholderText(tr("Buscar por nombre"));
+    search_->setClearButtonEnabled(true);
+    connect(search_, &QLineEdit::textChanged, this, &MainWindow::filter);
+    layout->addWidget(search_);
+    layout->addWidget(tree_, 1);
+    return pane;
+}
+
+void MainWindow::rebuild()
+{
+    const QSignalBlocker block(tree_);
+    tree_->clear();
+    rows_.clear();
+    count_->setText(tr("%1 entidades    ·    Solo en memoria   ").arg(scene_.entities().size()));
     for (const auto& entity : scene_.entities()) {
         auto* parent = entity.parent.empty() ? tree_->invisibleRootItem() : rows_.at(entity.parent);
         auto* row = new QTreeWidgetItem(parent, {QString::fromStdString(entity.name)});
         const auto id = QString::fromStdString(entity.id);
         row->setData(0, Qt::UserRole, id);
         row->setToolTip(0, id);
-        row->setIcon(0, icon(entity.mesh == sample::cube ? Icon::Cube :
+        if (hidden_.count(entity.id)) row->setForeground(0, QColor("#8994a7"));
+        if (locked_.count(entity.id)) row->setText(0, row->text(0) + "  🔒");
+        row->setIcon(0, icon(entity.mesh.resource.empty() ? Icon::Axes :
+                             entity.mesh == sample::plane ? Icon::Grid : entity.mesh == sample::cube ? Icon::Cube :
                              entity.mesh == sample::sphere ? Icon::Sphere : Icon::Cylinder));
         rows_.emplace(entity.id, row);
     }
     tree_->expandAll();
-    connect(tree_, &QTreeWidget::itemSelectionChanged, this, [this] {
-        auto* row = tree_->selectedItems().value(0);
-        select(row ? row->data(0, Qt::UserRole).toString().toStdString() : Uuid{});
-    });
-    connect(tree_, &QTreeWidget::itemDoubleClicked, viewport_, &Viewport::frameSelection);
-    panel(tr("Jerarquía"), pane)->addWidget(tree_, 1);
-    return pane;
+    filter();
+    for (const auto& id : selection_) rows_.at(id)->setSelected(true);
+    if (!selection_.empty())
+        tree_->setCurrentItem(rows_.at(*selection_.begin()), 0, QItemSelectionModel::NoUpdate);
+    sync();
 }
 
 QWidget* MainWindow::createInspector()
@@ -365,6 +438,8 @@ QWidget* MainWindow::createInspector()
     form->setHorizontalSpacing(6);
     form->setVerticalSpacing(7);
     name_ = new QLabel;
+    name_->setTextFormat(Qt::PlainText);
+    name_->setWordWrap(true);
     name_->setObjectName("name");
     mesh_ = new QLabel;
     mesh_->setObjectName("muted");
@@ -403,6 +478,12 @@ QWidget* MainWindow::createInspector()
             form->addWidget(field, 6 + 3*group, axis);
         }
     }
+    visible_ = new QCheckBox(tr("Visible"));
+    lock_ = new QCheckBox(tr("Bloqueada"));
+    form->addWidget(visible_, 14, 0);
+    form->addWidget(lock_, 14, 1, 1, 2);
+    connect(visible_, &QCheckBox::clicked, this, [this] { manage("visible"); });
+    connect(lock_, &QCheckBox::clicked, this, [this] { manage("lock"); });
     layout->addLayout(form);
     layout->addStretch();
     return pane;
@@ -410,14 +491,40 @@ QWidget* MainWindow::createInspector()
 
 void MainWindow::select(const Uuid& id)
 {
-    viewport_->select(id);
-    selected_ = id;
+    if (!id.empty() && rows_.at(id)->isHidden()) search_->clear();
     const QSignalBlocker block(tree_);
     auto* row = id.empty() ? nullptr : rows_.at(id);
     tree_->setCurrentItem(row, 0, QItemSelectionModel::ClearAndSelect);
     if (row)
         tree_->scrollToItem(row);
+    sync();
+}
+
+void MainWindow::sync()
+{
+    selection_.clear();
+    for (auto* row : tree_->selectedItems())
+        selection_.insert(row->data(0, Qt::UserRole).toString().toStdString());
+    selected_ = selection_.size() == 1 ? *selection_.begin() : Uuid{};
+    const auto id = selected_;
+    viewport_->select(editable() && !hidden_.count(id) ? id : Uuid{}, selection_, hidden_);
+    auto check = [&](QCheckBox* box, const Ids& flags, bool inverse) {
+        size_t n = 0;
+        for (const auto& key : selection_) n += bool(flags.count(key)) != inverse;
+        box->setEnabled(!selection_.empty());
+        box->setTristate(false);
+        box->setCheckState(!n ? Qt::Unchecked : n == selection_.size() ? Qt::Checked : Qt::PartiallyChecked);
+    };
+    check(visible_, hidden_, true);
+    check(lock_, locked_, false);
     refreshFields();
+    if (selection_.size() > 1) {
+        name_->setText(tr("%1 entidades").arg(selection_.size()));
+        mesh_->setText(editable() ? tr("— indica valores diferentes") : tr("Selección con bloqueo"));
+        name_->setToolTip({});
+        mesh_->setToolTip({});
+        return;
+    }
     if (id.empty()) {
         name_->setText(tr("Sin selección"));
         name_->setToolTip({});
@@ -428,7 +535,8 @@ void MainWindow::select(const Uuid& id)
     const auto& entity = scene_.entity(id);
     name_->setText(QString::fromStdString(entity.name));
     name_->setToolTip(QString::fromStdString(id));
-    const QString type = entity.mesh == sample::cube ? tr("Cubo") :
+    const QString type = entity.mesh.resource.empty() ? tr("Sin malla") :
+                         entity.mesh == sample::plane ? tr("Plano") : entity.mesh == sample::cube ? tr("Cubo") :
                          entity.mesh == sample::sphere ? tr("Esfera") : tr("Cilindro");
     mesh_->setText(tr("Malla   ·   %1").arg(type));
     mesh_->setToolTip(QString::fromStdString(entity.mesh.resource));
@@ -436,24 +544,44 @@ void MainWindow::select(const Uuid& id)
 
 void MainWindow::refreshFields()
 {
-    const auto* entity = selected_.empty() ? nullptr : &scene_.entity(selected_);
+    const bool enabled = editable();
     for (int group = 0; group < 3; ++group) {
         for (int axis = 0; axis < 3; ++axis) {
             auto* field = fields_[group][axis];
             const QSignalBlocker block(field);
-            field->setEnabled(entity != nullptr);
-            if (entity)
-                field->setValue((entity->local.*properties[group])[axis]);
-            else
+            field->setEnabled(enabled);
+            if (selection_.empty()) {
                 field->clear();
+                continue;
+            }
+            auto read = [&](const Uuid& id) {
+                return (scene_.entity(id).local.*properties[group])[axis];
+            };
+            const float value = read(*selection_.begin());
+            const bool mixed = std::any_of(selection_.begin(), selection_.end(),
+                [&](const Uuid& id) { return read(id) != value; });
+            const double minimum = group == 2 ? .01 : -9999;
+            field->setMinimum(mixed ? minimum - .01 : minimum);
+            field->setSpecialValueText(mixed ? "—" : "");
+            field->setValue(mixed ? field->minimum() : value);
         }
     }
 }
 
 void MainWindow::edit(int group, int axis, double value)
 {
-    if (selected_.empty() || viewport_->dragging())
+    if (!editable() || viewport_->dragging() || value < (group == 2 ? .01 : -9999))
         return;
+    if (selection_.size() > 1) {
+        auto next = state();
+        for (const auto& id : selection_) {
+            auto local = scene_.entity(id).local;
+            (local.*properties[group])[axis] = float(value);
+            next.scene.setTransform(id, local);
+        }
+        push(std::move(next));
+        return;
+    }
     const auto& before = scene_.entity(selected_).local;
     auto local = before;
     (local.*properties[group])[axis] = float(value);

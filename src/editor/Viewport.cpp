@@ -2,6 +2,9 @@
 #include "scene/SampleScene.h"
 
 #include <QMouseEvent>
+#include <QMimeData>
+#include <QDragEnterEvent>
+#include <cmath>
 #include <QPainter>
 #include <QWheelEvent>
 #include <cstddef>
@@ -57,6 +60,7 @@ Viewport::Viewport(const Scene& scene, QWidget* parent) : QOpenGLWidget(parent),
     setMinimumSize(320, 300);
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
+    setAcceptDrops(true);
 }
 
 QSurfaceFormat Viewport::surfaceFormat()
@@ -139,11 +143,14 @@ void Viewport::paintGL()
     program_->setUniformValue("lit", false);
     if (grid_) {
         auto grid = vp;
-        if (camera_.mode() == View::Front)
+        if (asset_ && placement_.mode != PlacementMode::Surface) {
+            grid.translate(0, placement_.height, 0);
+            if (placement_.mode == PlacementMode::Grid) grid.scale(placement_.step);
+        } else if (camera_.mode() == View::Front)
             grid.rotate(90, 1, 0, 0);
         else if (camera_.mode() == View::Side)
             grid.rotate(90, 0, 0, 1);
-        if (snap_ > 0)
+        if (snap_ > 0 && (!asset_ || placement_.mode == PlacementMode::Surface))
             grid.scale(snap_);
         program_->setUniformValue("mvp", grid);
         program_->setUniformValue("grid", true);
@@ -160,6 +167,7 @@ void Viewport::paintGL()
 
     glEnable(GL_CULL_FACE);
     for (const auto& item : scene_.entities()) {
+        if (hidden_.count(item.id)) continue;
         const auto mesh = geometry_.mesh(item.mesh);
         if (!mesh.count)
             continue;
@@ -170,7 +178,7 @@ void Viewport::paintGL()
         program_->setUniformValue("normals", model.normalMatrix());
         program_->setUniformValue("lit", true);
         draw(mesh, GL_TRIANGLES, color);
-        if (item.id == selected_) {
+        if (selection_.count(item.id)) {
             // Las caras traseras ampliadas dibujan el contorno sin tocar el modelo.
             glCullFace(GL_FRONT);
             model.scale(1.035f);
@@ -179,6 +187,20 @@ void Viewport::paintGL()
             draw(mesh, GL_TRIANGLES, QColor("#ffcb73"));
             glCullFace(GL_BACK);
         }
+    }
+    const auto preview = target();
+    if (preview) {
+        QMatrix4x4 model;
+        model.translate(*preview);
+        program_->setUniformValue("mvp", vp * model);
+        program_->setUniformValue("normals", model.normalMatrix());
+        program_->setUniformValue("lit", true);
+        glDisable(GL_DEPTH_TEST);
+        glEnable(GL_BLEND);
+        glBlendColor(0,0,0,.68f);
+        glBlendFunc(GL_CONSTANT_ALPHA, GL_ONE_MINUS_CONSTANT_ALPHA);
+        draw(geometry_.mesh(asset_->mesh), GL_TRIANGLES, QColor("#64ffbf"));
+        glDisable(GL_BLEND);
     }
     glDisable(GL_CULL_FACE);
     glDisable(GL_DEPTH_TEST);
@@ -190,7 +212,17 @@ void Viewport::paintGL()
         drawCompass(painter, camera_.view());
         painter.restore();
     }
-    if (!selected_.empty()) {
+    if (asset_) {
+        QString label = asset_->name + tr("   ·   Esc para salir");
+        if (preview)
+            label = asset_->name + QString("   X %1   Y %2   Z %3").arg(preview->x(),0,'f',2)
+                .arg(preview->y(),0,'f',2).arg(preview->z(),0,'f',2);
+        else if (cursorPoint_) label = tr("Sin posición válida   ·   Esc para salir");
+        QRect badge(10,height()-40,painter.fontMetrics().horizontalAdvance(label)+24,30);
+        painter.fillRect(badge, QColor("#101521"));
+        painter.setPen(cursorPoint_ && !preview ? QColor("#ff9f99") : QColor("#83f5ca"));
+        painter.drawText(badge, Qt::AlignCenter, label);
+    } else if (!selected_.empty()) {
         Manipulator(scene_, selected_, tool_, vp, size()).draw(painter, drag_ ? drag_->axis() : hover_);
     }
 }
@@ -211,12 +243,15 @@ void Viewport::drawCompass(QPainter& painter, const QMatrix4x4& view)
     }
 }
 
-void Viewport::select(const Uuid& id)
+void Viewport::select(const Uuid& id, const std::unordered_set<Uuid>& selection,
+                const std::unordered_set<Uuid>& hidden)
 {
     if (id != selected_ && drag_)
         finishGesture();
     highlight(-1);
     selected_ = id;
+    selection_ = selection;
+    hidden_ = hidden;
     update();
 }
 
@@ -250,6 +285,7 @@ void Viewport::setView(View mode)
 
 void Viewport::setTool(Tool tool)
 {
+    cancelPlacement();
     finishGesture();
     highlight(-1);
     tool_ = tool;
@@ -276,6 +312,105 @@ void Viewport::showAxes(bool visible)
     update();
 }
 
+void Viewport::configure(Placement options)
+{
+    placement_ = options;
+    update();
+}
+
+void Viewport::arm(const Asset* asset)
+{
+    if (dragging()) return;
+    asset_ = asset;
+    cursorPoint_.reset();
+    setCursor(Qt::CrossCursor);
+    update();
+}
+
+void Viewport::cancelPlacement()
+{
+    if (!asset_) return;
+    asset_ = nullptr;
+    cursorPoint_.reset();
+    unsetCursor();
+    emit placementEnded();
+    update();
+}
+
+std::optional<QVector3D> Viewport::target() const
+{
+    if (!asset_ || !cursorPoint_ || !rect().contains(cursorPoint_->toPoint())) return {};
+    const QPointF ndc(2*cursorPoint_->x()/width()-1, 1-2*cursorPoint_->y()/height());
+    const auto vp = viewProjection();
+    QVector3D p;
+    if (placement_.mode == PlacementMode::Surface) {
+        if (geometry_.pick(scene_, vp, ndc, hidden_, &p).empty()) return {};
+    } else {
+        const auto inv = vp.inverted();
+        const auto origin = inv.map(QVector3D(ndc.x(), ndc.y(), -1));
+        const auto delta = inv.map(QVector3D(ndc.x(), ndc.y(), 1)) - origin;
+        if (std::abs(delta.y()) < 1e-5f || placement_.step <= 0) return {};
+        const float t = (placement_.height - origin.y()) / delta.y();
+        if (t < 0 || t > 1) return {};
+        p = origin + t * delta;
+        p.setY(placement_.height);
+        if (placement_.mode == PlacementMode::Grid) {
+            const float step = placement_.step;
+            p.setX(std::round(p.x()/step)*step);
+            p.setZ(std::round(p.z()/step)*step);
+        }
+    }
+    for (int i=0; i<3; ++i)
+        if (!std::isfinite(p[i]) || std::abs(p[i]) > 9999) return {};
+    return p;
+}
+
+bool Viewport::confirm(QPointF point, bool drop)
+{
+    cursorPoint_ = point;
+    update();
+    const auto p = target();
+    if (!p) return false;
+    emit placed(*asset_, *p);
+    if (drop || !placement_.continuous) cancelPlacement();
+    return true;
+}
+
+void Viewport::dragEnterEvent(QDragEnterEvent* e)
+{
+    if (dragging() || !(e->possibleActions() & Qt::CopyAction)) return;
+    for (const auto& asset : assets()) {
+        if (e->mimeData()->data(assetMime) != asset.key()) continue;
+        arm(&asset);
+        dragMoveEvent(e);
+        return;
+    }
+}
+
+void Viewport::dragMoveEvent(QDragMoveEvent* e)
+{
+    if (!asset_) return;
+    cursorPoint_ = e->position();
+    e->setDropAction(Qt::CopyAction);
+    e->accept();
+    update();
+}
+
+void Viewport::dragLeaveEvent(QDragLeaveEvent*)
+{
+    cancelPlacement();
+}
+
+void Viewport::dropEvent(QDropEvent* e)
+{
+    if (asset_ && e->mimeData()->data(assetMime) == asset_->key() && confirm(e->position(), true)) {
+        e->setDropAction(Qt::CopyAction);
+        e->accept();
+    }
+    cancelPlacement();
+}
+
+
 void Viewport::mousePressEvent(QMouseEvent* event)
 {
     if (gesture_ != Gesture::Idle)
@@ -288,6 +423,11 @@ void Viewport::mousePressEvent(QMouseEvent* event)
     } else if (button_ == Qt::LeftButton && event->modifiers().testFlag(Qt::AltModifier)) {
         gesture_ = Gesture::Orbit;
     } else if (button_ == Qt::LeftButton) {
+        if (asset_) {
+            button_ = Qt::NoButton;
+            confirm(lastMouse_, false);
+            return;
+        }
         const auto vp = viewProjection();
         Manipulator gizmo(scene_, selected_, tool_, vp, size());
         const int axis = gizmo.hit(lastMouse_);
@@ -299,7 +439,7 @@ void Viewport::mousePressEvent(QMouseEvent* event)
         } else {
             gesture_ = Gesture::Select;
             const QPointF ndc(2*lastMouse_.x()/width() - 1, 1 - 2*lastMouse_.y()/height());
-            emit selectionRequested(geometry_.pick(scene_, vp, ndc));
+            emit selectionRequested(geometry_.pick(scene_, vp, ndc, hidden_));
         }
     }
 }
@@ -335,6 +475,11 @@ void Viewport::movePointer(QPointF point)
 
 void Viewport::mouseMoveEvent(QMouseEvent* event)
 {
+    if (asset_) {
+        cursorPoint_ = event->position();
+        update();
+        if (gesture_ == Gesture::Idle) return;
+    }
     if (gesture_ == Gesture::Idle) {
         if (!selected_.empty())
             highlight(Manipulator(scene_, selected_, tool_, viewProjection(), size()).hit(event->position()));
@@ -375,6 +520,8 @@ bool Viewport::event(QEvent* event)
 void Viewport::leaveEvent(QEvent* event)
 {
     highlight(-1);
+    cursorPoint_.reset();
+    update();
     QOpenGLWidget::leaveEvent(event);
 }
 

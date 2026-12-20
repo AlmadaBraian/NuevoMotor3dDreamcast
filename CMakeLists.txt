@@ -1,0 +1,49 @@
+cmake_minimum_required(VERSION 3.21)
+project(EnlaceNocturno LANGUAGES CXX)
+
+include(CTest)
+option(EN_BUILD_EDITOR "Construir la interfaz Qt y el viewport OpenGL" ON)
+
+if(MSVC)
+    add_compile_options(/utf-8 /W4)
+else()
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+add_library(en_scene src/scene/Scene.cpp src/scene/SampleScene.cpp)
+target_include_directories(en_scene PUBLIC src)
+target_compile_features(en_scene PUBLIC cxx_std_17)
+
+if(BUILD_TESTING)
+    add_executable(scene_test tests/SceneTest.cpp)
+    target_link_libraries(scene_test PRIVATE en_scene)
+    add_test(NAME scene COMMAND scene_test)
+endif()
+
+if(EN_BUILD_EDITOR)
+    find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets OpenGL)
+    add_library(en_editor STATIC
+        src/editor/MainWindow.cpp
+        src/editor/Viewport.cpp
+        src/editor/Geometry.cpp
+        src/editor/EditorCamera.cpp
+        src/editor/Manipulator.cpp
+    )
+    set_target_properties(en_editor PROPERTIES AUTOMOC ON)
+    target_link_libraries(en_editor PUBLIC en_scene Qt6::Widgets Qt6::OpenGLWidgets Qt6::OpenGL)
+
+    add_executable(EnlaceNocturnoEditor WIN32 src/editor/main.cpp)
+    target_link_libraries(EnlaceNocturnoEditor PRIVATE en_editor)
+
+    if(BUILD_TESTING)
+        add_executable(manipulation_test tests/ManipulationTest.cpp)
+        target_link_libraries(manipulation_test PRIVATE en_editor)
+        add_test(NAME manipulation COMMAND manipulation_test)
+
+        find_package(Qt6 6.4 REQUIRED COMPONENTS Test)
+        add_executable(editor_test tests/EditorTest.cpp)
+        target_link_libraries(editor_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME editor COMMAND editor_test)
+        set_tests_properties(editor PROPERTIES TIMEOUT 45)
+    endif()
+endif()

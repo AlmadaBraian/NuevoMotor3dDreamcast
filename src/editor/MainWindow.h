@@ -1,0 +1,43 @@
+#pragma once
+
+#include "scene/Scene.h"
+#include <QMainWindow>
+#include <QUndoStack>
+
+class QDoubleSpinBox;
+class QLabel;
+class QTreeWidget;
+class QTreeWidgetItem;
+class QToolButton;
+
+namespace en {
+class Viewport;
+
+class MainWindow final : public QMainWindow {
+public:
+    explicit MainWindow(Scene& scene);
+
+private:
+    class TransformCommand;
+    void createActions();
+    QWidget* createHierarchy();
+    QWidget* createInspector();
+    void select(const Uuid& id);
+    void edit(int group, int axis, double value);
+    void refreshFields();
+    void apply(const Uuid& id, const Transform& local);
+    void commit(const Uuid& id, const Transform& before, const Transform& after);
+
+    Scene& scene_;
+    Uuid selected_;
+    Viewport* viewport_;
+    QUndoStack history_;
+    QToolButton* viewButton_;
+    QTreeWidget* tree_;
+    std::unordered_map<Uuid, QTreeWidgetItem*> rows_;
+    QLabel* name_;
+    QLabel* mesh_;
+    QDoubleSpinBox* fields_[3][3];
+};
+
+} // namespace en

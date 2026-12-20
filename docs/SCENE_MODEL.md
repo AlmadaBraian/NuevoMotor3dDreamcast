@@ -10,7 +10,7 @@ Contenido conceptual: ID, nombre, configuración, entidades, jerarquía, referen
 
 Una entidad tiene UUID estable, único dentro del proyecto (A-27/A-60), y se compone de componentes. Toda entidad tiene Transform obligatorio, que no puede eliminarse desde el editor. En la primera versión los componentes no tendrán UUID propio: se identifican por tipo y propiedades dentro de la entidad. Solo se considerará UUID de instancia si surge una necesidad concreta. La representación del Transform y el catálogo/dependencias de componentes siguen pendientes.
 
-Las escenas y componentes referencian recursos mediante una referencia calificada que conserva tipo, catálogo responsable y UUID del recurso. Un UUID aislado no basta cuando el proyecto puede vincular varios catálogos; el contexto de catálogo se resuelve mediante vínculos explícitos del proyecto, sin búsquedas implícitas. Cuando corresponda, la referencia a subrecurso usa `(parentResourceUuid, subresourceUuid)` y conserva también el catálogo que administra el padre (A-67). Proyecto y catálogo tienen identidades persistentes independientes por clase; los localizadores físicos se mantienen separados (A-64–A-66). El componente conoce el contrato semántico del recurso, no su representación técnica ni ubicación. Mover o renombrar recursos no cambia referencias. Si se reemplaza un modelo, se revalidan los subrecursos y dependencias afectados. Duplicar una escena genera UUID nuevos para la escena y entidades duplicadas conforme a A-22/A-61. Las referencias internas se actualizan mediante correspondencias explícitas y contextuales (A-63); se conservan referencias a recursos compartidos y entidades externas salvo instrucción distinta. Copiar semánticamente el proyecto cambia su UUID e inicialmente conserva UUID internos (A-21/A-68); restaurarlo conserva su identidad. Importar proyecto o recursos mantiene el contexto de catálogos y requiere correspondencias explícitas, sin reasignaciones silenciosas (A-63/A-68). Los UUID de entidad son únicos dentro del proyecto, no en un espacio universal entre proyectos.
+Las escenas y componentes referencian recursos mediante una referencia calificada que conserva tipo, catálogo responsable y UUID del recurso. Un UUID aislado no basta cuando el proyecto puede vincular varios catálogos; el contexto de catálogo se resuelve mediante vínculos explícitos del proyecto, sin búsquedas implícitas. Cuando corresponda, la referencia a subrecurso usa `(parentResourceUuid, subresourceUuid)` y conserva también el catálogo que administra el padre (A-67). Proyecto y catálogo tienen identidades persistentes independientes por clase; los localizadores físicos se mantienen separados (A-64–A-66). El componente conoce el contrato semántico del recurso, no su representación técnica ni ubicación. Mover o renombrar recursos no cambia referencias. El vínculo al catálogo persiste sin localizadores; su resolución verifica el UUID declarado y no sustituye el catálogo por nombre, ruta, hash o contenido. Perder una ubicación no elimina el vínculo ni referencias; los estados de resolución son distintos de integridad, compatibilidad y disponibilidad (A-69–A-72). Si se reemplaza un modelo, se revalidan los subrecursos y dependencias afectados. Duplicar una escena genera UUID nuevos para la escena y entidades duplicadas conforme a A-22/A-61. Las referencias internas se actualizan mediante correspondencias explícitas y contextuales (A-63); se conservan referencias a recursos compartidos y entidades externas salvo instrucción distinta. Copiar semánticamente el proyecto cambia su UUID e inicialmente conserva UUID internos (A-21/A-68); restaurarlo conserva su identidad. Importar proyecto o recursos mantiene el contexto de catálogos y requiere correspondencias explícitas, sin reasignaciones silenciosas (A-63/A-68). Los UUID de entidad son únicos dentro del proyecto, no en un espacio universal entre proyectos.
 
 La jerarquía padre/hijo de entidades es acíclica y las transformaciones se heredan. En recursos importados, la jerarquía completa de nodos —incluidos nodos auxiliares— es la fuente de verdad para evaluar transformaciones; no se reconstruye desde una lista de joints. La jerarquía de nodos no implica propiedad de recursos ni relación de gameplay. Las reglas completas de reparentado, borrado de padre y preservación de transformación global siguen pendientes.
 
@@ -27,7 +27,7 @@ La siguiente lista es una previsión conceptual, no un catálogo aprobado ni un 
 | Cámara | Camera, CameraTarget, CameraController |
 | Colisión | Collider, CollisionLayer, TriggerArea |
 | Animación | Skeleton (referencia conceptual; ver §4), AnimationPlayer, AnimationController, SpriteAnimator |
-| Gameplay | Character, Enemy, Interactable, EventReceiver, Health, Inventory |
+| Gameplay | Character, Enemy, Interactable, EventReceiver, Health, Inventory; habilidades, aprendizaje/dominio, propiedades defensivas, descubrimiento e investigación, configuración de IA individual/grupal (A-102–A-131) |
 | Audio | AudioSource, AudioListener |
 
 El catálogo distingue el recurso utilizado de sus consumidores: una entidad o componente puede referenciar una Action, Image, Material, animación u otro recurso, y un mismo recurso puede tener múltiples consumidores. Cambiar la asignación de un consumidor no cambia por sí solo la identidad del recurso.
@@ -39,6 +39,14 @@ La identidad compuesta no convierte automáticamente cada nodo, sampler, canal, 
 El catálogo distingue archivos asociados que componen un recurso de dependencias hacia recursos independientes. Las dependencias directas declaradas son autoritativas y las transitivas se calculan. La escena guarda únicamente sus referencias UUID; el detalle de archivos, dependencias y ubicaciones se consulta al catálogo. Recursos externos también tienen UUID propio.
 
 Los componentes deben agregarse, inspeccionarse y validarse desde el editor. Transform no puede quitarse. Los componentes desconocidos se preservan y generan advertencias; si una escritura no puede garantizar esa preservación, se bloquea. Quedan por definir el catálogo inicial, las dependencias, esquema y valores predeterminados.
+
+### Habilidades y comportamiento de IA
+
+Las habilidades son recursos independientes y reutilizables; personajes y clases no son sus definiciones. Definiciones/clases condicionan qué se puede aprender, mientras cada instancia guarda su aprendizaje y dominio. El modelo distingue lo conocido, lo disponible para aprender, lo registrado en la tienda compartida, lo bloqueado temporalmente por transformación, lo habilitado en un contexto y lo elegible para activación automática. Cambiar clase, forma o definición no borra aprendizaje. No hay límite de habilidades equipadas.
+
+Las habilidades admiten varias categorías, efectos ordenables con condiciones, objetivos flexibles y requisitos separados de aprendizaje/ejecución. Configuraciones globales de uso/progresión se heredan mientras no haya excepción individual; pérdida de dominio por inactividad solo tiene regla global. El contexto limita dónde se usa, sin cambiar la definición. Una ejecución iniciada no se interrumpe; esto no altera las interrupciones aprobadas para transiciones de movimiento libre. Habilidades automáticas respetan costos y límites y pueden encadenarse con límite global.
+
+Enemigos/NPC usan el mismo sistema. La configuración individual de IA puede cambiar entre comportamientos y usar plantillas reutilizables; grupos configurables coordinan roles extensibles y pueden colaborar sin perder identidad. No se añade memoria individual. Los críticos y acciones adicionales siguen el sistema unificado A-105/A-121. Todos estos son contratos conceptuales, no un esquema de componentes ni un algoritmo; véanse A-119–A-131 y P-78–P-88.
 
 ## 4. Nodos, mallas, skins y animación
 
@@ -66,15 +74,21 @@ Entidad con una o más instancias de malla, materiales, cero o más bindings, ju
 
 ### Objeto con colisión independiente
 
-La geometría visual y Collider son componentes/referencias independientes: no se presupone que el collider copie límites de malla. Forma, escala, capas, triggers y resolución física quedan pendientes.
+La geometría visual y Collider son componentes/referencias independientes: no se presupone que el collider copie límites de malla. La representación de formas, escalas y capas y la resolución de colisiones siguen pendientes. Las [zonas de activación](#eventos-en-la-escena) de A-133 se definen por su función sin imponer un componente de colisión concreto.
 
 ### Cámaras
 
-Debe distinguirse cámara de juego de cámara de edición. La cámara de edición pertenece a metadatos del editor; la cámara de juego es contenido ejecutable. Para secuencias con múltiples cámaras faltan reglas de prioridad y activación.
+Debe distinguirse cámara de juego de cámara de edición. La cámara de edición pertenece a metadatos del editor; la cámara de juego es contenido ejecutable. A-133 permite alternar entre cámaras de juego en una secuencia. La coordinación técnica de prioridad y activación queda abierta en P-103. La [presentación narrativa](#presentación-narrativa-en-la-escena) distingue también la cámara virtual 2D.
 
 ### Escena mixta
 
 Debe poder describir entorno 3D, sprites superpuestos, texto/elementos narrativos y UI sin dividirlos en sistemas de escena incompatibles. La composición, profundidad, orden y diferencias entre OpenGL y PVR requieren decisión y pruebas.
+
+### Composición visual de escenarios 3D mediante assets
+
+El editor contempla una biblioteca de assets reutilizables, selección de assets para escenarios, colocación de instancias en una escena 3D, modificación de posición, rotación y escala, duplicación y organización, y edición visual de escenarios completos. La composición forma parte de los datos de autoría de la escena y puede volver a abrirse y editarse posteriormente. Un recurso puede tener múltiples instancias en una o varias escenas; cada instancia mantiene transformación y estado propios sin duplicar la identidad del recurso. Este requisito amplía la autoría de `Entity`, componentes, jerarquía y `Transform` ya descritos; no introduce un modelo paralelo ni implica que cada nodo importado sea una entidad.
+
+Se distinguen cuatro operaciones: importar un asset al catálogo, crear una instancia, colocar y organizar esa instancia en una escena, y editar la composición del escenario. Importación y composición están relacionadas, pero no son la misma operación. Las herramientas concretas, el formato de persistencia de instancias y la integración del editor visual con el renderer quedan por definir. El usuario señaló `Motor_rpg_3d` como antecedente de composición. Los [hallazgos sobre eventos y movimiento](ARCHITECTURE.md#9-antecedentes-del-prototipo) se documentan por separado.
 
 ## 6. Transformaciones
 
@@ -94,3 +108,145 @@ El pivote debe ser independiente de límites de geometría y collider. La jerarq
 
 Los espacios de autoría y runtime están separados semánticamente. Si comparten documento físico o usan documentos separados, y la ubicación definitiva de metadatos, siguen pendientes.
 
+
+
+## Integridad y disponibilidad de recursos
+
+Los diagnósticos de escenas y entidades siguen el mismo contrato no propietario de A-77–A-84 que los diagnósticos de catálogo: identifican el objetivo y alcance sin alterar ni poseer sus datos, y se aplican también a componentes, recursos, subrecursos, importadores y exportadores. Severidad no equivale a impacto; se comunica por operación qué está afectado y qué permanece disponible, considerando dependencias (A-76–A-79). Validar escenas es no destructivo: no modifica datos ni ejecuta reparaciones, migraciones o normalizaciones implícitas o silenciosas. Una corrección exige acción explícita y precondiciones comprobadas, y si afecta varios archivos usa el mecanismo recuperable aprobado, preservando información desconocida (A-80).
+
+Cada ocurrencia conserva identidad individual temporal; su correlación entre ejecuciones es opcional y nunca equivale al UUID de escena, entidad o recurso (A-81). Relaciones y agrupaciones no fusionan diagnósticos. Los derivados declaran sus causas, pueden tener varias, y se reevalúan sin perderse mientras persista alguna causa (A-82/A-83). Los resultados diferencian Válido, Inválido, Incompleto, No evaluable y No aplicable. Un resultado incompleto conserva lo comprobado e indica lo que falta y por qué; no es éxito y la falta de evidencia no acredita un defecto (A-84). El esquema concreto, taxonomía, correlación, causalidad, interfaz, cálculo de impacto y política de correcciones permanecen abiertos en P-45, P-47–P-53 y P-48.
+
+Cada validador de escenas y recursos representa una responsabilidad identificable, declara entradas, alcance, dependencias y resultados, puede ejecutarse por separado o componerse, y no duplica comprobaciones de otros ni modifica los datos inspeccionados. La composición y sus resúmenes conservan cada resultado, diagnóstico y procedencia (A-85, A-89). La compatibilidad se evalúa por plataforma y operación: las restricciones de Dreamcast no se aplican a la edición general, y la información de capacidad faltante se indica como incompleta o no evaluable. Los diagnósticos identifican contexto de plataforma, operación y elemento cuando corresponda (A-86).
+
+## Sistemas de juego: vulnerabilidades e investigación
+
+El modelo de gameplay admite vulnerabilidades extensibles e independientes de resistencias e inmunidades. La evaluación de vulnerabilidad se separa del cálculo de daño y otros efectos, y su interacción/orden se configura por proyecto. Las acciones y efectos declaran si pueden explotarlas; se requiere impacto y aplicación efectiva del efecto, aunque no haya daño numérico. Curación y mejoras no las explotan por defecto. Aturdimiento y acciones adicionales siguen las condiciones de combate táctico de A-105.
+
+El descubrimiento se registra por vulnerabilidad, con alcance por enemigo, especie/tipo o categoría, y puede compartirse entre grupo, conservarse por personaje o compartirse bajo condiciones. Persiste durante la partida en los casos establecidos por A-108; persistencia entre partidas es configurable. Visibilidad y precisión del conocimiento son configurables por proyecto/enemigo. Las transformaciones defensivas completas o parciales pueden invalidar conocimiento que dejó de describir el valor vigente; el historial no se presenta como actual. Investigación configura probabilidades/condiciones, consecuencias de fallo y recompensas combinables. Plantillas reutilizables admiten personalizaciones e historial/versionado, sin dependencias entre plantillas (A-102–A-118).
+
+La semántica aprobada no fija el esquema de componentes, fórmulas, serialización, algoritmo de resolución de prioridades, persistencia del conocimiento ni combinación/actualización de personalizaciones. Estos aspectos siguen pendientes en P-70–P-77.
+
+La validación de exportación incluye recursos y dependencias obligatorios del resultado solicitado, evalúa destino y capacidades runtime, e identifica conversiones, pérdidas y características no soportadas con diagnósticos trazables al elemento y operación. Informa el alcance evaluado y lo excluido; requisitos obligatorios ausentes impiden declararla válida. La validación no demuestra que el paquete se haya generado o verificado. Las conversiones requieren diagnóstico, pero su aprobación automática o explícita sigue pendiente (A-88, P-58–P-60). Se pueden reutilizar evaluaciones previas solo si continúa demostrada su validez para los objetos, dependencias, reglas, versión y configuración; si el alcance de un cambio es incierto, se reevalúan. La procedencia de resultados reutilizados identifica su ejecución anterior (A-90).
+
+Los perfiles rápida, completa y exportación configuran el mismo sistema. La ejecución comunica comprobaciones realizadas, omitidas o no realizadas, no presenta la rápida como completa y no omite silenciosamente requisitos obligatorios de exportación (A-91). Cada evaluación se vincula a un estado identificable de proyecto, catálogos y contexto relevante, incluyendo revisiones o huellas, validador, configuración, plataforma y tiempo. Cambios durante la evaluación afectan resultados pertinentes; los resultados incompatibles o desactualizados se identifican, y solo se conservan parciales de objetos sin cambios con validez demostrada (A-92). La validación permanece no destructiva y no impone bloqueos innecesarios; mecanismos concretos permanecen abiertos en P-54–P-57.
+
+Las referencias conservan identidad aunque el recurso este dañado, no disponible o tenga una dependencia faltante. Identidad, disponibilidad, integridad, compatibilidad y capacidad operativa son dimensiones independientes (A-73–A-76). Un problema localizado no invalida recursos restantes: solo se utilizan recursos cuya independencia e integridad puedan verificarse. El editor informa el problema y bloquea las operaciones que dependan de los datos afectados; ante dependencias faltantes conserva recurso y referencias y bloquea solo las operaciones que requieran esa dependencia. No repara ni reconstruye datos automáticamente. La validación por recurso/subestructura y la representación de estados parciales siguen pendientes (P-44-P-45).
+
+La consulta, edición, modificación, importación, eliminación, exportación y guardado se evalúan de forma independiente según identidad, acceso, integridad, compatibilidad, dependencias y preservación. Un catálogo válido sin permiso de escritura puede consultarse en solo lectura. Para esquemas futuros se permite lectura cuando sea segura y se bloquean escrituras que puedan perder información desconocida; abrir no ejecuta migraciones automáticas (A-75-A-76). Los criterios técnicos de lectura segura y la matriz de capacidades siguen pendientes (P-46-P-47).
+
+Las operaciones de escena, catálogo e importación siguen las etapas aplicables de solicitud, preparación, evaluación de precondiciones/conflictos, autorización, aplicación, publicación y resultado. Preparar no ejecuta y confirmar autoriza un plan identificado; no anticipa el resultado. La identidad y el registro de una operación describen su alcance y efectos previstos sin confundirse con UUID de escena, entidad o recurso. Antes de aplicar se vuelven a comprobar precondiciones, y los cambios relevantes del plan se reevalúan (A-93/A-94). Las operaciones multiarchivo coordinan consistencia lógica y física por separado. La recuperación conserva evidencia de lo aplicado, publicado y pendiente; estados inciertos no se presentan como completados. Rollback y roll-forward son opciones conceptuales por evaluar, no reglas universales (A-95/A-96). Los mecanismos siguen pendientes en P-61–P-69.
+
+## Sistema de misiones y narrativa
+
+Las escenas pueden aportar acontecimientos narrativos a las misiones: seleccionar una respuesta, revelar información, finalizar una conversación, tomar una decisión o desencadenar un acontecimiento puede actualizar directamente misiones y objetivos, sin exigir un evento intermedio creado manualmente. La integración contempla decisiones explícitas e implícitas y conserva la separación entre escena, diálogo, sistema de eventos y recurso de misión. El modelo funcional completo —incluidos progreso, visibilidad, finales, historial, diario, presentación y guardado por partida— está definido en [Formato de proyecto](PROJECT_FORMAT.md#sistema-de-misiones-a-132).
+
+La escena narrativa no adquiere propiedad de la definición ni de la instancia de misión. Los vínculos entre estos recursos son explícitos y validables conforme a las identidades del proyecto. La definición se conserva aparte del progreso de instancia guardado; cada partida mantiene su progreso. El sistema de eventos compartido gestiona las restricciones de estado del evento y el orden determinista de las ocurrencias simultáneas. Cada misión y cada objetivo conservan las reglas de cómputo de acontecimientos de A-132. Los marcadores de objetivos son elementos de presentación asociados al estado de misión/objetivo sobre entidades o lugares relevantes de la escena; no implican brújula, rutas ni navegación. La serialización del vínculo diálogo/decisión/misión, la evaluación y las capacidades de destino quedan pendientes en P-89–P-94.
+
+## Eventos en la escena
+
+La referencia funcional es [Eventos y scripting (A-133)](PROJECT_FORMAT.md#eventos-y-scripting-a-133). Una ocurrencia que actualiza un objetivo puede proceder de la narrativa o de una acción de juego. Se distingue del recurso ejecutable y de sus ejecuciones. El enlace técnico con misiones y diálogos queda abierto en P-89, P-91 y P-96.
+
+| Elemento | Relación con la escena |
+|---|---|
+| Vinculación de evento | La entidad referencia la definición por tipo, catálogo y UUID. El estado de activación pertenece por defecto a cada vinculación. Compartir la definición no comparte el estado temporal de sus ejecuciones. |
+| Páginas | La página seleccionada por condiciones y prioridad puede cambiar presentación, colisiones e interacción de una entidad conservando su UUID y estado propio. El cambio se coordina con ejecuciones en curso según D-33 a D-38. |
+| Zonas dinámicas | La posición y extensión vertical permiten distinguir zonas superpuestas en planta. Una zona puede acompañar a una entidad móvil. Mostrarla u ocultarla en el editor o en el juego para depurar es independiente de su activación (D-31 y D-32). |
+| Cinemáticas | Las pistas de la secuencia reutilizable se relacionan con cámaras de juego, entidades y recursos mediante referencias explícitas. El control recuperado al omitir la secuencia respeta restricciones de otros eventos (D-23 a D-26). |
+| Rutas | La ruta reutilizable se aplica a una instancia de personaje u objeto. Los destinos pueden referirse al escenario, a la posición y orientación iniciales de la entidad o a la transformación de otra entidad. Las líneas y puntos visibles en pruebas sirven al diagnóstico y quedan separados de los marcadores de misión (D-46 a D-51). |
+
+En escenarios compartidos por exploración libre y combate táctico, los desplazamientos de personajes respetan superficies transitables, capacidades y transiciones verticales sin exigir físicas. Se mantienen las interrupciones admitidas en movimiento libre y la resolución completa de toda habilidad iniciada en ambos modos (A-120). Las rutas respetan las [transformaciones de escena](#6-transformaciones) sin determinar su fórmula de composición.
+
+Al descargar una escena, una ejecución puede finalizar, quedar suspendida hasta el regreso o persistir (D-29). Conservar la referencia a una entidad no garantiza que esté disponible para actuar sobre ella. La resolución en esos casos y la representación de vínculos, páginas, zonas, secuencias y rutas quedan abiertas en P-97, P-99 y P-101 a P-104. A-133 no fija un esquema de componentes ni asigna UUID adicionales a componentes.
+
+## Presentación narrativa en la escena
+
+El [sistema de novela visual y diálogos (A-134)](PROJECT_FORMAT.md#sistema-de-novela-visual-y-diálogos-a-134) aplica el modelo común de A-04. La escena conserva su identidad de proyecto. Una vinculación permite usar el mismo diálogo del catálogo en distintos contextos. Cada ejecución mantiene su punto de lectura y el estado de presentación de sus participantes.
+
+| Caso de composición | Qué debe poder representar la escena |
+|---|---|
+| Novela visual completa | Fondos, personajes 2D, animaciones, texto y música sin dependencias obligatorias de un mapa o una cámara 3D. |
+| Conversación durante la exploración | El escenario 3D permanece visible. El nombre y el retrato de la intervención pueden cambiar sin sustituir la entidad del mundo. |
+| Secuencia mixta | Entidades y cámaras 3D coordinadas con personajes y capas 2D, retratos, ilustraciones y animaciones mediante las pistas de A-133. |
+
+### Personajes y recursos compartidos
+
+La intervención puede pedir una expresión de la biblioteca de un personaje. La representación depende del contexto. Un retrato, un sprite completo o por capas y una pose de un modelo 3D pueden representar la misma expresión. La pose evaluada, los cambios de apariencia, el énfasis temporal del hablante y la reproducción pertenecen a cada instancia. Cambiar la boca de un personaje o atenuar a otro no modifica los recursos compartidos.
+
+En 3D rigen los [contratos de jerarquía y animación](#4-nodos-mallas-skins-y-animación). Se preservan las contribuciones de la entidad y de la raíz importada. Los canales de un clip se resuelven dentro de la instancia de jerarquía correspondiente y su uso con otra definición exige compatibilidad explícita y verificable. Las correspondencias de expresiones y poses siguen abiertas en P-109.
+
+### Capas y cámaras
+
+- **Composición 2D.** Las distribuciones de personajes, las capas de un personaje y las de un fondo tienen funciones distintas. Las capas de fondo pueden desplazarse a velocidades diferentes para crear profundidad. Una CG o un video pueden ocupar una región o la pantalla completa, con texto superpuesto. El orden de dibujo, la transparencia y las transiciones deben poder coordinarse con la profundidad de la escena 3D.
+- **Cámara narrativa 2D.** Encuadra personajes y fondos y puede desplazarse o cambiar de escala mientras el cuadro de diálogo permanece fijo. Al restaurar el encuadre se recuperan la posición y la escala correspondientes.
+- **Cámara de juego 3D.** Controla la vista del mundo y puede participar junto con la cámara narrativa en la [secuencia cinematográfica](PROJECT_FORMAT.md#cámara-y-cinemáticas-d-24-a-d-26). Los movimientos de presentación respetan las [transformaciones](#6-transformaciones) y las reglas de movimiento de las entidades.
+- **Cámara de edición.** Pertenece a los metadatos del editor. La vista de composición permite previsualizar las cámaras de ejecución sin convertir el encuadre de trabajo en contenido del juego.
+
+El grafo de diálogos describe el flujo de la conversación. Sus nodos y conexiones no forman parte de la jerarquía de entidades ni de la jerarquía importada de un modelo. Volver a un listado de temas es compatible con la jerarquía acíclica de entidades. La posición de un nodo en el editor se distingue de la posición del personaje en la escena.
+
+Quedan pendientes la correspondencia entre pantalla y mundo, las reglas de composición y transparencia por backend, la coordinación de cámaras y la exportación por destino (P-03, P-08, P-103, P-110, P-116 y P-122). Esta descripción no fija componentes adicionales ni presupone paridad entre Windows y Dreamcast.
+
+## Interfaces y HUD en la escena
+
+En el modelo común de A-04, una escena puede utilizar una [interfaz del catálogo](PROJECT_FORMAT.md#interfaces-de-usuario-menús-y-hud-a-135) también usada por otras escenas. La función asignada, el contexto y las prioridades permiten resolver una variante o la predeterminada disponible (UI-18 y UI-19). Pasar de exploración a combate puede cambiar la composición y las acciones ofrecidas en el mismo escenario. Los datos de la unidad siguen perteneciendo a la instancia de juego.
+
+### Capas y espacios de referencia
+
+| Espacio | Anclaje y relación con la cámara | Ejemplo |
+|---|---|---|
+| Pantalla 2D | La distribución usa la pantalla o el panel contenedor, sus márgenes y la resolución de diseño. Un elemento fijo conserva su anclaje al cambiar el encuadre 3D o mover la cámara narrativa 2D. | Barra de recursos alineada al borde inferior. |
+| Mundo 3D proyectado a pantalla | La cámara de juego proyecta la referencia del mundo con su desplazamiento relativo. La interfaz sitúa el elemento 2D a partir de la proyección y actualiza su posición al moverse la referencia o la cámara. | Nombre asociado a una unidad en movimiento. |
+| Mundo 3D | La referencia sitúa el elemento en el espacio de la escena. Su orientación puede ser fija o mirar hacia la cámara. La presentación debe contemplar profundidad y obstáculos. | Indicador sobre una puerta. |
+
+UI-09 admite tamaño constante en pantalla o dependiente de la distancia, distancia máxima, oclusión por obstáculos o superposición y visibilidad según eventos y estados. Los marcadores de misión respetan el [seguimiento único de A-132](PROJECT_FORMAT.md#diario-e-interfaz-del-jugador) sin guiar al jugador por el escenario. Mostrar un modelo dentro de un panel (UI-03) requiere evaluar aparte la vista, el recorte y el costo de esa región.
+
+La composición coordina estas capas con la [presentación narrativa](#capas-y-cámaras), incluidos fondos, retratos y cuadros de diálogo. El árbol de componentes de interfaz organiza contenedores y anclajes. Sus conexiones de navegación pueden ser circulares aunque la jerarquía de contenedores deba ser acíclica. El orden visual entre capas, el destinatario de los controles y la pausa se configuran independientemente (UI-02). La cámara de edición, el zoom del lienzo y las guías son metadatos de autoría.
+
+### Referencias e instancias del mundo
+
+El vínculo espacial puede apuntar a una posición, una entidad identificada en el proyecto o un nodo de una [jerarquía importada](#4-nodos-mallas-skins-y-animación). Para seguir el mismo nodo en dos personajes que comparten un modelo, cada indicador debe resolver la `NodeDefinition` en la `ImportedHierarchyInstance` de su personaje. El `NodeInstance` resultante aporta la transformación evaluada en su pose actual, con las contribuciones de la entidad y de la raíz importada. Se conservan los nodos auxiliares sin exigir un joint ni crear una entidad por nodo.
+
+Cambiar de escena, perder la cámara o descargar la entidad puede dejar una referencia temporalmente sin resolver. Conservar su identidad no garantiza que se pueda proyectar. Se deben distinguir ausencia de contexto, referencia rota, punto fuera de campo y ocultamiento elegido por el autor. Quedan pendientes la respuesta en cada caso, la continuidad de la interfaz y sus esperas, las convenciones de proyección y la composición por destino (P-03, P-08, P-28, P-29, P-99, P-103, P-124 a P-126 y P-129).
+
+## Controles y entidades en la escena
+
+Con [A-136](PROJECT_FORMAT.md#sistema-de-controles-y-dispositivos-de-entrada-a-136), una misma escena puede pasar de exploración a combate o superponer un diálogo sin que cada entidad tenga que interpretar botones o teclas. Los usos de acciones, contextos y perfiles siguen las [referencias del catálogo](#2-entidad-y-jerarquía). El foco, los controles mantenidos y los bloqueos activos pertenecen a la ejecución. Cambiar de perfil conserva la identidad de las entidades y las preferencias del jugador son independientes de la partida.
+
+| Situación | Qué corresponde a la escena y sus sistemas |
+|---|---|
+| Interacción con una entidad | La acción lógica puede solicitar interactuar con una puerta. La zona 3D, la página activa de esa puerta y las condiciones del [evento vinculado](#eventos-en-la-escena) determinan si procede, incluso si hay otra puerta en el mismo lugar de un piso distinto. |
+| Desplazamiento y cursor táctico | El escenario, la cámara de juego o la orientación del personaje pueden servir de referencia para interpretar la dirección (IN-09). La cámara de edición queda fuera. La dirección puede guiar el desplazamiento continuo o un paso discreto del cursor. Seleccionar una casilla no la vuelve transitable ni crea conexiones entre alturas. |
+| Giro de cámara durante el movimiento | Si una secuencia gira la cámara con el control mantenido, se podrá recalcular la dirección o conservarla hasta soltarlo o volver a la posición neutra. El sistema de movimiento determina la velocidad y respeta las [transformaciones](#6-transformaciones), las capacidades del personaje, las transiciones verticales y las interrupciones admitidas en exploración libre. |
+| Control manual y rutas | Un evento puede bloquear la entrada de movimiento manual y desplazar al personaje mediante una ruta programada. Al devolver el control se mantienen otros bloqueos y se aplica IN-05. Desconectar el mando no cancela una habilidad iniciada en exploración o combate (A-120). |
+
+En una [escena mixta](#presentación-narrativa-en-la-escena), una interfaz superpuesta puede consumir una confirmación mientras otra acción compatible sigue disponible. La [composición del HUD](#interfaces-y-hud-en-la-escena) conserva sus reglas de visibilidad, interacción y foco. El indicador junto a una entidad mostrará la asignación vigente. La coordinación técnica con cámaras, movimiento, foco y transiciones queda abierta en P-103, P-104, P-125 y P-135 a P-137.
+
+## Audio en la escena
+
+El [sistema de audio de A-137](PROJECT_FORMAT.md#sistema-de-audio-a-137) admite desde un diálogo sin escenario 3D hasta un combate en varios pisos. Una escena podrá referenciar fuentes, ambientes, contextos y perfiles mediante el [catálogo compartido](#2-entidad-y-jerarquía). Los nombres `AudioSource` y `AudioListener` de la lista de componentes son orientativos. No se añaden UUID de componente ni se fija un esquema.
+
+### Emisores, instancias y receptor
+
+| Elemento | Relación con la escena |
+|---|---|
+| Emisor | Una posición, entidad, objeto móvil, zona o nodo contextualizado podrá aportar la referencia y el desplazamiento. Se configurarán activación, alcance mínimo y máximo, atenuación y panoramización espacial. Una confirmación de menú podrá sonar sin anclaje espacial. |
+| Reproducción | Cada paso o voz mantendrá estado, posición temporal y operaciones propios, aun si comparte emisor, recurso o datos derivados. El canal asignado puede cambiar durante la ejecución. |
+| Ambiente | Una zona o un evento podrá activar varias capas independientes. Sus instancias podrán coexistir con las de otra zona durante una transición. La prioridad musical y la de admisión de reproducciones cumplen funciones distintas. |
+| Receptor | Los eventos podrán situarlo en el personaje, otra entidad, una posición o la cámara de juego, incluida la táctica. Su posición y orientación determinan cómo se evalúan distancia y dirección. |
+
+Si dos personajes comparten modelo y clip, cada emisor vinculado a una mano resolverá la `NodeDefinition` dentro de la `ImportedHierarchyInstance` del personaje correspondiente. El `NodeInstance` aporta la transformación evaluada en esa pose. Se conservan ambas contribuciones de entidad y raíz, así como los nodos auxiliares sin rol de joint. Las [reglas de jerarquía y compatibilidad](#4-nodos-mallas-skins-y-animación) exigen diagnosticar referencias perdidas, duplicadas o ambiguas sin reasignación automática.
+
+Al girar la cámara táctica con el receptor en el personaje, la orientación de escucha sigue la referencia del personaje. Si el receptor sigue a la cámara, el giro de esta sí interviene en la panoramización. La [cámara narrativa 2D](#capas-y-cámaras) puede encuadrar el diálogo sin desplazar el receptor del mundo. La cámara de edición y la visualización de alcance en las pruebas pertenecen a la autoría.
+
+### Zonas acústicas y superficies de contacto
+
+Una zona acústica define propiedades sonoras en un volumen 3D. Puede superponerse con otras, con prioridades configurables, y distinguir interior, exterior y pisos. Son independientes la transmisión de un obstáculo, su visibilidad, la posibilidad de atravesarlo y los disparadores de una [zona de eventos](#eventos-en-la-escena). Por ejemplo, una puerta de vidrio cerrada puede dejar ver el exterior y atenuar sus sonidos. Un script podrá variar la transmisión o las propiedades de zona de inmediato o gradualmente. Falta resolver la combinación de zonas y el costo de la oclusión (P-102 y P-147).
+
+El perfil sonoro podrá asociarse a una superficie transitable, plataforma, zona, objeto o geometría independientemente de su textura. Si una pasarela cruza sobre una calle, un paso en la pasarela usará el contacto a esa altura aunque coincida en planta con el pavimento. En exploración continua y combate por casillas se consultará el apoyo o contacto real para la acción, teniendo en cuenta al personaje, calzado, equipo, transformación y objeto implicado. La posición del cursor táctico no acredita contacto. Se conservan las reglas de movimiento y transiciones verticales sin exigir físicas.
+
+### Marcadores y continuidad
+
+Los [marcadores opcionales de animación](PROJECT_FORMAT.md#au-10-sincronización-con-animaciones) 2D y 3D podrán pedir un sonido o comunicar un acontecimiento al motor común de A-133. El instante se evalúa en la animación de cada instancia. Al acelerar una marcha se adelanta el siguiente apoyo sin acelerar automáticamente el sonido. Los ciclos, fotogramas omitidos y mezclas o transiciones deberán respetar la política de disparo sin duplicar ni perder marcas. Un marcador de contacto resolverá el perfil sobre la superficie efectiva. La correspondencia con clips de Blender sigue pendiente (P-09, P-26, P-28, P-29 y P-148).
+
+Los resultados del combate determinan qué se representa. Un sonido de impacto no decide el acierto ni aplica daño. Un cambio de página, el bloqueo del movimiento manual o una desconexión mantienen las reglas de las rutas programadas y de las habilidades iniciadas (A-120, A-127, A-128 y A-136).
+
+Al destruir una entidad o descargar el escenario se distinguirán la disponibilidad de la referencia, la duración de la reproducción y la conservación de los datos compartidos. La [política de ciclo de vida](PROJECT_FORMAT.md#au-15-ciclo-de-vida) podrá mantener música independiente aunque desaparezca el emisor de un efecto. Las esperas, las pausas concurrentes y la restauración por contexto se coordinarán con D-28 a D-30, P-99, P-100, P-115 y P-145.

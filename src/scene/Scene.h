@@ -1,0 +1,54 @@
+#pragma once
+
+#include <array>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+namespace en {
+
+using Uuid = std::string;
+using Vec3 = std::array<float, 3>;
+using Matrix = std::array<float, 16>; // Filas contiguas, vectores columna.
+
+struct Transform {
+    Vec3 position{};
+    Vec3 rotationDegrees{};
+    Vec3 scale{1, 1, 1};
+};
+
+// El tipo de la referencia identifica la clase de recurso (malla).
+struct MeshRef {
+    Uuid catalog;
+    Uuid resource;
+
+    bool operator==(const MeshRef& other) const {
+        return catalog == other.catalog && resource == other.resource;
+    }
+};
+
+struct Entity {
+    Uuid id;
+    std::string name;
+    Uuid parent; // Vacío para entidades raíz.
+    MeshRef mesh;
+    Transform local;
+};
+
+class Scene {
+public:
+    // Topología fija en este prototipo. Cada padre precede a sus hijos.
+    Scene(Uuid id, std::vector<Entity> entities);
+    const Uuid& id() const { return id_; }
+    const std::vector<Entity>& entities() const { return entities_; }
+    const Entity& entity(const Uuid& id) const;
+    void setTransform(const Uuid& id, const Transform& local);
+    Matrix worldMatrix(const Uuid& id) const;
+
+private:
+    Uuid id_;
+    std::vector<Entity> entities_;
+    std::unordered_map<Uuid, std::size_t> index_;
+};
+
+} // namespace en

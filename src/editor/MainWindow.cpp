@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "scene/Spatial.h"
 #include "Viewport.h"
 #include "scene/SampleScene.h"
 
@@ -194,6 +195,7 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     setContextMenuPolicy(Qt::NoContextMenu);
     setStyleSheet(editorStyle);
     createActions();
+    spatialTools();
     auto* panels = new QWidget;
     panels->setObjectName("panels");
     auto* layout = new QHBoxLayout(panels);
@@ -501,6 +503,13 @@ QWidget* MainWindow::createInspector()
     connect(visible_, &QCheckBox::clicked, this, [this] { manage("visible"); });
     connect(lock_, &QCheckBox::clicked, this, [this] { manage("lock"); });
     layout->addLayout(form);
+    auto spatial=new QToolButton;
+    spatial->setObjectName("spatial");
+    spatial->setText("Superficies y niveles…");
+    layout->addWidget(spatial);
+    connect(spatial,&QToolButton::clicked,this,[this]{spatialEditor(viewport_->brush_==Viewport::Brush::Select?viewport_->support_:Uuid{});});
+    connect(viewport_,&Viewport::surfaceRequested,this,[this](Uuid id){spatialEditor(id);});
+    connect(viewport_,&Viewport::supportAt,this,[this](Point p){spatialEditor({},p);});
     layout->addStretch();
     return pane;
 }
@@ -618,6 +627,9 @@ void MainWindow::commit(const Uuid& id, const Transform& before, const Transform
     if (before.position == after.position && before.rotationDegrees == after.rotationDegrees &&
         before.scale == after.scale)
         return;
+    if(!scene_.space.empty())try{
+        Scene candidate=scene_;candidate.setTransform(id,after);validate(candidate);
+    }catch(const std::exception& e){apply(id,before);statusBar()->showMessage(e.what());return;}
     history_.push(new TransformCommand(*this, id, before, after));
 }
 

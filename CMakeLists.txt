@@ -10,7 +10,7 @@ else()
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-add_library(en_scene src/scene/Scene.cpp src/scene/SampleScene.cpp)
+add_library(en_scene src/scene/Spatial.cpp src/scene/Scene.cpp src/scene/SampleScene.cpp)
 target_include_directories(en_scene PUBLIC src)
 target_compile_features(en_scene PUBLIC cxx_std_17)
 
@@ -18,6 +18,9 @@ if(BUILD_TESTING)
     add_executable(scene_test tests/SceneTest.cpp)
     target_link_libraries(scene_test PRIVATE en_scene)
     add_test(NAME scene COMMAND scene_test)
+    add_executable(spatial_test tests/SpatialTest.cpp)
+    target_link_libraries(spatial_test PRIVATE en_scene)
+    add_test(NAME spatial COMMAND spatial_test)
 endif()
 
 if(EN_BUILD_EDITOR)
@@ -30,6 +33,8 @@ if(EN_BUILD_EDITOR)
         src/editor/Projects.cpp
         src/editor/Scenes.cpp
         src/editor/MainWindow.cpp
+        src/editor/Surfaces.cpp
+        src/editor/Sketch.cpp
         src/editor/Hierarchy.cpp
         src/editor/Entities.cpp
         src/editor/Viewport.cpp
@@ -49,6 +54,14 @@ if(EN_BUILD_EDITOR)
         add_test(NAME manipulation COMMAND manipulation_test)
 
         find_package(Qt6 6.4 REQUIRED COMPONENTS Test)
+        add_executable(sketch_test tests/SketchTest.cpp)
+        target_link_libraries(sketch_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME sketch COMMAND sketch_test)
+        set_tests_properties(sketch PROPERTIES TIMEOUT 90)
+        add_executable(surface_ui_test tests/SurfaceUiTest.cpp)
+        target_link_libraries(surface_ui_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME surface_ui COMMAND surface_ui_test)
+        set_tests_properties(surface_ui PROPERTIES TIMEOUT 45)
         add_executable(editor_test tests/EditorTest.cpp)
         target_link_libraries(editor_test PRIVATE en_editor Qt6::Test)
         add_test(NAME editor COMMAND editor_test)
@@ -69,6 +82,9 @@ if(EN_BUILD_EDITOR)
         target_compile_definitions(scene_store_test PRIVATE MODELS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/models")
         target_link_libraries(scene_store_test PRIVATE en_import Qt6::Gui)
         add_test(NAME scene_store COMMAND scene_store_test)
+        add_executable(space_store_test tests/SpaceStoreTest.cpp)
+        target_link_libraries(space_store_test PRIVATE en_import Qt6::Gui psapi)
+        add_test(NAME space_store COMMAND space_store_test)
         add_executable(persistence_bench tests/PersistenceBench.cpp)
         target_compile_definitions(persistence_bench PRIVATE MODELS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/models")
         target_link_libraries(persistence_bench PRIVATE en_import Qt6::Gui psapi)

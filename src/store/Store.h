@@ -20,7 +20,7 @@ struct Store {
     void link(QString root, Uuid expected={});
     void save(QString name);
     const SceneDocument& document(const Uuid&) const;
-    void saveScene(const SceneDocument&);
+    void saveScene(const SceneDocument&,bool authorizeUpgrade=false);
     void removeScene(const Uuid&);
     SceneDocument duplicate(const Uuid&,QString name) const;
     QString issue(const Entity&) const;

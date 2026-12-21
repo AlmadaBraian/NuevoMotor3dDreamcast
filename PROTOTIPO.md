@@ -1,5 +1,82 @@
 # Enlace Nocturno Editor para Windows
 
+## Etapa 7C.1 · Edición visual de superficies
+
+**7C y 7C.1 aceptadas funcionalmente por el autor.** El autor confirmó 14/14 pruebas manuales satisfactorias de 7C.1. El [informe de cierre](INFORME_CIERRE_ETAPA7C.md) documenta también el resultado de [CTest en Release](resultadosCierre7C/ctest.txt). Pasaron las 17 suites en una sola ejecución de 170,26 s, sin exclusiones.
+
+Para ajustar una forma existente, arrastrá sus vértices sobre el plano de apoyo. Mover la superficie completa, en especial para cambiar su altura, queda como [mejora futura P-172](docs/TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas). 7D sigue sin iniciar.
+
+Extraé el [ZIP portable](build/EnlaceNocturnoEditor-etapa7C1.zip) en una carpeta nueva de Windows x64 con permiso de escritura. Iniciá [EnlaceNocturnoEditor.exe](build/portable-etapa7C1/EnlaceNocturnoEditor.exe) con sus DLL contiguas. Requiere OpenGL 3.3. Desde **Archivo → Abrir proyecto** elegí `Ejemplo7C1/project.json`. Trabajá sobre una copia. La escena **Dos plataformas** incluye un cubo con apoyo generado, un hueco, una exclusión y una rampa entre las plataformas.
+
+### Guía de verificación manual de 7C.1
+
+1. **Elegir el plano.** Usá la vista Superior. En la segunda barra superior abrí **Cota**. Elegí una altura en metros, un nivel o el plano de una superficie. El menú **Fin** controla el segundo extremo de la rampa. Los planos se prolongan para permitir dibujar más allá del borde. Verificá la alineación en perspectiva.
+2. **Dibujar una superficie.** Agregá vértices con clic izquierdo. El ratón previsualiza el segmento y una línea discontinua anticipa el cierre. Retroceso retira el último punto. Enter cierra el contorno. También podés hacer doble clic en el último vértice. No repitas el primero. Probá una forma en L y luego una cruzada. La segunda debe mostrar un error y permitir corregirla o cancelar con Esc.
+3. **Seleccionar y editar.** Pulsá **Seleccionar superficies** y hacé clic dentro del contorno. Si hay varias capas, elegí por nombre y UUID. Arrastrá un vértice marcado y pulsá Esc antes de soltar para cancelar. Repetí con **Ajuste** (Ctrl+G) y soltá. Comprobá que una sola acción de deshacer restaure la forma y que rehacer conserve el UUID. Para precisión adicional usá **Superficies y niveles…** en el inspector.
+4. **Dibujar regiones.** Seleccioná la rampa y elegí **Dibujar hueco** o **Dibujar exclusión**. Dibujá una región pequeña interior que no toque otra. Verificá desde una vista oblicua que los puntos sigan la inclinación. Probá arrastrar un vértice fuera del apoyo. El conflicto debe verse en rojo y la forma confirmada debe mantenerse al soltar.
+5. **Construir una rampa.** En **Cota** y **Fin** elegí dos alturas diferentes o dos apoyos. Pulsá **Dibujar rampa**. Marcá los centros de los bordes inicial y final. Alejá el puntero lateralmente del eje para definir el semiancho y hacé el tercer clic. Revisá los extremos XYZ y el ancho total en metros. Podés editar esos valores antes de aceptar o cancelar. Se crea un único polígono inclinado.
+6. **Alternar herramientas.** Durante el dibujo probá Alt + izquierdo para orbitar, botón central o derecho para desplazar y rueda para zoom. Volvé a **Entidades** o elegí Mover, Rotar o Escalar para usar los manipuladores. Cambiar de herramienta descarta el trazado provisional. La edición numérica y la administración de niveles se realizan por separado del dibujo.
+7. **Contraste y guardado.** Comprobá texto, listas desplegables, selección, foco y controles deshabilitados. Guardá con Ctrl+S y volvé a abrir la escena. Usá una copia de 6E para probar la actualización v1 voluntaria según la guía de 7C. No hay cambio de formato en 7C.1.
+
+Consultá el [informe de 7C.1](INFORME_ETAPA7C1.md) para ver pruebas, capturas y limitaciones. Las guías siguientes corresponden a entregas anteriores.
+
+## Verificación manual de 7C
+
+Extraé el [ZIP completo de 7C](build/EnlaceNocturnoEditor-etapa7C.zip) en una carpeta local nueva con permiso de escritura. Abrí [EnlaceNocturnoEditor.exe](build/portable-etapa7C/EnlaceNocturnoEditor.exe). Requiere Windows x64 y OpenGL 3.3. Usá copias de los proyectos para las pruebas. El ensayo sin proyecto es temporal.
+
+### Explorar el ejemplo
+
+1. En **Archivo → Abrir proyecto** elegí `Ejemplo7C/project.json`. Con Ctrl+O buscá **Puente y calle**, v2. La escena contiene exclusivamente definiciones espaciales. Deben verse tres apoyos a −2, 1 y 4 m y una rampa.
+2. Desde arriba, usá **Shift+clic** sobre el cruce. Elegí por nombre y UUID. Las superficies se dibujan en turquesa, el hueco en rosa y la exclusión en naranja. El menú considera el contorno exterior para permitir editar incluso desde el hueco.
+3. En **Superficies y niveles…** elegí Nivel 2 y **Aislar / todos**. Debe quedar el contorno del puente con su exclusión. Repetí con el mismo nivel para volver. El filtro afecta a los apoyos del visor. Editar la cota del nivel conserva la geometría existente.
+
+### Crear, validar y guardar
+
+1. Con Ctrl+clic en el visor iniciá un rectángulo en Y=0, o elegí **Nueva** desde el inspector. Escribí el nombre y un vértice por línea en metros, con punto decimal. Para probar un contorno cóncavo usá este ejemplo sin repetir el primer punto.
+
+   ```text
+   -3 6 -2
+   3 6 -2
+   3 6 2
+   0 6 1
+   -3 6 2
+   ```
+
+2. Usá **+ Hueco** e ingresá las siguientes tres líneas. Previsualizá en amarillo y confirmá. Para probar una exclusión repetí con **+ Exclusión** en el lado opuesto cambiando el signo de las X.
+
+   ```text
+   -2 6 -1
+   -1 6 -1
+   -1 6 0
+   ```
+
+3. Mové un punto fuera del plano o repetí dos vértices. La operación debe mostrar un diagnóstico sin publicar la edición. Cancelá. Verificá deshacer y rehacer, guardá con Ctrl+S, cerrá y reabrí en otra ejecución. Compará UUID y coordenadas.
+4. Para crear un nivel elegí **Sin nivel → Nivel + / editar**. Es una operación independiente. Volvé a abrir el panel y asignalo a un apoyo. **Usar cota** solo coloca un contorno nuevo. Eliminar un nivel pide confirmación y conserva entidades y superficies.
+
+### Generación y dependencias
+
+1. En una escena de prueba seleccioná el cubo en el visor. Abrí **Superficies y niveles… → Nueva → Generar cara**. Cancelá y comprobá que no apareció un apoyo. Repetí y confirmá. Mové, girá y escalá la entidad, también bajo un padre. Compará los vértices locales antes y después.
+2. Editá una esquina y confirmá. Volvé a elegir el mismo apoyo y método. Revisá la advertencia de regeneración, cancelá y luego repetí confirmando. El UUID debe mantenerse. Probá **Aproximar caja** sobre la esfera. La caja puede incluir espacios vacíos.
+3. Asociá también una superficie manual. **Desactivar** debe enumerar solo las generadas de la entidad. Cancelá o deshacé la eliminación. Duplicá la rama y comprobá UUID distintos. Al eliminar la entidad probá por separado cancelar, desvincular, reasociar y eliminar, deshaciendo entre ensayos. Al cambiar de marco deben mantenerse las posiciones globales y el nivel.
+4. Confirmá la edición del apoyo antes de cambiar de superficie o administrar niveles. Los cambios sin confirmar pertenecen al borrador. El historial de edición se conserva durante la sesión de escena.
+
+### Compatibilidad y recuperación
+
+En una copia completa de un proyecto 6E abrí una escena v1 y guardá una edición de nombre o transformación. Verificá que siga en v1. Agregá un apoyo e intentá guardar. Cancelar debe conservar tanto v1 en disco como los cambios pendientes en memoria. Autorizá después la actualización. En Ctrl+O comprobá que solo la escena elegida cambió a v2. En otra copia usá **Actualizar a v2** desde Ctrl+O para convertir la revisión guardada. Conservá el archivo `backup-*.json` junto con todas las revisiones. Ante un diagnóstico de recuperación conservá la carpeta entera y seguí las precauciones de 6E.
+
+### Reproducir las pruebas Release
+
+Con Qt 6.12.1 MinGW x64, su compilador, Ninja y CMake en PATH, desde la raíz y en una sesión gráfica con OpenGL ejecutá lo siguiente.
+
+```powershell
+cmake -S . -B build/stage7C -G Ninja -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64 -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/stage7C --parallel 4
+ctest --test-dir build/stage7C -C Release --output-on-failure
+build/stage7C/space_store_test.exe
+```
+
+El [informe original de 7C](INFORME_ETAPA7C.md) conserva los resultados previos a la aceptación del autor. Las secciones que siguen documentan entregas anteriores.
+
 ## Etapa 6E · Integridad, recuperación y escalabilidad
 
 Extraé el [ZIP de 6E](build/EnlaceNocturnoEditor-etapa6E.zip) completo en una carpeta local nueva o usá el [portable](build/portable-etapa6E/EnlaceNocturnoEditor.exe). En **Archivo → Abrir proyecto** elegí `Ejemplo6E/project.json`. Ctrl+O muestra las tres escenas de Archipiélago. Los controles de edición y guardado descritos en la sección 6D se mantienen.

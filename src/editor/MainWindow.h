@@ -5,6 +5,7 @@
 class QLineEdit;
 class QCheckBox;
 #include <QMainWindow>
+#include <optional>
 #include <QUndoStack>
 
 class QDoubleSpinBox;
@@ -67,7 +68,9 @@ private:
     QWidget* library_ = nullptr;
     void openLibrary();
     void instantiate(const QString& name, const MeshRef& mesh, Vec3 position);
+    void spatialEditor(Uuid id={},std::optional<Point> point={});
     void createActions();
+    void spatialTools();
     QWidget* createHierarchy();
     QWidget* createInspector();
     void select(const Uuid& id);

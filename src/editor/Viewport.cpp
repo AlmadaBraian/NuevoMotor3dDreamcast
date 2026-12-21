@@ -1,4 +1,6 @@
 #include "Viewport.h"
+#include "scene/Spatial.h"
+#include <QMenu>
 #include "scene/SampleScene.h"
 
 #include <QMouseEvent>
@@ -315,6 +317,22 @@ void Viewport::paintGL()
     program_->release();
     vao_.release();
     QPainter painter(this);
+    auto overlay=[&](const Support& v,bool preview){
+        auto world=evaluated(scene_,v);
+        auto shape=[&](const Ring& r,QColor c){
+            auto poly=screenRing(r);
+            if(poly.isEmpty())return;
+            painter.setPen(QPen(c,preview?3:2));
+            c.setAlpha(preview?90:48);painter.setBrush(c);painter.drawPolygon(poly);
+        };
+        shape(world.points,preview?QColor("#ffee45"):QColor("#35e3cb"));
+        for(auto& cut:world.cuts)shape(cut.points,cut.hole?QColor("#ff5682"):QColor("#ffab36"));
+    };
+    painter.save();
+    for(auto& v:scene_.space.supports)
+        if(filterLevel.empty()||filterLevel==v.level)overlay(v,false);
+    if(draft)overlay(*draft,true);
+    painter.restore();
     if (axes_) {
         painter.save();
         drawCompass(painter, camera_.view());
@@ -330,7 +348,8 @@ void Viewport::paintGL()
         painter.fillRect(badge, QColor("#101521"));
         painter.setPen(cursorPoint_ && !preview ? QColor("#ff9f99") : QColor("#83f5ca"));
         painter.drawText(badge, Qt::AlignCenter, label);
-    } else if (!selected_.empty()) {
+    } else if (brush_!=Brush::Entity) drawSketch(painter);
+    else if (!selected_.empty()) {
         Manipulator(scene_, selected_, tool_, vp, size()).draw(painter, drag_ ? drag_->axis() : hover_);
     }
 }
@@ -401,6 +420,7 @@ void Viewport::setTool(Tool tool)
     cancelPlacement();
     finishGesture();
     highlight(-1);
+    setBrush(Brush::Entity);
     tool_ = tool;
     update();
 }
@@ -434,6 +454,7 @@ void Viewport::configure(Placement options)
 void Viewport::arm(const Asset* asset)
 {
     if (dragging()) return;
+    setBrush(Brush::Entity);
     asset_ = asset;
     cursorPoint_.reset();
     setCursor(Qt::CrossCursor);
@@ -528,6 +549,30 @@ void Viewport::mousePressEvent(QMouseEvent* event)
 {
     if (gesture_ != Gesture::Idle)
         return;
+    if(moving_)return;
+    if(brush_!=Brush::Entity&&event->button()==Qt::LeftButton&&!(event->modifiers()&Qt::AltModifier)){
+        setFocus();sketchPress(event->position());return;
+    }
+    if(!asset_&&event->button()==Qt::LeftButton&&event->modifiers()==Qt::ShiftModifier){
+        QMenu menu;
+        for(auto& v:scene_.space.supports)if((filterLevel.empty()||filterLevel==v.level)&&
+            screenRing(evaluated(scene_,v).points).containsPoint(event->position(),Qt::OddEvenFill)){
+            auto a=menu.addAction(QString::fromStdString(v.name+" · "+v.id));
+            a->setData(QString::fromStdString(v.id));
+        }
+        if(auto a=menu.exec(event->globalPosition().toPoint()))emit surfaceRequested(a->data().toString().toStdString());
+        return;
+    }
+    if(!asset_&&event->button()==Qt::LeftButton&&event->modifiers()==Qt::ControlModifier){
+        auto inv=viewProjection().inverted();
+        float x=2*event->position().x()/width()-1,y=1-2*event->position().y()/height();
+        auto a=inv.map(QVector3D(x,y,-1)),d=inv.map(QVector3D(x,y,1))-a;
+        if(std::abs(d.y())>1e-7f){
+            auto p=a-d*(a.y()/d.y());
+            emit supportAt({p.x(),0,p.z()});
+        }
+        return;
+    }
     lastMouse_ = event->position();
     button_ = event->button();
     highlight(-1);
@@ -594,6 +639,7 @@ void Viewport::mouseMoveEvent(QMouseEvent* event)
         if (gesture_ == Gesture::Idle) return;
     }
     if (gesture_ == Gesture::Idle) {
+        if(brush_!=Brush::Entity){sketchMove(event->position());return;}
         if (!selected_.empty())
             highlight(Manipulator(scene_, selected_, tool_, viewProjection(), size()).hit(event->position()));
     } else if (event->buttons().testFlag(button_)) {
@@ -605,6 +651,7 @@ void Viewport::mouseMoveEvent(QMouseEvent* event)
 
 void Viewport::mouseReleaseEvent(QMouseEvent* event)
 {
+    if(moving_&&event->button()==Qt::LeftButton){sketchRelease(event->position());return;}
     if (event->button() == button_) {
         movePointer(event->position());
         finishGesture();
@@ -626,7 +673,7 @@ void Viewport::finishGesture()
 bool Viewport::event(QEvent* event)
 {
     if (event->type() == QEvent::WindowDeactivate || event->type() == QEvent::UngrabMouse)
-        finishGesture();
+        {finishGesture();if(moving_)resetSketch();}
     return QOpenGLWidget::event(event);
 }
 

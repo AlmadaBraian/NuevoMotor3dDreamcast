@@ -37,7 +37,7 @@ static Project example(QString root){
     auto floor=entity("Plataforma",sample::cube,{0,-.15f,0},12);
     floor.local.scale={4,.3f,2};
     s.saveScene({s.project.id,"01 · Baliza",Scene(fresh(),{group,base,lamp,cap,floor,hidden}),
-                 {hidden.id},{floor.id}});
+                 {hidden.id},{floor.id},1}); // Conservar el caso 6E de v1 sin definiciones espaciales.
     auto a=entity("Faro glTF",models.at(0).ref,{-1.35f,0,0},-18,.9f);
     auto b=entity("Faro GLB",models.at(1).ref,{1.35f,.35f,0},25,.7f);
     s.saveScene({s.project.id,"02 · Puerto",Scene(fresh(),{a,b})});
@@ -116,6 +116,7 @@ static void malformed(QString root){
     for(auto key:{"version","type","project"}){
         auto broken=doc;broken[key]=2;bad(QJsonDocument(broken).toJson());
     }
+    auto future=doc;future["version"]=3;bad(QJsonDocument(future).toJson());
     for(bool component:{true,false}){
         auto extended=row;
         if(component)extended["components"]=QJsonObject{{"future",42}};

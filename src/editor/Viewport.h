@@ -35,7 +35,7 @@ public:
     void setView(View mode);
     void setTool(Tool tool);
     void setSnap(float interval);
-    bool dragging() const { return drag_.has_value(); }
+    bool dragging() const { return drag_.has_value() || moving_.has_value(); }
     bool ready() const { return program_ && program_->isLinked() && vao_.isCreated(); }
 
     const std::deque<Asset>& catalog() const { return catalog_; }
@@ -47,7 +47,15 @@ public:
     void cancelPlacement();
     bool placing() const { return asset_ != nullptr; }
 
+    std::optional<Support> draft;
+    Uuid filterLevel;
+    Ring candidate(const Entity&,bool approximate) const;
+    QPolygonF screenRing(const Ring&) const;
 signals:
+    void brushChanged();
+    void supportEdited(Support);
+    void surfaceRequested(Uuid);
+    void supportAt(Point);
     void placed(const Asset& asset, QVector3D position);
     void placementEnded();
     void selectionRequested(const Uuid& id);
@@ -62,6 +70,8 @@ protected:
     void dropEvent(QDropEvent*) override;
     void initializeGL() override;
     void paintGL() override;
+    void keyPressEvent(QKeyEvent*) override;
+    void mouseDoubleClickEvent(QMouseEvent*) override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
@@ -70,6 +80,28 @@ protected:
     void wheelEvent(QWheelEvent* event) override;
 
 private:
+    friend class MainWindow;
+    enum class Brush { Entity, Select, Surface, Ramp, Hole, Exclusion };
+    Brush brush_=Brush::Entity;
+    struct WorkPlane {double height=0; Uuid level, surface;};
+    WorkPlane start_,end_{2,{},{}};
+    Uuid support_;
+    Ring path_;
+    std::optional<Point> cursor3_;
+    std::optional<Support> moving_;
+    int contour_=0,vertex_=0;
+    QString conflict_;
+    const Support* findSupport(const Uuid&) const;
+    void setBrush(Brush);
+    void resetSketch();
+    void drawSketch(QPainter&);
+    void sketchPress(QPointF);
+    void sketchMove(QPointF);
+    void sketchFinish();
+    void sketchRelease(QPointF);
+    Point projectPoint(QPointF) const;
+    void publishSupport(Support);
+    void confirmRamp(double);
     void releaseResources();
     void drawCompass(QPainter& painter, const QMatrix4x4& view);
     QMatrix4x4 viewProjection() const;

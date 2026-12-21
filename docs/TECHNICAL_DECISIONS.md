@@ -162,7 +162,11 @@ La evidencia experimental y sus límites se documentan por separado en los infor
 | A-135 | Sistema de interfaces de usuario, menús y HUD. | Se aprueban las [25 decisiones funcionales UI-01 a UI-25](PROJECT_FORMAT.md#interfaces-de-usuario-menús-y-hud-a-135) sobre autoría visual, composición, interacción con mando, datos, reutilización, personalización, simulación y validación. Se mantienen A-120, A-132, A-133 y las exclusiones de A-134. Los [antecedentes](ARCHITECTURE.md#11-antecedentes-de-interfaces-menús-y-hud) no acreditan implementación ni compatibilidad en consola. P-123 a P-133 reúnen los aspectos técnicos pendientes. |
 | A-136 | Sistema de controles y dispositivos de entrada para un jugador. | El usuario aprobó expresamente las [16 decisiones funcionales IN-01 a IN-16](PROJECT_FORMAT.md#sistema-de-controles-y-dispositivos-de-entrada-a-136), sin rechazos en este bloque. Windows y Dreamcast comparten acciones lógicas. Se mantienen las reglas de ejecución de A-120 y la integración con A-133 a A-135. P-134 a P-142 agrupan el trabajo técnico pendiente. |
 | A-137 | Sistema centralizado de audio. | El usuario aprobó las [19 decisiones funcionales AU-01 a AU-19](PROJECT_FORMAT.md#sistema-de-audio-a-137) sobre recursos, mezcla, reproducción, espacio, sincronización, autoría y validación. Se mantienen A-120, A-127, A-128 y A-132 a A-136, incluidas sus exclusiones. La [ejecución parcial en Flycast](ARCHITECTURE.md#ejecución-parcial-en-flycast) no cierra los pendientes técnicos P-143 a P-153 ni acredita implementación del sistema. |
-| A-138 | Sistema de persistencia de proyectos y catálogos. | Se aprueban las [diez decisiones PE-01 a PE-10](#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) de la etapa 6B del prototipo. La implementación queda pendiente. |
+| A-138 | Sistema de persistencia de proyectos y catálogos. | Se aprueban las [diez decisiones PE-01 a PE-10](#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) de la etapa 6B del prototipo. [6C a 6E](ROADMAP.md#persistencia-del-prototipo-de-windows) aportan implementación y pruebas acotadas en Windows. P-154 a P-160 siguen abiertos. |
+| A-139 | Sistema espacial, transitabilidad y movimiento. | [7B-01 a 7B-40](#a-139--sistema-espacial-transitabilidad-y-movimiento) aprobadas y documentadas. El autor aceptó el alcance de autoría de 7C y 7C.1. La ejecución del sistema espacial sigue fuera de ese alcance. |
+| A-140 | Identidad de superficies. | [Alternativa B](PROJECT_FORMAT.md#a-140--identidad-persistente-de-superficies) de P-161. UUID único en el proyecto por clase y propiedad de escena. |
+| A-141 | Transformaciones de superficies. | [Alternativa C](PROJECT_FORMAT.md#a-141--geometría-persistente-y-evaluada) de P-162. Espacio según asociación y conservación global por defecto al cambiarla. |
+| A-142 | Evolución del documento de escena. | [Alternativa B](PROJECT_FORMAT.md#a-142--versión-explícita-v2-del-documento-de-escena) de P-163. v2 explícita con lectura v1 y actualización autorizada recuperable. |
 
 ### Restricciones de alcance de A-134
 
@@ -189,9 +193,66 @@ El [contrato de almacenamiento](PROJECT_FORMAT.md#sistema-de-persistencia-de-pro
 | [PE-09. Acceso y concurrencia](PROJECT_FORMAT.md#pe-09-acceso-y-concurrencia) | Un escritor y múltiples lectores por autoridad, con detección de conflictos externos. |
 | [PE-10. Integridad y recuperación](PROJECT_FORMAT.md#pe-10-integridad-y-recuperación) | Guardado manual seguro, registro previo, staging, publicación coordinada y recuperación verificable desde 6C. |
 
-La [arquitectura](ARCHITECTURE.md#autoridades-y-persistencia-de-autoría) delimita responsabilidades y el [modelo de escenas](SCENE_MODEL.md#persistencia-de-escenas) aplica A-51 y A-52. Las [etapas 6C a 6E del prototipo](ROADMAP.md#persistencia-del-prototipo-de-windows) son futuras. Los esquemas físicos, las bibliotecas y los mecanismos concretos permanecen abiertos.
+La [arquitectura](ARCHITECTURE.md#autoridades-y-persistencia-de-autoría) delimita responsabilidades y el [modelo de escenas](SCENE_MODEL.md#persistencia-de-escenas) aplica A-51 y A-52. Las [etapas 6C a 6E del prototipo](ROADMAP.md#persistencia-del-prototipo-de-windows) documentan resultados en Windows. Los esquemas físicos, las bibliotecas y los mecanismos definitivos permanecen abiertos.
 
 Los antecedentes sobre JSON de A-134 se refieren a las escenas históricas y al lenguaje de scripts. PE-01 no incorpora el importador rechazado en N-38 ni decide P-95.
+
+### A-139 — Sistema espacial, transitabilidad y movimiento
+
+Se aprueban las 40 decisiones funcionales del [contrato espacial](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139). Se conservan los identificadores individuales. La [escena](SCENE_MODEL.md#espacio-transitable-de-la-escena) es común a ambos modos y el [modelo neutral](ARCHITECTURE.md#sistema-espacial-en-el-modelo-neutral) separa autoría, evaluación y ejecución. Las recomendaciones de implementación siguen sujetas a autorización. Los [contratos previos a 7C](#contratos-técnicos-aprobados-para-7c) están aprobados.
+
+| Decisión y contrato | Pendiente relacionado | Etapa de referencia |
+|---|---|---|
+| [7B-01 — Superficies explícitas](PROJECT_FORMAT.md#7b-01--superficies-explícitas) | P-161 | 7C |
+| [7B-02 — Identidad y asociación](PROJECT_FORMAT.md#7b-02--identidad-y-asociación) | P-161 | 7C |
+| [7B-03 — Geometría extensible](PROJECT_FORMAT.md#7b-03--geometría-extensible) | P-162 | 7C |
+| [7B-04 — Generación desde objetos](PROJECT_FORMAT.md#7b-04--generación-desde-objetos) | P-162 | 7C |
+| [7B-05 — Huecos y exclusiones](PROJECT_FORMAT.md#7b-05--huecos-y-exclusiones) | P-162 | 7C |
+| [7B-06 — Niveles organizativos](PROJECT_FORMAT.md#7b-06--niveles-organizativos) | P-169 | 7C y ampliaciones posteriores |
+| [7B-07 — Posición contextual](PROJECT_FORMAT.md#7b-07--posición-contextual) | P-162 | 7C |
+| [7B-08 — Plantillas espaciales](PROJECT_FORMAT.md#7b-08--plantillas-espaciales) | P-169 | 7C y ampliaciones posteriores |
+| [7B-09 — Cuadrícula común](PROJECT_FORMAT.md#7b-09--cuadrícula-común) | P-164 | 7D |
+| [7B-10 — Identidad contextual](PROJECT_FORMAT.md#7b-10--identidad-contextual) | P-164 | 7D |
+| [7B-11 — Cobertura geométrica](PROJECT_FORMAT.md#7b-11--cobertura-geométrica) | P-164 | 7D |
+| [7B-12 — Centro obligatorio (alternativa A elegida)](PROJECT_FORMAT.md#7b-12--centro-obligatorio-alternativa-a-elegida) | P-164 | 7D |
+| [7B-13 — Direcciones y adyacencia](PROJECT_FORMAT.md#7b-13--direcciones-y-adyacencia) | P-165 | 7D |
+| [7B-14 — Costo uniforme (alternativa A elegida)](PROJECT_FORMAT.md#7b-14--costo-uniforme-alternativa-a-elegida) | P-165 | 7D |
+| [7B-15 — Patrones de ocupación](PROJECT_FORMAT.md#7b-15--patrones-de-ocupación) | P-165 | 7D |
+| [7B-16 — Rotación de patrones](PROJECT_FORMAT.md#7b-16--rotación-de-patrones) | P-165 | 7D |
+| [7B-17 — Ocupación multisuperficie](PROJECT_FORMAT.md#7b-17--ocupación-multisuperficie) | P-165 | 7D |
+| [7B-18 — Conectividad híbrida](PROJECT_FORMAT.md#7b-18--conectividad-híbrida) | P-166 | 7E |
+| [7B-19 — Direcciones independientes](PROJECT_FORMAT.md#7b-19--direcciones-independientes) | P-166 | 7E |
+| [7B-20 — Accesos y destinos](PROJECT_FORMAT.md#7b-20--accesos-y-destinos) | P-166 | 7E |
+| [7B-21 — Disponibilidad dinámica](PROJECT_FORMAT.md#7b-21--disponibilidad-dinámica) | P-166 | 7E |
+| [7B-22 — Superficies móviles](PROJECT_FORMAT.md#7b-22--superficies-móviles) | P-167 | 7E–7F |
+| [7B-23 — Transporte táctico](PROJECT_FORMAT.md#7b-23--transporte-táctico) | P-167 | 7E–7F |
+| [7B-24 — Trayectorias especiales](PROJECT_FORMAT.md#7b-24--trayectorias-especiales) | P-166 | 7E |
+| [7B-25 — Validación espacial y excepciones](PROJECT_FORMAT.md#7b-25--validación-espacial-y-excepciones) | P-166 | 7E |
+| [7B-26 — Cambio de modalidad](PROJECT_FORMAT.md#7b-26--cambio-de-modalidad) | P-168 | 7F e integración posterior |
+| [7B-27 — Despliegue interactivo](PROJECT_FORMAT.md#7b-27--despliegue-interactivo) | P-168 | 7F e integración posterior |
+| [7B-28 — Ocupación y paso](PROJECT_FORMAT.md#7b-28--ocupación-y-paso) | P-165 | 7D |
+| [7B-29 — Reservas](PROJECT_FORMAT.md#7b-29--reservas) | P-167 | 7E–7F |
+| [7B-30 — Regiones de combate](PROJECT_FORMAT.md#7b-30--regiones-de-combate) | P-168 | 7F e integración posterior |
+| [7B-31 — Participación dinámica](PROJECT_FORMAT.md#7b-31--participación-dinámica) | P-168 | 7F e integración posterior |
+| [7B-32 — Actividad ajena al encuentro](PROJECT_FORMAT.md#7b-32--actividad-ajena-al-encuentro) | P-168 | 7F e integración posterior |
+| [7B-33 — Definiciones persistentes y caché](PROJECT_FORMAT.md#7b-33--definiciones-persistentes-y-caché) | P-163 | 7C |
+| [7B-34 — Estado espacial de partida](PROJECT_FORMAT.md#7b-34--estado-espacial-de-partida) | P-170 | 7F–7G |
+| [7B-35 — Impacto y referencias](PROJECT_FORMAT.md#7b-35--impacto-y-referencias) | P-161 | 7C |
+| [7B-36 — Validación contextual](PROJECT_FORMAT.md#7b-36--validación-contextual) | P-163 | 7C |
+| [7B-37 — Simulación espacial](PROJECT_FORMAT.md#7b-37--simulación-espacial) | P-170 | 7F–7G |
+| [7B-38 — Representación y exportación](PROJECT_FORMAT.md#7b-38--representación-y-exportación) | P-171 | 7G y destino |
+| [7B-39 — Presupuestos y límites por plataforma](PROJECT_FORMAT.md#7b-39--presupuestos-y-límites-por-plataforma) | P-171 | 7G y destino |
+| [7B-40 — Verificación y aceptación](PROJECT_FORMAT.md#7b-40--verificación-y-aceptación) | P-171 | 7G y destino |
+
+La tabla señala una relación principal por decisión. El detalle y las dependencias complementarias figuran en [Aspectos pendientes](#aspectos-pendientes). Las etapas indican cuándo revisar cada asunto y no comprometen la implementación completa. El [plan de Windows](ROADMAP.md#sistema-espacial-del-prototipo-de-windows) conserva la numeración arquitectónica independiente.
+
+**Elecciones y límites.** En 7B-12 y 7B-14 se eligió la alternativa A. Se excluyen destinos tácticos alternativos dentro de la casilla y modificadores contextuales del costo base ordinario. En 7B-26 se admite una combinación por encuentro, bando y participante. Una política exclusivamente automática o exclusivamente predefinida no cubre por sí sola el despliegue interactivo de 7B-27.
+
+El registro pasa de A-55 a A-60. No se reconstruyen ni reutilizan A-56 a A-59. Antes de implementar las transiciones afectadas, recuperar o ratificar el detalle de tipos, puntos y resultados de interrupción de exploración con P-79 y P-104. Se conserva A-120 en ambos modos.
+
+### Contratos técnicos aprobados para 7C
+
+El autor aprobó los [contratos de escena](PROJECT_FORMAT.md#contratos-espaciales-de-escena) sin autorizar su implementación. Se mantienen las 40 decisiones de A-139. Los pendientes siguientes conservan su numeración y se limitan en cada caso al trabajo restante.
 
 ## Aspectos pendientes
 
@@ -355,10 +416,26 @@ Las cuestiones de la columna «Qué falta definir» permanecen abiertas. Cuando 
 | P-158 | Catálogo básico y generadores (PE-05). | Definir distribución, parámetros, disponibilidad y compatibilidad de versiones sin alterar recursos previos. Estudiar variantes independientes. |
 | P-159 | Exclusividad y cambios externos (PE-09). | Evaluar mecanismos para verificar al escritor, detectar cambios, revalidar precondiciones y recuperar acceso tras interrupciones con P-19, P-42 y P-57. |
 | P-160 | Guardado y continuidad de sesión (PE-10). | Precisar garantías de durabilidad, respaldo y verificación del guardado manual junto con P-61 a P-69. Diseñar por separado el autoguardado configurable y la recuperación de trabajo sin guardar. |
+| P-161 | Identidad de superficies. Parcialmente abierto tras A-140. | 7C comprueba UUID entre escenas y referencias auxiliares y permite resolver la eliminación de la entidad asociada. Quedan las dependencias entre sistemas futuros, división, unión y otros casos de pérdida de anclaje. Coordinar P-02 sin extender P-28. |
+| P-162 | Transformaciones. Parcialmente abierto tras A-141. | 7C prueba cambios de marco, escalas no uniformes y degeneraciones. Queda ampliar la evaluación de precisión y representabilidad para coordenadas grandes, transformaciones mal condicionadas y geometrías más complejas. Coordinar P-03, P-04 y P-25. |
+| P-163 | Persistencia espacial. Parcialmente abierto tras A-142. | Se verificaron coexistencia v1/v2, actualización autorizada, recuperación y rechazo de una copia v2 por el lector 6E. Quedan la evolución del esquema, la política de conservación de respaldos y la ampliación de las pruebas de compatibilidad. Coordinar P-05, P-46, P-154, P-156, P-159 y P-160. |
+| P-164 | Casillas derivadas y cobertura. | Resolver revisión de retícula, bordes, tolerancias, fragmentos desconectados, cambios de cobertura y excepciones huérfanas. Conservar centro obligatorio y separar adyacencia de identidad. |
+| P-165 | Huella y ocupación compatible. | Precisar ancla, patrones desconectados, desniveles, giro y espacio barrido, dimensiones, cambios de tamaño, paso y ocupación especial. Determinar unidades de movimiento, costo del giro y reglas de esquinas sin modificar 7B-14. |
+| P-166 | Accesos y continuidad entre apoyos. | Especificar continuidad, extremos y sentidos identificables, correspondencia de destinos, tolerancias y pruebas de volumen y trayectoria. Tratar excepciones e invalidación de rutas con P-104 y P-14. |
+| P-167 | Transporte y reservas concurrentes. | Coordinar pasajeros, soportes múltiples, acciones admisibles, obstrucciones, reservas, prioridades, esperas, interbloqueos y retorno a centros válidos. Respetar P-79, P-99 y P-104. |
+| P-168 | Preparación y límites del encuentro. | Definir ajuste, desempate, consumo de activaciones únicas, contingencias, cambios de límites, iniciativa, bajas, reingreso, actividad externa y cierre único. Delimitar estados espaciales restaurables con P-99 y P-100. |
+| P-169 | Plantillas y operaciones espaciales colectivas. | Resolver procedencia y versiones por instancia, personalización, actualización y desvinculación, enlaces internos y operaciones sobre niveles sin confundir revisión de contenido con esquema. |
+| P-170 | Simulación y continuidad espacial. | Determinar aislamiento, perfiles de prueba, observación por pasos y equivalencia de consultas. Precisar qué estado espacial deben reconstruir los puntos seguros de P-100, incluidos pasajeros, transitorios y reservas, sin convertir la prueba en partida. |
+| P-171 | Equivalencia y medición espacial por destino. | Determinar trazabilidad de identificadores compactos, precálculos y actualizaciones, precisión, mediciones de picos e instrumentación de escenarios reproducibles. Aplicar P-13, P-20 y P-58 a P-60 al caso espacial. |
+| P-172 | [Edición futura de superficies completas](#edición-futura-de-superficies-completas). | Cambiar posición y altura tras la creación. Pendiente de definición y autorización. Coordinar P-161, P-162 y P-169. |
 
 La aprobación de A-102–A-131 fija el comportamiento funcional descrito, pero no define esquemas de datos, fórmulas de evaluación, serialización, políticas temporales detalladas ni algoritmos de actualización de plantillas. Esos aspectos permanecen abiertos en P-70–P-88; no autorizan inferencias ni implementación por sí solos. A-132 aprueba el diseño funcional de misiones; los detalles técnicos permanecen abiertos en P-89–P-94 y tampoco autorizan inferencias de esquema o implementación.
 
-La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdidas de exportación (P-58/P-59), las políticas de conversión o importación parcial aún no definidas para importación (P-09/P-15), la actualización o reemplazo de recursos (P-40/P-41), el tratamiento final de elementos desconocidos, los algoritmos de correspondencias ni las estrategias técnicas de importación. Para la composición visual de escenarios 3D siguen abiertos el esquema de instancias y el diseño definitivo de las herramientas de selección, ajuste, edición masiva e integración con el renderer. El prototipo ya ensaya parte de estas herramientas en memoria.
+La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdidas de exportación (P-58/P-59), las políticas de conversión o importación parcial aún no definidas para importación (P-09/P-15), la actualización o reemplazo de recursos (P-40/P-41), el tratamiento final de elementos desconocidos, los algoritmos de correspondencias ni las estrategias técnicas de importación. Para la composición visual de escenarios 3D siguen abiertos el esquema de instancias y el diseño definitivo de las herramientas de selección, ajuste, edición masiva e integración con el renderer. Desde 6D, el prototipo puede guardar y reabrir composiciones en un proyecto.
+
+### Propuestas previas a 7C
+
+Se conserva este enlace para el informe original de 7B. Las propuestas fueron resueltas por los [acuerdos aprobados](#contratos-técnicos-aprobados-para-7c). Quedaron descartadas la unicidad limitada a la escena y la ampliación de v1 como alternativa a una versión explícita. El [plan de implementación](../PLAN_ETAPA7C.md) fue autorizado dentro del alcance de 7C.
 
 ## Investigación o pruebas requeridas
 
@@ -416,3 +493,27 @@ La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdid
 5. Ampliar pruebas Blender/GLTF/GLB de identidad y reconciliación; investigar DMS, OpenGL, KGL/PVR, animación y composición 2D/3D.
 6. Definir física y colisiones, y el formato/pipeline de exportación Dreamcast con base en capacidades verificadas.
 
+### Decisiones adicionales aprobadas de 7C
+
+Se mantiene la numeración funcional del autor. El [contrato completo](PROJECT_FORMAT.md#decisiones-de-autoría-7c) y el [informe](../INFORME_ETAPA7C.md) distinguen alcance, pruebas y técnicas provisionales.
+
+| Decisión | Alcance | Contratos y pendientes |
+|---|---|---|
+| 7C-01 | Geometrías planas, huecos y exclusiones | A-139, A-141 · P-162 |
+| 7C-02 | Generación híbrida confirmada y reversible | A-139 a A-141 · P-161, P-162, P-169 |
+| 7C-03 | UUID auxiliares y referencias tipadas | A-140 · P-161, P-169 |
+| 7C-04 | Resolución de dependencias al eliminar | A-140, A-141 · P-161, P-162 |
+| 7C-05 | Escenas nuevas v2 y actualización voluntaria | A-138, A-142 · P-163 |
+| 7C-06 | Representabilidad y tolerancias por operación | A-141 · P-162, P-171 |
+
+El [informe de cierre](../INFORME_CIERRE_ETAPA7C.md) registra la aceptación funcional de 7C y 7C.1 por el autor y separa las 14 pruebas manuales satisfactorias de 7C.1 de las verificaciones automatizadas de Windows.
+
+P-161 a P-163 siguen abiertos para dependencias futuras, precisión y evolución del esquema y los respaldos. P-164 a P-168 y P-170 quedan diferidos. Las operaciones básicas de nivel y las mediciones locales dejan abiertos P-169 y P-171.
+
+### Edición futura de superficies completas
+
+**P-172 · Solicitud pendiente.** El autor solicita poder modificar la posición de una superficie ya agregada al visor, especialmente su altura, como una unidad. La edición actual permite arrastrar vértices en el plano de apoyo.
+
+Se propone evaluar manipuladores de posición, rotación y escala, edición numérica de la superficie completa, selección múltiple, duplicación, ajuste a cuadrícula y transformación coherente de huecos, exclusiones y otros elementos dependientes. Estas opciones siguen pendientes de definición y aprobación. El cierre no autoriza su implementación.
+
+Cualquier propuesta deberá preservar las identidades al editar, las asociaciones y referencias, las validaciones geométricas y el historial de deshacer y rehacer. Si se define la duplicación, se aplicarán las reglas vigentes de creación de UUID y remapeo de referencias internas.

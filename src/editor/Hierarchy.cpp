@@ -68,6 +68,7 @@ Scene reparent(const Scene& scene, const Uuid& root, const Uuid& parent)
     for (const auto& e : scene.entities())
         if (branch.count(e.id) && e.id != root) items.push_back(e);
     Scene result(scene.id(), std::move(items));
+    result.space=scene.space;
     for (const auto& id : branch) {
         const auto a = scene.worldMatrix(id), b = result.worldMatrix(id);
         for (size_t i = 0; i < a.size(); ++i)

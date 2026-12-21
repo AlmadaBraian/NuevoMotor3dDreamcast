@@ -8,7 +8,7 @@ Contenido conceptual: ID, nombre, configuración, entidades, jerarquía, referen
 
 ### Persistencia de escenas
 
-Según el [contrato de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138), cada escena tendrá un documento JSON versionado independiente del manifiesto. La [etapa 6D del prototipo](ROADMAP.md#etapa-6d--escenas) deberá comprobar que guardar, cerrar y reabrir conserva el mismo contenido editable.
+Según el [contrato de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138), cada escena tiene un documento JSON versionado independiente del manifiesto. [6D](../INFORME_ETAPA6D.md) comprobó guardado y reapertura de composiciones y [6E](../INFORME_ETAPA6E.md) amplió las pruebas de integridad y recuperación. La v1 del prototipo admite varias escenas por proyecto y una activa a la vez. Aún carece de [definiciones de transitabilidad](#espacio-transitable-de-la-escena).
 
 - Se restaurarán los UUID de escena y entidad, los vínculos padre/hijo, los componentes, las transformaciones locales y las referencias calificadas. La reapertura no duplicará entidades ni importará recursos de nuevo.
 - La escena representará cada `ImportedHierarchyInstance` explícitamente, con su relación con la entidad contenedora, la definición compartida y el estado de autoría propio. El catálogo conservará la jerarquía interna completa y la identidad persistente de sus nodos. El nodo resuelto en una instancia seguirá siendo contextual (A-51).
@@ -96,7 +96,7 @@ Debe poder describir entorno 3D, sprites superpuestos, texto/elementos narrativo
 
 ### Composición visual de escenarios 3D mediante assets
 
-El editor contempla una biblioteca de assets reutilizables, selección de assets para escenarios, colocación de instancias en una escena 3D, modificación de posición, rotación y escala, duplicación y organización, y edición visual de escenarios completos. La composición forma parte de los datos de autoría de la escena y deberá poder reabrirse para edición. El prototipo de la etapa 5 aún la mantiene en memoria. Un recurso puede tener múltiples instancias en una o varias escenas; cada instancia mantiene transformación y estado propios sin duplicar la identidad del recurso. Este requisito amplía la autoría de `Entity`, componentes, jerarquía y `Transform` ya descritos; no introduce un modelo paralelo ni implica que cada nodo importado sea una entidad.
+El editor contempla una biblioteca de assets reutilizables, selección de assets para escenarios, colocación de instancias en una escena 3D, modificación de posición, rotación y escala, duplicación y organización, y edición visual de escenarios completos. La composición forma parte de los datos de autoría de la escena y deberá poder reabrirse para edición. El prototipo permite guardarla desde 6D. El ensayo sin proyecto sigue siendo temporal. Un recurso puede tener múltiples instancias en una o varias escenas; cada instancia mantiene transformación y estado propios sin duplicar la identidad del recurso. Este requisito amplía la autoría de `Entity`, componentes, jerarquía y `Transform` ya descritos; no introduce un modelo paralelo ni implica que cada nodo importado sea una entidad.
 
 Se distinguen cuatro operaciones: importar un asset al catálogo, crear una instancia, colocar y organizar esa instancia en una escena, y editar la composición del escenario. Importación y composición están relacionadas, pero no son la misma operación. Quedan por definir el esquema de instancias y la integración definitiva de las herramientas con el renderer. El usuario señaló `Motor_rpg_3d` como antecedente de composición. Los [hallazgos sobre eventos y movimiento](ARCHITECTURE.md#9-antecedentes-del-prototipo) se documentan por separado.
 
@@ -118,10 +118,74 @@ La [clasificación de PE-07](PROJECT_FORMAT.md#pe-07-estado-del-editor) se aplic
 |---|---|
 | Editar una entidad, su transformación o una cámara del juego | Modifica datos de juego de la escena. |
 | Ocultar o bloquear una entidad en el editor | Modifica metadatos compartidos persistentes. Se recuperan al reabrir. No afecta a la visibilidad, activación o interacción en el videojuego. |
-| Mover la cámara de edición, seleccionar o ajustar la cuadrícula | Cambia preferencias personales locales. El proyecto conserva su estado de modificación. |
+| Mover la cámara de edición, seleccionar o ajustar la cuadrícula de edición | Cambia preferencias personales locales. El proyecto conserva su estado de modificación. |
 | Previsualizar una colocación sin confirmarla | Es trabajo temporal. No añade una entidad al documento. |
 
 Un cambio compartido marca el documento correspondiente como modificado. Los datos exclusivos de edición se excluyen de la exportación. La ubicación física de los metadatos queda abierta (P-06). El historial de deshacer y rehacer no persistirá inicialmente. El [registro de recuperación](PROJECT_FORMAT.md#pe-10-integridad-y-recuperación) debe sobrevivir a la interrupción de un guardado.
+
+## Espacio transitable de la escena
+
+[A-139](TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) amplía la escena común. El [contrato funcional](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139) distingue lo que el autor define, lo que se calcula y lo que sucede en una partida. Estos conceptos no prescriben componentes, estructuras de código ni campos del formato v1.
+
+### Propiedad, anclaje y apoyo
+
+La escena posee cada superficie con su identidad y contorno. Una superficie puede existir sin entidad asociada. Una misma entidad puede anclar varias. El recurso visual, la instancia importada, la entidad y cada superficie tienen funciones distintas. La asociación sigue la [jerarquía de transformaciones](#6-transformaciones), sin asignar un UUID genérico a cada componente ni cambiar la propiedad de los recursos.
+
+Al generar desde un objeto seleccionado en el viewport, el inspector permite elegir caras o candidatos. El resultado confirmado se edita y guarda independientemente del modelo. Otras instancias que comparten recurso permanecen intactas. Una plantilla de biblioteca permite instanciar definiciones con procedencia y personalizaciones propias. Regenerar, actualizar una plantilla, desactivar la generación o eliminar el anclaje requiere evaluar las referencias afectadas. Ocultar la capa de trabajo solo cambia la vista.
+
+| Elemento | Efecto espacial |
+|---|---|
+| Superficie | Aporta geometría de apoyo horizontal, inclinada o más compleja. Puede superponerse en X/Z con otras a distintas alturas. La selección visual del impacto más próximo no determina el piso del personaje. |
+| Hueco | Retira el apoyo en el contorno y contexto indicados. Una caída requiere una transición reglada. |
+| Exclusión | Conserva el apoyo y restringe su uso. Un escritorio puede excluir suelo y ofrecer otra superficie encima. |
+| Volumen de restricción | Limita el espacio tridimensional disponible para un cuerpo o recorrido. Se edita por separado aunque se genere desde una entidad. Ni una malla visible ni una zona de evento implican ese bloqueo. |
+| Nivel | Agrupa opcionalmente entidades y superficies con identidad de nivel, nombre, orden, color y altura de referencia. Aislarlo o cambiar la referencia de colocación no mueve a sus miembros ni crea conexiones. |
+
+Los huecos y exclusiones se vinculan a superficies o entidades con alcance vertical. Los controles distinguen creación manual, generación, visibilidad y eliminación. Los [contratos aprobados](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) precisan la propiedad y la evaluación sin alterar las reglas funcionales de A-139.
+
+### Identidad y cambios de espacio
+
+**A-140.** Cada superficie pertenece a una escena y tiene UUID persistente único dentro del proyecto para su clase. Una referencia tipada conserva proyecto, escena y UUID de superficie. El anclaje opcional es independiente. Renombrar, editar dimensiones, transformar o reasociar conserva la identidad previa validación. Una copia obtiene nuevos UUID y remapea las referencias internas correspondientes sin cambiar las externas válidas. Eliminar o introducir incompatibilidades exige analizar dependencias y resolver explícitamente los conflictos, sin reasignaciones ambiguas ni reparaciones silenciosas.
+
+**A-141.** Las superficies independientes guardan geometría en coordenadas de escena. Las asociadas la guardan en coordenadas locales de entidad. Trasladar, rotar o escalar la entidad o sus padres modifica la geometría evaluada sin cambiar la identidad ni exigir reescribir el contorno local. La evaluación incorpora cada contribución aplicable una sola vez, incluidas las de entidad, instancia y jerarquía importada. Permanecen las [convenciones matemáticas provisionales](#6-transformaciones).
+
+Al asociar, desvincular o cambiar de anclaje se conserva por defecto la geometría global. Si la conversión no puede representarse correctamente se rechaza o se solicita resolución explícita, sin aproximación silenciosa. Todo cambio de transformación relevante exige reevaluar compatibilidad. Una incompatibilidad se diagnostica sin eliminar, regenerar ni reasignar automáticamente el apoyo. Cambiar el modelo visual tampoco lo regenera.
+
+Por ejemplo, al pasar una pasarela del espacio de escena al de una entidad, sus vértices mundiales deben coincidir antes y después. Si luego se mueve el padre, la pasarela acompaña al conjunto. Al desvincularla se conserva su ubicación global actual. El historial, el guardado y la recuperación deben mantener identidad, geometría y asociación según [A-142](PROJECT_FORMAT.md#contratos-espaciales-de-escena).
+
+### Posición y cuadrícula táctica
+
+Una posición apoyada conserva la superficie y las coordenadas relativas. La geometría evaluada y las transformaciones permiten obtener la posición mundial. Se distinguen apoyo, transición, falta temporal de apoyo y posición inválida. Ante una referencia inválida se informa la causa. Las coordenadas mundiales por sí solas no autorizan cambiar de apoyo.
+
+La escena comparte una retícula cuadrada X/Z. Origen, orientación, tamaño y política de cobertura se configuran como datos de juego del proyecto con ajustes por escena. La retícula de colocación personal sigue bajo PE-07. La casilla se deriva para una superficie e índices enteros en el contexto verificable de escena y configuración. Un mismo par de índices admite calle y pasarela con alturas, ocupantes y accesos distintos.
+
+Para evaluar un destino se distinguen cuatro preguntas.
+
+1. ¿La cobertura completa, el centro incluido o el porcentaje configurado permiten crear la candidata?
+2. ¿Hay apoyo en el centro horizontal obligatorio y espacio para las dimensiones del personaje?
+3. ¿Son válidos el patrón completo, los desniveles permitidos, los giros y la continuidad entre apoyos?
+4. ¿Las restricciones actuales, las ocupaciones y las reservas permiten terminar allí?
+
+Un fallo de centrado no habilita puntos alternativos dentro de la casilla. En exploración la posición sigue siendo continua. Para una criatura de varias casillas, el ancla ocupada fija la posición lógica. Cada elemento conserva su apoyo. La orientación del dibujo y la cámara no giran la huella. Un giro lógico inválido conserva la orientación anterior.
+
+### Recorridos, ocupación y transporte
+
+La continuidad real y las restricciones generan conexiones ordinarias salvo exclusión de autoría. En una unión entre suelo y rampa se verifica cada sentido. Un salto, una escalada o una caída requieren transición explícita. Los accesos por punto, segmento o región pertenecen a los apoyos de entrada y salida. Las alternativas conservan sus condiciones, costos y destinos por sentido. La exploración usa el acceso continuo y la táctica deriva centros compatibles. En ambas se comprueban dimensiones, huella y recorrido, salvo las excepciones de [7B-25](PROJECT_FORMAT.md#7b-25--validación-espacial-y-excepciones).
+
+La ocupación describe presencia efectiva. Una reserva protege temporalmente un destino o parte del recorrido. Se actualiza durante el avance y se libera al terminar, fallar o cancelar cuando corresponda. Poder atravesar un lugar no autoriza terminar en él. Cerrar un acceso invalida planes afectados sin borrar la definición. Se respetan [las rutas y las ejecuciones activas](#eventos-en-la-escena).
+
+Un pasajero transportado conserva apoyo y posición relativa salvo movimiento autorizado. Esto no exige reparentarlo. Un ascensor vertical puede mantener centros compatibles. Si una plataforma lateral pierde alineación, se mantiene la presencia espacial del pasajero en transporte. Solo se recupera la ocupación táctica tras comprobar centros, altura, patrón, restricciones y disponibilidad en la misma retícula global. Las acciones permitidas durante el transporte y las salidas obedecen a [7B-23](PROJECT_FORMAT.md#7b-23--transporte-táctico).
+
+### Regiones y participantes
+
+| Concepto | Pregunta que resuelve |
+|---|---|
+| Zona de activación (D-31 y D-32) | ¿Qué presencia, entrada, salida o interacción puede solicitar el encuentro? |
+| Región de despliegue (7B-27) | ¿Dónde puede colocarse cada integrante antes de confirmar? Puede ser fija o relativa a una entidad y abarcar varios apoyos. |
+| Región de combate (7B-30) | ¿Dónde rigen los límites del encuentro y qué ocurre al alcanzarlos? Puede comprender toda la escena. |
+| Participación (7B-31) | ¿Quién interviene, en qué bando y cuándo? La presencia solo cuenta si la regla de incorporación lo establece. |
+
+Una región de acceso a una conexión cumple otra función. Las regiones pueden coincidir por configuración. Cambiarlas obliga a comprobar posiciones, ocupaciones y reservas. La preparación valida la formación completa antes del primer turno. Un refuerzo debe poder entrar de forma válida y una retirada puede dejar la entidad en escena. La actividad ajena al encuentro se configura aparte. El [estado de partida](PROJECT_FORMAT.md#7b-34--estado-espacial-de-partida) conserva los cambios necesarios sin sobrescribir las definiciones.
 
 ## Integridad y disponibilidad de recursos
 
@@ -263,3 +327,11 @@ Los [marcadores opcionales de animación](PROJECT_FORMAT.md#au-10-sincronizació
 Los resultados del combate determinan qué se representa. Un sonido de impacto no decide el acierto ni aplica daño. Un cambio de página, el bloqueo del movimiento manual o una desconexión mantienen las reglas de las rutas programadas y de las habilidades iniciadas (A-120, A-127, A-128 y A-136).
 
 Al destruir una entidad o descargar el escenario se distinguirán la disponibilidad de la referencia, la duración de la reproducción y la conservación de los datos compartidos. La [política de ciclo de vida](PROJECT_FORMAT.md#au-15-ciclo-de-vida) podrá mantener música independiente aunque desaparezca el emisor de un efecto. Las esperas, las pausas concurrentes y la restauración por contexto se coordinarán con D-28 a D-30, P-99, P-100, P-115 y P-145.
+
+## Autoría espacial en 7C
+
+La [edición visual aceptada en 7C.1](../INFORME_CIERRE_ETAPA7C.md) permite elegir por UUID entre superficies superpuestas y mover vértices de apoyos, huecos y exclusiones en su plano. En superficies asociadas se convierte el resultado al marco local de la entidad. La operación conserva las identidades y admite deshacer y rehacer. Mover el apoyo completo después de crearlo queda registrado en [P-172](TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas).
+
+Las [decisiones 7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c) concretan A-139 a A-142. Cada apoyo guarda su contorno y los de sus huecos y exclusiones. Un hueco retira geometría de apoyo. Una exclusión restringe su uso. La superposición en planta conserva cada UUID, incluso al cruzar una rampa. El nivel agrupa entidades y superficies con una altura de referencia opcional para colocar. Aislar los contornos de un nivel es una preferencia de vista.
+
+El anclaje determina el marco de todos los vértices del apoyo. La geometría global se evalúa a demanda. Al cambiar el anclaje se convierte también cada región. Al duplicar una rama se remapean sus apoyos y regiones, conservando las referencias válidas a niveles. Al duplicar la escena se remapean también los niveles. Antes de quitar la rama se enumeran apoyos, regiones afectadas y pertenencias. El autor elige desvincular, reasociar o eliminar con sus regiones, o cancela la operación completa. Se conserva el nivel.

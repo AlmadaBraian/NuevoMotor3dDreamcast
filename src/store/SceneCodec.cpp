@@ -1,4 +1,5 @@
 #include "SceneCodec.h"
+#include "scene/Spatial.h"
 #include <QDir>
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -36,6 +37,57 @@ Obj transform(const Transform& t){
 Transform parseTransform(QJsonValue v){
     return {vector3(v["position"]),vector3(v["rotation"]),vector3(v["scale"],true)};
 }
+Arr points(const Ring& ring){
+    Arr a;
+    for(auto& p:ring)a.append(Arr{p[0],p[1],p[2]});
+    return a;
+}
+Ring ring(QJsonValue value){
+    Ring r;
+    for(auto v:value.toArray()){
+        auto a=v.toArray();check(a.size()==3);
+        r.push_back({a[0].toDouble(NAN),a[1].toDouble(NAN),a[2].toDouble(NAN)});
+    }
+    return r;
+}
+Obj encodeSpace(const Space& data){
+    Arr levels,surfaces;
+    for(auto& f:data.floors){
+        Arr members;
+        for(auto& e:f.members)members.append(str(e));
+        levels.append(Obj{{"id",str(f.id)},{"name",str(f.name)},{"height",f.height},{"members",members}});
+    }
+    for(auto& s:data.supports){
+        Arr cuts;
+        for(auto& c:s.cuts)cuts.append(Obj{{"id",str(c.id)},{"hole",c.hole},{"points",points(c.points)}});
+        surfaces.append(Obj{{"id",str(s.id)},{"name",str(s.name)},{"entity",str(s.anchor)},
+            {"level",str(s.level)},{"source",str(s.source)},{"edited",s.edited},
+            {"points",points(s.points)},{"regions",cuts}});
+    }
+    return {{"levels",levels},{"surfaces",surfaces}};
+}
+void parseSpace(Scene& scene,QJsonValue data){
+    check(data["levels"].isArray()&&data["surfaces"].isArray());
+    for(QJsonValue x:data["levels"].toArray()){
+        Floor f{uuid(x["id"]),name(x["name"]),x["height"].toDouble(NAN),{}};
+        check(x["members"].isArray());
+        for(auto m:x["members"].toArray())f.members.push_back(uuid(m));
+        scene.space.floors.push_back(f);
+    }
+    auto optional=[](QJsonValue v){return v==QString("")?Uuid{}:uuid(v);};
+    for(QJsonValue x:data["surfaces"].toArray()){
+        Support s{uuid(x["id"]),optional(x["entity"]),optional(x["level"]),name(x["name"]),
+            name(x["source"]),ring(x["points"]),{},x["edited"].toBool()};
+        check(x["regions"].isArray()&&x["edited"].isBool());
+        check(s.source=="manual"||s.source=="face"||s.source=="bounds");
+        for(QJsonValue c:x["regions"].toArray()){
+            check(c["hole"].isBool());
+            s.cuts.push_back({uuid(c["id"]),c["hole"].toBool(),ring(c["points"])});
+        }
+        scene.space.supports.push_back(s);
+    }
+    validate(scene);
+}
 QByteArray serialize(const SceneDocument& d){
     Arr entities;
     for(const auto& e:d.scene.entities()){
@@ -51,12 +103,15 @@ QByteArray serialize(const SceneDocument& d){
             {"parent",e.parent.empty()?QJsonValue(QJsonValue::Null):QJsonValue(str(e.parent))},
             {"local",transform(e.local)},{"components",components},{"editor",editor}});
     }
-    return QJsonDocument(Obj{{"type",d.type},{"version",d.version},{"project",str(d.project)},
-        {"id",str(d.scene.id())},{"name",str(d.name)},{"entities",entities}}).toJson();
+    Obj out{{"type",d.type},{"version",d.version},{"project",str(d.project)},
+        {"id",str(d.scene.id())},{"name",str(d.name)},{"entities",entities}};
+    if(d.version==2)out["space"]=encodeSpace(d.scene.space);
+    else check(d.version==1&&d.scene.space.empty(),"Se requiere escena v2");
+    return QJsonDocument(out).toJson();
 }
 SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expected){
     auto o=decode(data);
-    check(o["type"]==SceneDocument::type && o["version"]==SceneDocument::version &&
+    check(o["type"]==SceneDocument::type && (o["version"]==1||o["version"]==2) &&
         uuid(o["project"])==project && uuid(o["id"])==expected && o["entities"].isArray(),
         "Escena incompatible o de otro proyecto");
     std::vector<Entity> items;
@@ -93,11 +148,17 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         for(float f:scene.worldMatrix(e.id)) check(std::isfinite(f),"Transformación global inválida");
         for(float f:scene.modelMatrix(e.id)) check(std::isfinite(f),"Transformación de instancia inválida");
     }
-    return {project,name(o["name"]),std::move(scene),std::move(hidden),std::move(locked)};
+    if(o["version"]==2)parseSpace(scene,o["space"]);
+    return {project,name(o["name"]),std::move(scene),std::move(hidden),std::move(locked),o["version"].toInt()};
 }
 void validateIds(const std::vector<SceneDocument>& docs){
-    std::unordered_set<Uuid> entities,instances,scenes;
+    std::unordered_set<Uuid> entities,instances,scenes,surfaces,holes,exclusions,levels;
     for(auto& d:docs){
+        for(auto& f:d.scene.space.floors)check(levels.insert(f.id).second,"Nivel duplicado");
+        for(auto& s:d.scene.space.supports){
+            check(surfaces.insert(s.id).second,"Superficie duplicada");
+            for(auto& c:s.cuts)check((c.hole?holes:exclusions).insert(c.id).second,"Región duplicada");
+        }
         check(scenes.insert(d.scene.id()).second,"Escena duplicada");
         for(auto& e:d.scene.entities()){
             check(entities.insert(e.id).second,"Entidad duplicada en el proyecto");
@@ -153,9 +214,33 @@ SceneDocument Store::duplicate(const Uuid& key,QString title) const{
         if(!e.parent.empty())e.parent=ids.at(e.parent);
         if(!e.instance.id.empty())e.instance.id=fresh();
     }
-    return {project.id,name(title),Scene(fresh(),std::move(items)),hidden,locked};
+    Scene copy(fresh(),std::move(items));
+    copy.space=src.scene.space;
+    std::map<Uuid,Uuid> levels;
+    for(auto& f:copy.space.floors){
+        auto next=fresh();levels[f.id]=next;f.id=next;
+        for(auto& m:f.members)m=ids.at(m);
+    }
+    for(auto& s:copy.space.supports){
+        s.id=fresh();
+        if(!s.anchor.empty())s.anchor=ids.at(s.anchor);
+        if(!s.level.empty())s.level=levels.at(s.level);
+        for(auto& c:s.cuts)c.id=fresh();
+    }
+    return {project.id,name(title),std::move(copy),hidden,locked};
 }
-void Store::saveScene(const SceneDocument& d){changeScenes(d.scene.id(),&d);}
+void Store::saveScene(const SceneDocument& d,bool authorizeUpgrade){
+    for(auto& old:project.scenes)if(old.scene.id()==d.scene.id()&&old.version!=d.version){
+        check(old.version==1&&d.version==2&&authorizeUpgrade,"Cambio de versión no autorizado");
+        check(manifest.state.writable,"Proyecto de solo lectura");
+        verifyScenes(str(project.root),manifest.json);
+        // Las revisiones publicadas son inmutables. Conservar el índice que las identifica.
+        auto backup=str(project.root)+"/backup-"+str(fresh())+".json";
+        write(backup,manifest.snapshot);
+        check(read(backup)==manifest.snapshot,"Respaldo inválido");
+    }
+    changeScenes(d.scene.id(),&d);
+}
 void Store::removeScene(const Uuid& key){changeScenes(key,nullptr);}
 void Store::changeScenes(const Uuid& key,const SceneDocument* value){
     check(manifest.state.writable,"Proyecto de solo lectura");

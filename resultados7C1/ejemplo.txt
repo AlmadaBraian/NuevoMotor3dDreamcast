@@ -1,0 +1,5 @@
+﻿PASS invalid, cancel, concave, double click, backspace, history
+PASS snapped vertex, invalid drag, cancel, drag hole, UUID
+PASS ramp, numeric width, inclined exclusion, drag
+PASS overlap, selected height, cube generation and local coordinates
+PASS camera, tools, persistence and reopen

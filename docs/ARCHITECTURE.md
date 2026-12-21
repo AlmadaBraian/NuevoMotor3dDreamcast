@@ -75,7 +75,7 @@ Proyectos y catálogos tienen identidades persistentes independientes, cada una 
 
 ### Autoridades y persistencia de autoría
 
-El [diseño de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138) se podrá usar sin ventana ni contexto gráfico. El [prototipo de la etapa 5](../INFORME_ETAPA5.md) todavía mantiene la biblioteca y la escena en memoria. La división siguiente describe responsabilidades futuras.
+El [diseño de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138) separa la persistencia del contexto gráfico. [6C](../INFORME_ETAPA6C.md) incorporó proyectos y catálogos, [6D](../INFORME_ETAPA6D.md) agregó escenas y [6E](../INFORME_ETAPA6E.md) comprobó recuperación y límites en Windows. Los ensayos de almacenamiento sin viewport usan adaptadores del prototipo. Las responsabilidades siguientes mantienen abierto el diseño definitivo.
 
 | Responsable | Datos y operaciones |
 |---|---|
@@ -88,6 +88,34 @@ El [diseño de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-c
 | Exportación | Resuelve las dependencias desde el modelo y los catálogos, valida y prepara representaciones específicas del destino. Excluye el estado exclusivo del editor. |
 
 La posición física de un catálogo bajo la raíz del proyecto no concede permiso de escritura sobre él. Un proyecto editable puede usar una primitiva del catálogo básico o un recurso de un catálogo compartido de solo lectura. Si una operación además modifica el catálogo, requiere acceso de escritura en esa autoridad y coordinación con las demás.
+
+### Sistema espacial en el modelo neutral
+
+El [contrato funcional de A-139](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139) aplica a una [escena compartida](SCENE_MODEL.md#espacio-transitable-de-la-escena). El núcleo debe poder interpretar definiciones, evaluar apoyos y validar relaciones sin abrir un viewport ni depender de Qt, OpenGL, KOS, KGL o PVR. La distribución es conceptual. No elige bibliotecas, algoritmos de navegación, estructuras C++ ni un motor de físicas.
+
+| Responsabilidad | Entrada, resultado y límite |
+|---|---|
+| Autoría y recursos | Inspector y viewport proponen geometría, muestran conflictos y registran operaciones confirmadas en el historial. Las plantillas referencian recursos calificados. La escena posee las superficies instanciadas. Una nueva malla no reemplaza la autoría espacial. |
+| Evaluación espacial | Combina geometría, transformaciones y estado vigente para consultar apoyo, altura, restricciones de volumen y continuidad. Deriva casillas y accesos compatibles. Distingue destino inexistente, personaje incompatible y lugar temporalmente indisponible. Conserva evidencia de configuración y dependencias para invalidar derivados. |
+| Personajes y movimiento | El personaje aporta dimensiones, capacidades, patrón, ancla y orientación lógica. El movimiento comprueba recorrido, dirección, costo, ocupación y reservas. El transporte actualiza la posición mundial sin cambiar la identidad del pasajero. El permiso de paso y la admisión de destino se consultan por separado. |
+| Eventos y scripting (A-133) | Páginas, condiciones y zonas pueden cambiar accesos o solicitar encuentros. Las rutas D-46 a D-51 usan las mismas definiciones. D-21 a D-23 y D-27 rigen conflictos, cancelación, restricciones y contingencias. Una prioridad no concede un punto de interrupción nuevo. |
+| Habilidades e IA (A-119 a A-131) | Jugador, aliados y enemigos comparten las comprobaciones espaciales. La IA consulta alternativas admisibles antes de planificar y revalida al ejecutar. Las habilidades conservan costos, efectos y contextos propios. Cada ejecución iniciada termina en ambos modos. Una huella grande no multiplica ataques ni acciones adicionales. |
+| Combate | El encuentro decide participantes, regiones y colocación. Coordina acciones previas y reservas, valida de forma conjunta y solo inicia turnos e IA táctica tras confirmar. Los cambios de bando, refuerzos y actividad externa se coordinan en momentos compatibles. El cierre entrega a eventos un resultado único, sin turnos posteriores ni liberación de bloqueos ajenos. |
+| Animación y audio (A-137) | La trayectoria lógica establece desplazamiento y apoyo. Las fases sincronizan animación, eventos y sonido. AU-09 y AU-10 consultan el contacto real y los marcadores de cada instancia. El dibujo, el sonido y la cámara no deciden impactos ni transitabilidad. AU-15 conserva su política de continuidad. |
+| Interfaces y controles (A-135 y A-136) | El contexto interpreta dirección y foco. El cursor muestra candidatos y causas de rechazo. La confirmación de despliegue no debe activar también una orden del primer turno. IN-05, IN-08 e IN-09 coordinan entradas mantenidas, restricciones propias y orientación. |
+| Tiempo y partida | La suspensión de una entidad preserva su estado y puede mantener animación visual. Solo la pausa global detiene los plazos de A-132. D-28 a D-30 y D-44 coordinan restauración, temporizadores, versiones y resultados pendientes sin repetir efectos. |
+| Persistencia y diagnósticos | A-138 conserva definiciones, vínculos, ediciones y excepciones. A-73 a A-96 exigen verificar operación, alcance y vigencia, conservar información desconocida o impedir escrituras inseguras y presentar impacto antes de una corrección explícita. La simulación opera sobre estado aislado. |
+| Exportación | Validar el cierre de dependencias y capacidades del destino, preparar datos compactos y verificar el paquete y sus correspondencias. El runtime actualiza lo dinámico sin consumir el catálogo de autoría. Las mediciones distinguen estimación, exportación, Windows, emulador y hardware real. |
+
+El [antecedente de combate](#14-antecedentes-espaciales-y-de-combate) fundamenta casos de regresión. Los [contratos técnicos aprobados](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) distribuyen las responsabilidades siguientes para la autoría de 7C y la ejecución futura.
+
+| Contrato | Responsabilidad y frontera |
+|---|---|
+| A-140 | La escena posee las superficies y el proyecto comprueba la unicidad de sus UUID entre escenas. La resolución verifica clase y contexto. Editor, generador, duplicación, historial y almacenamiento comparten las mismas reglas de identidad e impacto. |
+| A-141 | El modelo neutral evalúa el apoyo desde el espacio de escena o el local de la entidad. El generador distingue la transformación de la fuente importada de la evaluación posterior del apoyo. Un cambio jerárquico exige reevaluación y diagnóstico. El viewport solo presenta el resultado. |
+| A-142 | El adaptador de persistencia distingue lectura v1, lectura v2 y actualización autorizada. La administración de proyectos comprueba el conjunto mixto. El guardado recuperable de A-138 protege el contenido anterior, verifica la publicación y conserva evidencia ante incertidumbre. |
+
+La [evolución del documento](PROJECT_FORMAT.md#contratos-espaciales-de-escena) no cambia el contrato de partida ni el formato de exportación. El [ensayo con el lector 6E](../resultados7C/lector6E.txt) cubre una copia v2 generada por 7C.
 
 ### Eventos y scripting en el modelo neutral
 
@@ -543,3 +571,45 @@ Estas operaciones aportan evidencia parcial para AU-03, AU-04, AU-06 y AU-13 a A
 
 Reutilizar el código y las señales del ensayo en la [comparación por destino](ROADMAP.md#pruebas-de-audio-en-flycast-y-dreamcast-física). OpenAL queda como candidato secundario si ofrece una ventaja medible en espacio o mezcla. La premezcla fuera de línea y la decodificación selectiva podrán estudiarse para casos concretos con diagnóstico y políticas de pérdida. No se elige arquitectura de producción ni se presupone la necesidad de escribir otro motor o extender KOS.
 
+## 14. Antecedentes espaciales y de combate
+
+**Alcance de las fuentes.** La investigación 7A (§§4–6 y 19.4) fue estática. La auditoría complementaria *Del evento al primer turno* (20/12/2026, §§2–10, pruebas T1–T10) añadió ejecuciones aisladas de `Motor_rpg_3d` en la [revisión histórica de la sección 9](#9-antecedentes-del-prototipo). Una consulta de código, una prueba lógica y una comprobación gráfica tienen alcances diferentes. Ninguna prueba histórica acredita una implementación en Enlace Nocturno.
+
+### Evidencia estática y limitación de altura
+
+`Tile` agrupa suelo, bloque opcional, paredes, objetos, actores y evento en una posición horizontal. `Toolkit.py` (2522–2538) y `RuntimeActor.py` (928–944) eligen la cota mayor entre suelo y techo del bloque. `RuntimeCombat.py` (5122–5131) usa el techo si hay bloque y el suelo en otro caso. Ambos enfoques producen **un solo apoyo efectivo**. La base del bloque interviene en el dibujo, pero la prueba de obstáculo por su techo impide deducir un paso inferior. La búsqueda y la ocupación tampoco distinguen dos apoyos en la misma columna.
+
+El prototipo representa desniveles mediante suelos de distinta cota, bloques, trepadas por fases, paredes segmentadas y objetos desplazados. También admite cambios de mapa y teletransportes. Esos recursos no resuelven una calle transitable bajo un puente en la misma escena. No se pudo identificar cuál usó el autor en cada caso. La posible doble suma de altura al dibujar un actor se dedujo de usos distintos de `offz`, sin reproducción visual. Las consultas de eventos, exploración y combate divergen en obstáculos, alturas y capacidades. Comprobar el centro de destino puede omitir una barrera en el recorrido.
+
+### Del evento al primer turno en Map001
+
+En `combate_test.json`, pisar (10,11) activa `testScene.json`. Su comando 34, `start_combat`, cierra el guion de entrada y configura ramas de resultado. La orden narrativa `deploy_party` mueve acompañantes automáticamente. La preparación táctica posterior ofrece una elección al jugador. También existe una entrada directa por datos de casilla. En la revisión examinada se recorre el mapa por equipos sin filtrar por `enemy_id`. Las posiciones enemigas proceden de las instancias presentes, sin una lista propia de apariciones del encuentro.
+
+Las versiones antiguas estudiadas incluyen inicios sin preparación y una colocación secuencial. En la revisión principal el jugador elige integrante y casilla. Se proponen hasta 15 lugares en un rectángulo de 5 × 3 alrededor del líder. Dos bloques dejan 13 candidatas en el ejemplo. No se encontró revisión de una colocación aceptada. La última abre automáticamente la iniciativa. El orden de colocación no determina quién comienza.
+
+### Pruebas aisladas y límites observados
+
+La auditoría ejecutó lógica original con un controlador en memoria, entradas y tiempo simulados, sustituyendo ventana, gráficos y audio. Las llamadas de dibujo registradas para zona y cursor no verifican los píxeles, la audibilidad, el rendimiento ni la consola.
+
+| Evidencia del informe de combate | Resultado y límite |
+|---|---|
+| T1–T4 y T6 | Tres integrantes elegibles, tres rivales presentes y ninguna unidad en turno durante la preparación. Se rechazó un bloque y el solapamiento con otro combatiente. Comenzó un enemigo o un aliado según la prueba. La última pulsación llegó a abrir también el menú del aliado. |
+| T5 y T7 | La derrota cargó `game_over.json` con una habilidad aún activa en memoria. En la victoria se registró otro turno durante el cierre. Tras `testScene2.json`, el líder conservó (15,15) y 3 HP. No se demostró continuidad equivalente de todos los acompañantes. |
+| T8 | El líder recuperó movimiento, pero al volver al disparador consumido quedó bloqueado sin evento activo. |
+| T9 y T10, variantes de borde | Sin candidatas hubo una excepción. Una sola plaza dejó dos pendientes. Se admitió compartir lugar con un neutral. También fallaron el centrado de cámara antes del turno y un cálculo de alcance en un borde. Una entrada directa con identificador inexistente reunió a los tres enemigos. |
+
+Las tres pruebas históricas de reglas de combate invocadas aparte fallaron en expectativas sobre tiradas, críticos y daño. La auditoría distingue esas llamadas del contexto real del atacante. No prueba un fallo universal de los ataques. Tampoco se ensayaron todas las ramas posteriores a la derrota.
+
+### Consecuencias para Enlace Nocturno
+
+El [contrato de A-139](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139) permite reproducir la elección previa al turno y conservar posiciones enemigas previstas. Exige apoyo contextual, validación conjunta y respuesta ante imposibilidad. La revisión y la confirmación configurables amplían el caso histórico. El cierre entrega un resultado único y libera las restricciones propias. Las pruebas futuras deben distinguir victoria de recuperación efectiva del control.
+
+No se adoptan por defecto el grupo fijo, el rectángulo, la incorporación de todo el mapa, la identificación por nombre, los umbrales, la iniciativa, las búsquedas históricas ni el cierre forzoso del guion. Los algoritmos y la coordinación técnica siguen abiertos. La [planificación del prototipo](ROADMAP.md#sistema-espacial-del-prototipo-de-windows) separa las pruebas espaciales del combate completo.
+
+## Alcance implementado en 7C
+
+El [cierre de 7C y 7C.1](../INFORME_CIERRE_ETAPA7C.md) registra la aceptación funcional del editor en Windows. En 7C.1, el visor calcula la intersección del puntero con el plano elegido y presenta el borrador. El modelo neutral valida la geometría antes de incorporar el cambio al historial. El arrastre continuo de un vértice produce una sola orden al confirmarse. La edición de una superficie completa queda fuera de esta entrega.
+
+[7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c) amplían A-139 a A-142. El módulo neutral de escena valida contornos, referencias y cambios de marco sin Qt ni OpenGL. La ventana prepara una copia completa, valida y publica una orden de historial. El visor proyecta contornos para selección y previsualización. La generación lee los vértices con la jerarquía importada ya aplicada, suma una vez la transformación de instancia y deja la evaluación de la entidad y sus padres al modelo.
+
+El gestor de escenas solicita consentimiento para pasar de v1 a v2. El almacén comprueba las identidades de todas las escenas y reutiliza la publicación por revisiones de A-138. El respaldo de actualización identifica las revisiones anteriores mediante una copia del manifiesto. Deben conservarse juntas. Ningún cambio incorpora simulación, navegación ni exportación.

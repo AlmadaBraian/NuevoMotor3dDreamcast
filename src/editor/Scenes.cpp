@@ -54,6 +54,7 @@ void MainWindow::restoreView(){
     viewport_->restoreCamera(camera);
 }
 void MainWindow::activateScene(Uuid key){
+    viewport_->filterLevel.clear();
     viewport_->cancelPlacement();
     history_.clear();
     sceneName_.clear();
@@ -99,7 +100,7 @@ void MainWindow::refreshSceneStatus(){
     for(auto& d:store_.project.scenes){
         bool active=d.scene.id()==scene_.id();
         auto* row=new QTreeWidgetItem(tree,{text(d.name),active?"Activa":"",active?state:"Guardada",
-                                           text(d.scene.id()),QString::number(d.scene.entities().size())});
+                                           text(d.scene.id()),QString::number(d.scene.entities().size()),QString("v%1").arg(d.version)});
         if(active)row->setForeground(1,QColor("#80dfc8"));
         if(selected==row->text(3)||(selected.isEmpty()&&active))tree->setCurrentItem(row);
     }
@@ -120,7 +121,12 @@ bool MainWindow::saveActive(){
     auto name=sceneName_.isEmpty()?title(this,"Guardar escena"):sceneName_;
     if(name.isEmpty())return false;
     try{
-        store_.saveScene({store_.project.id,name.toStdString(),scene_,hidden_,locked_});
+        int version=sceneName_.isEmpty()?2:store_.document(scene_.id()).version;
+        bool upgrade=version==1&&!scene_.space.empty();
+        if(upgrade&&QMessageBox::question(this,"Actualizar a v2",
+            "El contenido espacial requiere v2. ¿Respaldar y actualizar solo esta escena?",
+            QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return false;
+        store_.saveScene({store_.project.id,name.toStdString(),scene_,hidden_,locked_,upgrade?2:version},upgrade);
         sceneName_=name;
         history_.setClean();
         refreshSceneStatus();
@@ -211,7 +217,7 @@ void MainWindow::showScenes(){
     heading->setTextFormat(Qt::PlainText);
     layout->addWidget(heading);
     auto* tree=new QTreeWidget;
-    tree->setHeaderLabels({"Escena","Vista","Estado","UUID","Entidades"});
+    tree->setHeaderLabels({"Escena","Vista","Estado","UUID","Entidades","Versión"});
     tree->setRootIsDecorated(false);
     tree->setAlternatingRowColors(true);
     tree->header()->setStretchLastSection(false);
@@ -231,6 +237,15 @@ void MainWindow::showScenes(){
             auto key=row->text(3).toStdString();
             auto d=store_.document(key);
             bool active=key==scene_.id();
+            if(op=="Actualizar a v2"){
+                if(d.version==2){QMessageBox::information(w,"Versión","La escena ya usa v2.");return;}
+                if(QMessageBox::question(w,"Actualizar a v2","¿Respaldar y actualizar la revisión guardada? Los cambios en memoria seguirán pendientes.",
+                    QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return;
+                d.version=2;
+                store_.saveScene(d,true);
+                refreshSceneStatus();
+                return;
+            }
             if(op=="Abrir"){
                 if(!active){
                     if(!leaveScene())return;
@@ -268,7 +283,7 @@ void MainWindow::showScenes(){
             QMessageBox::warning(w,"Escenas",QString::fromUtf8(e.what()));
         }
     };
-    for(QString label:{"Nueva","Abrir","Renombrar","Duplicar","Eliminar"}){
+    for(QString label:{"Nueva","Abrir","Renombrar","Duplicar","Eliminar","Actualizar a v2"}){
         auto* b=new QPushButton(label);
         b->setProperty("writes",label!="Abrir");
         if(label=="Abrir")b->setObjectName("openScene");

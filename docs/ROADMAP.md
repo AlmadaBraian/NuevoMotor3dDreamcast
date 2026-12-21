@@ -12,9 +12,15 @@ La composición visual de escenarios 3D mediante assets reutilizables es un requ
 
 ## Persistencia del prototipo de Windows
 
-**La serie del prototipo y las etapas arquitectónicas 0 a 7 tienen numeraciones independientes.** El [prototipo de Windows](../PROTOTIPO.md) llegó en su etapa 5 a la importación estática en memoria. La investigación 6A concluyó y la etapa 6B consolidó [A-138](TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos). Las etapas 6C, 6D y 6E del prototipo están planificadas. La [etapa 6 general](#etapa-6--runtime-y-exportación-dreamcast) trata el runtime y la exportación a Dreamcast. El avance del prototipo no acredita la salida de ninguna etapa general.
+**La serie del prototipo y las etapas arquitectónicas 0 a 7 tienen numeraciones independientes.** El [prototipo de Windows](../PROTOTIPO.md) llegó en su etapa 5 a la importación estática en memoria. La investigación 6A concluyó y la etapa 6B consolidó [A-138](TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos). El prototipo ya cuenta con persistencia y pruebas locales hasta 6E. La [etapa 6 general](#etapa-6--runtime-y-exportación-dreamcast) trata el runtime y la exportación a Dreamcast. El avance del prototipo no acredita la salida de ninguna etapa general.
 
-La implementación de 6C espera autorización expresa. Los criterios siguientes son comprobaciones propuestas para verificar el [contrato aprobado](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138). Las pruebas de 6E amplían las de cada entrega.
+Los criterios originales se conservan para contrastarlos con los resultados de alcance limitado del [contrato de persistencia](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138).
+
+| Entrega en Windows | Evidencia disponible | Límite |
+|---|---|---|
+| [6C](../INFORME_ETAPA6C.md) | Proyectos, catálogos, originales y reconstrucción de modelos estáticos. Revisión 1 con 8/8 suites. | El guardado de composición llegó en 6D. |
+| [6D](../INFORME_ETAPA6D.md) | Escenas, historial de sesión, referencias y reapertura. 10/10 suites. | Una composición activa. Las revisiones previas se acumulan. |
+| [6E](../INFORME_ETAPA6E.md) | 13/13 suites, 126 interrupciones en operaciones, seis adicionales durante recuperación, cinco defectos corregidos y mediciones locales. | Sin corte eléctrico físico, garantía distribuida ni validación en consola. Disco lleno y determinados errores de permisos se simularon. |
 
 ### Etapa 6C — Proyectos y catálogos
 
@@ -33,7 +39,7 @@ La implementación de 6C espera autorización expresa. Los criterios siguientes 
 
 ### Etapa 6E — Integridad y recuperación
 
-Ampliar la recuperación de 6C y 6D y verificar sus límites. Se proponen las siguientes pruebas para PE-03 a PE-10.
+La campaña amplió la recuperación de 6C y 6D. Los criterios de PE-03 a PE-10 se contrastan con las muestras y limitaciones del informe 6E.
 
 | Escenario | Qué comprobar |
 |---|---|
@@ -45,6 +51,52 @@ Ampliar la recuperación de 6C y 6D y verificar sus límites. Se proponen las si
 | Proyectos y catálogos de tamaño creciente | Medir tiempos de apertura, guardado, verificación y recuperación, memoria y espacio temporal. Registrar volumen de datos y condiciones sin fijar umbrales anticipados. |
 
 **Criterio de salida propuesto.** Documentar para cada prueba el estado inicial, fallo, evidencia disponible, resultado verificado y operaciones bloqueadas. Registrar las limitaciones de recuperación y las mediciones de escalabilidad.
+
+## Sistema espacial del prototipo de Windows
+
+La serie 7A–7G desarrolla [A-139](TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) en el prototipo. La [etapa 7 arquitectónica](#etapa-7--animación-esquelética) continúa dedicada a animación esquelética. [7B-40](PROJECT_FORMAT.md#7b-40--verificación-y-aceptación) exige distinguir aprobación, documentación, implementación y verificación por entorno.
+
+**7A concluida y 7B consolidada documentalmente. 7C y 7C.1 implementadas y aceptadas funcionalmente por el autor en Windows.** Los criterios de 7D a 7G son propuestas de planificación, sujetas a aprobación del alcance de cada entrega. No obligan a implementar las 40 decisiones en esta serie ni incluyen por defecto combate completo, IA, animación, físicas o exportación definitiva.
+
+### 7A — Investigación y auditoría histórica
+
+- **Entrada** — Prototipo hasta 6E, contratos vigentes y repositorios históricos disponibles para consulta.
+- **Salida** — Identificar la limitación multialtura, contrastar alternativas, inventariar capacidades del editor y registrar riesgos, casos A–L y cuestiones para decisión. El informe 7A concluyó la investigación estática. La [auditoría complementaria](ARCHITECTURE.md#14-antecedentes-espaciales-y-de-combate) añadió después evidencia aislada de despliegue y combate.
+
+### 7B — Definición y consolidación documental
+
+- **Entrada** — Investigación 7A y, para consolidar, formulaciones ratificadas, auditoría de consistencia y contratos anteriores.
+- **Salida** — [Especificación de 40 decisiones](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139), trazabilidad individual en el registro y el informe, integración en los seis documentos y separación de propuestas técnicas. El cierre documental registra A-140 a A-142 tras la aprobación del autor. Esta salida no acredita ejecución.
+
+### 7C — Editor de superficies transitables
+
+- **Entrada** — Los [tres contratos mínimos](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) están aprobados. El autor autorizó el [plan](../PLAN_ETAPA7C.md) con [7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c). El plan original numeró sus cuatro incrementos internos del 7C.1 al 7C.4. La entrega posterior denominada 7C.1 corresponde a la mejora de edición visual. Ver [resultados y límites](../INFORME_ETAPA7C.md). 7D permanece sin iniciar. P-161 a P-163 siguen parcialmente abiertos.
+- **Criterios de salida de 7C** — Crear, seleccionar y editar apoyos manuales y generados desde el inspector, niveles, huecos y exclusiones. Comprobar tres pisos superpuestos, cotas negativas y positivas, inclinación, escala, padres, independencia entre instancias y rechazo de degeneraciones. Verificar sin viewport y con editor la identidad, copia, historial, reapertura y recuperación sin sobrescribir extensiones. Comprobar UUID únicos entre escenas (A-140), conservación global al reasociar (A-141), coexistencia v1/v2, actualización autorizada recuperable y rechazo seguro por el editor anterior (A-142). Diferir plantillas avanzadas (P-169), análisis complejo de mallas y transporte.
+- **Cierre de 7C y 7C.1** — El autor confirmó 14/14 pruebas manuales satisfactorias de la [entrega visual](../INFORME_ETAPA7C1.md) y aceptó ambas entregas. El [informe de cierre](../INFORME_CIERRE_ETAPA7C.md) registra 17/17 suites Release satisfactorias en una sola ejecución.
+- **Mejora futura sin etapa asignada** — [P-172](TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas) recoge la solicitud de cambiar la posición y altura de una superficie completa. Pendiente de definición y autorización.
+
+### 7D — Cuadrícula táctica y ocupación
+
+**Sin iniciar. Requiere autorización expresa del autor.**
+
+- **Entrada** — Superficies editables persistentes con referencias comprobables. Precisar retícula, cobertura, huellas y ocupación para el alcance a probar (P-164 y P-165).
+- **Salida propuesta** — Visualizar candidatas y motivos de rechazo por apoyo. Ensayar centros sobre huecos, fragmentos desconectados, diagonales, esquinas y costo uniforme. Verificar una huella en L, giros, desniveles y permisos de paso frente a destino. Cambiar la retícula y regenerar sin perder excepciones. La guía personal del editor debe ser independiente.
+
+### 7E — Conexiones y transiciones
+
+- **Entrada** — Apoyos y casillas verificables, extremos y reglas de continuidad delimitados (P-166 y P-104). Recuperar o ratificar los puntos y resultados de interrupción antes de probar transiciones que dependan de ellos (P-79).
+- **Salida propuesta** — Contrastar suelo, rampa y escalera con salto, escalada y caída explícitos. Verificar sentidos, accesos, destinos alternativos, puerta dinámica y restricciones de volumen durante el recorrido. Distinguir un traslado directo. Reabrir tras excluir un sentido automático y comprobar que no reaparece. Precisar transporte y reservas con P-167.
+
+### 7F — Prototipo de exploración libre y movimiento táctico
+
+- **Entrada** — Conexiones validadas, perfiles de prueba y reglas aplicables a concurrencia, transporte y preparación delimitadas (P-167, P-168 y P-170).
+- **Salida propuesta** — En simulación aislada, cruzar sobre y bajo el mismo puente, cambiar de modalidad conservando entidades y apoyos, coordinar reservas y resolver un bloqueo sin ocupación parcial. Probar transporte con pérdida y recuperación de centro y una formación imposible dentro del alcance autorizado. Contrastar previsión y ejecución. Reiniciar y cerrar sin modificar escena ni partida. El encuentro de producción y su continuidad completa quedan para integración posterior.
+
+### 7G — Integración, validación y rendimiento
+
+- **Entrada** — Subconjuntos implementados identificados por decisión, escenarios reproducibles y base de regresión de 6E. Definir mediciones y correspondencias que puedan comprobarse (P-170 y P-171).
+- **Salida propuesta** — Registrar cobertura y faltantes de los casos A–L de 7A, además de criaturas grandes, plataformas, despliegue y estado dinámico persistente. Verificar historial, referencias, apertura en otro proceso, desconocidos, concurrencia, interrupciones, recuperación y regresión de las 13 suites de base. Medir tiempos, memoria, picos y volumen permanente y derivado. Documentar herramientas, versiones, entorno, resultados y límites por caso.
+- **Destino** — Cuando haya representación exportable, comparar equivalencia y verificar el paquete. Registrar por separado lo pendiente de la [etapa general 6](#etapa-6--runtime-y-exportación-dreamcast), las pruebas en Flycast y las de consola real. Una medición del editor no demuestra compatibilidad con Dreamcast.
 
 ## Plan arquitectónico general
 

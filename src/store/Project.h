@@ -33,7 +33,7 @@ struct SceneDocument {
     std::string name;
     Scene scene;
     std::unordered_set<Uuid> hidden{}, locked{};
-    static constexpr int version=1;
+    int version=2;
     static constexpr const char* type="scene";
 };
 struct Project : Authority {

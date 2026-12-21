@@ -42,8 +42,31 @@ struct Entity {
     ImportedHierarchyInstance instance{};
 };
 
+using Point = std::array<double,3>;
+using Ring = std::vector<Point>;
+struct Cut { Uuid id; bool hole; Ring points; };
+struct Support {
+    Uuid id,anchor,level;
+    std::string name,source; // manual, face, bounds
+    Ring points;
+    std::vector<Cut> cuts;
+    bool edited=false;
+};
+struct Floor {
+    Uuid id;
+    std::string name;
+    double height;
+    std::vector<Uuid> members;
+};
+struct Space {
+    std::vector<Support> supports;
+    std::vector<Floor> floors;
+    bool empty() const {return supports.empty() && floors.empty();}
+};
+
 class Scene {
 public:
+    Space space;
     // Cada padre precede a sus hijos.
     Scene(Uuid id, std::vector<Entity> entities);
     const Uuid& id() const { return id_; }

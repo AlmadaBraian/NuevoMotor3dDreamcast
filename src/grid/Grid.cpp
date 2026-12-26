@@ -21,6 +21,15 @@ bool Context::operator==(const Context& b) const {
 }
 
 Effective resolve(const ProjectSettings& project, const Declaration& scene, std::uint32_t semantics) {
+    auto result = resolvePrecise(project,scene,semantics);
+    if (result.context) {
+        const auto d = result.context->signedDegrees();
+        if (d<0 && result.context->degrees()-360 != d) return {Resolution::Unevaluable,{}};
+    }
+    return result;
+}
+
+Effective resolvePrecise(const ProjectSettings& project, const Declaration& scene, std::uint32_t semantics) {
     if (scene.sceneVersion < 1 || scene.sceneVersion > 3 || !semantics)
         return {Resolution::Unevaluable, {}};
     auto mode = scene.sceneVersion < 3 ? Mode::Inherit : scene.mode;
@@ -48,23 +57,23 @@ Effective resolve(const ProjectSettings& project, const Declaration& scene, std:
     case Policy::Full: break;
     default: return {Resolution::Invalid, {}};
     }
-    double d = std::fmod(*s.degrees, 360.);
-    if (d < 0) {
-        double normalized = d + 360.;
-        // The canonical value must recover the original signed remainder exactly.
-        if (normalized >= 360. || normalized - 360. != d)
-            return {Resolution::Unevaluable, {}};
-        d = normalized;
-    }
+    // IEEE remainder is exact. Canonicalize both ties to +180.
+    double d = std::remainder(*s.degrees, 360.);
+    if (d == -180) d = 180;
     return {Resolution::Resolved, Context(*s.side, {*s.x,*s.z}, d == 0 ? 0 : d,
                                          *s.policy, threshold, semantics)};
+}
+
+double Context::degrees() const {
+    const double d = angle < 0 ? angle + 360 : angle;
+    return d == 360 ? 0 : d;
 }
 
 static Horizontal axis(double d) {
     if (d == 0) return {1,0};
     if (d == 90) return {0,1};
     if (d == 180) return {-1,0};
-    if (d == 270) return {0,-1};
+    if (d == -90) return {0,-1};
     const double radians = d * (std::acos(-1.) / 180.);
     return {std::cos(radians), std::sin(radians)};
 }
@@ -76,7 +85,7 @@ static double residual(double a, double b, double sum) {
 }
 
 std::optional<Continuous> project(const Context& c, Horizontal p) {
-    const auto u = axis(c.degrees());
+    const auto u = axis(c.signedDegrees());
     const double x = p.x - c.origin().x, z = p.z - c.origin().z;
     const double a = x*u.x + z*u.z, b = -x*u.z + z*u.x;
     Continuous result{a / c.side(), b / c.side()};
@@ -106,7 +115,7 @@ std::optional<Index> locate(Continuous p) {
 std::optional<Horizontal> center(const Context& c, Index k) {
     constexpr std::int64_t limit = std::int64_t{1} << 52;
     if (k.i < -limit || k.i >= limit || k.j < -limit || k.j >= limit) return {};
-    const auto u = axis(c.degrees());
+    const auto u = axis(c.signedDegrees());
     const double a = k.i + .5, b = k.j + .5;
     const double dx = c.side()*(a*u.x - b*u.z);
     const double dz = c.side()*(a*u.z + b*u.x);
@@ -120,7 +129,7 @@ std::optional<Horizontal> center(const Context& c, Index k) {
     // Reject centers that collapsed onto a boundary or into another cell.
     if (!back || !(back->u > k.i && back->u < k.i+1 &&
                    back->v > k.j && back->v < k.j+1)) return {};
-    if (std::fmod(c.degrees(),90.) == 0 && (back->u != a || back->v != b)) return {};
+    if (std::fmod(c.signedDegrees(),90.) == 0 && (back->u != a || back->v != b)) return {};
     return p;
 }
 

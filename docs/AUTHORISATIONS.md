@@ -45,6 +45,17 @@ Mediante «Autorización — Regularización documental MT-01–MT-13», el auto
 
 El permiso se limita a esta regularización. No autoriza retroactivamente la publicación anterior ni modifica de forma permanente MT-01–MT-13. La formalización sigue pendiente de aceptación y cierre. 7D.3c-II continúa sin autorización.
 
+## Actos posteriores de la instrucción «Enlace Nocturno — Autorización de ejecución de 7D.3c-II»
+
+- **Aceptación definitiva y cierre administrativo.** El autor aceptó MT-01–MT-13 y su regularización documental. Se registra su cierre administrativo. Las menciones anteriores a revisión o aceptación pendientes describen el estado de cada acto histórico. Se conserva la incidencia de origen sin atribuir permisos retroactivos.
+- **Ejecución.** El autor autorizó exclusivamente C01 y C02 de A-146 sobre `4d21e561a0afe1ed9e93b3cd624a78a44a0e7632` en `Interfaz_grafica`. Se mantiene la referencia aceptada de I. [II se presenta localmente](../INFORME_ETAPA7D3C_II.md) para revisión del autor y auditoría independiente. Sin aceptación, cierre, commit, push, merge ni autorización de III–V.
+
+## Autorización independiente de publicación para auditoría de 7D.3c-II
+
+Por la instrucción «Enlace Nocturno — Autorización de publicación para auditoría de 7D.3c-II», el autor autorizó crear la rama `revision/7D3c-II` desde `4d21e561a0afe1ed9e93b3cd624a78a44a0e7632`, registrar la entrega completa en un único commit y publicar exclusivamente esa rama en `AlmadaBraian/NuevoMotor3dDreamcast`. El informe y el acto de ejecución anterior describen el estado local previo a este permiso.
+
+La revisión preliminar favorable deja II presentada para auditoría independiente de ChatGPT y decisión del autor. No se autorizan aceptación, cierre, integración, publicación directa en `Interfaz_grafica` ni inicio de III.
+
 ## Mantenimiento
 
 Añadir cada decisión posterior sin borrar la anterior. Registrar tipo de acto, alcance, exclusiones, fuente verificable y, cuando se conozcan, fecha comunicada, rama, SHA y destino. En una rectificación indicar qué decisión reemplaza. Si falta una referencia, dejar constancia y completarla cuando exista. Actualizar [tareas](TASKS.md) y [estado](../PROJECT_STATUS.md) de forma coherente.

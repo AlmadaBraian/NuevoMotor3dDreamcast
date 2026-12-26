@@ -1,0 +1,142 @@
+grupo,id,estado_I,observado_II,estado_II
+center,X0_-10,correcto,center 0 -10 -9.5 0.5,verificado
+center,X0_-9,correcto,center 0 -9 -8.5 0.5,verificado
+center,X0_-8,correcto,center 0 -8 -7.5 0.5,verificado
+center,X0_-7,correcto,center 0 -7 -6.5 0.5,verificado
+center,X0_-6,correcto,center 0 -6 -5.5 0.5,verificado
+center,X0_-5,correcto,center 0 -5 -4.5 0.5,verificado
+center,X0_-4,correcto,center 0 -4 -3.5 0.5,verificado
+center,X0_-3,correcto,center 0 -3 -2.5 0.5,verificado
+center,X0_-2,correcto,center 0 -2 -1.5 0.5,verificado
+center,X0_-1,correcto,center 0 -1 -0.5 0.5,verificado
+center,X0_0,correcto,center 0 0 0.5 0.5,verificado
+center,X0_1,correcto,center 0 1 1.5 0.5,verificado
+center,X0_2,correcto,center 0 2 2.5 0.5,verificado
+center,X0_3,correcto,center 0 3 3.5 0.5,verificado
+center,X0_4,correcto,center 0 4 4.5 0.5,verificado
+center,X0_5,correcto,center 0 5 5.5 0.5,verificado
+center,X0_6,correcto,center 0 6 6.5 0.5,verificado
+center,X0_7,correcto,center 0 7 7.5 0.5,verificado
+center,X0_8,correcto,center 0 8 8.5 0.5,verificado
+center,X0_9,correcto,center 0 9 9.5 0.5,verificado
+center,X0.1_-10,no evaluable,center 0.100000000000000005551 -10 -9.5 0.5,verificado
+center,X0.1_-9,no evaluable,center 0.100000000000000005551 -9 -8.5 0.5,verificado
+center,X0.1_-8,no evaluable,center 0.100000000000000005551 -8 -7.5 0.5,verificado
+center,X0.1_-7,no evaluable,center 0.100000000000000005551 -7 -6.5 0.5,verificado
+center,X0.1_-6,no evaluable,center 0.100000000000000005551 -6 -5.5 0.5,verificado
+center,X0.1_-5,no evaluable,center 0.100000000000000005551 -5 -4.5 0.5,verificado
+center,X0.1_-4,no evaluable,center 0.100000000000000005551 -4 -3.5 0.5,verificado
+center,X0.1_-3,no evaluable,center 0.100000000000000005551 -3 -2.5 0.5,verificado
+center,X0.1_-2,no evaluable,center 0.100000000000000005551 -2 -1.5 0.5,verificado
+center,X0.1_-1,no evaluable,center 0.100000000000000005551 -1 -0.5 0.5,verificado
+center,X0.1_0,no evaluable,center 0.100000000000000005551 0 0.5 0.5,verificado
+center,X0.1_1,no evaluable,center 0.100000000000000005551 1 1.5 0.5,verificado
+center,X0.1_2,no evaluable,center 0.100000000000000005551 2 2.5 0.5,verificado
+center,X0.1_3,no evaluable,center 0.100000000000000005551 3 3.5 0.5,verificado
+center,X0.1_4,no evaluable,center 0.100000000000000005551 4 4.5 0.5,verificado
+center,X0.1_5,no evaluable,center 0.100000000000000005551 5 5.5 0.5,verificado
+center,X0.1_6,no evaluable,center 0.100000000000000005551 6 6.5 0.5,verificado
+center,X0.1_7,no evaluable,center 0.100000000000000005551 7 7.5 0.5,verificado
+center,X0.1_8,no evaluable,center 0.100000000000000005551 8 8.5 0.5,verificado
+center,X0.1_9,no evaluable,center 0.100000000000000005551 9 9.5 0.5,verificado
+center,X0.25_-10,correcto,center 0.25 -10 -9.5 0.5,verificado
+center,X0.25_-9,correcto,center 0.25 -9 -8.5 0.5,verificado
+center,X0.25_-8,correcto,center 0.25 -8 -7.5 0.5,verificado
+center,X0.25_-7,correcto,center 0.25 -7 -6.5 0.5,verificado
+center,X0.25_-6,correcto,center 0.25 -6 -5.5 0.5,verificado
+center,X0.25_-5,correcto,center 0.25 -5 -4.5 0.5,verificado
+center,X0.25_-4,correcto,center 0.25 -4 -3.5 0.5,verificado
+center,X0.25_-3,correcto,center 0.25 -3 -2.5 0.5,verificado
+center,X0.25_-2,correcto,center 0.25 -2 -1.5 0.5,verificado
+center,X0.25_-1,correcto,center 0.25 -1 -0.5 0.5,verificado
+center,X0.25_0,correcto,center 0.25 0 0.5 0.5,verificado
+center,X0.25_1,correcto,center 0.25 1 1.5 0.5,verificado
+center,X0.25_2,correcto,center 0.25 2 2.5 0.5,verificado
+center,X0.25_3,correcto,center 0.25 3 3.5 0.5,verificado
+center,X0.25_4,correcto,center 0.25 4 4.5 0.5,verificado
+center,X0.25_5,correcto,center 0.25 5 5.5 0.5,verificado
+center,X0.25_6,correcto,center 0.25 6 6.5 0.5,verificado
+center,X0.25_7,correcto,center 0.25 7 7.5 0.5,verificado
+center,X0.25_8,correcto,center 0.25 8 8.5 0.5,verificado
+center,X0.25_9,correcto,center 0.25 9 9.5 0.5,verificado
+center,X0.5_-10,correcto,center 0.5 -10 -9.5 0.5,verificado
+center,X0.5_-9,correcto,center 0.5 -9 -8.5 0.5,verificado
+center,X0.5_-8,correcto,center 0.5 -8 -7.5 0.5,verificado
+center,X0.5_-7,correcto,center 0.5 -7 -6.5 0.5,verificado
+center,X0.5_-6,correcto,center 0.5 -6 -5.5 0.5,verificado
+center,X0.5_-5,correcto,center 0.5 -5 -4.5 0.5,verificado
+center,X0.5_-4,correcto,center 0.5 -4 -3.5 0.5,verificado
+center,X0.5_-3,correcto,center 0.5 -3 -2.5 0.5,verificado
+center,X0.5_-2,correcto,center 0.5 -2 -1.5 0.5,verificado
+center,X0.5_-1,correcto,center 0.5 -1 -0.5 0.5,verificado
+center,X0.5_0,correcto,center 0.5 0 0.5 0.5,verificado
+center,X0.5_1,correcto,center 0.5 1 1.5 0.5,verificado
+center,X0.5_2,correcto,center 0.5 2 2.5 0.5,verificado
+center,X0.5_3,correcto,center 0.5 3 3.5 0.5,verificado
+center,X0.5_4,correcto,center 0.5 4 4.5 0.5,verificado
+center,X0.5_5,correcto,center 0.5 5 5.5 0.5,verificado
+center,X0.5_6,correcto,center 0.5 6 6.5 0.5,verificado
+center,X0.5_7,correcto,center 0.5 7 7.5 0.5,verificado
+center,X0.5_8,correcto,center 0.5 8 8.5 0.5,verificado
+center,X0.5_9,correcto,center 0.5 9 9.5 0.5,verificado
+center,X1.1_-10,no evaluable,center 1.10000000000000008882 -10 -9.5 0.5,verificado
+center,X1.1_-9,no evaluable,center 1.10000000000000008882 -9 -8.5 0.5,verificado
+center,X1.1_-8,no evaluable,center 1.10000000000000008882 -8 -7.5 0.5,verificado
+center,X1.1_-7,no evaluable,center 1.10000000000000008882 -7 -6.5 0.5,verificado
+center,X1.1_-6,no evaluable,center 1.10000000000000008882 -6 -5.5 0.5,verificado
+center,X1.1_-5,correcto,center 1.10000000000000008882 -5 -4.5 0.5,verificado
+center,X1.1_-4,correcto,center 1.10000000000000008882 -4 -3.5 0.5,verificado
+center,X1.1_-3,correcto,center 1.10000000000000008882 -3 -2.5 0.5,verificado
+center,X1.1_-2,correcto,center 1.10000000000000008882 -2 -1.5 0.5,verificado
+center,X1.1_-1,correcto,center 1.10000000000000008882 -1 -0.5 0.5,verificado
+center,X1.1_0,correcto,center 1.10000000000000008882 0 0.5 0.5,verificado
+center,X1.1_1,correcto,center 1.10000000000000008882 1 1.5 0.5,verificado
+center,X1.1_2,correcto,center 1.10000000000000008882 2 2.5 0.5,verificado
+center,X1.1_3,no evaluable,center 1.10000000000000008882 3 3.5 0.5,verificado
+center,X1.1_4,no evaluable,center 1.10000000000000008882 4 4.5 0.5,verificado
+center,X1.1_5,no evaluable,center 1.10000000000000008882 5 5.5 0.5,verificado
+center,X1.1_6,no evaluable,center 1.10000000000000008882 6 6.5 0.5,verificado
+center,X1.1_7,no evaluable,center 1.10000000000000008882 7 7.5 0.5,verificado
+center,X1.1_8,no evaluable,center 1.10000000000000008882 8 8.5 0.5,verificado
+center,X1.1_9,no evaluable,center 1.10000000000000008882 9 9.5 0.5,verificado
+center,X10.1_-10,correcto,center 10.0999999999999996447 -10 -9.5 0.5,verificado
+center,X10.1_-9,correcto,center 10.0999999999999996447 -9 -8.5 0.5,verificado
+center,X10.1_-8,correcto,center 10.0999999999999996447 -8 -7.5 0.5,verificado
+center,X10.1_-7,correcto,center 10.0999999999999996447 -7 -6.5 0.5,verificado
+center,X10.1_-6,correcto,center 10.0999999999999996447 -6 -5.5 0.5,verificado
+center,X10.1_-5,correcto,center 10.0999999999999996447 -5 -4.5 0.5,verificado
+center,X10.1_-4,correcto,center 10.0999999999999996447 -4 -3.5 0.5,verificado
+center,X10.1_-3,correcto,center 10.0999999999999996447 -3 -2.5 0.5,verificado
+center,X10.1_-2,correcto,center 10.0999999999999996447 -2 -1.5 0.5,verificado
+center,X10.1_-1,correcto,center 10.0999999999999996447 -1 -0.5 0.5,verificado
+center,X10.1_0,correcto,center 10.0999999999999996447 0 0.5 0.5,verificado
+center,X10.1_1,correcto,center 10.0999999999999996447 1 1.5 0.5,verificado
+center,X10.1_2,correcto,center 10.0999999999999996447 2 2.5 0.5,verificado
+center,X10.1_3,correcto,center 10.0999999999999996447 3 3.5 0.5,verificado
+center,X10.1_4,correcto,center 10.0999999999999996447 4 4.5 0.5,verificado
+center,X10.1_5,correcto,center 10.0999999999999996447 5 5.5 0.5,verificado
+center,X10.1_6,no evaluable,center 10.0999999999999996447 6 6.5 0.5,verificado
+center,X10.1_7,no evaluable,center 10.0999999999999996447 7 7.5 0.5,verificado
+center,X10.1_8,no evaluable,center 10.0999999999999996447 8 8.5 0.5,verificado
+center,X10.1_9,no evaluable,center 10.0999999999999996447 9 9.5 0.5,verificado
+angle,-0.1,no evaluable,angle -0.100000000000000005551 -0.100000000000000005551,verificado
+angle,-10.1,no evaluable,angle -10.0999999999999996447 -10.0999999999999996447,verificado
+angle,0.0,correcto,angle 0 0,verificado
+angle,90.0,correcto,angle 90 90,verificado
+angle,180.0,correcto,angle 180 180,verificado
+angle,270.0,correcto,angle 270 -90,verificado
+angle,360.0,correcto,angle 360 0,verificado
+angle,-90.0,correcto,angle -90 -90,verificado
+angle,-360.0,correcto,angle -360 0,verificado
+angle,-1.0,correcto,angle -1 -1,verificado
+angle,"nextafter(-1,0)",no evaluable,angle -0.999999999999999888978 -0.999999999999999888978,verificado
+angle,359.0,correcto,angle 359 -1,verificado
+jerarquía Scene,positive_1e8_child_quarter,incorrecto,hierarchy positive_1e8_child_quarter 100000000.25 exact,verificado
+jerarquía Scene,negative_1e8_child_quarter,incorrecto,hierarchy negative_1e8_child_quarter -99999999.75 exact,verificado
+jerarquía Scene,positive_1e6_child_quarter,correcto,hierarchy positive_1e6_child_quarter 1000000.25 exact,verificado
+jerarquía Scene,positive_1e8_local_point_quarter,correcto,hierarchy positive_1e8_local_point_quarter 100000000.25 exact,verificado
+jerarquía Scene,positive_1e8_rotated_child,incorrecto,hierarchy positive_1e8_rotated_child 100000000.25 exact,verificado
+jerarquía Scene,three_level_scaled_rotated,comparación sin oráculo exacto,hierarchy three_level_scaled_rotated 1000000.37503693493193 uncertain,indeterminado
+jerarquía Scene,cancellation_two_parents,incorrecto,hierarchy cancellation_two_parents 0.25 exact,verificado
+jerarquía Scene,large_then_cancel,incorrecto,hierarchy large_then_cancel 0.25 exact,verificado
+jerarquía Scene,negative_large_then_cancel,incorrecto,hierarchy negative_large_then_cancel 0.25 exact,verificado

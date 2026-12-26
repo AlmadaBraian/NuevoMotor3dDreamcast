@@ -170,7 +170,7 @@ La evidencia experimental y sus límites se documentan por separado en los infor
 | A-143 | Cuadrícula táctica multinivel. | [Doce decisiones de 7D.2 y cuatro resoluciones complementarias](#a-143--cuadrícula-táctica-multinivel) aprobadas y documentadas. Implementación y verificación funcional pendientes. |
 | A-144 | Investigación geométrica de 7D.3a. | [G01–G05 y CF01–CF04](#a-144--investigación-geométrica-de-7d3a) aprobadas. Investigación cerrada. Backend abierto. |
 | A-145 | Fundamentos neutrales de 7D.3b. | [108 decisiones por bloques y R01–R06](#a-145--fundamentos-neutrales-de-7d3b) aprobadas. [Cierre formal por CB01–CB04](#cierre-formal-de-7d3b). |
-| A-146 | Generación geométrica de la cuadrícula táctica multinivel. | [Diseño aprobado y puertas I–V](#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c). I aceptada. II–V sin autorización. |
+| A-146 | Generación geométrica de la cuadrícula táctica multinivel. | [Diseño aprobado y puertas I–V](#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c). I aceptada. [II en revisión](../INFORME_ETAPA7D3C_II.md). III–V sin autorización. |
 
 ### Restricciones de alcance de A-134
 

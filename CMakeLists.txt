@@ -114,7 +114,9 @@ if(EN_BUILD_EDITOR)
     endif()
 endif()
 
-add_library(en_grid src/grid/Grid.cpp src/grid/Model.cpp src/grid/Contracts.cpp)
+add_library(en_grid src/grid/Grid.cpp src/grid/Model.cpp src/grid/Contracts.cpp
+    src/grid/Precision.cpp src/grid/Preparation.cpp)
+target_link_libraries(en_grid PUBLIC en_scene)
 target_include_directories(en_grid PUBLIC src)
 target_compile_features(en_grid PUBLIC cxx_std_17)
 
@@ -130,6 +132,10 @@ if(BUILD_TESTING)
     add_executable(grid_review_test tests/GridReviewTest.cpp)
     target_link_libraries(grid_review_test PRIVATE en_grid)
     add_test(NAME grid_review COMMAND grid_review_test)
+
+    add_executable(grid_precision_test tests/GridPrecisionTest.cpp)
+    target_link_libraries(grid_precision_test PRIVATE en_grid)
+    add_test(NAME grid_precision COMMAND grid_precision_test)
 
     if(WIN32)
         add_executable(grid_bench tests/GridBench.cpp)

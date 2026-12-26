@@ -667,6 +667,8 @@ La aceptación de las comprobaciones de representabilidad es provisional. P-162 
 
 ## Diseño geométrico de 7D.3c
 
+En [II](../INFORME_ETAPA7D3C_II.md), en_grid reutiliza en_scene. Para preparación se incorporan resolvePrecise, Nominal, verifiedIndex y prepare. El resto angular firmado conserva identidad, mientras que la presentación mundial puede redondear. Las rutas históricas de un solo double mantienen sus límites. El cálculo TRS parte de los valores locales de cada entidad. Las estimaciones sin certificar no habilitan geometría dependiente.
+
 [A-146](TECHNICAL_DECISIONS.md#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c) separa la autoridad espacial, su preparación, el cálculo por operación y la evaluación de evidencia. El núcleo neutral deberá seguir la precisión desde valores almacenados y jerarquías hasta proyección, predicados, construcciones, áreas, índices y alturas. Se distinguirán pérdida heredada, conversión insegura e incertidumbre localizada. Un marco regional deberá conservar identidad, orden y relaciones. Cambiar identidad, versión semántica o persistencia exige decisión separada (AC01).
 
 La preparación prevista parte de superficies confirmadas y aplica una sola vez sus transformaciones pertinentes. Una instantánea derivada podrá conservar contornos mundiales, plano, proyección, límites conservadores, dependencias, referencias y diagnósticos. El núcleo mantiene índices, centro y altura. Los adaptadores deberán delimitar capacidades y verificar conversiones antes y después de cada operación sin exponer tipos de biblioteca.

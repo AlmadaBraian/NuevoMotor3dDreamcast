@@ -40,14 +40,20 @@ class Context {
 public:
     double side() const { return size; }
     Horizontal origin() const { return offset; }
-    double degrees() const { return angle; }
+    // Display only. The exact normalized value is angle + (angle < 0 ? 360 : 0)
+    // as two separate terms. Never rebuild a key from the display value.
+    double degrees() const;
+    double signedDegrees() const { return angle; }
+    bool angleBefore(const Context& b) const {
+        return std::make_pair(angle < 0, angle) < std::make_pair(b.angle < 0, b.angle);
+    }
     Policy policy() const { return rule; }
     std::optional<double> threshold() const { return minimum; }
     std::uint32_t version() const { return semantics; }
     bool operator==(const Context&) const;
 
 private:
-    friend Effective resolve(const ProjectSettings&, const Declaration&, std::uint32_t);
+    friend Effective resolvePrecise(const ProjectSettings&, const Declaration&, std::uint32_t);
     Context(double, Horizontal, double, Policy, std::optional<double>, std::uint32_t);
     double size;
     Horizontal offset;
@@ -61,6 +67,10 @@ struct Effective {
     std::optional<Context> context;
 };
 Effective resolve(const ProjectSettings&, const Declaration&, std::uint32_t semantics = 1);
+
+// Composite angular normalization for preparation. Legacy resolve still
+// requires a reversible single-double value in [0,360).
+Effective resolvePrecise(const ProjectSettings&, const Declaration&, std::uint32_t semantics = 1);
 
 // A missing value indicates a non-finite or unrepresentable result.
 std::optional<Continuous> project(const Context&, Horizontal);

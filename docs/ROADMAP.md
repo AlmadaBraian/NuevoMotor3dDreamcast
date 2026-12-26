@@ -91,10 +91,10 @@ Se conserva la subdivisión aprobada de 7D.3a a 7D.3f. **7D.3a — Evaluación e
 
 **7D.3b — Fundamentos del modelo neutral, formalmente cerrada.** El autor aceptó la implementación y la revisión correctiva mediante [CB01–CB04](TECHNICAL_DECISIONS.md#cierre-formal-de-7d3b). Las pruebas acreditan fundamentos y contratos aislados. La generación real y los servicios completos siguen pendientes. [Trazabilidad del cierre](../MATRIZ_TRAZABILIDAD_CIERRE_7D3B.md).
 
-**7D.3c — Diseño aprobado.** [A-146](TECHNICAL_DECISIONS.md#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c) establece cinco incrementos con [condiciones de aceptación](TECHNICAL_DECISIONS.md#puertas-aprobadas-y-condiciones-de-avance). El autor aceptó I y su auditoría independiente. [II sigue pendiente de autorización](AUTHORISATIONS.md). Cada avance exige revisión y autorización independientes.
+**7D.3c — Diseño aprobado.** [A-146](TECHNICAL_DECISIONS.md#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c) establece cinco incrementos con [condiciones de aceptación](TECHNICAL_DECISIONS.md#puertas-aprobadas-y-condiciones-de-avance). El autor aceptó I y su auditoría independiente. El autor [autorizó II](AUTHORISATIONS.md). La [entrega de C01–C02](../INFORME_ETAPA7D3C_II.md) está en revisión. III–V siguen sin autorización. Cada avance exige revisión y autorización independientes.
 
 - I consolida el diseño, audita contratos y reproduce CB02, las siete protecciones y la pérdida jerárquica. [Entrega para revisión](../INFORME_ETAPA7D3C_I.md).
-- II deberá tratar precisión y preparación de geometría, incluidos los rechazos de P-162 y P-164, antes de permitir generación productiva.
+- II presenta precisión y preparación de geometría para revisión. La evidencia sobre CB02 no cierra P-162 ni P-164 ni habilita generación productiva.
 - III calificará operaciones y alternativas en un banco aislado, con evidencia de fiabilidad, costos y licencias. El autor deberá decidir el alcance de incorporación antes de IV.
 - IV queda reservado al generador en memoria con tecnología autorizada, sin publicación ni consultas funcionales.
 - V verificará el alcance c, incluidas mediciones y 17 regresiones Release. El cierre requiere aprobación posterior del autor.

@@ -34,7 +34,7 @@ La generación geométrica real sigue pendiente. Algunos orígenes y ángulos ha
 
 El autor aceptó la entrega y su auditoría independiente. 7D.3c sigue abierta. Consultar [estado actual](PROJECT_STATUS.md) y [metodología](docs/WORKFLOW.md).
 
-El autor aprobó el diseño de [A-146](docs/TECHNICAL_DECISIONS.md#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c) y autorizó únicamente la documentación, auditoría y reproducción basal de I. El [informe](INFORME_ETAPA7D3C_I.md) separa los resultados observados de los requisitos pendientes. Boost.Geometry 1.93.0 es el candidato principal provisional en Windows. No se incorporó ninguna biblioteca. II–V y las etapas posteriores permanecen sin iniciar ni autorizar.
+El autor aprobó el diseño de [A-146](docs/TECHNICAL_DECISIONS.md#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c) y autorizó únicamente la documentación, auditoría y reproducción basal de I. El [informe](INFORME_ETAPA7D3C_I.md) separa los resultados observados de los requisitos pendientes. Boost.Geometry 1.93.0 es el candidato principal provisional en Windows. No se incorporó ninguna biblioteca. [II](INFORME_ETAPA7D3C_II.md) se presenta para revisión con precisión y preparación neutrales. III–V y las etapas posteriores permanecen sin iniciar ni autorizar.
 
 ## Objetivos
 

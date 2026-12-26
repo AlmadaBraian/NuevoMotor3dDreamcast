@@ -5,7 +5,7 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | Trabajo | Estado | Decisión o siguiente paso |
 |---|---|---|
 | [7D.3c-I](../INFORME_ETAPA7D3C_I.md) | Aceptada | Entrega y auditoría independiente aprobadas. 7D.3c abierta |
-| [Formalizar MT-01–MT-13](WORKFLOW.md) | Presentada para revisión | Única ejecución autorizada. El autor revisará la entrega y decidirá por separado sobre commit y push |
+| [Formalizar MT-01–MT-13](WORKFLOW.md) | Presentada para revisión | Publicada en [03729c185784d9c36af5d6941a929bc2dc7c5131](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/03729c185784d9c36af5d6941a929bc2dc7c5131). Pendiente de auditoría independiente y aceptación definitiva |
 | 7D.3c-II, precisión y preparación | Propuesta | Pendiente de autorización. Incluye CB02 según las [condiciones de avance](TECHNICAL_DECISIONS.md#puertas-aprobadas-y-condiciones-de-avance) |
 | 7D.3c-III, IV y V | Propuestas | Sin autorización. Revisar cada incremento y decidir expresamente sobre el backend antes de IV |
 

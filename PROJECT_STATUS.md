@@ -4,7 +4,9 @@ Actualizado el 26/12/2026. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraia
 
 **Última entrega aceptada** — El autor aprobó 7D.3c-I y su auditoría independiente sobre [065134dd1a2dedfedc67105be324eb715d739c32](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/065134dd1a2dedfedc67105be324eb715d739c32). Véanse [informe](INFORME_ETAPA7D3C_I.md), [matriz](MATRIZ_TRAZABILIDAD_7D3C_I.md) y [pruebas](PRUEBAS_7D3C_I.md). El informe refleja el momento de presentación, anterior a la aceptación.
 
-**Único trabajo autorizado** — Formalización documental de MT-01–MT-13, presentada para revisión. Pendientes la decisión del autor sobre la entrega y los permisos de commit y push. La referencia auditada identifica I y no contiene esta formalización local.
+**Formalización metodológica MT-01–MT-13** — Publicada directamente en `Interfaz_grafica` mediante el commit [03729c185784d9c36af5d6941a929bc2dc7c5131](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/03729c185784d9c36af5d6941a929bc2dc7c5131). Pendiente de auditoría independiente de ChatGPT y aceptación definitiva del autor.
+
+La publicación no implica aceptación formal ni autorización para iniciar 7D.3c-II. Se conserva `065134dd1a2dedfedc67105be324eb715d739c32` como referencia de la entrega aceptada de 7D.3c-I.
 
 | Etapa | Estado |
 |---|---|

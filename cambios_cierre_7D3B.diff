@@ -1,0 +1,153 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -22,11 +22,13 @@
+ 
+ Al cierre de 7D.3a el antecedente Release era **17/17 en 253,29 s**, incluido `import_model` en 6,05 s. Tras tres timeouts, P-174 sigue abierto por intermitencia de causa indeterminada. Se conserva el límite de 45 s. El cierre documental no repitió las suites.
+ 
+-### 7D.3b en revisión
++### Cierre de 7D.3b
+ 
+-El autor aprobó [A-145](docs/TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) y autorizó su implementación. La biblioteca C++17 `en_grid` resuelve configuraciones en memoria, proyecta coordenadas y representa identidades y referencias. Los contratos de entrada, resultados, proveedores, vigencia y consultas se comprobaron con datos sintéticos. El editor de 7C.1 conserva su interfaz y sus formatos.
++El autor aprobó [A-145](docs/TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) y cerró formalmente 7D.3b tras aceptar la implementación original y las siete correcciones. La biblioteca C++17 `en_grid` resuelve configuraciones en memoria, proyecta coordenadas y representa identidades y referencias. Los contratos de entrada, resultados, proveedores, vigencia y consultas se comprobaron con datos sintéticos. El editor de 7C.1 conserva su interfaz y sus formatos.
+ 
+-La [revisión correctiva](INFORME_REVISION_CORRECTIVA_7D3B.md) reprodujo siete fallos y verificó sus correcciones. Pasaron las tres [suites neutrales](PRUEBAS_7D3B.md) con y sin editor. Las 17 regresiones Release conservan sus condiciones. P-174 sigue abierto. El [informe](INFORME_ETAPA7D3B.md) detalla el alcance presentado al autor. Quedan pendientes la revisión y el cierre formal. No se inició 7D.3c.
++En Windows Release pasaron las tres suites neutrales con y sin editor y las 17 regresiones en 152,81 s. P-174 sigue abierto. El [informe de cierre](INFORME_CIERRE_7D3B.md) distingue estos antecedentes de la revisión independiente en Linux.
++
++La generación geométrica real sigue pendiente. Algunos orígenes y ángulos habituales quedan sin evaluar con los controles aceptados provisionalmente. P-162 y P-164 deben abordar estos rechazos antes de habilitar la generación productiva. 7D.3c requiere definición, revisión y autorización independientes. Tampoco se autorizaron 7D.3d–7D.3f.
+ 
+ ## Objetivos
+ 
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -661,4 +661,6 @@
+ 
+ La comprobación de publicación compara ejecución, revisiones, contexto, orden y marcas conjuntas de registros e índice. El control estructural solo verifica los registros suministrados. Incluso una vista vacía puede ser coherente. Sin prueba independiente del alcance, inspectPublication mantiene la cobertura del trabajo sin verificar y publishable impide la publicación productiva. El modo de prueba solo ejercita la estructura. La vista prevé vectores dispersos por superficie y continuación en la misma publicación. Las consultas distinguen centro nominal, apoyo puntual e intersección nominal o real. El contrato expresa búsquedas por encima, por debajo o por proximidad a una altura, con empate o incertidumbre. Las consultas regionales distinguen área positiva y contacto sin área por punto o borde. La solicitud explicita si incluye esos contactos. No se impone un máximo de apoyos por columna. No se construyen índices ni se ejecutan consultas. La regeneración completa será la referencia (R04).
+ 
+-Las tres [suites de fundamentos](../PRUEBAS_7D3B.md) verifican estos controles en memoria. La revisión del autor, P-45, P-162, P-164, P-171 y P-173 siguen pendientes.
++Las tres [suites de fundamentos](../PRUEBAS_7D3B.md) verifican estos controles en memoria. El autor aceptó los fundamentos y cerró formalmente 7D.3b mediante [CB01–CB04](TECHNICAL_DECISIONS.md#cierre-formal-de-7d3b). Quedan pendientes la generación real y los servicios completos de consulta y publicación. Los 496 bytes por candidato se midieron en el modelo original. No hay una medición equivalente del modelo corregido.
++
++La aceptación de las comprobaciones de representabilidad es provisional. P-162 y P-164 deben tratar las configuraciones válidas que hoy se rechazan antes de habilitar generación productiva. Siguen abiertas tolerancias, representación angular y numérica, estrategia de coordenadas y selección del backend. La [hoja de ruta](ROADMAP.md#7d3--modelo-neutral-y-generación) reserva las autorizaciones posteriores.
+diff --git a/docs/PROJECT_FORMAT.md b/docs/PROJECT_FORMAT.md
+--- a/docs/PROJECT_FORMAT.md
++++ b/docs/PROJECT_FORMAT.md
+@@ -1753,6 +1753,8 @@
+ 
+ [A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) representa H01 en [Grid.h](../src/grid/Grid.h). Solo la construcción explícita de un proyecto nuevo aporta valores iniciales. Las escenas v1/v2 heredan de manera implícita. En la representación lógica v3, omitir el modo produce configuración incompleta. La escena propia puede aportar todos los valores sin base de proyecto. Personalizar copia el conjunto general disponible y restablecer herencia no crea una base. No se rellenan campos ausentes.
+ 
++El [cierre formal de 7D.3b](TECHNICAL_DECISIONS.md#cierre-formal-de-7d3b) acepta los fundamentos en memoria. Si una declaración válida queda sin evaluar por su representación numérica, se conserva sin corregir ni redondear sus valores. La aceptación provisional de CB02 no fija una codificación angular o numérica persistente ni habilita la generación real o las etapas posteriores.
++
+ La resolución distingue configuración efectiva, ausencia deliberada, herencia sin resolver, entrada incompleta, inválida o no evaluable. La vista previa de retirada enumera dependencias y referencias heredadas suministradas, también de escenas cerradas. No modifica definiciones. Las [pruebas](../PRUEBAS_7D3B.md) usan objetos en memoria, sin abrir ni escribir documentos para resolverlos.
+ 
+ No cambian versiones, campos JSON, lectores ni escritores. Los identificadores de ejecución y publicación y los registros derivados no adquieren autoridad persistente. La revisión correctiva conserva en memoria las causas de incertidumbre y los estados por propiedad. Una normalización angular no representable no sustituye la declaración original ni produce una clave efectiva. P-163 y H13 siguen abiertos. El historial y las modificaciones permanentes requieren coordinación recuperable posterior.
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -89,9 +89,9 @@
+ 2. [Ampliación experimental](../INFORME_AMPLIACION_7D3A.md) completada con 50 fixtures, 56 evaluaciones por superficie, sondas de incertidumbre y nueve escenarios de transformación. G01–G05 conservan los contratos y delimitan la evidencia.
+ 3. [Verificación complementaria](../INFORME_REGRESION_7D3A.md) con antecedente final Release de 17/17 en 253,29 s. P-174 permanece abierto y no bloquea el cierre. Mantener `import_model` en regresiones con 45 s.
+ 
+-**7D.3b — Fundamentos del modelo neutral.** [A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) aprobada. Implementación en memoria presentada para revisión del autor, sin cierre formal. Las dos suites iniciales se complementaron con una [suite correctiva](../tests/GridReviewTest.cpp) para precisión, coherencia de evidencia, cancelación y contratos. Las 17 regresiones Release se comprueban por separado. La revisión mantiene pendiente el cierre por el autor. La medición se limita a registros sintéticos. [Alcance y pruebas diferidas](../MATRIZ_TRAZABILIDAD_7D3B.md).
+-
+-Los bloques siguientes requieren autorización y no se iniciaron.
++**7D.3b — Fundamentos del modelo neutral, formalmente cerrada.** El autor aceptó la implementación y la revisión correctiva mediante [CB01–CB04](TECHNICAL_DECISIONS.md#cierre-formal-de-7d3b). Las pruebas acreditan fundamentos y contratos aislados. La generación real y los servicios completos siguen pendientes. [Trazabilidad del cierre](../MATRIZ_TRAZABILIDAD_CIERRE_7D3B.md).
++
++7D.3c no se inició. Requiere definición, revisión y autorización independientes. Antes de habilitar su generación geométrica productiva es obligatorio tratar en P-162 y P-164 los rechazos de centros y ángulos documentados en CB02. Los bloques 7D.3d a 7D.3f tampoco se iniciaron ni quedan autorizados.
+ 
+ - 7D.3c comprende generación geométrica, cobertura, centros, alturas y componentes.
+ - 7D.3d comprende unión de exclusiones y restricciones.
+diff --git a/docs/SCENE_MODEL.md b/docs/SCENE_MODEL.md
+--- a/docs/SCENE_MODEL.md
++++ b/docs/SCENE_MODEL.md
+@@ -388,6 +388,8 @@
+ 
+ [Grid.cpp](../src/grid/Grid.cpp) usa double para proyectar sobre los ejes de 7D-02 y piso matemático en índices de 64 bits con signo. La convención semiabierta de índices no sustituye 7D-04. Se normaliza a [0°, 360°) con bases cardinales exactas. Si el ángulo normalizado no recupera exactamente el resto negativo original, la resolución no es evaluable. Al proyectar sobre un índice entero se comprueban pérdidas en la resta del origen y la división. Se rechazan conversiones fuera de rango, medios pasos no representables y pérdidas detectadas al sumar el desplazamiento al origen. El mero hecho de que la reproyección quede dentro de la casilla no acredita el centro. En ejes cardinales se comprueba también el retorno exacto al medio paso. Son guardas conservadoras y no una prueba general de exactitud.
+ 
++El autor cerró formalmente 7D.3b y aceptó provisionalmente estos controles. En la [sonda independiente de CB02](TECHNICAL_DECISIONS.md#cierre-formal-de-7d3b), con lado 1 m y giro 0°, el origen X de 0,1 m dejó sin evaluar los 20 centros. Con 0,25 m se aceptaron los 20. Los giros −0,1° y −10,1° tampoco pudieron normalizarse con los controles actuales. Son configuraciones válidas. P-162 y P-164 deben tratar estas pérdidas y rechazos antes de habilitar la generación real de 7D.3c, aún sin autorizar.
++
+ La clave conserva proyecto, escena, superficie, índices y contexto por valor, incluido el umbral solo para mínimo y la versión semántica. La altura, la evidencia, el proveedor y la revisión de ejecución quedan fuera. Una referencia conserva la clave original aunque no pueda probarse su continuidad.
+ 
+ [Model.h](../src/grid/Model.h) distingue candidata, existente, descartada, indeterminada y no evaluada. La altura del plano puede conocerse sobre un hueco sin acreditar posición apoyada. La cobertura sobre Q puede conocerse sin determinar componentes. R se expresa por separado respecto del área positiva de P. Sobre evidencia determinada, la cobertura completa contradice un centro dentro de un hueco y el apoyo nulo contradice un centro interior. Un centro interior requiere el área de su componente aun si hay varios. Si falta, la comprobación queda incompleta. La incertidumbre numérica se conserva en la propiedad afectada. Las [pruebas sintéticas](../PRUEBAS_7D3B.md) contrastan invariantes con valores suministrados. Siguen pendientes el cálculo real de P, U y R, la precisión definitiva y la integración con escenas.
+diff --git a/docs/TECHNICAL_DECISIONS.md b/docs/TECHNICAL_DECISIONS.md
+--- a/docs/TECHNICAL_DECISIONS.md
++++ b/docs/TECHNICAL_DECISIONS.md
+@@ -169,7 +169,7 @@
+ | A-142 | Evolución del documento de escena. | [Alternativa B](PROJECT_FORMAT.md#a-142--versión-explícita-v2-del-documento-de-escena) de P-163. v2 explícita con lectura v1 y actualización autorizada recuperable. |
+ | A-143 | Cuadrícula táctica multinivel. | [Doce decisiones de 7D.2 y cuatro resoluciones complementarias](#a-143--cuadrícula-táctica-multinivel) aprobadas y documentadas. Implementación y verificación funcional pendientes. |
+ | A-144 | Investigación geométrica de 7D.3a. | [G01–G05 y CF01–CF04](#a-144--investigación-geométrica-de-7d3a) aprobadas. Investigación cerrada. Backend abierto. |
+-| A-145 | Fundamentos neutrales de 7D.3b. | [108 decisiones por bloques y R01–R06](#a-145--fundamentos-neutrales-de-7d3b) aprobadas. Entrega en revisión. |
++| A-145 | Fundamentos neutrales de 7D.3b. | [108 decisiones por bloques y R01–R06](#a-145--fundamentos-neutrales-de-7d3b) aprobadas. [Cierre formal por CB01–CB04](#cierre-formal-de-7d3b). |
+ 
+ ### Restricciones de alcance de A-134
+ 
+@@ -663,7 +663,7 @@
+ 
+ ### A-145 — Fundamentos neutrales de 7D.3b
+ 
+-**Diseño aprobado por el autor. Implementación presentada para revisión, sin cierre formal.** El autor aprobó sin modificaciones las 108 decisiones, la auditoría de consistencia, R01–R06 y la delimitación del incremento. Esta síntesis operativa refleja la instrucción aprobada. No se localizaron las redacciones individuales originales en el repositorio. Los rangos registran la aprobación por bloque y no certifican equivalencia literal por inciso.
++**Diseño y fundamentos aceptados por el autor. 7D.3b formalmente cerrada.** El autor aprobó sin modificaciones las 108 decisiones, la auditoría de consistencia, R01–R06 y la delimitación del incremento. Esta síntesis operativa refleja la instrucción aprobada. No se localizaron las redacciones individuales originales en el repositorio. Los rangos registran la aprobación por bloque y no certifican equivalencia literal por inciso.
+ 
+ | Bloque aprobado | Cantidad | Alcance y evidencia en memoria |
+ |---|---:|---|
+@@ -701,7 +701,47 @@
+ - B07. Comprobar la respuesta incluso si se recibió cancelación durante la llamada. Un tipo incompatible no acredita evidencia parcial. Se conservan ambos diagnósticos.
+ - B08. La coherencia de la vista no certifica el alcance de la evaluación. La publicación productiva permanece bloqueada sin esa evidencia.
+ - B09. El contrato representa selección vertical superior, inferior y más próxima, empates, incertidumbre y contactos regionales sin área. No se implementan consultas funcionales.
+-- B10. Se conserva la pareja de suites original y se suma [grid_review](../tests/GridReviewTest.cpp). Los resultados previos y posteriores constan en [Pruebas](../PRUEBAS_7D3B.md). Continúan abiertos los pendientes y la revisión del autor.
++- B10. Se conserva la pareja de suites original y se suma [grid_review](../tests/GridReviewTest.cpp). Los resultados previos y posteriores constan en [Pruebas](../PRUEBAS_7D3B.md). El autor aceptó la revisión correctiva. Los pendientes técnicos siguen abiertos.
++
++#### Cierre formal de 7D.3b
++
++El autor aprobó expresamente las cuatro resoluciones sin modificaciones.
++
++- **CB01**. Se aceptan la [implementación original](../INFORME_ETAPA7D3B.md) y la [revisión correctiva](../INFORME_REVISION_CORRECTIVA_7D3B.md), incluidas sus siete sondas locales H01–H07.
++- **CB02**. Se aceptan provisionalmente los controles numéricos conservadores para los fundamentos. P-162 y P-164 deben tratar los rechazos excesivos antes de habilitar la generación geométrica productiva de 7D.3c.
++- **CB03**. Se consolida A-145 y **queda formalmente cerrada 7D.3b**. La aceptación abarca los fundamentos en memoria y las comprobaciones aisladas. Los contratos de generación, publicación y consultas no acreditan servicios funcionales completos.
++- **CB04**. Permanecen abiertos P-45, P-162, P-163, P-164, P-171, P-173, P-174 y H13. 7D.3c no se inició y requiere definición, revisión y autorización independientes. El cierre tampoco autoriza 7D.3d–7D.3f.
++
++**Antecedentes de Codex en Windows Release.** Se conservan los resultados ya obtenidos, sin ejecutar pruebas ni mediciones durante el cierre.
++
++| Verificación | Resultado | Tiempo |
++|---|---|---:|
++| [Neutral antes de corregir](../resultados_revision_7D3B/antes_ctest.log) | 2/3, las siete sondas fallaron | 0,06 s |
++| [Neutral corregida](../resultados_revision_7D3B/neutral_ctest.log) | 3/3 | 0,06 s |
++| [Corregida con editor](../resultados_revision_7D3B/editor_ctest.log) | 3/3 | 0,14 s |
++| [Regresiones existentes](../resultados_revision_7D3B/regresiones.log) | 17/17 | 152,81 s |
++| import_model, dentro de esa corrida | Aprobada | 1,93 s |
++
++P-174 sigue abierto con timeout oficial de 45 s. Una corrida favorable no descarta la incidencia intermitente. Los 496 bytes por candidato corresponden a la medición histórica del vector del modelo original. No se volvió a medir el tamaño tras la corrección.
++
++**Revisión independiente de ChatGPT comunicada por el autor.** En Linux, con GCC 14.2, C++17 y optimización Release, ChatGPT reconstruyó y verificó los 18 archivos del parche correctivo. Reprodujo los siete fallos iniciales y confirmó que las siete sondas corregidas, las tres suites neutrales y las 25 comprobaciones de GridReviewTest.cpp pasaron. Verificó la preservación de las dos pruebas originales y de A-143 y A-144 íntegras. Esta revisión no incluyó las regresiones de Windows ni el cotejo completo de las 40 entradas del manifiesto correctivo.
++
++**Limitación de CB02.** ChatGPT evaluó 20 centros por origen X con lado 1 m, rotación 0° e índices horizontales de −10 a 9 inclusive.
++
++| Origen X | Centros aceptados |
++|---|---:|
++| 0 m | 20/20 |
++| 0,1 m | 0/20 |
++| 0,25 m | 20/20 |
++| 0,5 m | 20/20 |
++| 1,1 m | 8/20 |
++| 10,1 m | 16/20 |
++
++Los ángulos −0,1° y −10,1° también resultaron no evaluables por los controles de representabilidad al normalizar. Los controles evitan determinados errores, pero pueden rechazar configuraciones habituales. Esto no impide aceptar los fundamentos.
++
++Una configuración matemáticamente inválida incumple el dominio, por ejemplo un lado no positivo. Una configuración válida puede quedar sin evaluación si los controles actuales no permiten calcularla. La incertidumbre numérica deja una propiedad sin determinar. La pérdida de precisión indica que la representación descartó información. Un resultado matemáticamente incorrecto contradice el valor esperado demostrado. Un rechazo conservador por sí solo no demuestra invalidez ni un resultado erróneo.
++
++Quedan sin elegir las tolerancias, las representaciones angular y numérica definitivas, el uso de coordenadas locales o regionales y el backend geométrico. Véanse el [informe de cierre](../INFORME_CIERRE_7D3B.md) y la [matriz de cierre](../MATRIZ_TRAZABILIDAD_CIERRE_7D3B.md).
+ 
+ ## Aspectos pendientes
+ 
+@@ -866,9 +906,9 @@
+ | P-159 | Exclusividad y cambios externos (PE-09). | Evaluar mecanismos para verificar al escritor, detectar cambios, revalidar precondiciones y recuperar acceso tras interrupciones con P-19, P-42 y P-57. |
+ | P-160 | Guardado y continuidad de sesión (PE-10). | Precisar garantías de durabilidad, respaldo y verificación del guardado manual junto con P-61 a P-69. Diseñar por separado el autoguardado configurable y la recuperación de trabajo sin guardar. |
+ | P-161 | Identidad de superficies. Parcialmente abierto tras A-140. | 7C comprueba UUID entre escenas y referencias auxiliares y permite resolver la eliminación de la entidad asociada. Quedan las dependencias entre sistemas futuros, división, unión y otros casos de pérdida de anclaje. Coordinar P-02 sin extender P-28. Con H02 falta diseñar y probar evidencia de continuidad para referencias afectadas, incluida la reapertura. |
+-| P-162 | Transformaciones. Parcialmente abierto tras A-141. | 7C prueba cambios de marco, escalas no uniformes y degeneraciones. Queda ampliar la evaluación de precisión y representabilidad para coordenadas grandes, transformaciones mal condicionadas y geometrías más complejas. Coordinar P-03, P-04 y P-25. Con 7D-07 medir por separado la pérdida previa en matrices y el error del cálculo de casillas. La pérdida de 0,25 m en A-144 exige comparar composición jerárquica de mayor precisión y origen local o regional. Determinar límites espaciales y efectos en renderizado, persistencia y exportación con P-03 y P-163. |
++| P-162 | Transformaciones. Parcialmente abierto tras A-141. | 7C prueba cambios de marco, escalas no uniformes y degeneraciones. Queda ampliar la evaluación de precisión y representabilidad para coordenadas grandes, transformaciones mal condicionadas y geometrías más complejas. Coordinar P-03, P-04 y P-25. Con 7D-07 medir por separado la pérdida previa en matrices y el error del cálculo de casillas. La pérdida de 0,25 m en A-144 exige comparar composición jerárquica de mayor precisión y origen local o regional. Determinar límites espaciales y efectos en renderizado, persistencia y exportación con P-03 y P-163. CB02 exige tratar la pérdida de representabilidad al trasladar centros y normalizar giros negativos habituales antes de habilitar generación productiva en 7D.3c. Coordinar con P-164. |
+ | P-163 | Persistencia espacial. Parcialmente abierto tras A-142. | Se verificaron coexistencia v1/v2, actualización autorizada, recuperación y rechazo de una copia v2 por el lector 6E. Quedan la evolución del esquema, la política de conservación de respaldos y la ampliación de las pruebas de compatibilidad. Coordinar P-05, P-46, P-154, P-156, P-159 y P-160. Con 7D-10 y H04 faltan lectores y escritores de proyecto v2 y escena v3, pruebas con lectores anteriores, coordinación recuperable de varias revisiones e historial conjunto de proyecto y escena (H13, sin decisión sobre la unidad de reversión). |
+-| P-164 | Casillas derivadas y cobertura. Parcialmente definido por [A-143](#a-143--cuadrícula-táctica-multinivel). | Implementar y comprobar modos, revisión canónica, centro obligatorio, bordes, componentes, cambios de cobertura, exclusiones y excepciones huérfanas. Justificar algoritmos y tolerancias, ampliar el validador de regiones y verificar invalidación, cancelación y escalabilidad. Separar adyacencia de identidad. Coordinar P-161 a P-163 y P-171. Con A-144, distinguir tolerancias de representación, predicados, construcciones y comparación de áreas. Investigar detección de incertidumbre, reconstrucción robusta (A09, A12, A20), rutas híbridas, preparación por superficie, caché e invalidación. Coordinar P-45 y P-173. |
++| P-164 | Casillas derivadas y cobertura. Parcialmente definido por [A-143](#a-143--cuadrícula-táctica-multinivel). | Implementar y comprobar modos, revisión canónica, centro obligatorio, bordes, componentes, cambios de cobertura, exclusiones y excepciones huérfanas. Justificar algoritmos y tolerancias, ampliar el validador de regiones y verificar invalidación, cancelación y escalabilidad. Separar adyacencia de identidad. Coordinar P-161 a P-163 y P-171. Con A-144, distinguir tolerancias de representación, predicados, construcciones y comparación de áreas. Investigar detección de incertidumbre, reconstrucción robusta (A09, A12, A20), rutas híbridas, preparación por superficie, caché e invalidación. Coordinar P-45 y P-173. Antes de habilitar generación productiva en 7D.3c, tratar con P-162 los rechazos excesivos de CB02 y contrastar centros, índices y ángulos con las sondas aceptadas sin perder las protecciones de la revisión. |
+ | P-165 | Huella y ocupación compatible. | Precisar ancla, patrones desconectados, desniveles, giro y espacio barrido, dimensiones, cambios de tamaño, paso y ocupación especial. Determinar unidades de movimiento, costo del giro y reglas de esquinas sin modificar 7B-14. |
+ | P-166 | Accesos y continuidad entre apoyos. | Especificar continuidad, extremos y sentidos identificables, correspondencia de destinos, tolerancias y pruebas de volumen y trayectoria. Tratar excepciones e invalidación de rutas con P-104 y P-14. |
+ | P-167 | Transporte y reservas concurrentes. | Coordinar pasajeros, soportes múltiples, acciones admisibles, obstrucciones, reservas, prioridades, esperas, interbloqueos y retorno a centros válidos. Respetar P-79, P-99 y P-104. |

@@ -91,6 +91,8 @@ La posición física de un catálogo bajo la raíz del proyecto no concede permi
 
 ### Sistema espacial en el modelo neutral
 
+El [contrato de generación de A-143](#generación-táctica-de-a-143) precisa la parte de cuadrícula que corresponde a 7D.
+
 El [contrato funcional de A-139](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139) aplica a una [escena compartida](SCENE_MODEL.md#espacio-transitable-de-la-escena). El núcleo debe poder interpretar definiciones, evaluar apoyos y validar relaciones sin abrir un viewport ni depender de Qt, OpenGL, KOS, KGL o PVR. La distribución es conceptual. No elige bibliotecas, algoritmos de navegación, estructuras C++ ni un motor de físicas.
 
 | Responsabilidad | Entrada, resultado y límite |
@@ -613,3 +615,60 @@ El [cierre de 7C y 7C.1](../INFORME_CIERRE_ETAPA7C.md) registra la aceptación f
 [7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c) amplían A-139 a A-142. El módulo neutral de escena valida contornos, referencias y cambios de marco sin Qt ni OpenGL. La ventana prepara una copia completa, valida y publica una orden de historial. El visor proyecta contornos para selección y previsualización. La generación lee los vértices con la jerarquía importada ya aplicada, suma una vez la transformación de instancia y deja la evaluación de la entidad y sus padres al modelo.
 
 El gestor de escenas solicita consentimiento para pasar de v1 a v2. El almacén comprueba las identidades de todas las escenas y reutiliza la publicación por revisiones de A-138. El respaldo de actualización identifica las revisiones anteriores mediante una copia del manifiesto. Deben conservarse juntas. Ningún cambio incorpora simulación, navegación ni exportación.
+
+## Generación táctica de A-143
+
+[Contrato aprobado de 7D.2](TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel). La frontera entre responsabilidades es la siguiente. La implementación de fundamentos se describe en A-145. La generación funcional continúa pendiente.
+
+|Responsabilidad|Entradas y resultados|
+|---|---|
+|Autoría|Proyecto y escena conservan modo, parámetros aplicables, geometría, asociaciones, recortes, referencias y evidencia necesaria. Cada exclusión conserva identidad independiente.|
+|Generador neutral|Resuelve configuración y transformaciones mundiales. Calcula [apoyo, componentes y restricciones](SCENE_MODEL.md#geometría-táctica-de-a-143) sin depender de Qt, OpenGL ni de la selección en pantalla. La unión de exclusiones es derivada.|
+|Consulta|Vectores dispersos ordenados por superficie, con índice horizontal inverso según necesidad. La consulta devuelve todos los apoyos en orden reproducible, sin capacidad fija por columna ni almacenamiento innecesario de vacíos.|
+|Editor|Separa vista provisional cancelable y resultado confirmado. Inspecciona causas y navega hacia definiciones. Solo modifica autoría con historial y [persistencia recuperable](PROJECT_FORMAT.md#persistencia-táctica-de-a-143).|
+
+### Identidad y continuidad
+
+La identidad se compara por proyecto verificable, escena, superficie, índices y configuración canónica. Solo cuentan parámetros activos, giro normalizado y versión semántica. La equivalencia exacta debe sobrevivir a la reapertura. Una tolerancia geométrica no acredita igualdad de configuraciones. Una huella puede acelerar la consulta, pero se coteja el contexto. Una revisión interna del generador puede invalidar el cálculo sin cambiar identidad.
+
+Distinguir qué se identifica, si existe según la política, si la referencia mantiene continuidad, si es compatible con la operación y si el cálculo está vigente. La desaparición confirmada conserva referencia y contexto. [H02](TECHNICAL_DECISIONS.md#h02) permite recuperación automática con evidencia verificable de continuidad, incluso tras edición ordinaria o restauración. Ante evidencia insuficiente queda pendiente de revisión. La confirmación expresa de la misma identidad es reversible y recuperable. Una referencia recuperada puede seguir siendo incompatible. Conservar la evidencia necesaria después de reabrir sin exigir historial exhaustivo ni persistir cada casilla.
+
+### Vigencia y publicación
+
+Comenzar con regeneración completa de referencia. Invalidar de inmediato al confirmar altas, bajas, duplicaciones, cambios de geometría, huecos, exclusiones, altura, ancla, transformación o ancestros, reglas o configuración efectiva. Revisar la dependencia de herencia aunque los valores coincidan hoy. Alcanzar también escenas cerradas afectadas. Nombre, filtros, cámara y guía no requieren recalcular geometría si las entradas no cambian. Reconstruir al deshacer, rehacer, recuperar o reabrir.
+
+Distinguir vigente, pendiente, fallido y desactualizado. Estimar candidatas, memoria y temporales antes de reservar, comprobar rangos y permitir cancelación. Validar las entradas de origen al publicar. Descartar resultados tardíos y publicar conjuntamente los registros y sus índices. No ofrecer resultados parciales, fallidos u obsoletos como válidos ni deducir desapariciones de ellos. La previsualización nunca altera referencias confirmadas.
+
+Una regeneración localizada posterior requiere equivalencia demostrada y mediciones. Cualquier representación optimizada para Dreamcast debe preservar comportamiento y correspondencia verificable con la identidad original. Quedan abiertos biblioteca, tolerancias, formato de evidencia, paralelismo, organización binaria y optimización avanzada. Ver [7D-07 a 7D-09](TECHNICAL_DECISIONS.md#7d-07) y P-161 a P-164 y P-171.
+
+## Contratos del cálculo geométrico tras 7D.3a
+
+[A-144](TECHNICAL_DECISIONS.md#a-144--investigación-geométrica-de-7d3a) consolida G01–G05 tras el cierre experimental. A-143 y H01–H04 rigen con independencia de la biblioteca. La autoría Windows proporciona geometría e identidades. La generación evalúa las fuentes y produce una representación táctica derivada y regenerable. La exportación deberá verificar la equivalencia de las conversiones por destino. El runtime Dreamcast puede requerir consultas y actualizaciones en ejecución. Queda por determinar qué se precalcula y qué implementación conviene en cada plataforma.
+
+**Precisión de extremo a extremo.** Seguir cada dato desde el almacenamiento original y la transformación local por la composición jerárquica, evaluación mundial, proyección y conversiones hasta predicados, construcciones, áreas y clasificaciones. Distinguir tolerancias por finalidad. Un epsilon global no puede cambiar la continuidad de H03, la inclusión de bordes de 7D-04 ni los umbrales. La [pérdida en la matriz mundial](SCENE_MODEL.md#precisión-e-incertidumbre-en-7d3a) precede a la elección del algoritmo planar.
+
+**Incertidumbre localizada.** Para cada propiedad distinguir «cumple», «no cumple» e «indeterminado». Conservar resultados parciales comprobados. Informar causa disponible, alcance y consecuencias, y bloquear las operaciones que requieran una propiedad sin verificar. Aplicar A-77–A-84 a resultados incompletos o no evaluables. Separar duda numérica, entrada inválida, operación no soportada, cancelación y error interno. Las ocho sondas demostraron políticas. Faltan detección automática general, estados y diagnósticos productivos.
+
+**Alternativas abiertas.** Clipper2 y Boost.Geometry siguen como candidatos principales. La reconstrucción racional sobre contornos corrigió A20 con Clipper2, pero ninguna variante recuperó el corredor perdido en A09. GEOS, CGAL EPICK/EPECK y rutas propias aportan alternativas con dominios y costos distintos. El oráculo racional sirve de referencia sobre los datos recibidos. P-162, P-164, P-171 y P-173 mantienen abiertos precisión, arquitectura del generador, combinación de métodos, caché y dependencias.
+
+## Núcleo neutral de 7D.3b
+
+[A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) se materializa en [en_grid](../src/grid/), destino C++17 sin dependencias de enlace con el editor. Reutiliza tipos de valor de Scene y Spatial. La resolución de configuración y las operaciones de coordenadas no consultan documentos, preferencias ni selección visual. La instantánea posee una copia constante de las entradas, separa geometría de definición y mundial e incluye procedencia, revisiones, transformaciones de ancestros y diagnósticos de pérdida previa.
+
+[Contracts.h](../src/grid/Contracts.h) distingue validar, clasificar, intersectar, restar, unir, medir área, identificar componentes, evaluar altura y calcular envolvente. Cada solicitud contiene operación, instantánea, ejecución, opciones y cancelación. El coordinador comprueba capacidades y el tipo de respuesta. Los dobles sintéticos ejercitan respuestas válidas y errores de contrato. El coordinador verifica el tipo antes de conservar una respuesta cancelada. Una respuesta incompatible se descarta y conserva el diagnóstico de contrato junto al de cancelación. No hay backend productivo.
+
+Los estados de A-84 se separan de ejecución, completitud, vigencia y compatibilidad. La ejecución distingue pendiente y en curso. Una propiedad sin evaluar, indeterminada, no evaluable o no aplicable carece de valor conocido. Las causas distinguen incertidumbre numérica, pérdida heredada, entrada inválida, datos insuficientes, operación no soportada, recursos, cancelación, error interno y origen desconocido. El contrato permite conservar evidencia parcial con diagnósticos enlazados.
+
+La comprobación de publicación compara ejecución, revisiones, contexto, orden y marcas conjuntas de registros e índice. El control estructural solo verifica los registros suministrados. Incluso una vista vacía puede ser coherente. Sin prueba independiente del alcance, inspectPublication mantiene la cobertura del trabajo sin verificar y publishable impide la publicación productiva. El modo de prueba solo ejercita la estructura. La vista prevé vectores dispersos por superficie y continuación en la misma publicación. Las consultas distinguen centro nominal, apoyo puntual e intersección nominal o real. El contrato expresa búsquedas por encima, por debajo o por proximidad a una altura, con empate o incertidumbre. Las consultas regionales distinguen área positiva y contacto sin área por punto o borde. La solicitud explicita si incluye esos contactos. No se impone un máximo de apoyos por columna. No se construyen índices ni se ejecutan consultas. La regeneración completa será la referencia (R04).
+
+Las tres [suites de fundamentos](../PRUEBAS_7D3B.md) verifican estos controles en memoria. El autor aceptó los fundamentos y cerró formalmente 7D.3b mediante [CB01–CB04](TECHNICAL_DECISIONS.md#cierre-formal-de-7d3b). Quedan pendientes la generación real y los servicios completos de consulta y publicación. Los 496 bytes por candidato se midieron en el modelo original. No hay una medición equivalente del modelo corregido.
+
+La aceptación de las comprobaciones de representabilidad es provisional. P-162 y P-164 deben tratar las configuraciones válidas que hoy se rechazan antes de habilitar generación productiva. Siguen abiertas tolerancias, representación angular y numérica, estrategia de coordenadas y selección del backend. La [hoja de ruta](ROADMAP.md#7d3--modelo-neutral-y-generación) reserva las autorizaciones posteriores.
+
+## Diseño geométrico de 7D.3c
+
+[A-146](TECHNICAL_DECISIONS.md#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c) separa la autoridad espacial, su preparación, el cálculo por operación y la evaluación de evidencia. El núcleo neutral deberá seguir la precisión desde valores almacenados y jerarquías hasta proyección, predicados, construcciones, áreas, índices y alturas. Se distinguirán pérdida heredada, conversión insegura e incertidumbre localizada. Un marco regional deberá conservar identidad, orden y relaciones. Cambiar identidad, versión semántica o persistencia exige decisión separada (AC01).
+
+La preparación prevista parte de superficies confirmadas y aplica una sola vez sus transformaciones pertinentes. Una instantánea derivada podrá conservar contornos mundiales, plano, proyección, límites conservadores, dependencias, referencias y diagnósticos. El núcleo mantiene índices, centro y altura. Los adaptadores deberán delimitar capacidades y verificar conversiones antes y después de cada operación sin exponer tipos de biblioteca.
+
+Boost.Geometry 1.93.0 es candidato principal provisional para Windows. III deberá contrastar cada operación con referencias independientes, incluido el corredor A09, revisar licencias y fijar huellas. Una operación incorrecta o sin soporte fiable queda bloqueada. El autor decide antes de IV. No se impone tecnología a Dreamcast. I no incorpora proveedores ni implementa estas rutas. El alcance completo de una generación en memoria no certifica vigencia o publicación productiva.

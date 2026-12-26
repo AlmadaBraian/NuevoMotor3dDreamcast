@@ -1,0 +1,18 @@
+Start testing: Dec 21 21:44 Argentina Standard Time
+----------------------------------------------------------
+17/17 Testing: import_model
+17/17 Test: import_model
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1/import_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+"import_model" start time: Dec 21 21:44 Argentina Standard Time
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =  45.11 sec
+----------------------------------------------------------
+Test Failed.
+"import_model" end time: Dec 21 21:44 Argentina Standard Time
+"import_model" time elapsed: 00:00:45
+----------------------------------------------------------
+
+End testing: Dec 21 21:44 Argentina Standard Time

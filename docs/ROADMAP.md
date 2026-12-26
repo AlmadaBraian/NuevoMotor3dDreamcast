@@ -56,7 +56,7 @@ La campaña amplió la recuperación de 6C y 6D. Los criterios de PE-03 a PE-10 
 
 La serie 7A–7G desarrolla [A-139](TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) en el prototipo. La [etapa 7 arquitectónica](#etapa-7--animación-esquelética) continúa dedicada a animación esquelética. [7B-40](PROJECT_FORMAT.md#7b-40--verificación-y-aceptación) exige distinguir aprobación, documentación, implementación y verificación por entorno.
 
-**7A concluida y 7B consolidada documentalmente. 7C y 7C.1 implementadas y aceptadas funcionalmente por el autor en Windows.** Los criterios de 7D a 7G son propuestas de planificación, sujetas a aprobación del alcance de cada entrega. No obligan a implementar las 40 decisiones en esta serie ni incluyen por defecto combate completo, IA, animación, físicas o exportación definitiva.
+**7A concluida y 7B consolidada documentalmente. 7C y 7C.1 implementadas y aceptadas funcionalmente por el autor en Windows.** A-143 delimita 7D. Las propuestas de 7E a 7G y la ejecución de cada entrega requieren aprobación. No obligan a implementar las 40 decisiones en esta serie ni incluyen por defecto combate completo, IA, animación, físicas o exportación definitiva.
 
 ### 7A — Investigación y auditoría histórica
 
@@ -70,17 +70,54 @@ La serie 7A–7G desarrolla [A-139](TECHNICAL_DECISIONS.md#a-139--sistema-espaci
 
 ### 7C — Editor de superficies transitables
 
-- **Entrada** — Los [tres contratos mínimos](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) están aprobados. El autor autorizó el [plan](../PLAN_ETAPA7C.md) con [7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c). El plan original numeró sus cuatro incrementos internos del 7C.1 al 7C.4. La entrega posterior denominada 7C.1 corresponde a la mejora de edición visual. Ver [resultados y límites](../INFORME_ETAPA7C.md). 7D permanece sin iniciar. P-161 a P-163 siguen parcialmente abiertos.
+- **Entrada** — Los [tres contratos mínimos](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) están aprobados. El autor autorizó el [plan](../PLAN_ETAPA7C.md) con [7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c). El plan original numeró sus cuatro incrementos internos del 7C.1 al 7C.4. La entrega posterior denominada 7C.1 corresponde a la mejora de edición visual. Ver [resultados y límites](../INFORME_ETAPA7C.md). La implementación de 7D sigue pendiente. P-161 a P-163 siguen parcialmente abiertos.
 - **Criterios de salida de 7C** — Crear, seleccionar y editar apoyos manuales y generados desde el inspector, niveles, huecos y exclusiones. Comprobar tres pisos superpuestos, cotas negativas y positivas, inclinación, escala, padres, independencia entre instancias y rechazo de degeneraciones. Verificar sin viewport y con editor la identidad, copia, historial, reapertura y recuperación sin sobrescribir extensiones. Comprobar UUID únicos entre escenas (A-140), conservación global al reasociar (A-141), coexistencia v1/v2, actualización autorizada recuperable y rechazo seguro por el editor anterior (A-142). Diferir plantillas avanzadas (P-169), análisis complejo de mallas y transporte.
 - **Cierre de 7C y 7C.1** — El autor confirmó 14/14 pruebas manuales satisfactorias de la [entrega visual](../INFORME_ETAPA7C1.md) y aceptó ambas entregas. El [informe de cierre](../INFORME_CIERRE_ETAPA7C.md) registra 17/17 suites Release satisfactorias en una sola ejecución.
 - **Mejora futura sin etapa asignada** — [P-172](TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas) recoge la solicitud de cambiar la posición y altura de una superficie completa. Pendiente de definición y autorización.
 
-### 7D — Cuadrícula táctica y ocupación
+### 7D — Cuadrícula táctica multinivel
 
-**Sin iniciar. Requiere autorización expresa del autor.**
+Numeración del prototipo de Windows, independiente de la organización general de esta hoja de ruta. La [investigación 7D.1](../INFORME_ETAPA7D1.md) precedió a las doce decisiones técnicas aprobadas de 7D.2. La auditoría formal de consistencia terminó. H01–H04 resolvieron contractualmente las cuatro ambigüedades y se incorporaron con las decisiones a [A-143](TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel). **El autor aprobó el cierre documental de 7D.2 y A-143 con sus 217 reglas. Implementación funcional pendiente.**
 
-- **Entrada** — Superficies editables persistentes con referencias comprobables. Precisar retícula, cobertura, huellas y ocupación para el alcance a probar (P-164 y P-165).
-- **Salida propuesta** — Visualizar candidatas y motivos de rechazo por apoyo. Ensayar centros sobre huecos, fragmentos desconectados, diagonales, esquinas y costo uniforme. Verificar una huella en L, giros, desniveles y permisos de paso frente a destino. Cambiar la retícula y regenerar sin perder excepciones. La guía personal del editor debe ser independiente.
+Se parte de la autoría aceptada de 7C y 7C.1. El alcance comprende generación, representación, consulta, inspección y persistencia de la cuadrícula. La propuesta previa incluía diagonales, esquinas, costo, huellas, giros, desniveles y permisos de paso. Se conservan sus decisiones funcionales y P-165 fuera de esta entrega. No incluye movimiento, rutas, conexiones funcionales, ocupación dinámica, reservas, combate, plataformas en ejecución, físicas, P-172 ni exportación definitiva.
+
+#### 7D.3 — Modelo neutral y generación
+
+Se conserva la subdivisión aprobada de 7D.3a a 7D.3f. **7D.3a — Evaluación experimental de algoritmos geométricos queda formalmente cerrada.** El autor aceptó los tres componentes del trabajo (CF01–CF04, [A-144](TECHNICAL_DECISIONS.md#a-144--investigación-geométrica-de-7d3a)).
+
+1. [Investigación original](../INFORME_ETAPA7D3A.md) en banco aislado con 151 casos, métodos propios, cuatro bibliotecas y controles racionales.
+2. [Ampliación experimental](../INFORME_AMPLIACION_7D3A.md) completada con 50 fixtures, 56 evaluaciones por superficie, sondas de incertidumbre y nueve escenarios de transformación. G01–G05 conservan los contratos y delimitan la evidencia.
+3. [Verificación complementaria](../INFORME_REGRESION_7D3A.md) con antecedente final Release de 17/17 en 253,29 s. P-174 permanece abierto y no bloquea el cierre. Mantener `import_model` en regresiones con 45 s.
+
+**7D.3b — Fundamentos del modelo neutral, formalmente cerrada.** El autor aceptó la implementación y la revisión correctiva mediante [CB01–CB04](TECHNICAL_DECISIONS.md#cierre-formal-de-7d3b). Las pruebas acreditan fundamentos y contratos aislados. La generación real y los servicios completos siguen pendientes. [Trazabilidad del cierre](../MATRIZ_TRAZABILIDAD_CIERRE_7D3B.md).
+
+**7D.3c — Diseño aprobado.** [A-146](TECHNICAL_DECISIONS.md#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c) establece cinco incrementos con [condiciones de aceptación](TECHNICAL_DECISIONS.md#puertas-aprobadas-y-condiciones-de-avance). Solo I está en ejecución y se presenta al autor. Cada avance exige revisión y autorización independientes.
+
+- I consolida el diseño, audita contratos y reproduce CB02, las siete protecciones y la pérdida jerárquica. [Entrega para revisión](../INFORME_ETAPA7D3C_I.md).
+- II deberá tratar precisión y preparación de geometría, incluidos los rechazos de P-162 y P-164, antes de permitir generación productiva.
+- III calificará operaciones y alternativas en un banco aislado, con evidencia de fiabilidad, costos y licencias. El autor deberá decidir el alcance de incorporación antes de IV.
+- IV queda reservado al generador en memoria con tecnología autorizada, sin publicación ni consultas funcionales.
+- V verificará el alcance c, incluidas mediciones y 17 regresiones Release. El cierre requiere aprobación posterior del autor.
+
+7D.3d–7D.3f, 7D.4 y 7D.5 permanecen sin iniciar ni autorizar.
+
+- 7D.3d comprende unión de exclusiones y restricciones.
+- 7D.3e comprende consultas funcionales, invalidación, regeneración y continuidad.
+- 7D.3f comprende verificación integral y rendimiento geométrico.
+
+El backend, las tolerancias, la precisión productiva y la arquitectura definitiva del generador siguen abiertos.
+
+Alcance previsto del conjunto de 7D.3. Resolver configuración e identidad contextual, altura mundial, cobertura proyectada, componentes, unión de restricciones, consultas multinivel, regeneración e invalidación. Verificar con pruebas unitarias, oráculos analíticos, casos límite y comparaciones independientes, sin Qt ni OpenGL. Medir la precisión heredada y justificar las tolerancias. Probar continuidad de referencias, deshacer y rehacer sobre estados en memoria, cancelación y descarte de resultados obsoletos.
+
+Puede comenzar con entradas y resultados en memoria. Toda estructura de autoría introducida para uso persistente deberá contar con [almacenamiento recuperable](PROJECT_FORMAT.md#persistencia-táctica-de-a-143) desde su incorporación, antes de habilitar modificaciones permanentes. Si se necesita antes de 7D.4, adelantar el soporte correspondiente o mantener la entrada aislada en memoria.
+
+#### 7D.4 — Editor visual y persistencia
+
+Ampliar lectores, escritores y validador de regiones. Verificar evolución autorizada, lectores anteriores, respaldo y recuperación antes de permitir edición permanente. Resolver coordinación entre documentos e historial conjunto H13. Integrar visualización independiente de la guía, selección multinivel, filtros, inspector de solo lectura, configuración, previsualización e impacto sobre referencias y escenas cerradas. Adaptar las herramientas de 7C.1 a exclusiones independientes coincidentes. Comprobar integración, reversibilidad y reapertura.
+
+#### 7D.5 — Integración y validación
+
+Ejecutar la [matriz de aceptación](TECHNICAL_DECISIONS.md#7d-12) y las verificaciones de H03 y H04. Incluir regresiones, compatibilidad, interrupciones y recuperación, escenarios de complejidad y escala variables, mediciones de tiempo y memoria estable y temporal. Documentar hardware, compilación, método, resultados, limitaciones y trazabilidad. Preparar proyecto de ejemplo y distribución portable, comprobar instalación y uso manual y someter el conjunto al autor. Cada subetapa exige verificación propia. Ninguna queda autorizada por este registro.
 
 ### 7E — Conexiones y transiciones
 

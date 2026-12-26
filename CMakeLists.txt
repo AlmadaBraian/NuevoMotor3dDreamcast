@@ -113,3 +113,26 @@ if(EN_BUILD_EDITOR)
         set_tests_properties(editor entities assets import_model PROPERTIES TIMEOUT 45)
     endif()
 endif()
+
+add_library(en_grid src/grid/Grid.cpp src/grid/Model.cpp src/grid/Contracts.cpp)
+target_include_directories(en_grid PUBLIC src)
+target_compile_features(en_grid PUBLIC cxx_std_17)
+
+if(BUILD_TESTING)
+    add_executable(grid_test tests/GridTest.cpp)
+    target_link_libraries(grid_test PRIVATE en_grid)
+    add_test(NAME grid_foundations COMMAND grid_test)
+
+    add_executable(grid_contracts_test tests/GridContractsTest.cpp)
+    target_link_libraries(grid_contracts_test PRIVATE en_grid)
+    add_test(NAME grid_contracts COMMAND grid_contracts_test)
+
+    add_executable(grid_review_test tests/GridReviewTest.cpp)
+    target_link_libraries(grid_review_test PRIVATE en_grid)
+    add_test(NAME grid_review COMMAND grid_review_test)
+
+    if(WIN32)
+        add_executable(grid_bench tests/GridBench.cpp)
+        target_link_libraries(grid_bench PRIVATE en_grid psapi)
+    endif()
+endif()

@@ -1,0 +1,12 @@
+Animacion -> Animaciones no soportadas
+Esqueleto -> Esqueletos y skinning no soportados
+Morph -> Morph targets no soportados
+Extension -> Extensión requerida no soportada: EXT_ejemplo
+Referencia -> Estructura glTF inválida o referencias no resueltas
+SinBuffer -> Búfer ausente: ausente.bin
+SinTextura -> Textura ausente: ausente.png
+Invalido -> JSON inválido o versión distinta de glTF 2.0
+C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/tests/models/SinTextura.gltf
+Textura ausente: ausente.png
+C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/tests/models/Faro.glb
+C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/tests/models/Faro.gltf

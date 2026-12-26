@@ -1336,11 +1336,13 @@ Los recursos de biblioteca pueden tener plantillas espaciales explícitas y reut
 
 ### II. Cuadrícula táctica
 
+Las decisiones funcionales siguientes se conservan. [A-143](#persistencia-táctica-de-a-143) precisa la configuración, la identidad y la cobertura de 7B-09 a 7B-12. Las reglas de movimiento y ocupación siguientes permanecen fuera de la implementación de 7D.
+
 #### 7B-09 — Cuadrícula común
 
 La escena comparte una cuadrícula cuadrada horizontal X/Z. El proyecto determina su configuración predeterminada y cada escena puede establecer una excepción. Todas las superficies comparten origen, orientación y tamaño horizontal de casilla. Las casillas superpuestas se distinguen por su apoyo. Su altura se evalúa desde la geometría, sin exigir separación vertical uniforme. La cuadrícula de colocación del editor es independiente.
 
-- **Por precisar** — Tamaño predeterminado, cambios de configuración, cobertura e identidad.
+- **Precisado en A-143** — Tamaño inicial, cambios de configuración, cobertura e identidad. La configuración general es opcional y una escena puede quedar expresamente sin configuración.
 
 #### 7B-10 — Identidad contextual
 
@@ -1348,14 +1350,14 @@ Una casilla derivada se identifica por el contexto de escena, la superficie, los
 
 Cambiar el nombre o la altura conservando el contexto horizontal puede preservar la identidad. Ampliar o reducir la superficie o crear huecos puede añadir o eliminar casillas. Duplicar crea un contexto nuevo. Cambiar la cuadrícula exige revisar las referencias. Los cambios que las invaliden se detectan y diagnostican sin remapeos ambiguos. La exportación puede usar una representación optimizada.
 
-- **Por precisar** — Regiones desconectadas dentro de una casilla, superficies móviles, versionado de configuración y representación de destino.
+- **Estado** — A-143 precisa componentes y versión semántica del contexto. Siguen abiertas la aplicación a superficies móviles y la representación de destino.
 
 #### 7B-11 — Cobertura geométrica
 
 El proyecto determina una política predeterminada de cobertura completa, inclusión del centro o porcentaje mínimo. Cada escena puede establecer una excepción. Se evalúan por separado existencia geométrica de la casilla, compatibilidad espacial del personaje y disponibilidad dinámica. Una casilla utilizable requiere apoyo válido y 7B-12 fija el centro como único punto táctico. Cambiar de política exige reevaluar referencias.
 
 - **Alcance inicial sugerido** — Superficies planas horizontales/inclinadas, huecos, visualización de casillas aceptadas/rechazadas y diagnósticos.
-- **Por precisar** — Porcentaje predeterminado, tolerancias, regiones desconectadas y dimensiones de personajes.
+- **Estado** — A-143 fija el porcentaje inicial y H03 precisa componentes. Tolerancias concretas y dimensiones de personajes siguen pendientes.
 
 #### 7B-12 — Centro obligatorio (alternativa A elegida)
 
@@ -1710,3 +1712,53 @@ Admitir resultados fielmente representables aunque cambie la forma evaluada. Man
 ### Representación provisional del prototipo
 
 El objeto de escena v2 agrega `space`. Sus listas `levels` y `surfaces` contienen UUID y nombres. El nivel registra cota de referencia y entidades miembros. El apoyo indica entidad opcional, nivel opcional, procedencia manual, cara o caja, marca de edición, vértices XYZ y regiones con identidad, distinción de hueco y vértices. Proyecto y escena aportan el contexto de las referencias locales. Los contornos omiten el vértice de cierre repetido. Las coordenadas se guardan en metros en el marco de A-141. Se excluyen proyecciones, filtros de vista, borradores, historial y evaluaciones globales. El [informe](../INFORME_ETAPA7C.md) detalla precisión, umbrales y límites experimentales. Este esquema del prototipo puede evolucionar.
+
+## Persistencia táctica de A-143
+
+Este es el contrato lógico de [7D-10](TECHNICAL_DECISIONS.md#7d-10) y [H01](TECHNICAL_DECISIONS.md#h01). El prototipo 7C.1 conserva su esquema efectivo de proyecto v1 y escenas v1/v2. La evolución y la compatibilidad descritas aquí están aprobadas, pendientes de implementación y pruebas. No se fijan nombres JSON ni representación binaria.
+
+### Documentos y resolución del modo
+
+Proyecto v2 admite configuración general completa o ausencia explícita. Los proyectos nuevos reciben inicialmente lado 1 m, origen X/Z (0,0), giro 0° y política de mínimo 75 %. Proyecto v1 permanece legible sin base táctica almacenada. Catálogo v1 continúa sin cambios. Las versiones de proyecto y escena evolucionan de manera independiente. Un mismo proyecto puede contener escenas de versiones diferentes.
+
+|Documento de escena|Proyecto sin base, v1 o v2|Proyecto v2 con base|
+|---|---|---|
+|v1 o v2, herencia implícita|Herencia sin resolver|Usa la base sin reescribir la escena. v1 carece de superficies y no genera casillas por la configuración sola.|
+|v3 sin configuración|Sin generación|Sin generación aunque exista base|
+|v3 heredada|Herencia sin resolver, sin generar|Usa la base sin duplicar sus datos|
+|v3 propia|Usa su configuración completa, incluso con proyecto v1|Usa su configuración completa con independencia de la base|
+
+Las nuevas escenas comienzan heredando. En v3 es obligatorio declarar uno de los tres modos. Omitirlo deja la escena incompleta. Distinguir ausencia admitida, dato inválido, nulo y valor predeterminado. No suplir errores silenciosamente. Personalizar copia la base si existe o permite introducir el conjunto completo manualmente. No hay herencia por campo. Restablecer herencia no crea una base. Ausencia de configuración efectiva, cero casillas calculadas, fallo de generación y ocultación visual son estados distintos. Conservar siempre las definiciones espaciales.
+
+### Referencias y regiones
+
+Persistir las referencias de autoría con su identidad contextual y la evidencia necesaria para [recuperar continuidad](TECHNICAL_DECISIONS.md#h02) después de guardar, cerrar y reabrir. El contexto comprende proyecto inequívoco y verificado, escena, superficie, índices horizontales, lado, origen, giro normalizado, política, umbral activo cuando corresponda y versión semántica. La altura y la revisión interna del generador no lo identifican. Mantener referencia original, causa y diagnóstico si desaparece el apoyo o cambia la compatibilidad. Exigir evidencia antes de recuperar automáticamente la misma identidad. Preservar las confirmaciones expresas reversibles. El formato de evidencia está pendiente. No se guardan inicialmente casillas ni índices derivados, ni se impone un registro permanente de cada generación.
+
+[H04](TECHNICAL_DECISIONS.md#h04) amplía la autoría prevista. Cada exclusión conserva UUID, contorno y asociaciones propios aunque toque, solape, contenga o coincida con otra o coincida parcial o totalmente con un hueco. Mantener su selección, edición, eliminación y duplicación individual. Conservar la validez de cada anillo y las restricciones de huecos entre sí y de regiones exteriores. Solo se deriva la unión para [medir la restricción](SCENE_MODEL.md#geometría-táctica-de-a-143). Nunca sustituir originales por la unión. El validador de 7C.1 todavía rechaza cruces, contactos y anidaciones de regiones interiores.
+
+### Evolución y recuperación
+
+- Abrir proyectos anteriores no añade configuraciones, migra ni escribe. Generar derivados no cambia versiones. Mantener versión si la escritura resulta verificablemente compatible. Para nuevos datos autoritativos usar proyecto v2 o escena v3 según corresponda. Una personalización local no obliga a actualizar el proyecto.
+- Analizar antes de confirmar cambios de modo, edición o eliminación de la base y cambios de regiones. Incluir escenas dependientes cerradas, referencias y edición pendiente. Hacer explícitos, diagnosticables y reversibles los cambios. Invalidar derivados afectados sin reescribir automáticamente las escenas heredadas.
+- Aplicar PE-08 a PE-10 y A-93 a A-96. Actualizar cada documento existente solo con autorización previa, respaldo, preparación, validación de dependencias, publicación coordinada y recuperación verificable. Cancelar conserva originales. Preservar extensiones desconocidas o impedir escrituras inseguras. Sin conversiones descendentes ni limpieza automática de respaldos.
+- Proteger frente a escritores anteriores incluso si la versión de proyecto sigue siendo v1. Probar rechazo o lectura segura, interrupciones, coexistencia, recuperación y reconstrucción equivalente. El diario actual prevé una carpeta de revisión por operación. No se presume que garantice una publicación conjunta de varias revisiones. Si resulta insuficiente, informar antes de implementar y no publicar estados incoherentes. La coordinación y la unidad de historial de proyecto y escena (H13) siguen abiertas en P-163.
+
+### Alcance contractual de 7D.3a
+
+[A-144](TECHNICAL_DECISIONS.md#a-144--investigación-geométrica-de-7d3a) preserva A-143 y H01–H04. La precisión de las fuentes condiciona los derivados. Una conversión del backend, una costura reconstruida o una unión temporal no altera la geometría de autoría ni fusiona identidades. Una propiedad indeterminada no acredita desaparición ni continuidad de una referencia. Conservar la fuente y bloquear los usos que dependan de comprobaciones pendientes.
+
+G01–G05 y la ampliación aceptada no amplían la autoría de 7C. No se incorporan campos, estados serializados, versiones, migraciones ni persistencia táctica. Siguen abiertos la representación numérica y sus efectos sobre lectura, escritura y exportación, junto con P-163 y H13.
+
+### Declaraciones en memoria de 7D.3b
+
+[A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) representa H01 en [Grid.h](../src/grid/Grid.h). Solo la construcción explícita de un proyecto nuevo aporta valores iniciales. Las escenas v1/v2 heredan de manera implícita. En la representación lógica v3, omitir el modo produce configuración incompleta. La escena propia puede aportar todos los valores sin base de proyecto. Personalizar copia el conjunto general disponible y restablecer herencia no crea una base. No se rellenan campos ausentes.
+
+El [cierre formal de 7D.3b](TECHNICAL_DECISIONS.md#cierre-formal-de-7d3b) acepta los fundamentos en memoria. Si una declaración válida queda sin evaluar por su representación numérica, se conserva sin corregir ni redondear sus valores. La aceptación provisional de CB02 no fija una codificación angular o numérica persistente ni habilita la generación real o las etapas posteriores.
+
+La resolución distingue configuración efectiva, ausencia deliberada, herencia sin resolver, entrada incompleta, inválida o no evaluable. La vista previa de retirada enumera dependencias y referencias heredadas suministradas, también de escenas cerradas. No modifica definiciones. Las [pruebas](../PRUEBAS_7D3B.md) usan objetos en memoria, sin abrir ni escribir documentos para resolverlos.
+
+No cambian versiones, campos JSON, lectores ni escritores. Los identificadores de ejecución y publicación y los registros derivados no adquieren autoridad persistente. La revisión correctiva conserva en memoria las causas de incertidumbre y los estados por propiedad. Una normalización angular no representable no sustituye la declaración original ni produce una clave efectiva. P-163 y H13 siguen abiertos. El historial y las modificaciones permanentes requieren coordinación recuperable posterior.
+
+### Autoridad y derivados en el diseño de 7D.3c
+
+[A-146](TECHNICAL_DECISIONS.md#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c) mantiene los esquemas, lectores y escritores existentes. La geometría confirmada, sus marcos y las identidades conservan autoridad. Planos, rebases, límites, proyecciones, componentes y evidencia de generación serán derivados en memoria. La conversión para cálculo o presentación no sustituye el valor almacenado. Una representación angular que exija migrar claves, versiones semánticas o datos persistentes requiere decisión independiente antes de adoptarse. I no introduce campos, escrituras ni migraciones. P-163 y H13 siguen abiertos.

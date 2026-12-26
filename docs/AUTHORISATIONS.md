@@ -73,6 +73,12 @@ La revisión preliminar favorable deja II presentada para auditoría independien
 
 7D.3c sigue abierta. III, IV y V quedan sin iniciar ni autorizar. No se selecciona backend ni se cierra ningún pendiente técnico, incluidos P-45, P-162, P-163, P-164, P-171, P-173, P-174 y H13. Las 17 regresiones integrales siguen pendientes para V.
 
+## Ejecución de 7D.3c-III
+
+Por «Enlace Nocturno — Ejecución autorizada de 7D.3c-III», el autor autorizó exclusivamente III-01 a III-08 sobre `Interfaz_grafica` en `11400d0ca0809cd9b4f48837d6f4b90c0a5f262f`. Comprende investigación, banco aislado, pruebas, mediciones y documentación de C03 y relaciones aplicables. Se preservan L01–L05 y todos los pendientes.
+
+[Entrega local presentada para revisión](../INFORME_ETAPA7D3C_III.md). Sin autorización de commit, publicación, integración, aceptación, cierre, selección o incorporación de backend ni inicio de IV o V. La excepción del cierre anterior no se extiende a otras operaciones Git.
+
 ## Mantenimiento
 
 Añadir cada decisión posterior sin borrar la anterior. Registrar tipo de acto, alcance, exclusiones, fuente verificable y, cuando se conozcan, fecha comunicada, rama, SHA y destino. En una rectificación indicar qué decisión reemplaza. Si falta una referencia, dejar constancia y completarla cuando exista. Actualizar [tareas](TASKS.md) y [estado](../PROJECT_STATUS.md) de forma coherente.

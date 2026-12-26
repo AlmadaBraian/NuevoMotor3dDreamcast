@@ -1,0 +1,23 @@
+cmake --build build\regression_III\neutral -j 3 --target scene_test spatial_test grid_test grid_contracts_test grid_review_test grid_precision_test
+[1/22] Building CXX object CMakeFiles/en_scene.dir/src/scene/SampleScene.cpp.obj
+[2/22] Building CXX object CMakeFiles/en_grid.dir/src/grid/Grid.cpp.obj
+[3/22] Building CXX object CMakeFiles/en_scene.dir/src/scene/Scene.cpp.obj
+[4/22] Building CXX object CMakeFiles/en_scene.dir/src/scene/Spatial.cpp.obj
+[5/22] Building CXX object CMakeFiles/en_grid.dir/src/grid/Model.cpp.obj
+[6/22] Linking CXX static library liben_scene.a
+[7/22] Building CXX object CMakeFiles/en_grid.dir/src/grid/Precision.cpp.obj
+[8/22] Building CXX object CMakeFiles/en_grid.dir/src/grid/Contracts.cpp.obj
+[9/22] Building CXX object CMakeFiles/scene_test.dir/tests/SceneTest.cpp.obj
+[10/22] Building CXX object CMakeFiles/en_grid.dir/src/grid/Preparation.cpp.obj
+[11/22] Linking CXX static library liben_grid.a
+[12/22] Building CXX object CMakeFiles/spatial_test.dir/tests/SpatialTest.cpp.obj
+[13/22] Building CXX object CMakeFiles/grid_test.dir/tests/GridTest.cpp.obj
+[14/22] Building CXX object CMakeFiles/grid_review_test.dir/tests/GridReviewTest.cpp.obj
+[15/22] Building CXX object CMakeFiles/grid_precision_test.dir/tests/GridPrecisionTest.cpp.obj
+[16/22] Linking CXX executable scene_test.exe
+[17/22] Linking CXX executable spatial_test.exe
+[18/22] Linking CXX executable grid_test.exe
+[19/22] Building CXX object CMakeFiles/grid_contracts_test.dir/tests/GridContractsTest.cpp.obj
+[20/22] Linking CXX executable grid_precision_test.exe
+[21/22] Linking CXX executable grid_review_test.exe
+[22/22] Linking CXX executable grid_contracts_test.exe

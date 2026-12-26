@@ -1,0 +1,30 @@
+Windows-10-10.0.19045-SP0
+3.13.0 (tags/v3.13.0:60403a5, Oct  7 2024, 09:21:06) [MSC v.1941 32 bit (Intel)]
+AMD Ryzen 5 1600X Six-Core Processor
+logical CPUs 12
+cmake version 3.30.5
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+1.12.1
+x86_64-w64-mingw32
+hist/component_probe.exe 3c6d959fa48ba5668ad82c6f44086030cab60c60aea74d9116d362d8772e8c96
+DLL Name: libgcc_s_seh-1.dll
+DLL Name: KERNEL32.dll
+DLL Name: msvcrt.dll
+DLL Name: libstdc++-6.dll
+native.exe 87d2257f02aa5b7d05982fc3420accf4a6a4134c28609ff34fb9fc4899fea823
+DLL Name: libgcc_s_seh-1.dll
+DLL Name: KERNEL32.dll
+DLL Name: msvcrt.dll
+DLL Name: libstdc++-6.dll
+bridge.exe a32d5b93a9e073e5b77f57ae93b007ab37f992b8db434d5cffa0cb34d57b2429
+DLL Name: libgcc_s_seh-1.dll
+DLL Name: KERNEL32.dll
+DLL Name: msvcrt.dll
+DLL Name: libstdc++-6.dll
+trace.exe ef4bc06adbf40da0bd1fa75224ac307e51431e3382d72c1a20917b8e5d6dd8da
+DLL Name: libgcc_s_seh-1.dll
+DLL Name: KERNEL32.dll
+DLL Name: msvcrt.dll
+DLL Name: libstdc++-6.dll
+Boost header families in historical target: algorithm assert assert.hpp bind blank.hpp blank_fwd.hpp call_traits.hpp concept concept_archetype.hpp concept_check.hpp config config.hpp container container_hash core cstdfloat.hpp cstdint.hpp describe detail exception function function.hpp function_equal.hpp function_types functional geometry geometry.hpp get_pointer.hpp graph integer integer.hpp integer_fwd.hpp integer_traits.hpp intrusive iterator lexical_cast lexical_cast.hpp limits.hpp math mem_fn.hpp move mp11 mpl multi_index multi_index_container.hpp multi_index_container_fwd.hpp multiprecision next_prior.hpp none.hpp none_t.hpp numeric operators.hpp optional optional.hpp parameter pending predef preprocessor preprocessor.hpp property_map qvm range rational.hpp ref.hpp smart_ptr static_assert.hpp throw_exception.hpp token_functions.hpp token_iterator.hpp tokenizer.hpp tuple type.hpp type_index type_index.hpp type_traits type_traits.hpp unordered unordered_map.hpp unordered_set.hpp utility utility.hpp variant version.hpp

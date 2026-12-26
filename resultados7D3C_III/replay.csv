@@ -1,0 +1,19 @@
+case,method,prior,area_status,componentes_status,centro_status,estado,politicas_status,match
+A09_corridor_one_ulp,Boost.Geometry direct,no_cumple,no_cumple,no_cumple,cumple,no_cumple,no_cumple,True
+A09_corridor_one_ulp,Boost.Geometry post_boolean_rational_adapter,no_cumple,no_cumple,no_cumple,cumple,no_cumple,no_cumple,True
+A12_positive_gap_2^-40,Boost.Geometry direct,cumple,cumple,cumple,cumple,cumple,cumple,True
+A12_positive_gap_2^-40,Boost.Geometry post_boolean_rational_adapter,cumple,cumple,cumple,cumple,cumple,cumple,True
+A20_concave_point_pinch,Boost.Geometry direct,cumple,cumple,cumple,cumple,cumple,cumple,True
+A20_concave_point_pinch,Boost.Geometry post_boolean_rational_adapter,cumple,cumple,cumple,cumple,cumple,cumple,True
+A09_corridor_one_ulp,Clipper2-S1e6 direct,no_cumple,no_cumple,no_cumple,cumple,no_cumple,cumple,True
+A09_corridor_one_ulp,Clipper2-S1e6 post_boolean_rational_adapter,no_cumple,no_cumple,no_cumple,cumple,no_cumple,cumple,True
+A12_positive_gap_2^-40,Clipper2-S1e6 direct,no_cumple,no_cumple,no_cumple,no_cumple,no_cumple,no_cumple,True
+A12_positive_gap_2^-40,Clipper2-S1e6 post_boolean_rational_adapter,no_cumple,no_cumple,no_cumple,no_cumple,no_cumple,no_cumple,True
+A20_concave_point_pinch,Clipper2-S1e6 direct,no_cumple,cumple,no_cumple,cumple,no_cumple,cumple,True
+A20_concave_point_pinch,Clipper2-S1e6 post_boolean_rational_adapter,cumple,cumple,cumple,cumple,cumple,cumple,True
+A09_corridor_one_ulp,Clipper2-S1e9 direct,no_cumple,no_cumple,no_cumple,cumple,no_cumple,cumple,True
+A09_corridor_one_ulp,Clipper2-S1e9 post_boolean_rational_adapter,no_cumple,no_cumple,no_cumple,cumple,no_cumple,cumple,True
+A12_positive_gap_2^-40,Clipper2-S1e9 direct,no_cumple,no_cumple,no_cumple,no_cumple,no_cumple,no_cumple,True
+A12_positive_gap_2^-40,Clipper2-S1e9 post_boolean_rational_adapter,no_cumple,no_cumple,no_cumple,no_cumple,no_cumple,no_cumple,True
+A20_concave_point_pinch,Clipper2-S1e9 direct,no_cumple,cumple,no_cumple,cumple,no_cumple,cumple,True
+A20_concave_point_pinch,Clipper2-S1e9 post_boolean_rational_adapter,cumple,cumple,cumple,cumple,cumple,cumple,True

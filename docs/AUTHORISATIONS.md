@@ -56,6 +56,23 @@ Por la instrucción «Enlace Nocturno — Autorización de publicación para aud
 
 La revisión preliminar favorable deja II presentada para auditoría independiente de ChatGPT y decisión del autor. No se autorizan aceptación, cierre, integración, publicación directa en `Interfaz_grafica` ni inicio de III.
 
+## Integración y cierre formal de 7D.3c-II
+
+**Aceptación y cierre.** Mediante «Enlace Nocturno — Autorización de integración y cierre formal de 7D.3c-II», el autor aceptó la entrega C01–C02 de A-146 y el [dictamen independiente de ChatGPT](../DICTAMEN_AUDITORIA_7D3C_II.md), favorable con las limitaciones L01–L05 de su sección 4, aceptadas íntegramente. Se registra el cierre formal de II. Las menciones anteriores a revisión pendiente reflejan el estado previo a esta decisión.
+
+**Alcance de la verificación.** Codex ejecutó las [pruebas Release](../PRUEBAS_7D3C_II.md), con 6/6 sin editor y 6/6 con editor al final, y verificó las 72 huellas del inventario. ChatGPT revisó código y registros, contrastó las 2.000 filas de índices y recalculó la huella del inventario y 9 de sus 72 entradas. No recompiló ni repitió las suites Windows o el oráculo. El dictamen es posterior al commit técnico y queda fuera de su inventario histórico.
+
+**Integración y publicación autorizadas.** Se integró por `git merge --ff-only` en `Interfaz_grafica` desde `4d21e561a0afe1ed9e93b3cd624a78a44a0e7632` hasta [`0bb60de260817185a949c7eb6bec7ff70e3e2f9b`](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/0bb60de260817185a949c7eb6bec7ff70e3e2f9b). Se conserva `revision/7D3c-II`. El complemento documental autorizó incluir el dictamen íntegro (SHA-256 `8288bde7b3b0e7dde290d55a27899099844853b275c086dce8e953ab6e2131b9`) junto con PROJECT_STATUS.md, docs/AUTHORISATIONS.md y docs/TASKS.md en el único commit administrativo y publicar la rama de desarrollo.
+
+**Excepción puntual.** La autorización complementaria permite conservar sin seguimiento dos archivos locales. Se verificó la ausencia de colisiones de ruta. Sus SHA-256 previos a la integración se registran para contraste. Esta excepción no modifica MT-01–MT-13.
+
+| Archivo local excluido del índice | SHA-256 previo |
+|---|---|
+| `DECISIONES_7D3C_PROPUESTA_RATIFICACION.md` | `ac56d89486c7f2b4d62b5b75f6a3a19f6d483a867696b95b4ccbf023cbf732da` |
+| `INSTRUCCION_CODEX_7D3C_I.md` | `63e6f6f07ddb588ccc354a15411769d0cb8e31e4f527d3df32624082c071de4f` |
+
+7D.3c sigue abierta. III, IV y V quedan sin iniciar ni autorizar. No se selecciona backend ni se cierra ningún pendiente técnico, incluidos P-45, P-162, P-163, P-164, P-171, P-173, P-174 y H13. Las 17 regresiones integrales siguen pendientes para V.
+
 ## Mantenimiento
 
 Añadir cada decisión posterior sin borrar la anterior. Registrar tipo de acto, alcance, exclusiones, fuente verificable y, cuando se conozcan, fecha comunicada, rama, SHA y destino. En una rectificación indicar qué decisión reemplaza. Si falta una referencia, dejar constancia y completarla cuando exista. Actualizar [tareas](TASKS.md) y [estado](../PROJECT_STATUS.md) de forma coherente.

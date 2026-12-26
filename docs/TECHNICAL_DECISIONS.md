@@ -162,7 +162,15 @@ La evidencia experimental y sus límites se documentan por separado en los infor
 | A-135 | Sistema de interfaces de usuario, menús y HUD. | Se aprueban las [25 decisiones funcionales UI-01 a UI-25](PROJECT_FORMAT.md#interfaces-de-usuario-menús-y-hud-a-135) sobre autoría visual, composición, interacción con mando, datos, reutilización, personalización, simulación y validación. Se mantienen A-120, A-132, A-133 y las exclusiones de A-134. Los [antecedentes](ARCHITECTURE.md#11-antecedentes-de-interfaces-menús-y-hud) no acreditan implementación ni compatibilidad en consola. P-123 a P-133 reúnen los aspectos técnicos pendientes. |
 | A-136 | Sistema de controles y dispositivos de entrada para un jugador. | El usuario aprobó expresamente las [16 decisiones funcionales IN-01 a IN-16](PROJECT_FORMAT.md#sistema-de-controles-y-dispositivos-de-entrada-a-136), sin rechazos en este bloque. Windows y Dreamcast comparten acciones lógicas. Se mantienen las reglas de ejecución de A-120 y la integración con A-133 a A-135. P-134 a P-142 agrupan el trabajo técnico pendiente. |
 | A-137 | Sistema centralizado de audio. | El usuario aprobó las [19 decisiones funcionales AU-01 a AU-19](PROJECT_FORMAT.md#sistema-de-audio-a-137) sobre recursos, mezcla, reproducción, espacio, sincronización, autoría y validación. Se mantienen A-120, A-127, A-128 y A-132 a A-136, incluidas sus exclusiones. La [ejecución parcial en Flycast](ARCHITECTURE.md#ejecución-parcial-en-flycast) no cierra los pendientes técnicos P-143 a P-153 ni acredita implementación del sistema. |
-| A-138 | Sistema de persistencia de proyectos y catálogos. | Se aprueban las [diez decisiones PE-01 a PE-10](#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) de la etapa 6B del prototipo. La implementación queda pendiente. |
+| A-138 | Sistema de persistencia de proyectos y catálogos. | Se aprueban las [diez decisiones PE-01 a PE-10](#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) de la etapa 6B del prototipo. [6C a 6E](ROADMAP.md#persistencia-del-prototipo-de-windows) aportan implementación y pruebas acotadas en Windows. P-154 a P-160 siguen abiertos. |
+| A-139 | Sistema espacial, transitabilidad y movimiento. | [7B-01 a 7B-40](#a-139--sistema-espacial-transitabilidad-y-movimiento) aprobadas y documentadas. El autor aceptó el alcance de autoría de 7C y 7C.1. La ejecución del sistema espacial sigue fuera de ese alcance. |
+| A-140 | Identidad de superficies. | [Alternativa B](PROJECT_FORMAT.md#a-140--identidad-persistente-de-superficies) de P-161. UUID único en el proyecto por clase y propiedad de escena. |
+| A-141 | Transformaciones de superficies. | [Alternativa C](PROJECT_FORMAT.md#a-141--geometría-persistente-y-evaluada) de P-162. Espacio según asociación y conservación global por defecto al cambiarla. |
+| A-142 | Evolución del documento de escena. | [Alternativa B](PROJECT_FORMAT.md#a-142--versión-explícita-v2-del-documento-de-escena) de P-163. v2 explícita con lectura v1 y actualización autorizada recuperable. |
+| A-143 | Cuadrícula táctica multinivel. | [Doce decisiones de 7D.2 y cuatro resoluciones complementarias](#a-143--cuadrícula-táctica-multinivel) aprobadas y documentadas. Implementación y verificación funcional pendientes. |
+| A-144 | Investigación geométrica de 7D.3a. | [G01–G05 y CF01–CF04](#a-144--investigación-geométrica-de-7d3a) aprobadas. Investigación cerrada. Backend abierto. |
+| A-145 | Fundamentos neutrales de 7D.3b. | [108 decisiones por bloques y R01–R06](#a-145--fundamentos-neutrales-de-7d3b) aprobadas. [Cierre formal por CB01–CB04](#cierre-formal-de-7d3b). |
+| A-146 | Generación geométrica de la cuadrícula táctica multinivel. | [Diseño aprobado y puertas I–V](#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c). I aceptada. [II en revisión](../INFORME_ETAPA7D3C_II.md). III–V sin autorización. |
 
 ### Restricciones de alcance de A-134
 
@@ -189,9 +197,588 @@ El [contrato de almacenamiento](PROJECT_FORMAT.md#sistema-de-persistencia-de-pro
 | [PE-09. Acceso y concurrencia](PROJECT_FORMAT.md#pe-09-acceso-y-concurrencia) | Un escritor y múltiples lectores por autoridad, con detección de conflictos externos. |
 | [PE-10. Integridad y recuperación](PROJECT_FORMAT.md#pe-10-integridad-y-recuperación) | Guardado manual seguro, registro previo, staging, publicación coordinada y recuperación verificable desde 6C. |
 
-La [arquitectura](ARCHITECTURE.md#autoridades-y-persistencia-de-autoría) delimita responsabilidades y el [modelo de escenas](SCENE_MODEL.md#persistencia-de-escenas) aplica A-51 y A-52. Las [etapas 6C a 6E del prototipo](ROADMAP.md#persistencia-del-prototipo-de-windows) son futuras. Los esquemas físicos, las bibliotecas y los mecanismos concretos permanecen abiertos.
+La [arquitectura](ARCHITECTURE.md#autoridades-y-persistencia-de-autoría) delimita responsabilidades y el [modelo de escenas](SCENE_MODEL.md#persistencia-de-escenas) aplica A-51 y A-52. Las [etapas 6C a 6E del prototipo](ROADMAP.md#persistencia-del-prototipo-de-windows) documentan resultados en Windows. Los esquemas físicos, las bibliotecas y los mecanismos definitivos permanecen abiertos.
 
 Los antecedentes sobre JSON de A-134 se refieren a las escenas históricas y al lenguaje de scripts. PE-01 no incorpora el importador rechazado en N-38 ni decide P-95.
+
+### A-139 — Sistema espacial, transitabilidad y movimiento
+
+Se aprueban las 40 decisiones funcionales del [contrato espacial](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139). Se conservan los identificadores individuales. La [escena](SCENE_MODEL.md#espacio-transitable-de-la-escena) es común a ambos modos y el [modelo neutral](ARCHITECTURE.md#sistema-espacial-en-el-modelo-neutral) separa autoría, evaluación y ejecución. Las recomendaciones de implementación siguen sujetas a autorización. Los [contratos previos a 7C](#contratos-técnicos-aprobados-para-7c) están aprobados.
+
+| Decisión y contrato | Pendiente relacionado | Etapa de referencia |
+|---|---|---|
+| [7B-01 — Superficies explícitas](PROJECT_FORMAT.md#7b-01--superficies-explícitas) | P-161 | 7C |
+| [7B-02 — Identidad y asociación](PROJECT_FORMAT.md#7b-02--identidad-y-asociación) | P-161 | 7C |
+| [7B-03 — Geometría extensible](PROJECT_FORMAT.md#7b-03--geometría-extensible) | P-162 | 7C |
+| [7B-04 — Generación desde objetos](PROJECT_FORMAT.md#7b-04--generación-desde-objetos) | P-162 | 7C |
+| [7B-05 — Huecos y exclusiones](PROJECT_FORMAT.md#7b-05--huecos-y-exclusiones) | P-162 | 7C |
+| [7B-06 — Niveles organizativos](PROJECT_FORMAT.md#7b-06--niveles-organizativos) | P-169 | 7C y ampliaciones posteriores |
+| [7B-07 — Posición contextual](PROJECT_FORMAT.md#7b-07--posición-contextual) | P-162 | 7C |
+| [7B-08 — Plantillas espaciales](PROJECT_FORMAT.md#7b-08--plantillas-espaciales) | P-169 | 7C y ampliaciones posteriores |
+| [7B-09 — Cuadrícula común](PROJECT_FORMAT.md#7b-09--cuadrícula-común) | P-164 | 7D |
+| [7B-10 — Identidad contextual](PROJECT_FORMAT.md#7b-10--identidad-contextual) | P-164 | 7D |
+| [7B-11 — Cobertura geométrica](PROJECT_FORMAT.md#7b-11--cobertura-geométrica) | P-164 | 7D |
+| [7B-12 — Centro obligatorio (alternativa A elegida)](PROJECT_FORMAT.md#7b-12--centro-obligatorio-alternativa-a-elegida) | P-164 | 7D |
+| [7B-13 — Direcciones y adyacencia](PROJECT_FORMAT.md#7b-13--direcciones-y-adyacencia) | P-165 | Fuera de 7D según A-143 |
+| [7B-14 — Costo uniforme (alternativa A elegida)](PROJECT_FORMAT.md#7b-14--costo-uniforme-alternativa-a-elegida) | P-165 | Fuera de 7D según A-143 |
+| [7B-15 — Patrones de ocupación](PROJECT_FORMAT.md#7b-15--patrones-de-ocupación) | P-165 | Fuera de 7D según A-143 |
+| [7B-16 — Rotación de patrones](PROJECT_FORMAT.md#7b-16--rotación-de-patrones) | P-165 | Fuera de 7D según A-143 |
+| [7B-17 — Ocupación multisuperficie](PROJECT_FORMAT.md#7b-17--ocupación-multisuperficie) | P-165 | Fuera de 7D según A-143 |
+| [7B-18 — Conectividad híbrida](PROJECT_FORMAT.md#7b-18--conectividad-híbrida) | P-166 | 7E |
+| [7B-19 — Direcciones independientes](PROJECT_FORMAT.md#7b-19--direcciones-independientes) | P-166 | 7E |
+| [7B-20 — Accesos y destinos](PROJECT_FORMAT.md#7b-20--accesos-y-destinos) | P-166 | 7E |
+| [7B-21 — Disponibilidad dinámica](PROJECT_FORMAT.md#7b-21--disponibilidad-dinámica) | P-166 | 7E |
+| [7B-22 — Superficies móviles](PROJECT_FORMAT.md#7b-22--superficies-móviles) | P-167 | 7E–7F |
+| [7B-23 — Transporte táctico](PROJECT_FORMAT.md#7b-23--transporte-táctico) | P-167 | 7E–7F |
+| [7B-24 — Trayectorias especiales](PROJECT_FORMAT.md#7b-24--trayectorias-especiales) | P-166 | 7E |
+| [7B-25 — Validación espacial y excepciones](PROJECT_FORMAT.md#7b-25--validación-espacial-y-excepciones) | P-166 | 7E |
+| [7B-26 — Cambio de modalidad](PROJECT_FORMAT.md#7b-26--cambio-de-modalidad) | P-168 | 7F e integración posterior |
+| [7B-27 — Despliegue interactivo](PROJECT_FORMAT.md#7b-27--despliegue-interactivo) | P-168 | 7F e integración posterior |
+| [7B-28 — Ocupación y paso](PROJECT_FORMAT.md#7b-28--ocupación-y-paso) | P-165 | Fuera de 7D según A-143 |
+| [7B-29 — Reservas](PROJECT_FORMAT.md#7b-29--reservas) | P-167 | 7E–7F |
+| [7B-30 — Regiones de combate](PROJECT_FORMAT.md#7b-30--regiones-de-combate) | P-168 | 7F e integración posterior |
+| [7B-31 — Participación dinámica](PROJECT_FORMAT.md#7b-31--participación-dinámica) | P-168 | 7F e integración posterior |
+| [7B-32 — Actividad ajena al encuentro](PROJECT_FORMAT.md#7b-32--actividad-ajena-al-encuentro) | P-168 | 7F e integración posterior |
+| [7B-33 — Definiciones persistentes y caché](PROJECT_FORMAT.md#7b-33--definiciones-persistentes-y-caché) | P-163 | 7C |
+| [7B-34 — Estado espacial de partida](PROJECT_FORMAT.md#7b-34--estado-espacial-de-partida) | P-170 | 7F–7G |
+| [7B-35 — Impacto y referencias](PROJECT_FORMAT.md#7b-35--impacto-y-referencias) | P-161 | 7C |
+| [7B-36 — Validación contextual](PROJECT_FORMAT.md#7b-36--validación-contextual) | P-163 | 7C |
+| [7B-37 — Simulación espacial](PROJECT_FORMAT.md#7b-37--simulación-espacial) | P-170 | 7F–7G |
+| [7B-38 — Representación y exportación](PROJECT_FORMAT.md#7b-38--representación-y-exportación) | P-171 | 7G y destino |
+| [7B-39 — Presupuestos y límites por plataforma](PROJECT_FORMAT.md#7b-39--presupuestos-y-límites-por-plataforma) | P-171 | 7G y destino |
+| [7B-40 — Verificación y aceptación](PROJECT_FORMAT.md#7b-40--verificación-y-aceptación) | P-171 | 7G y destino |
+
+La tabla señala una relación principal por decisión. El detalle y las dependencias complementarias figuran en [Aspectos pendientes](#aspectos-pendientes). Las etapas indican cuándo revisar cada asunto y no comprometen la implementación completa. El [plan de Windows](ROADMAP.md#sistema-espacial-del-prototipo-de-windows) conserva la numeración arquitectónica independiente.
+
+**Elecciones y límites.** En 7B-12 y 7B-14 se eligió la alternativa A. Se excluyen destinos tácticos alternativos dentro de la casilla y modificadores contextuales del costo base ordinario. En 7B-26 se admite una combinación por encuentro, bando y participante. Una política exclusivamente automática o exclusivamente predefinida no cubre por sí sola el despliegue interactivo de 7B-27.
+
+El registro pasa de A-55 a A-60. No se reconstruyen ni reutilizan A-56 a A-59. Antes de implementar las transiciones afectadas, recuperar o ratificar el detalle de tipos, puntos y resultados de interrupción de exploración con P-79 y P-104. Se conserva A-120 en ambos modos.
+
+### Contratos técnicos aprobados para 7C
+
+El autor aprobó los [contratos de escena](PROJECT_FORMAT.md#contratos-espaciales-de-escena) sin autorizar su implementación. Se mantienen las 40 decisiones de A-139. Los pendientes siguientes conservan su numeración y se limitan en cada caso al trabajo restante.
+
+### A-143 — Cuadrícula táctica multinivel
+
+**Aprobada y documentada en 7D.2.** El ejecutable de 7C.1 no ofrece esta cuadrícula. La entrega parcial de fundamentos se documenta en A-145. La cuadrícula funcional sigue pendiente. El autor aprobó el cierre documental de 7D.2, A-143 con sus 217 reglas y la subdivisión 7D.3a–7D.3f. La autorización inicial se limitó a 7D.3a, cerrada en A-144.
+
+El bloque desarrolla A-139 y conserva A-138 y A-140 a A-142. Léase junto con el [modelo geométrico](SCENE_MODEL.md#geometría-táctica-de-a-143), la [arquitectura](ARCHITECTURE.md#generación-táctica-de-a-143), el [contrato lógico de persistencia](PROJECT_FORMAT.md#persistencia-táctica-de-a-143) y la [secuencia del prototipo](ROADMAP.md#7d--cuadrícula-táctica-multinivel). El registro conserva las alternativas aprobadas. Las reglas de 7D-01 a 7D-06 proceden de una reconstrucción contextual, sin certificación literal de las conversaciones. Las restantes se consolidaron desde los contratos visibles.
+
+Las resoluciones pertenecen a A-143. Prevalecen solo en el aspecto que precisan. Subsisten las demás obligaciones originales. Las viñetas iniciales se numeran en orden de origen para su trazabilidad.
+
+|Resolución aprobada|Contrato refinado|Alcance vigente|
+|---|---|---|
+|[H01 B](#h01)|7D-01 y 7D-10|Base opcional y tres modos. El modo sin configuración amplía las dos opciones iniciales.|
+|[H02 C](#h02)|7D-08 y 7D-09|Recuperación condicionada y prueba de continuidad tras reapertura.|
+|[H03 B](#h03)|7D-04, 7D-05 y 7D-07|Continuidad de área y clasificación independiente del centro.|
+|[H04 B](#h04)|7D-06 y 7D-07|Autoría de exclusiones independientes superpuestas. Precisa qué contactos entre contornos admite 7C-01 en la evolución futura.|
+
+La auditoría fue estática. H01–H04 resuelven las cuatro ambigüedades contractuales. H13 sigue abierto en P-163. No se eligen bibliotecas, tolerancias, representación de evidencia, esquema físico, binario de destino, paralelismo ni optimizaciones incrementales avanzadas. Ejemplos, maquetas y tamaños de ensayo orientan la verificación sin constituir valores obligatorios de rendimiento.
+
+#### 7D-01
+
+**Configuración y herencia (A)**
+
+- **7D-01.01** Configuración táctica general por proyecto; cada escena hereda el conjunto completo o posee una configuración propia completa. No hay herencia por campo.
+- **7D-01.02** Las escenas nuevas heredan si existe configuración general. Al personalizar, copiar la configuración general como punto de partida; permitir restablecer la herencia.
+- **7D-01.03** Mostrar origen y valores efectivos, previsualizar impacto antes de confirmar. Independencia respecto de la guía de colocación.
+- **7D-01.04** No imponer valores nuevos a proyectos anteriores automáticamente.
+
+#### 7D-02
+
+**Coordenadas e índices (A)**
+
+- **7D-02.01** Cuadrícula cuadrada común a todas las superficies de una escena, en plano horizontal X/Z; lado en metros, origen X/Z y rotación en grados; sin parámetro Y.
+- **7D-02.02** Origen en esquina, índices enteros con signo mediante piso matemático; índices negativos válidos. Ángulo positivo de +X hacia +Z; normalizar ángulos equivalentes.
+- **7D-02.03** Base u=(cos θ,sin θ), v=(-sin θ,cos θ); centro O+s[(i+0.5)u+(j+0.5)v]. Altura derivada de la superficie. La fórmula explicita la convención aprobada.
+- **7D-02.04** Proyectos nuevos: lado 1 m, origen (0,0), rotación 0°. Modificables; no aplicar automáticamente a anteriores. Tamaño de casilla independiente del tamaño del personaje.
+- **7D-02.05** Verificar finitud, rango, representabilidad y recursos; no fijar extensión arbitraria. Cambios de origen, tamaño o rotación obligan a reevaluar referencias, sin remapeo silencioso.
+
+#### 7D-03
+
+**Cobertura (A)**
+
+- **7D-03.01** Tres políticas: cobertura completa, centro incluido, porcentaje mínimo. Predeterminada para proyectos nuevos: mínimo 75%, configurable.
+- **7D-03.02** Cobertura horizontal proyectada X/Z: intersección de casilla con superficie menos huecos, dividida por área horizontal de casilla. Exclusiones no restan apoyo.
+- **7D-03.03** Umbral inclusivo; exigir área positiva incluso con mínimo 0%; contacto de área cero no genera casilla.
+- **7D-03.04** Separar existencia, validez del centro y compatibilidad de utilización. Centro horizontal obligatorio, sin puntos alternativos; altura evaluada sobre la superficie.
+- **7D-03.05** Inspeccionar candidatos descartados y sus causas. Tolerancias según 7D-07.
+
+#### 7D-04
+
+**Bordes (B)**
+
+- **7D-04.01** Borde exterior y vértices pertenecen al apoyo; borde y vértices de hueco pertenecen al hueco, sin apoyo; borde y vértices de exclusión pertenecen a región restringida.
+- **7D-04.02** Clasificación geométrica no equivale a compatibilidad de personaje. Ante incertidumbre intentar cálculo más robusto; si persiste, resultado indeterminado no utilizable tácticamente.
+- **7D-04.03** No corregir geometría ni fusionar o conectar superficies por coincidencia de bordes. Cada superficie se evalúa independientemente: dos apoyos de 50% no suman 100%; bajo política de centro pueden existir ambos si cumplen los requisitos.
+
+#### 7D-05
+
+**Fragmentos (A)**
+
+- **7D-05.01** Sumar áreas de todos los fragmentos de una misma superficie; conservar información de componentes y área del componente central cuando sea inequívoca.
+- **7D-05.02** Contacto exclusivamente puntual no constituye continuidad de área; costuras artificiales de triangulación no crean fragmentos.
+- **7D-05.03** Una casilla por superficie, índices y contexto; no crear casillas adicionales ni centros alternativos; no sumar superficies diferentes.
+- **7D-05.04** Inspeccionar y diagnosticar fragmentación sin tratarla necesariamente como error. Una casilla puede existir por porcentaje y carecer de apoyo central. Compatibilidad de personaje posterior.
+
+#### 7D-06
+
+**Exclusiones (C)**
+
+- **7D-06.01** Exclusiones no reducen cobertura de apoyo ni eliminan identidad de casilla. Calcular área de apoyo afectada por la unión de exclusiones, sin doble conteo.
+- **7D-06.02** Clasificar centro dentro o sobre borde de exclusión; una exclusión parcial que no alcanza el centro no bloquea automáticamente toda la casilla. Una exclusión aplicable que alcanza el centro restringe su uso.
+- **7D-06.03** Compatibilidad efectiva futura según dimensiones, patrón de ocupación, capacidades y restricciones del personaje; evaluar posición final y trayectoria.
+- **7D-06.04** Conservar referencias a exclusiones responsables; distinguir visualmente apoyo, huecos y restricciones parciales/completas. No desplazar centro.
+- **7D-06.05** En 7D calcular áreas, clasificación central, indicadores parciales y referencias; sin personajes, colisiones dinámicas, físicas ni movimiento. Sin perfil, indicar compatibilidad no evaluada, no transitabilidad universal.
+
+#### 7D-07
+
+**Precisión y algoritmos (D)**
+
+- **7D-07.01** Intersecciones poligonales capaces de identificar componentes, huecos y áreas.
+- **7D-07.02** Métodos especializados sencillos permitidos si equivalentes.
+- **7D-07.03** Triangulación y recorte como posibles comprobaciones independientes.
+- **7D-07.04** Muestreo aproximado no autoritativo.
+- **7D-07.05** Nuevos cálculos en doble precisión o método robusto equivalente.
+- **7D-07.06** Tolerancias diferenciadas posicionales, angulares, área, cobertura, intersección y altura.
+- **7D-07.07** Valores justificados con pruebas reproducibles.
+- **7D-07.08** Coordenadas locales de trabajo para reducir errores sin alterar geometría autoritativa.
+- **7D-07.09** No corregir automáticamente vértices, contornos o centros.
+- **7D-07.10** Diagnosticar indeterminación e impedir utilización táctica.
+- **7D-07.11** Altura central mediante plano mundial evaluado.
+- **7D-07.12** Reproducibilidad con entradas/configuraciones equivalentes.
+- **7D-07.13** Independencia de Qt y OpenGL.
+- **7D-07.14** Evaluar dependencias externas antes de solicitar autorización para incorporarlas.
+- **7D-07.15** Verificar con casos analíticos, límite y comparaciones independientes.
+
+No reutilizar automáticamente tolerancias de 7C; distinguir error absoluto/relativo y redondeo de presentación. La precisión perdida en transformaciones existentes no se recupera convirtiendo a double; demostrar necesidad antes de proponer reescritura. No fijar aún biblioteca, memoria, precisión de exportación ni rendimiento Dreamcast.
+
+#### 7D-08
+
+**Identidad y referencias (A)**
+
+- **7D-08.01** Identidad contextual derivada: proyecto, escena, superficie, índices horizontales y contexto de cuadrícula.
+- **7D-08.02** Sin UUID individual obligatorio.
+- **7D-08.03** Configuración canónica verificable: lado, origen, rotación normalizada, política, umbral cuando aplica, versión semántica; huella opcional como acelerador, no autoridad.
+- **7D-08.04** Separar versión semántica de versión interna del generador.
+- **7D-08.05** Separar identidad, existencia, compatibilidad y vigencia.
+- **7D-08.06** Conservar identidad cuando continuidad geométrica verificable.
+- **7D-08.07** Reevaluar referencias ante cambios de geometría, altura, cobertura, restricciones o configuración.
+- **7D-08.08** Independencia de superficies incluso coincidentes espacialmente.
+- **7D-08.09** Conservar referencias originales no resueltas/incompatibles y diagnósticos.
+- **7D-08.10** Sin reasignación por proximidad, altura, nombre u orden.
+- **7D-08.11** Remapeo en duplicación solo con correspondencia verificable y autorizada.
+- **7D-08.12** Deshacer/rehacer puede recuperar compatibilidad al restaurar condiciones.
+- **7D-08.13** Diferir incompatibilidades funcionales durante edición si integridad conservada.
+- **7D-08.14** Impedir operaciones que exijan referencias válidas no verificadas.
+- **7D-08.15** Futuras identidades compactas Dreamcast con correspondencia verificable, sin sustituir autoridad.
+
+Estados: resuelta compatible, resuelta incompatible, casilla inexistente, superficie inexistente, contexto incompatible, pendiente de regeneración, indeterminada. Contexto de proyecto implícito solo si inequívoco y verificado. Altura no forma parte de identidad; cambiarla exige reevaluar dependencias. No seleccionar formato binario, huella ni serialización concreta todavía.
+
+#### 7D-09
+
+**Estructuras y regeneración (D)**
+
+- **7D-09.01** Representación dispersa.
+- **7D-09.02** Vectores ordenados por superficie inicialmente.
+- **7D-09.03** Índice inverso horizontal para consultas multinivel, incorporación según necesidad.
+- **7D-09.04** Sin cantidad fija de apoyos por posición.
+- **7D-09.05** Evitar almacenar regiones vacías innecesariamente.
+- **7D-09.06** Orden reproducible de generación y consulta.
+- **7D-09.07** Regeneración completa inicial como referencia.
+- **7D-09.08** Localizada posterior previa verificación de equivalencia.
+- **7D-09.09** Invalidación inmediata ante cambios confirmados.
+- **7D-09.10** Distinguir vigente, pendiente, fallido y desactualizado.
+- **7D-09.11** Separar previsualización y estado confirmado.
+- **7D-09.12** Descartar resultados correspondientes a entradas antiguas.
+- **7D-09.13** Publicar registros e índices conjuntamente, sin incoherencia.
+- **7D-09.14** Reconstruir al deshacer, rehacer, reabrir o recuperar.
+- **7D-09.15** Conservar definiciones y referencias autorales independientemente.
+- **7D-09.16** No guardar inicialmente casillas derivadas en documentos autoritativos.
+- **7D-09.17** Permitir representaciones optimizadas Dreamcast sin alterar contrato.
+- **7D-09.18** Justificar optimizaciones con mediciones reproducibles.
+
+Invalidar por cambios de contorno, hueco, exclusión, altura, transformación asociada o ancestros, configuración efectiva, creación/eliminación; nombre, cámara, guía y filtros no requieren regeneración geométrica si entradas no cambian. Previsualización cancelable, no autoritativa. Sin elección de multihilo, ancho de índices ni presupuesto definitivo. Cachés persistentes futuras solo regenerables y verificables.
+
+#### 7D-10
+
+**Persistencia (B)**
+
+- **7D-10.01** Evolución independiente de proyecto y escena.
+- **7D-10.02** Proyecto v2 y escena v3 para datos autoritativos nuevos.
+- **7D-10.03** Catálogo v1 sin cambios.
+- **7D-10.04** Lectura de proyecto v1 y escenas v1/v2.
+- **7D-10.05** Coexistencia de versiones de escena.
+- **7D-10.06** Ausencia de configuración reconocible explícitamente.
+- **7D-10.07** Valores predeterminados solo para proyectos nuevos, no impuestos a existentes.
+- **7D-10.08** Configuración general persistente en proyecto.
+- **7D-10.09** Configuración propia completa persistente en escena.
+- **7D-10.10** No duplicar configuración heredada.
+- **7D-10.11** No actualizar documentos solo por generar datos derivados.
+- **7D-10.12** Autorización previa a actualizar documentos existentes.
+- **7D-10.13** Conservar versión anterior si escritura verificablemente compatible.
+- **7D-10.14** Invalidar derivados de escenas afectadas.
+- **7D-10.15** Conservar referencias incompatibles y diagnósticos sin reasignación.
+- **7D-10.16** Reutilizar persistencia recuperable.
+- **7D-10.17** Coordinar modificaciones relacionadas entre documentos.
+- **7D-10.18** Conservar datos desconocidos o bloquear escrituras con riesgo de pérdida.
+- **7D-10.19** Sin conversiones descendentes ni eliminación automática de respaldos.
+- **7D-10.20** Verificar lectores anteriores, recuperación ante interrupciones y reconstrucción equivalente.
+
+Escenas heredadas antiguas pueden evaluar configuración del proyecto sin reescritura solo por generación; escena v1 sin superficies no genera casillas por configuración sola. Una personalización de escena no obliga por sí sola a actualizar proyecto. Cambios generales afectan escenas heredadas incluso cerradas, sin reescribirlas automáticamente. Cancelación conserva originales. Si coordinación recuperable existente es insuficiente, informar antes de implementar. Nombres JSON de ejemplos no aprobados como esquema definitivo. Auditar semántica de ausencia frente a herencia explícita y compatibilidad real de combinaciones de versiones.
+
+#### 7D-11
+
+**Herramientas visuales (C)**
+
+- **7D-11.01** Visualización táctica en viewport principal.
+- **7D-11.02** Independencia de guía de colocación.
+- **7D-11.03** Activar/ocultar ambas independientemente.
+- **7D-11.04** Modo selección e inspección.
+- **7D-11.05** Selección entre apoyos superpuestos.
+- **7D-11.06** Conservar vistas perspectiva y ortográficas.
+- **7D-11.07** Filtros por superficie, nivel y estado geométrico.
+- **7D-11.08** Mostrar/ocultar/aislar niveles sin consecuencias funcionales.
+- **7D-11.09** Visualizar centros obligatorios.
+- **7D-11.10** Distinguir aceptadas, descartadas, fragmentadas, restringidas, indeterminadas y pendientes.
+- **7D-11.11** Símbolos y patrones además de colores.
+- **7D-11.12** Propiedades calculadas de solo lectura.
+- **7D-11.13** Navegación hacia definiciones responsables.
+- **7D-11.14** Ventana especializada de configuración.
+- **7D-11.15** Identificar herencia o configuración propia.
+- **7D-11.16** Previsualizar antes de confirmar.
+- **7D-11.17** Informar impacto sobre escenas y referencias.
+- **7D-11.18** Deshacer/rehacer de modificaciones autoritativas según ámbito.
+- **7D-11.19** Separar resultados provisionales y confirmados.
+- **7D-11.20** Conservar composición y dibujo existentes.
+- **7D-11.21** Contraste adecuado, evitar conflictos de herramientas y atajos.
+- **7D-11.22** Sin movimiento, ocupación ni combate.
+
+Selección directa más lista de candidatos ambiguos; incluir superficies sin nivel. Inspector: identidad, índices, centro XYZ, origen configuración, cobertura total/central, fragmentos, apoyo central, restricciones y causas, compatibilidad sin evaluar. Verde no equivale a transitabilidad universal. Mostrar descartadas bajo demanda cuando proceda. Maquetas y atajos no son especificación gráfica definitiva. P-172 fuera del alcance.
+
+#### 7D-12
+
+**Alcance y aceptación (C)**
+
+- **7D-12.01** Limitar a generación, representación, consulta, inspección y persistencia de cuadrícula multinivel.
+- **7D-12.02** Mantener 7D.3 modelo neutral/generación, 7D.4 editor visual/persistencia, 7D.5 integración/validación.
+- **7D-12.03** Verificar cada subetapa.
+- **7D-12.04** Geometría independiente de Qt/OpenGL.
+- **7D-12.05** Implementar once decisiones anteriores sin alteración unilateral.
+- **7D-12.06** Persistencia antes de habilitar modificaciones autoritativas permanentes.
+- **7D-12.07** Reutilizar recuperación existente.
+- **7D-12.08** Pruebas analíticas y automatizadas.
+- **7D-12.09** Regresiones de etapas anteriores.
+- **7D-12.10** Medir generación, regeneración, consulta y visualización.
+- **7D-12.11** Medir memoria permanente y picos temporales.
+- **7D-12.12** Escenarios de distintas cantidades y complejidades.
+- **7D-12.13** Detectar configuraciones inválidas o inseguras.
+- **7D-12.14** Cancelar operaciones costosas; no publicar resultados parciales como válidos.
+- **7D-12.15** Sin límites definitivos de casillas, memoria o FPS sin evidencia.
+- **7D-12.16** Mantener posibilidad de representación optimizada Dreamcast.
+- **7D-12.17** Proyecto de ejemplo y portable.
+- **7D-12.18** Verificación manual antes de cierre.
+- **7D-12.19** Documentar resultados, limitaciones, pendientes y trazabilidad.
+- **7D-12.20** Sin movimiento, conexiones funcionales, ocupación dinámica, combate ni exportación definitiva Dreamcast.
+
+Objetivos de ensayo (no garantías): 100, 1.000, 10.000 y 100.000 casillas, geometrías simples/complejas, dispersión y alturas. Registrar hardware, compilación, metodología, apertura/guardado además de métricas anteriores. Estimar candidatos y recursos antes de asignaciones, comprobar desbordamientos, no modificar configuración para reducir consumo. Memorias físicas Dreamcast 16 MiB principal, 8 video, 2 audio, no presupuesto intercambiable. Mantener persistencia desde introducción de estructuras autoritativas utilizables; auditar frontera 7D.3/7D.4 antes de programar.
+
+**Matriz mínima de verificación futura**
+
+Coordenadas y límites; rectángulos, convexos/cóncavos; tres políticas; bordes/vértices; fragmentos y contactos puntuales; huecos; exclusiones parciales/centrales/completas/superpuestas; alturas/rampas/transformaciones; apoyos coincidentes; identidad y duplicación; invalidación y resultados obsoletos; historial; versiones; recuperación; lectores anteriores; regresiones; robustez; rendimiento. Ejemplo analítico: hueco central 0,2×0,2 m en casilla 1 m²: 96% cobertura, generada al 75%, centro sin apoyo.
+
+Verificación manual preliminar: proyecto nuevo y anterior; configuración propia; tamaño/origen/rotación; rectángulo y cóncavo; tres políticas; hueco central; exclusión parcial; fragmentación; rampa; apoyos superpuestos; filtros; guía independiente; edición y regeneración; entidad asociada; historial; cancelación; guardado/reapertura; herramientas anteriores. Cierre exige documentación, trazabilidad, corrección, recuperación, regresiones, mediciones, usabilidad, portable y aceptación del usuario. No cerrar pendientes arquitectónicos automáticamente.
+
+#### H01
+
+**Ausencia de configuración general y comportamiento de la herencia (B)**
+
+- **H01-01** La configuración táctica general del proyecto será opcional.
+- **H01-02** Los proyectos nuevos tendrán inicialmente la configuración predeterminada aprobada en 7D-02 y 7D-03.
+- **H01-03** El formato proyecto v2 admitirá la ausencia explícita de configuración general.
+- **H01-04** Las escenas v3 podrán declarar tres modos: sin configuración, heredada o propia.
+- **H01-05** La configuración propia deberá contener todos los parámetros necesarios.
+- **H01-06** Una escena heredada sin configuración general permanecerá en estado de herencia sin resolver y no generará casillas.
+- **H01-07** Una escena explícitamente sin configuración no generará casillas aunque el proyecto disponga de configuración general.
+- **H01-08** Las escenas antiguas v1 y v2 se interpretarán como implícitamente heredadas, sin necesidad de modificar sus documentos.
+- **H01-09** Una escena v3 con configuración propia podrá coexistir con un proyecto v1.
+- **H01-10** Las escenas nuevas utilizarán inicialmente el modo heredado.
+- **H01-11** Cuando no exista una configuración general que copiar, el usuario podrá introducir manualmente una configuración propia completa.
+- **H01-12** Restablecer la herencia no creará automáticamente una configuración general.
+- **H01-13** Eliminar la configuración general requerirá analizar previamente el impacto sobre las escenas dependientes y sus referencias.
+- **H01-14** Una escena v3 sin declaración de modo se considerará incompleta, no una escena deliberadamente desactivada.
+- **H01-15** Los datos inválidos o incompletos no serán reemplazados silenciosamente por los valores predeterminados.
+- **H01-16** La ausencia de configuración táctica no eliminará superficies, huecos, exclusiones ni otras definiciones espaciales.
+- **H01-17** La visualización de la cuadrícula seguirá siendo independiente de su configuración.
+- **H01-18** Los cambios de modo deberán ser explícitos, reversibles, diagnosticables y persistidos mediante los mecanismos recuperables aprobados.
+- **H01-19** No se introducirán configuraciones, migraciones ni escrituras automáticas al abrir proyectos anteriores.
+
+#### H02
+
+**Continuidad de identidad de casillas que desaparecen y reaparecen (C)**
+
+- **H02-01** La desaparición de una casilla derivada no eliminará automáticamente sus referencias persistentes.
+- **H02-02** Se conservará la identidad contextual original de cada referencia.
+- **H02-03** La regeneración no constituirá por sí misma una pérdida de continuidad.
+- **H02-04** Las previsualizaciones y los resultados provisionales no modificarán las referencias autoritativas.
+- **H02-05** Una desaparición confirmada deberá distinguirse de una regeneración pendiente, fallida o indeterminada.
+- **H02-06** La coincidencia de identidad contextual será necesaria, pero no siempre suficiente, para recuperar automáticamente una referencia.
+- **H02-07** La recuperación automática requerirá evidencia verificable de continuidad.
+- **H02-08** Deshacer, rehacer y restaurar estados verificables podrán restablecer esa continuidad.
+- **H02-09** Una edición ordinaria también podrá recuperar referencias automáticamente cuando la continuidad pueda demostrarse.
+- **H02-10** Cuando la evidencia sea insuficiente, la referencia permanecerá pendiente de revisión.
+- **H02-11** El usuario podrá confirmar explícitamente la recuperación de una referencia a la misma identidad contextual.
+- **H02-12** La recuperación de identidad será independiente de la evaluación de compatibilidad funcional.
+- **H02-13** Una referencia recuperada podrá permanecer funcionalmente incompatible.
+- **H02-14** Una superficie nueva no heredará las referencias de otra superficie por coincidencia geométrica.
+- **H02-15** Los cambios de contexto no provocarán reasignaciones silenciosas.
+- **H02-16** Se conservará la evidencia necesaria para verificar la continuidad después de guardar, cerrar y reabrir el proyecto.
+- **H02-17** No será obligatorio convertir cada casilla derivada en un recurso persistente ni asignarle un UUID individual.
+- **H02-18** No será obligatorio mantener un historial permanente de todas las casillas generadas; deberá conservarse la información necesaria para las referencias autoritativas afectadas.
+- **H02-19** Las confirmaciones explícitas serán reversibles y estarán sujetas a los mecanismos de persistencia y recuperación correspondientes.
+- **H02-20** Los mecanismos concretos de representación de evidencia y verificación de continuidad deberán diseñarse y probarse durante las subetapas posteriores.
+
+#### H03
+
+**Componentes conectados mediante contactos lineales (B)**
+
+- **H03-01** Los componentes de apoyo se determinarán a partir de la geometría resultante de la intersección entre la casilla y una superficie, descontando sus huecos.
+- **H03-02** La continuidad de componentes se basará en la continuidad bidimensional del área de apoyo.
+- **H03-03** Los contactos exclusivamente puntuales no fusionarán componentes.
+- **H03-04** Las conexiones exclusivamente lineales y sin anchura tampoco fusionarán componentes.
+- **H03-05** Los bordes compartidos entre regiones cuya unión forme un área continua no constituirán necesariamente una discontinuidad.
+- **H03-06** Las divisiones artificiales introducidas por triangulación, recorte u otros algoritmos no generarán fragmentos ficticios.
+- **H03-07** Las conexiones con anchura positiva verificable podrán establecer continuidad geométrica.
+- **H03-08** No se establecerá durante 7D una anchura mínima funcional para considerar conectados dos fragmentos.
+- **H03-09** Las tolerancias numéricas no sustituirán los futuros requisitos de dimensiones, ocupación o movimiento de personajes.
+- **H03-10** Cuando no pueda determinarse la continuidad de manera fiable, se conservará y diagnosticará la incertidumbre.
+- **H03-11** No se modificarán automáticamente los contornos para resolver discontinuidades o problemas numéricos.
+- **H03-12** La cobertura total seguirá calculándose mediante la suma de las áreas de apoyo de los componentes de una misma superficie, sin duplicaciones.
+- **H03-13** La clasificación del centro seguirá siendo independiente de la cantidad de componentes.
+- **H03-14** Las exclusiones no modificarán la fragmentación del apoyo geométrico, aunque puedan dividir posteriormente las regiones utilizables por un personaje.
+- **H03-15** La coincidencia de regiones pertenecientes a superficies diferentes no fusionará sus componentes ni sus casillas.
+- **H03-16** La continuidad geométrica dentro de una casilla no implicará automáticamente transitabilidad ni conectividad funcional.
+- **H03-17** El inspector permitirá identificar la cantidad de componentes y los resultados indeterminados.
+- **H03-18** Las pruebas automatizadas deberán incluir contactos puntuales, conexiones lineales, bordes compartidos, costuras artificiales, corredores estrechos y casos numéricamente indeterminados.
+
+#### H04
+
+**Autoría de exclusiones superpuestas (B)**
+
+- **H04-01** El editor permitirá crear exclusiones geométricamente superpuestas.
+- **H04-02** Se admitirán contactos puntuales y lineales entre exclusiones.
+- **H04-03** Se admitirán exclusiones parcialmente superpuestas, anidadas y completamente coincidentes.
+- **H04-04** Cada exclusión conservará su UUID e identidad independiente.
+- **H04-05** Cada exclusión conservará su geometría autoritativa.
+- **H04-06** Se conservarán sus asociaciones individuales con entidades y superficies.
+- **H04-07** La coincidencia geométrica no implicará equivalencia de identidad.
+- **H04-08** No se fusionarán automáticamente las definiciones autoritativas.
+- **H04-09** Las exclusiones podrán modificarse, eliminarse, duplicarse y seleccionarse individualmente.
+- **H04-10** El generador calculará la unión geométrica de las exclusiones aplicables.
+- **H04-11** Las áreas superpuestas no se contabilizarán varias veces.
+- **H04-12** La unión geométrica será una representación derivada y regenerable.
+- **H04-13** Las exclusiones no reducirán la cobertura de apoyo utilizada para generar casillas.
+- **H04-14** Se permitirá la coincidencia parcial o completa entre exclusiones y huecos.
+- **H04-15** El área restringida se calculará únicamente sobre el apoyo geométrico existente.
+- **H04-16** La clasificación de huecos y exclusiones conservará las reglas de bordes aprobadas.
+- **H04-17** Las restricciones actuales de validez individual de los contornos permanecerán vigentes.
+- **H04-18** No se ampliarán automáticamente las reglas de autoría de huecos superpuestos ni de regiones exteriores a la superficie.
+- **H04-19** Las modificaciones confirmadas invalidarán los resultados derivados correspondientes.
+- **H04-20** Se conservará la información sobre las exclusiones responsables de cada restricción.
+- **H04-21** Las herramientas visuales permitirán distinguir y seleccionar exclusiones coincidentes.
+- **H04-22** Las modificaciones estarán integradas con deshacer, rehacer y persistencia recuperable.
+- **H04-23** Las pruebas verificarán superposiciones dobles y múltiples, contactos, anidamientos, coincidencias completas e interacciones con huecos.
+- **H04-24** La ampliación del validador deberá preservar la lectura de escenas anteriores y evitar que lectores antiguos puedan escribir configuraciones nuevas de manera insegura.
+
+### A-144 — Investigación geométrica de 7D.3a
+
+**Aprobada por el autor.** CF01 acepta la investigación original, la ampliación y la verificación complementaria. Los resultados desfavorables demostrados satisfacen objetivos de investigación aunque ningún método acredite todo el contrato. CF02 conserva abierta la incidencia P-174. CF03 incorpora G01–G05 a los seis documentos oficiales. CF04 **cierra formalmente 7D.3a** por consolidación documental. Al cierre de 7D.3a quedó pendiente la autorización de 7D.3b, otorgada después en A-145.
+
+#### Decisiones complementarias
+
+- **G01**. Conservar las 217 reglas de [A-143](#a-143--cuadrícula-táctica-multinivel), incluidas H01–H04. Las limitaciones de representación o biblioteca no cambian H03 ni los bordes de 7D-04.
+- **G02**. Distinguir por propiedad «cumple», «no cumple» e «indeterminado». Conservar evidencia parcial verificable, indicar causa conocida o indeterminada, alcance y consecuencias, y bloquear operaciones dependientes de lo no comprobado. Distinguir incertidumbre numérica de entrada inválida, operación no soportada, cancelación y error interno. Aplicar A-77–A-84. Las sondas de políticas no demuestran detección automática general ni definen estados productivos.
+- **G03**. Evaluar [precisión de extremo a extremo](ARCHITECTURE.md#contratos-del-cálculo-geométrico-tras-7d3a), desde la geometría almacenada hasta las clasificaciones. Separar tolerancias por finalidad sin epsilon global que altere reglas. Quedan abiertas la representación y la composición de transformaciones.
+- **G04**. Mantener neutral el modelo. Clipper2 y Boost.Geometry siguen como candidatos principales. Conservar GEOS, CGAL EPICK/EPECK y algoritmos propios como alternativas, y el oráculo racional como referencia independiente. No se selecciona backend ni se incorporan dependencias.
+- **G05**. Alcance experimental autorizado y satisfecho. Se investigaron reconstrucción de componentes, unión de fragmentos, eliminación de costuras artificiales, precisión heredada, clasificación próxima a límites numéricos y separación de superficies independientes. No se exige repetir indefinidamente el estudio.
+
+#### Investigación original
+
+El [informe](../INFORME_ETAPA7D3A.md), la [matriz](../MATRIZ_ALGORITMOS_7D3A.md) y los [1.416 registros](../RESULTADOS_GEOMETRIA_7D3A.csv) abarcan 151 casos geométricos, controles y sondas. La referencia racional independiente contrasta la geometría recibida. La cobertura de cada método limita la interpretación de sus aciertos.
+
+| Método | Propiedades observadas y límites |
+|---|---|
+| A, rectángulo y recorte convexo | 137 casos dentro del dominio y 14 fuera. No resuelve huecos, unión de exclusiones, componentes ni borde central. |
+| B/B2, triangulación por orejas y recorte | Solo área en dos órdenes. En `03angle`, 0,9999999999999998 frente a 1 cambió la decisión de cobertura completa. |
+| Clipper2 C6/C9 | Booleanas con huecos y exclusiones. Cuatro indeterminaciones por escala por variante. En el caso 15, el contacto puntual dio un componente en vez de dos pese al área correcta. |
+| CGAL EPICK/EPECK | El conteo directo también falló en 15. EPECK mostró una diferencia de área de aproximadamente 1,11 × 10⁻¹⁶ al convertir a `double`. |
+| Boost.Geometry y GEOS | Las booleanas resolvieron ese contacto. Cada uno mostró una diferencia de área de esa magnitud sin cambio de política. |
+
+El caso 17 tenía un solo anillo con vértices colineales. El 18 sumaba áreas de un cuadrado triangulado. Ninguno demostraba la reconstrucción desde fragmentos independientes. Las 53 sondas numéricas registraron 28 igualdades y 25 diferencias de representación.
+
+#### Ampliación y precisión heredada
+
+La [ampliación](../INFORME_AMPLIACION_7D3A.md) y su [matriz](../MATRIZ_AMPLIACION_7D3A.md) documentan 50 fixtures. El [oráculo de barrido racional](../RESULTADOS_AMPLIACION_7D3A.csv) coincidió con las 56/56 expectativas analíticas por superficie. Ocho sondas adicionales separaron estados y propiedades, por ejemplo cobertura comprobable con componentes indeterminados. Los [336 registros de backends](../RESULTADOS_BACKENDS_AMPLIACION_7D3A.csv) dan estas coincidencias estrictas.
+
+| Variante | Directo | Adaptado |
+|---|---:|---:|
+| Clipper2, escala 10⁶ | 35/56 | 36/56 |
+| Clipper2, escala 10⁹ | 35/56 | 36/56 |
+| Boost.Geometry | 55/56 | 55/56 |
+
+En A20 la reconstrucción racional de la salida de Clipper2 corrigió el conteo de dos a uno. En A09 ambos perdieron el corredor de una ULP. En A12 Clipper2 fusionó regiones separadas por una distancia positiva diminuta. La adaptación de contornos no puede recuperar información perdida por cuantización. Boost logró la mayor coincidencia en esta batería. No hay garantía universal.
+
+A14–A17 contrastaron triangulaciones, orden y orientación. Los bordes compartidos y las costuras internas de una unión continua no crean islas. El contacto puntual no basta para unir áreas. Se contrastaron corredores positivos, cobertura, unión de restricciones y clasificación sobre fuente y entrada representada cerca de bordes exteriores, huecos y exclusiones. Los apoyos de identidad distinta se evaluaron por separado. Los ensayos multinivel sintéticos no prueban integración 3D real ni amplían la autoría de 7C.
+
+En [nueve escenarios](../experiments/7D3a_geometry/ampliacion/data/TRANSFORMACIONES_AMPLIACION_7D3A.csv) se compararon alternativas de transformación. La [sonda de Scene.cpp](SCENE_MODEL.md#precisión-e-incertidumbre-en-7d3a) confirmó 100.000.000 m frente a 100.000.000,25 m esperados. Convertir la matriz final a mayor precisión llega tarde. La composición en `double` y el origen regional conservaron el desplazamiento ensayado. Ninguna alternativa queda aprobada.
+
+#### Rendimiento y memoria
+
+Banco aislado en Windows 10 19045, AMD64 con 12 procesadores lógicos, C++17, GCC MinGW-w64 15.1.0, CMake 3.30.5, Ninja, Release `-O3 -DNDEBUG -ffp-contract=off`. Medianas de tres repeticiones. Se usaron `steady_clock` para fases nativas y `perf_counter_ns` para proceso y adaptación Python en la ampliación.
+
+- [Benchmark original](../BENCHMARK_GEOMETRIA_7D3A.csv). 361 registros, 360 ejecuciones completas y una cancelación controlada. Para 100.000 candidatas simples, A y B tardaron 28,156 y 241,444 ms frente a 447,791 de Clipper2 preparado, 623,778 de Boost, 2.244,798 de GEOS y 3.589,945/4.941,991 de EPICK/EPECK. Las capacidades difieren. Con 10.000 candidatas y 20 exclusiones, preparar la unión por superficie redujo el tiempo de Clipper2 de 240,602 a 91,701 ms frente a repetirla por casilla.
+- [Benchmark ampliado](../BENCHMARK_AMPLIACION_7D3A.csv). 153 registros, 90 directos y 63 del adaptador. Sin caché productiva, con preparación por registro, lanzamiento y entrada textual, 100.000 simples tomaron 8.532,64/8.513,86 ms con Clipper2 y 12.055,14 ms con Boost. No se midió clasificación central directa en C++. Sobre 10.000 salidas simples guardadas, solo reconstruir componentes en Python costó 4.034,16/4.065,54 y 1.510,86 ms respectivamente, sin booleanas ni lectura JSON. No sumar ni comparar directamente lotes de distinta metodología.
+- El pico del conjunto residente del proceso original en 100.000 simples osciló entre 7,23 y 8,13 MiB. En la ampliación las medianas de pico fueron de 3.825.664 a 4.034.560 bytes. Incluyen el proceso completo. La capacidad de vectores y las asignaciones parciales de `tracemalloc` no aíslan el costo total por operador. Sin verificación con otro compilador ni mediciones en Dreamcast. No fijar presupuestos ni extrapolar tiempos de Windows.
+
+#### Condiciones experimentales de las dependencias
+
+Según los inventarios y los apartados 8 y 21 de los informes original y ampliado, Clipper2 3.0.0 y Boost.Geometry 1.93.0 usan Boost Software License 1.0. Clipper2 se ensayó sin transitivas externas y Boost mediante cabeceras. GEOS 3.15.1 se compiló estáticamente bajo LGPL-2.1-or-later. En CGAL 6.2.1 el kernel 2D/3D indica LGPL-3.0-or-later y `Polygon_set_2` GPL-3.0-or-later u opción comercial. EPECK usó Boost.Multiprecision en lugar de GMP/MPFR. La ampliación no volvió a medir GEOS ni CGAL. El uso experimental no decide integración ni redistribución (P-173).
+
+#### Regresiones y cierre
+
+El [informe complementario](../INFORME_REGRESION_7D3A.md) y los [registros conservados](../experiments/7D3a_geometry/regression_diagnostics/) sustentan CF02.
+
+| Verificación | Resultado |
+|---|---|
+| Investigación original | 17/17 en 277,63 s |
+| Ampliación | 16/17 en 870,89 s |
+| `import_model` durante la ampliación | Timeout de 45,07 s |
+| Repetición individual | Timeout de 45,11 s |
+| Reproducción complementaria | Timeout de 45,06 s |
+| Ejecución directa diagnóstica | Finalizó en 18,21 s, sin valor de aprobación CTest |
+| CTest focal | Aprobada en 14,75 s |
+| Release final anterior al cierre | 17/17 en 253,29 s |
+| `import_model` en esa corrida | Aprobada en 6,05 s |
+
+**Incidencia intermitente de causa indeterminada.** La reproducción alcanzó la interfaz gráfica tras los casos negativos del lector glTF. No hay evidencia suficiente para atribuirla exclusivamente al entorno o al producto. No se demostró regresión persistente ni se descartó un defecto intermitente. Se conservaron los registros anteriores y nuevos, sin cambios de fuentes, pruebas, timeout ni corrección productiva. El autor aceptó P-174 como pendiente no bloqueante. La consolidación documental no repitió las suites ni los benchmarks.
+
+### A-145 — Fundamentos neutrales de 7D.3b
+
+**Diseño y fundamentos aceptados por el autor. 7D.3b formalmente cerrada.** El autor aprobó sin modificaciones las 108 decisiones, la auditoría de consistencia, R01–R06 y la delimitación del incremento. Esta síntesis operativa refleja la instrucción aprobada. No se localizaron las redacciones individuales originales en el repositorio. Los rangos registran la aprobación por bloque y no certifican equivalencia literal por inciso.
+
+| Bloque aprobado | Cantidad | Alcance y evidencia en memoria |
+|---|---:|---|
+| B01.01–B01.05 | 5 | Separar general opcional, declaración y resolución efectiva según H01. Proyecto nuevo con lado 1 m, X/Z cero, giro 0° y mínimo 75 %. Escena nueva heredada. Copia completa al personalizar, sin herencia por campo ni escritura. |
+| B02.01–B02.07 | 7 | Proyección X/Z, piso matemático, índices de 64 bits con signo y centro nominal. Comprobar rango y representabilidad en double. Cardinales exactos sin ajuste por proximidad. |
+| B03.01–B03.08 | 8 | Clave por proyecto, escena, superficie, índices y valores canónicos con versión semántica. Referencias por valor independientes de existencia, continuidad, compatibilidad y vigencia. |
+| B04.01–B04.09 | 9 | Instantánea inmutable con definición, geometría mundial diferenciada, plano, huecos, asociaciones de exclusiones, dependencias, procedencia y revisiones. Admitir pérdida de precisión anterior. |
+| B05.01–B05.10 | 10 | Resultados por escena, superficie y candidata. Centro único, alturas, áreas, componentes, clasificaciones y responsables separados. Cobertura sobre área nominal y restricción sobre apoyo positivo. Ausencia de registro no demuestra inexistencia. |
+| B06.01–B06.11 | 11 | A-84, ejecución, completitud, vigencia, compatibilidad y evidencia por propiedad separadas. Diagnósticos causales. Conservar evidencia parcial y bloquear usos sin comprobación. |
+| B07.01–B07.13 | 13 | Contratos de nueve operaciones, capacidades, solicitud, proveedor, diagnósticos, cancelación y métricas opcionales. Coordinación mínima con doble de prueba. Sin proveedor geométrico real. |
+| B08.01–B08.14 | 14 | Distinguir revisiones de autoría, entrada y publicación de la ejecución. Comprobar impacto de cambios confirmados y coherencia de una vista. Sin planificador, caché ni publicación efectiva. |
+| B09.01–B09.14 | 14 | Contrato de lectura multinivel por clave, índices, columna, punto, altura o región con filtros, empates, límites y continuación sobre la misma vista. Sin servicio de consultas. |
+| B10.01–B10.17 | 17 | Pruebas analíticas y sintéticas, regresión, mediciones de estructuras y documentación de límites. |
+| Total | 108 | [Trazabilidad por bloques](../MATRIZ_TRAZABILIDAD_7D3B.md). |
+
+#### Precisiones y frontera
+
+- **R01**. La altura del plano no acredita apoyo. La posición apoyada exige clasificación favorable y el único centro nominal.
+- **R02**. Una cobertura conocida no determina las demás propiedades. Se conserva la evidencia parcial.
+- **R03**. Una clave coincidente no prueba continuidad. H02 sigue rigiendo la recuperación.
+- **R04**. La regeneración completa será la referencia. Toda optimización localizada requerirá equivalencia demostrada.
+- **R05**. Resultados parciales, cancelados, provisionales, tardíos u obsoletos no se publican como plenamente válidos.
+- **R06**. Los contratos de etapas siguientes no autorizan su implementación.
+
+Se mantienen la persistencia recuperable de A-138, la separación funcional de A-139, las identidades y marcos de A-140 y A-141 y las versiones de A-142. A-143 y H01–H04 conservan sus 217 reglas. De A-144 siguen vigentes G01–G04 y el alcance experimental ya satisfecho de G05. Las comparaciones exactas de casos sintéticos no fijan tolerancias geométricas.
+
+Las [pruebas](../PRUEBAS_7D3B.md) cubren las bases y los controles de contrato. Siguen abiertos P-45, P-162, P-163, P-164, P-171, P-173, P-174 y H13. Permanecen diferidos el backend, la generación, las consultas funcionales, la continuidad verificable, el historial integrado, la persistencia y la interfaz según la [hoja de ruta](ROADMAP.md#7d3--modelo-neutral-y-generación).
+
+#### Revisión correctiva de 7D.3b
+
+La [revisión](../INFORME_REVISION_CORRECTIVA_7D3B.md) precisa los controles de A-145 dentro del alcance aprobado. Los identificadores H01–H07 de la revisión nombran sondas locales independientes de las resoluciones normativas H01–H04 de A-143.
+
+- B02–B03. Cuando se detecta pérdida decisiva al proyectar en un límite o trasladar el centro, el cálculo no entrega coordenadas. Una normalización angular negativa que no conserva el resto original deja la configuración no evaluable. La identidad mantiene igualdad exacta.
+- B05–B06. Distinguir contradicción, comprobación incompleta y causa numérica localizada. Sin evaluar, indeterminado, no evaluable y no aplicable se representan por separado de un valor conocido. La ejecución puede estar en curso.
+- B07. Comprobar la respuesta incluso si se recibió cancelación durante la llamada. Un tipo incompatible no acredita evidencia parcial. Se conservan ambos diagnósticos.
+- B08. La coherencia de la vista no certifica el alcance de la evaluación. La publicación productiva permanece bloqueada sin esa evidencia.
+- B09. El contrato representa selección vertical superior, inferior y más próxima, empates, incertidumbre y contactos regionales sin área. No se implementan consultas funcionales.
+- B10. Se conserva la pareja de suites original y se suma [grid_review](../tests/GridReviewTest.cpp). Los resultados previos y posteriores constan en [Pruebas](../PRUEBAS_7D3B.md). El autor aceptó la revisión correctiva. Los pendientes técnicos siguen abiertos.
+
+#### Cierre formal de 7D.3b
+
+El autor aprobó expresamente las cuatro resoluciones sin modificaciones.
+
+- **CB01**. Se aceptan la [implementación original](../INFORME_ETAPA7D3B.md) y la [revisión correctiva](../INFORME_REVISION_CORRECTIVA_7D3B.md), incluidas sus siete sondas locales H01–H07.
+- **CB02**. Se aceptan provisionalmente los controles numéricos conservadores para los fundamentos. P-162 y P-164 deben tratar los rechazos excesivos antes de habilitar la generación geométrica productiva de 7D.3c.
+- **CB03**. Se consolida A-145 y **queda formalmente cerrada 7D.3b**. La aceptación abarca los fundamentos en memoria y las comprobaciones aisladas. Los contratos de generación, publicación y consultas no acreditan servicios funcionales completos.
+- **CB04**. Permanecen abiertos P-45, P-162, P-163, P-164, P-171, P-173, P-174 y H13. 7D.3c no se inició y requiere definición, revisión y autorización independientes. El cierre tampoco autoriza 7D.3d–7D.3f.
+
+**Antecedentes de Codex en Windows Release.** Se conservan los resultados ya obtenidos, sin ejecutar pruebas ni mediciones durante el cierre.
+
+| Verificación | Resultado | Tiempo |
+|---|---|---:|
+| [Neutral antes de corregir](../resultados_revision_7D3B/antes_ctest.log) | 2/3, las siete sondas fallaron | 0,06 s |
+| [Neutral corregida](../resultados_revision_7D3B/neutral_ctest.log) | 3/3 | 0,06 s |
+| [Corregida con editor](../resultados_revision_7D3B/editor_ctest.log) | 3/3 | 0,14 s |
+| [Regresiones existentes](../resultados_revision_7D3B/regresiones.log) | 17/17 | 152,81 s |
+| import_model, dentro de esa corrida | Aprobada | 1,93 s |
+
+P-174 sigue abierto con timeout oficial de 45 s. Una corrida favorable no descarta la incidencia intermitente. Los 496 bytes por candidato corresponden a la medición histórica del vector del modelo original. No se volvió a medir el tamaño tras la corrección.
+
+**Revisión independiente de ChatGPT comunicada por el autor.** En Linux, con GCC 14.2, C++17 y optimización Release, ChatGPT reconstruyó y verificó los 18 archivos del parche correctivo. Reprodujo los siete fallos iniciales y confirmó que las siete sondas corregidas, las tres suites neutrales y las 25 comprobaciones de GridReviewTest.cpp pasaron. Verificó la preservación de las dos pruebas originales y de A-143 y A-144 íntegras. Esta revisión no incluyó las regresiones de Windows ni el cotejo completo de las 40 entradas del manifiesto correctivo.
+
+**Limitación de CB02.** ChatGPT evaluó 20 centros por origen X con lado 1 m, rotación 0° e índices horizontales de −10 a 9 inclusive.
+
+| Origen X | Centros aceptados |
+|---|---:|
+| 0 m | 20/20 |
+| 0,1 m | 0/20 |
+| 0,25 m | 20/20 |
+| 0,5 m | 20/20 |
+| 1,1 m | 8/20 |
+| 10,1 m | 16/20 |
+
+Los ángulos −0,1° y −10,1° también resultaron no evaluables por los controles de representabilidad al normalizar. Los controles evitan determinados errores, pero pueden rechazar configuraciones habituales. Esto no impide aceptar los fundamentos.
+
+Una configuración matemáticamente inválida incumple el dominio, por ejemplo un lado no positivo. Una configuración válida puede quedar sin evaluación si los controles actuales no permiten calcularla. La incertidumbre numérica deja una propiedad sin determinar. La pérdida de precisión indica que la representación descartó información. Un resultado matemáticamente incorrecto contradice el valor esperado demostrado. Un rechazo conservador por sí solo no demuestra invalidez ni un resultado erróneo.
+
+Quedan sin elegir las tolerancias, las representaciones angular y numérica definitivas, el uso de coordenadas locales o regionales y el backend geométrico. Véanse el [informe de cierre](../INFORME_CIERRE_7D3B.md) y la [matriz de cierre](../MATRIZ_TRAZABILIDAD_CIERRE_7D3B.md).
+
+### A-146 — Diseño de la generación geométrica de la cuadrícula táctica multinivel (7D.3c)
+
+**Diseño aprobado. Implementación y verificación integral pendientes.** El estado de CB04 corresponde al cierre de 7D.3b. Posteriormente el autor ratificó C01–C05, mantuvo la aprobación de C06 y aprobó AC01–AC07, las cinco puertas y la propuesta de la sección 6 de la auditoría. El autor aceptó la entrega de I y su auditoría independiente. [Registro de autorizaciones](AUTHORISATIONS.md). La aprobación posterior prevalece sobre los estados históricos de las referencias conservadas.
+
+> El autor aprobó C01–C06 (84 decisiones). Ante la pérdida de la redacción histórica completa de C01–C05, ratificó expresamente las nuevas redacciones de sus 67 incisos recogidas en DECISIONES_7D3C_PROPUESTA_RATIFICACION.md, conservando las 17 decisiones textuales de C06 y su aprobación previa. La reconstrucción ratificada constituye la referencia de diseño vigente; no acredita transcripción literal histórica. La matriz normativa establece la relación con A-143, A-144 y A-145, sin sustituirlas ni cerrar pendientes. La generación se limita a preparación y precisión de geometría, enumeración y apoyo horizontal por superficie, tres políticas de cobertura, centro nominal, altura y componentes de área. Se preservan las fronteras y la continuidad 2D, la incertidumbre por propiedad, los diagnósticos y la independencia de Qt/OpenGL y del backend. Las exclusiones no sustraen apoyo; su evaluación funcional, consultas, publicación, persistencia y UI se reservan a sus etapas respectivas. Boost.Geometry 1.93.0 es candidato provisional Windows, condicionado a evaluación y autorización expresas. Se conserva la ejecución controlada I–V y la revisión individual de sus entregas. La aprobación de A-146 es exclusivamente documental y no constituye permiso de ejecución, contratación de dependencias, commit, push ni cierre formal de 7D.3c.
+
+#### Referencias normativas integrantes de A-146
+
+Se incorporan por referencia íntegra, en su orden original, los [84 incisos C01–C06](7D3c/DECISIONES_7D3C_PROPUESTA_RATIFICACION.md) y la [auditoría normativa con la matriz AN04](7D3c/AUDITORIA_NORMATIVA_7D3C.md). Ambos archivos son locales y se conservan sin cambios. Las 108 decisiones B se mantienen por bloques. La [matriz técnica de I](../MATRIZ_TRAZABILIDAD_7D3C_I.md) contrasta el código actual sin certificar implementación del diseño.
+
+#### Precisiones aprobadas AC01–AC07
+
+- **AC01 — Representabilidad frente a precisión (C01.04, C01.06).** B02/B03 y la revisión correctiva de A-145 fijan controles conservadores, no la representación definitiva (CB02). La nueva evaluación puede devolver una posición compuesta o regional fiable, sin que una coordenada mundial aproximada se interprete como exacta. Para ángulos, preservar equivalencia matemática módulo 360° y diferencias autoritativas. Demostrar compatibilidad con igualdad, orden y claves existentes; si una representación exige migrar identidades, cambiar versión semántica o formato persistente, detenerse y presentar una decisión separada. Las siete sondas deben conservar su objetivo semántico; cualquier cambio de expectativa requiere autorización expresa (C06.04). No concluir que una limitación resuelta justifica cerrar P-162 o P-164 en su conjunto.
+- **AC02 — Autoridad geométrica (C02.01).** Las superficies confirmadas que proceden de una cara o caja siguen siendo fuente válida de apoyo según su definición autoritativa. La exclusión de mallas visuales no elimina esa autoría ni permite reinterpretar el recurso visual como apoyo automáticamente.
+- **AC03 — Candidato y puerta de autorización (C03.02, C03.12).** Boost.Geometry 1.93.0 es el candidato provisional de Windows, no dependencia autorizada para producción. II y III deben demostrar precisión suficiente y calificación por operación, registrar casos incorrectos y causas de indeterminación, condiciones de licencia/distribución, versión y huella. Verificar H03 y los aspectos aplicables de H04 (exclusiones no reducen apoyo), sin adelantar unión ni restricciones de d. La evidencia A09 impide aceptar automáticamente una pérdida de corredor. Si una operación necesaria permanece incorrecta o no soportada sin alternativa verificada, no habilitarla. Un resultado indeterminado justificado no se contabiliza como correcto. El autor decide la incorporación y alcance antes de IV.
+- **AC04 — Cobertura completa (C04.07).** La precisión explícita de C04.07 y C06.06 no contradice la cobertura por área de 7D-03.02: la política completa tiene una condición de pertenencia de fronteras adicional conforme a 7D-04.01. Conservar por separado evidencia de pertenencia y porcentaje. Demostrar el caso de frontera de hueco tocando Q con área no reducida. Si el contrato actual de 7D.3b no expresa toda la evidencia requerida, ampliarlo de manera neutral sin suponer que el área basta ni alterar expectativas sin autorización.
+- **AC05 — Pertenencia central múltiple (C05.11).** Un centro soportado puede pertenecer a las fronteras de varios componentes. No convertir esa ambigüedad en falta de apoyo ni duplicar casillas; conservar evidencia de la clasificación central y declarar componente central/área central no inequívocos. Si el modelo actual confunde ambigüedad con error numérico o con evidencia incompleta, proponer su representación neutral antes de habilitar la propiedad.
+- **AC06 — Memoria y comparación (C06.15).** Registrar memoria permanente y picos temporales por separado conforme a 7D-12.11. Documentar hardware, compilación, geometría, metodología y límites. Los 496 bytes por candidato de 7D.3b son históricos, no un presupuesto ni la medida del modelo corregido. Medir operaciones presentes sin declarar cumplidas las mediciones de consultas, regeneración funcional y visualización de etapas posteriores. Las cargas de 100, 1.000, 10.000 y 100.000 son objetivos de ensayo, no máximos funcionales.
+- **AC07 — Revisión y cierre (C06.17).** Realizar la comprobación manual pertinente a cada incremento en su dominio, sin anticipar el editor visual o el portable táctico integral. La verificación manual y demás requisitos de A-143 permanecen vigentes para 7D.4/7D.5. Ninguna ejecución exitosa equivale a cierre formal. Mantener el timeout oficial de 45 s y P-174 abierto.
+
+Además, aplicar los diagnósticos A-77–A-84 (G02) a todas las operaciones: conservar causa, alcance, consecuencia y evidencia original/derivada cuando corresponda. La clasificación de un resultado como inválido, indeterminado, no soportado, no evaluado, cancelado o error interno no puede derivarse únicamente de una excepción o de ausencia de registro.
+
+#### Puertas aprobadas y condiciones de avance
+
+| Incremento | Alcance permitido tras autorización | Evidencia mínima y condición de avance |
+|---|---|---|
+| 7D.3c-I | Consolidar documentación de diseño ratificada; auditar código y contratos neutrales actuales; reproducir CB02, siete sondas H01–H07 y escenario de precisión heredada, y establecer estado Git e inventario. | Informe inicial, inventario/hash, matriz y resultados basales con instrucciones de reproducción. Identificar cambios requeridos y cualquier discrepancia sin arreglar código productivo. Autor revisa antes de II. |
+| 7D.3c-II | C01–C02: precisión numérica y preparación de geometría, manteniendo neutralidad. | Comparación con baseline, casos ordinarios de CB02 resueltos, sondas anteriores y escenarios jerárquicos, controles locales y estados; nuevas pruebas y regresiones del alcance; documentar decisiones no resueltas. Autor revisa antes de III. |
+| 7D.3c-III | C03 y pruebas relevantes de C04–C06, adaptadores y banco experimental aislados. | Calificación verificable por operación, referencias independientes, caso A09 y restantes casos pertinentes, condiciones de licencia y versiones/huellas, rendimiento y límites. No integrar dependencia productiva. Presentar recomendación incluida alternativa o bloqueo; autorización expresa del autor antes de IV. |
+| 7D.3c-IV | C04–C05: generación de apoyo, centro, altura y componentes mediante tecnología expresamente autorizada; resultados en memoria. | Pruebas de cobertura y fronteras, componentes, áreas, altura, estados y alcance; cancelación y límites; no habilitar publicación productiva ni consultas; revisión del autor antes de V. |
+| 7D.3c-V | C06: comprobación integral del alcance c implementado y documentación de resultados. | Suites neutrales, nuevas pruebas y 17 regresiones Release (timeout 45 s); independencia Qt/OpenGL, medidas por fase, memoria permanente/picos y cancelación, reproducción, trazabilidad e integridad. Entrega para revisión, cierre únicamente por aprobación expresa posterior. |
+
+No invadir 7D.3d, 7D.3e, 7D.3f, 7D.4 ni 7D.5. La capacidad de demostrar alcance completo de una generación en memoria no autoriza publicación productiva: la vigencia y publicación efectivas son de 7D.3e. No introducir persistencia ni reescribir Transform global, no seleccionar formato binario Dreamcast ni efectuar commits/push.
+
+P-45, P-162, P-163, P-164, P-171, P-173, P-174 y H13 permanecen abiertos. Véase el [informe del incremento I](../INFORME_ETAPA7D3C_I.md).
 
 ## Aspectos pendientes
 
@@ -239,7 +826,7 @@ Las cuestiones de la columna «Qué falta definir» permanecen abiertas. Cuando 
 | P-42 | Autoridad de escritura y sincronización. | Concretar la exclusividad por proyecto y catálogo de PE-09 y el tratamiento de copias divergentes. Siguen abiertos la replicación, sincronización distribuida, colaboración en tiempo real y escritura en red. |
 | P-43 | Migración de referencias UUID-only al modelo calificado. | Definir migración concreta para referencias actuales que solo contienen UUID de recurso, recuperando contexto de catálogo sin búsquedas implícitas ni reasignación silenciosa, conforme a A-67. |
 | P-44 | Granularidad y metodología de validación de integridad. | Precisar validaciones de catálogo, recurso y subestructura, y cómo la integridad global refleja resultados locales; A-74 fija el aislamiento conceptual, no algoritmos ni umbrales. Reutiliza P-18 para política/costo de verificación de hashes. |
-| P-45 | Representación de diagnósticos y estados parciales. | Definir esquema de datos, contenido, severidad y presentación del diagnóstico conforme a A-77–A-84, preservando ocurrencias individuales, dimensiones y alcances; no fijar códigos antes de resolver P-49. |
+| P-45 | Representación de diagnósticos y estados parciales. | Definir esquema de datos, contenido, severidad y presentación del diagnóstico conforme a A-77–A-84, preservando ocurrencias individuales, dimensiones y alcances; no fijar códigos antes de resolver P-49. Con G02, distinguir resultados por propiedad y coordinar la detección automática de incertidumbre con P-164. |
 | P-46 | Criterios técnicos de lectura segura para esquemas futuros. | Determinar cuándo pueden interpretarse y preservarse estructuras desconocidas y qué escrituras deben bloquearse conforme a A-75; las migraciones siguen explícitas y nunca automáticas al abrir. |
 | P-47 | Matriz de capacidades por operación y alcance. | Detallar el impacto por operación y alcance conforme a A-76/A-78, indicando operaciones afectadas y disponibles; reutiliza P-20 para el pipeline y P-41 para transacciones. |
 | P-48 | Reparación explícita y recuperable de datos dañados. | Definir catálogo de correcciones, precondiciones, verificaciones y recuperación para operaciones explícitas conforme a A-80; no implica reparación automática conforme a A-74. |
@@ -355,10 +942,28 @@ Las cuestiones de la columna «Qué falta definir» permanecen abiertas. Cuando 
 | P-158 | Catálogo básico y generadores (PE-05). | Definir distribución, parámetros, disponibilidad y compatibilidad de versiones sin alterar recursos previos. Estudiar variantes independientes. |
 | P-159 | Exclusividad y cambios externos (PE-09). | Evaluar mecanismos para verificar al escritor, detectar cambios, revalidar precondiciones y recuperar acceso tras interrupciones con P-19, P-42 y P-57. |
 | P-160 | Guardado y continuidad de sesión (PE-10). | Precisar garantías de durabilidad, respaldo y verificación del guardado manual junto con P-61 a P-69. Diseñar por separado el autoguardado configurable y la recuperación de trabajo sin guardar. |
+| P-161 | Identidad de superficies. Parcialmente abierto tras A-140. | 7C comprueba UUID entre escenas y referencias auxiliares y permite resolver la eliminación de la entidad asociada. Quedan las dependencias entre sistemas futuros, división, unión y otros casos de pérdida de anclaje. Coordinar P-02 sin extender P-28. Con H02 falta diseñar y probar evidencia de continuidad para referencias afectadas, incluida la reapertura. |
+| P-162 | Transformaciones. Parcialmente abierto tras A-141. | 7C prueba cambios de marco, escalas no uniformes y degeneraciones. Queda ampliar la evaluación de precisión y representabilidad para coordenadas grandes, transformaciones mal condicionadas y geometrías más complejas. Coordinar P-03, P-04 y P-25. Con 7D-07 medir por separado la pérdida previa en matrices y el error del cálculo de casillas. La pérdida de 0,25 m en A-144 exige comparar composición jerárquica de mayor precisión y origen local o regional. Determinar límites espaciales y efectos en renderizado, persistencia y exportación con P-03 y P-163. CB02 exige tratar la pérdida de representabilidad al trasladar centros y normalizar giros negativos habituales antes de habilitar generación productiva en 7D.3c. Coordinar con P-164. |
+| P-163 | Persistencia espacial. Parcialmente abierto tras A-142. | Se verificaron coexistencia v1/v2, actualización autorizada, recuperación y rechazo de una copia v2 por el lector 6E. Quedan la evolución del esquema, la política de conservación de respaldos y la ampliación de las pruebas de compatibilidad. Coordinar P-05, P-46, P-154, P-156, P-159 y P-160. Con 7D-10 y H04 faltan lectores y escritores de proyecto v2 y escena v3, pruebas con lectores anteriores, coordinación recuperable de varias revisiones e historial conjunto de proyecto y escena (H13, sin decisión sobre la unidad de reversión). |
+| P-164 | Casillas derivadas y cobertura. Parcialmente definido por [A-143](#a-143--cuadrícula-táctica-multinivel). | Implementar y comprobar modos, revisión canónica, centro obligatorio, bordes, componentes, cambios de cobertura, exclusiones y excepciones huérfanas. Justificar algoritmos y tolerancias, ampliar el validador de regiones y verificar invalidación, cancelación y escalabilidad. Separar adyacencia de identidad. Coordinar P-161 a P-163 y P-171. Con A-144, distinguir tolerancias de representación, predicados, construcciones y comparación de áreas. Investigar detección de incertidumbre, reconstrucción robusta (A09, A12, A20), rutas híbridas, preparación por superficie, caché e invalidación. Coordinar P-45 y P-173. Antes de habilitar generación productiva en 7D.3c, tratar con P-162 los rechazos excesivos de CB02 y contrastar centros, índices y ángulos con las sondas aceptadas sin perder las protecciones de la revisión. |
+| P-165 | Huella y ocupación compatible. | Precisar ancla, patrones desconectados, desniveles, giro y espacio barrido, dimensiones, cambios de tamaño, paso y ocupación especial. Determinar unidades de movimiento, costo del giro y reglas de esquinas sin modificar 7B-14. |
+| P-166 | Accesos y continuidad entre apoyos. | Especificar continuidad, extremos y sentidos identificables, correspondencia de destinos, tolerancias y pruebas de volumen y trayectoria. Tratar excepciones e invalidación de rutas con P-104 y P-14. |
+| P-167 | Transporte y reservas concurrentes. | Coordinar pasajeros, soportes múltiples, acciones admisibles, obstrucciones, reservas, prioridades, esperas, interbloqueos y retorno a centros válidos. Respetar P-79, P-99 y P-104. |
+| P-168 | Preparación y límites del encuentro. | Definir ajuste, desempate, consumo de activaciones únicas, contingencias, cambios de límites, iniciativa, bajas, reingreso, actividad externa y cierre único. Delimitar estados espaciales restaurables con P-99 y P-100. |
+| P-169 | Plantillas y operaciones espaciales colectivas. | Resolver procedencia y versiones por instancia, personalización, actualización y desvinculación, enlaces internos y operaciones sobre niveles sin confundir revisión de contenido con esquema. |
+| P-170 | Simulación y continuidad espacial. | Determinar aislamiento, perfiles de prueba, observación por pasos y equivalencia de consultas. Precisar qué estado espacial deben reconstruir los puntos seguros de P-100, incluidos pasajeros, transitorios y reservas, sin convertir la prueba en partida. |
+| P-171 | Equivalencia y medición espacial por destino. | Determinar trazabilidad de identificadores compactos, precálculos y actualizaciones, precisión, mediciones de picos e instrumentación de escenarios reproducibles. Aplicar P-13, P-20 y P-58 a P-60 al caso espacial. Para A-143 medir generación, consultas, visualización, memoria estable y picos temporales. Comprobar equivalencia de cualquier representación optimizada futura para Dreamcast. Contrastar A-144 con otros compiladores y medir clasificación central nativa y memoria por operación. Definir presupuestos por destino con mediciones propias. |
+| P-172 | [Edición futura de superficies completas](#edición-futura-de-superficies-completas). | Cambiar posición y altura tras la creación. Pendiente de definición y autorización. Coordinar P-161, P-162 y P-169. |
+| P-173 | Selección del backend geométrico y licencias. | Comparar fidelidad, costo, mantenimiento y estrategias híbridas con P-164 y P-171. Antes de elegir dependencias productivas, evaluar por versión y paquete la integración en el editor y por separado la redistribución, transitivas, avisos, enlace estático o dinámico y posibilidad de reenlace. No imponer una biblioteca común a todos los destinos. |
+| P-174 | Timeout intermitente de `import_model` (CF02). | Abierto, causa indeterminada. Conservar registros y ejecutar en futuras regresiones con el timeout oficial de 45 s. Si reaparece, registrar ventanas, diálogos modales, tiempos por fase y condiciones de carga durante la reproducción. |
 
 La aprobación de A-102–A-131 fija el comportamiento funcional descrito, pero no define esquemas de datos, fórmulas de evaluación, serialización, políticas temporales detalladas ni algoritmos de actualización de plantillas. Esos aspectos permanecen abiertos en P-70–P-88; no autorizan inferencias ni implementación por sí solos. A-132 aprueba el diseño funcional de misiones; los detalles técnicos permanecen abiertos en P-89–P-94 y tampoco autorizan inferencias de esquema o implementación.
 
-La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdidas de exportación (P-58/P-59), las políticas de conversión o importación parcial aún no definidas para importación (P-09/P-15), la actualización o reemplazo de recursos (P-40/P-41), el tratamiento final de elementos desconocidos, los algoritmos de correspondencias ni las estrategias técnicas de importación. Para la composición visual de escenarios 3D siguen abiertos el esquema de instancias y el diseño definitivo de las herramientas de selección, ajuste, edición masiva e integración con el renderer. El prototipo ya ensaya parte de estas herramientas en memoria.
+La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdidas de exportación (P-58/P-59), las políticas de conversión o importación parcial aún no definidas para importación (P-09/P-15), la actualización o reemplazo de recursos (P-40/P-41), el tratamiento final de elementos desconocidos, los algoritmos de correspondencias ni las estrategias técnicas de importación. Para la composición visual de escenarios 3D siguen abiertos el esquema de instancias y el diseño definitivo de las herramientas de selección, ajuste, edición masiva e integración con el renderer. Desde 6D, el prototipo puede guardar y reabrir composiciones en un proyecto.
+
+### Propuestas previas a 7C
+
+Se conserva este enlace para el informe original de 7B. Las propuestas fueron resueltas por los [acuerdos aprobados](#contratos-técnicos-aprobados-para-7c). Quedaron descartadas la unicidad limitada a la escena y la ampliación de v1 como alternativa a una versión explícita. El [plan de implementación](../PLAN_ETAPA7C.md) fue autorizado dentro del alcance de 7C.
 
 ## Investigación o pruebas requeridas
 
@@ -416,3 +1021,27 @@ La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdid
 5. Ampliar pruebas Blender/GLTF/GLB de identidad y reconciliación; investigar DMS, OpenGL, KGL/PVR, animación y composición 2D/3D.
 6. Definir física y colisiones, y el formato/pipeline de exportación Dreamcast con base en capacidades verificadas.
 
+### Decisiones adicionales aprobadas de 7C
+
+Se mantiene la numeración funcional del autor. El [contrato completo](PROJECT_FORMAT.md#decisiones-de-autoría-7c) y el [informe](../INFORME_ETAPA7C.md) distinguen alcance, pruebas y técnicas provisionales.
+
+| Decisión | Alcance | Contratos y pendientes |
+|---|---|---|
+| 7C-01 | Geometrías planas, huecos y exclusiones | A-139, A-141 · P-162 |
+| 7C-02 | Generación híbrida confirmada y reversible | A-139 a A-141 · P-161, P-162, P-169 |
+| 7C-03 | UUID auxiliares y referencias tipadas | A-140 · P-161, P-169 |
+| 7C-04 | Resolución de dependencias al eliminar | A-140, A-141 · P-161, P-162 |
+| 7C-05 | Escenas nuevas v2 y actualización voluntaria | A-138, A-142 · P-163 |
+| 7C-06 | Representabilidad y tolerancias por operación | A-141 · P-162, P-171 |
+
+El [informe de cierre](../INFORME_CIERRE_ETAPA7C.md) registra la aceptación funcional de 7C y 7C.1 por el autor y separa las 14 pruebas manuales satisfactorias de 7C.1 de las verificaciones automatizadas de Windows.
+
+P-161 a P-163 siguen abiertos para dependencias futuras, precisión y evolución del esquema y los respaldos. Al cierre de 7C se diferían P-164 a P-168 y P-170. A-143 precisa P-164 sin cerrarlo. Las operaciones básicas de nivel y las mediciones locales dejan abiertos P-169 y P-171.
+
+### Edición futura de superficies completas
+
+**P-172 · Solicitud pendiente.** El autor solicita poder modificar la posición de una superficie ya agregada al visor, especialmente su altura, como una unidad. La edición actual permite arrastrar vértices en el plano de apoyo.
+
+Se propone evaluar manipuladores de posición, rotación y escala, edición numérica de la superficie completa, selección múltiple, duplicación, ajuste a cuadrícula y transformación coherente de huecos, exclusiones y otros elementos dependientes. Estas opciones siguen pendientes de definición y aprobación. El cierre no autoriza su implementación.
+
+Cualquier propuesta deberá preservar las identidades al editar, las asociaciones y referencias, las validaciones geométricas y el historial de deshacer y rehacer. Si se define la duplicación, se aplicarán las reglas vigentes de creación de UUID y remapeo de referencias internas.

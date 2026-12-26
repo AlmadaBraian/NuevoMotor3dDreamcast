@@ -47,7 +47,8 @@ struct Geometry {
     void append(std::shared_ptr<const StaticModel> source);
     Range mesh(const MeshRef& ref) const;
     Uuid pick(const Scene& scene, const QMatrix4x4& vp, QPointF ndc,
-              const std::unordered_set<Uuid>& hidden = {}, QVector3D* point = nullptr) const;
+              const std::unordered_set<Uuid>& hidden = {}, QVector3D* point = nullptr,
+              bool includeMarkers = false) const;
 };
 
 } // namespace en

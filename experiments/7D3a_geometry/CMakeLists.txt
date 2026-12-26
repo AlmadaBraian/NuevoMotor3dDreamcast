@@ -1,0 +1,72 @@
+cmake_minimum_required(VERSION 3.21)
+project(GeometryLab LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -ffp-contract=off" CACHE STRING "" FORCE)
+
+set(DEPS "${CMAKE_CURRENT_LIST_DIR}/deps" CACHE PATH "Pinned local source archives and checkouts")
+set(CLIPPER_SOURCE "${DEPS}/Clipper2-Clipper2_3.0.0/CPP")
+if(NOT EXISTS "${CLIPPER_SOURCE}/CMakeLists.txt")
+    message(FATAL_ERROR "Extract the pinned Clipper2_3.0.0.zip under ${DEPS}")
+endif()
+
+set(CLIPPER2_UTILS OFF CACHE BOOL "" FORCE)
+set(CLIPPER2_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(CLIPPER2_TESTS OFF CACHE BOOL "" FORCE)
+set(CLIPPER2_USINGZ OFF CACHE STRING "" FORCE)
+add_subdirectory("${CLIPPER_SOURCE}" clipper2 EXCLUDE_FROM_ALL)
+
+option(WITH_BOOST "Build the Boost.Geometry adapter" OFF)
+option(WITH_CGAL "Build the CGAL adapter" OFF)
+option(WITH_GEOS "Build the GEOS adapter" OFF)
+option(CGAL_EXACT "Use CGAL EPECK with Boost.Multiprecision" OFF)
+
+add_executable(lab
+    main.cpp
+    ../../src/scene/Scene.cpp
+    ../../src/scene/Spatial.cpp
+)
+target_include_directories(lab PRIVATE ../../src)
+target_link_libraries(lab PRIVATE Clipper2 psapi)
+
+foreach(lib IN ITEMS GEOS BOOST CGAL)
+    if(WITH_${lib})
+        target_sources(lab PRIVATE ${lib}.cpp)
+        target_compile_definitions(lab PRIVATE USE_${lib})
+    endif()
+endforeach()
+
+if(WITH_BOOST OR WITH_CGAL)
+    set(BOOST_SOURCE "${DEPS}/boost_1_93_0")
+    if(NOT EXISTS "${BOOST_SOURCE}/boost/geometry.hpp")
+        message(FATAL_ERROR "Extract the pinned boost_1_93_0.zip under ${DEPS}")
+    endif()
+    target_include_directories(lab PRIVATE "${BOOST_SOURCE}")
+endif()
+
+if(WITH_CGAL)
+    set(CGAL_SOURCE "${DEPS}/CGAL-6.2.1")
+    if(NOT EXISTS "${CGAL_SOURCE}/include/CGAL/Polygon_set_2.h")
+        message(FATAL_ERROR "Extract the pinned CGAL-6.2.1.zip under ${DEPS}")
+    endif()
+    target_include_directories(lab PRIVATE "${CGAL_SOURCE}/include")
+    target_compile_options(lab PRIVATE -frounding-math)
+    target_compile_definitions(lab PRIVATE CGAL_DISABLE_GMP=1)
+    if(CGAL_EXACT)
+        target_compile_definitions(lab PRIVATE CGAL_EXACT=1 CGAL_USE_BOOST_MP=1 CGAL_CORE_USE_BOOST_BACKEND=1)
+    endif()
+endif()
+
+if(WITH_GEOS)
+    set(GEOS_SOURCE "${DEPS}/geos-3.15.1")
+    if(NOT EXISTS "${GEOS_SOURCE}/CMakeLists.txt")
+        message(FATAL_ERROR "Extract the pinned geos-3.15.1.tar.bz2 under ${DEPS}")
+    endif()
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+    set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+    set(GEOS_BUILD_DEVELOPER OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${GEOS_SOURCE}" geos EXCLUDE_FROM_ALL)
+    target_link_libraries(lab PRIVATE geos_c)
+endif()

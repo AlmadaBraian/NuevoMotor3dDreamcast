@@ -1,0 +1,189 @@
+grupo,id,entrada,valor_binario_exacto,i,j,esperado_semantico,observado,estado,causa,evidencia
+center,X0_-10,0,0,-10,0,-19/2 1/2,-9.5 0.5,correcto,comparación racional X y Z,centers.log#1
+center,X0_-9,0,0,-9,0,-17/2 1/2,-8.5 0.5,correcto,comparación racional X y Z,centers.log#2
+center,X0_-8,0,0,-8,0,-15/2 1/2,-7.5 0.5,correcto,comparación racional X y Z,centers.log#3
+center,X0_-7,0,0,-7,0,-13/2 1/2,-6.5 0.5,correcto,comparación racional X y Z,centers.log#4
+center,X0_-6,0,0,-6,0,-11/2 1/2,-5.5 0.5,correcto,comparación racional X y Z,centers.log#5
+center,X0_-5,0,0,-5,0,-9/2 1/2,-4.5 0.5,correcto,comparación racional X y Z,centers.log#6
+center,X0_-4,0,0,-4,0,-7/2 1/2,-3.5 0.5,correcto,comparación racional X y Z,centers.log#7
+center,X0_-3,0,0,-3,0,-5/2 1/2,-2.5 0.5,correcto,comparación racional X y Z,centers.log#8
+center,X0_-2,0,0,-2,0,-3/2 1/2,-1.5 0.5,correcto,comparación racional X y Z,centers.log#9
+center,X0_-1,0,0,-1,0,-1/2 1/2,-0.5 0.5,correcto,comparación racional X y Z,centers.log#10
+center,X0_0,0,0,0,0,1/2 1/2,0.5 0.5,correcto,comparación racional X y Z,centers.log#11
+center,X0_1,0,0,1,0,3/2 1/2,1.5 0.5,correcto,comparación racional X y Z,centers.log#12
+center,X0_2,0,0,2,0,5/2 1/2,2.5 0.5,correcto,comparación racional X y Z,centers.log#13
+center,X0_3,0,0,3,0,7/2 1/2,3.5 0.5,correcto,comparación racional X y Z,centers.log#14
+center,X0_4,0,0,4,0,9/2 1/2,4.5 0.5,correcto,comparación racional X y Z,centers.log#15
+center,X0_5,0,0,5,0,11/2 1/2,5.5 0.5,correcto,comparación racional X y Z,centers.log#16
+center,X0_6,0,0,6,0,13/2 1/2,6.5 0.5,correcto,comparación racional X y Z,centers.log#17
+center,X0_7,0,0,7,0,15/2 1/2,7.5 0.5,correcto,comparación racional X y Z,centers.log#18
+center,X0_8,0,0,8,0,17/2 1/2,8.5 0.5,correcto,comparación racional X y Z,centers.log#19
+center,X0_9,0,0,9,0,19/2 1/2,9.5 0.5,correcto,comparación racional X y Z,centers.log#20
+center,X0.1_-10,0.1,3602879701896397/36028797018963968,-10,0,-338670691978261299/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#21
+center,X0.1_-9,0.1,3602879701896397/36028797018963968,-9,0,-302641894959297331/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#22
+center,X0.1_-8,0.1,3602879701896397/36028797018963968,-8,0,-266613097940333363/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#23
+center,X0.1_-7,0.1,3602879701896397/36028797018963968,-7,0,-230584300921369395/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#24
+center,X0.1_-6,0.1,3602879701896397/36028797018963968,-6,0,-194555503902405427/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#25
+center,X0.1_-5,0.1,3602879701896397/36028797018963968,-5,0,-158526706883441459/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#26
+center,X0.1_-4,0.1,3602879701896397/36028797018963968,-4,0,-122497909864477491/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#27
+center,X0.1_-3,0.1,3602879701896397/36028797018963968,-3,0,-86469112845513523/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#28
+center,X0.1_-2,0.1,3602879701896397/36028797018963968,-2,0,-50440315826549555/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#29
+center,X0.1_-1,0.1,3602879701896397/36028797018963968,-1,0,-14411518807585587/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#30
+center,X0.1_0,0.1,3602879701896397/36028797018963968,0,0,21617278211378381/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#31
+center,X0.1_1,0.1,3602879701896397/36028797018963968,1,0,57646075230342349/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#32
+center,X0.1_2,0.1,3602879701896397/36028797018963968,2,0,93674872249306317/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#33
+center,X0.1_3,0.1,3602879701896397/36028797018963968,3,0,129703669268270285/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#34
+center,X0.1_4,0.1,3602879701896397/36028797018963968,4,0,165732466287234253/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#35
+center,X0.1_5,0.1,3602879701896397/36028797018963968,5,0,201761263306198221/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#36
+center,X0.1_6,0.1,3602879701896397/36028797018963968,6,0,237790060325162189/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#37
+center,X0.1_7,0.1,3602879701896397/36028797018963968,7,0,273818857344126157/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#38
+center,X0.1_8,0.1,3602879701896397/36028797018963968,8,0,309847654363090125/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#39
+center,X0.1_9,0.1,3602879701896397/36028797018963968,9,0,345876451382054093/36028797018963968 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#40
+center,X0.25_-10,0.25,1/4,-10,0,-37/4 1/2,-9.25 0.5,correcto,comparación racional X y Z,centers.log#41
+center,X0.25_-9,0.25,1/4,-9,0,-33/4 1/2,-8.25 0.5,correcto,comparación racional X y Z,centers.log#42
+center,X0.25_-8,0.25,1/4,-8,0,-29/4 1/2,-7.25 0.5,correcto,comparación racional X y Z,centers.log#43
+center,X0.25_-7,0.25,1/4,-7,0,-25/4 1/2,-6.25 0.5,correcto,comparación racional X y Z,centers.log#44
+center,X0.25_-6,0.25,1/4,-6,0,-21/4 1/2,-5.25 0.5,correcto,comparación racional X y Z,centers.log#45
+center,X0.25_-5,0.25,1/4,-5,0,-17/4 1/2,-4.25 0.5,correcto,comparación racional X y Z,centers.log#46
+center,X0.25_-4,0.25,1/4,-4,0,-13/4 1/2,-3.25 0.5,correcto,comparación racional X y Z,centers.log#47
+center,X0.25_-3,0.25,1/4,-3,0,-9/4 1/2,-2.25 0.5,correcto,comparación racional X y Z,centers.log#48
+center,X0.25_-2,0.25,1/4,-2,0,-5/4 1/2,-1.25 0.5,correcto,comparación racional X y Z,centers.log#49
+center,X0.25_-1,0.25,1/4,-1,0,-1/4 1/2,-0.25 0.5,correcto,comparación racional X y Z,centers.log#50
+center,X0.25_0,0.25,1/4,0,0,3/4 1/2,0.75 0.5,correcto,comparación racional X y Z,centers.log#51
+center,X0.25_1,0.25,1/4,1,0,7/4 1/2,1.75 0.5,correcto,comparación racional X y Z,centers.log#52
+center,X0.25_2,0.25,1/4,2,0,11/4 1/2,2.75 0.5,correcto,comparación racional X y Z,centers.log#53
+center,X0.25_3,0.25,1/4,3,0,15/4 1/2,3.75 0.5,correcto,comparación racional X y Z,centers.log#54
+center,X0.25_4,0.25,1/4,4,0,19/4 1/2,4.75 0.5,correcto,comparación racional X y Z,centers.log#55
+center,X0.25_5,0.25,1/4,5,0,23/4 1/2,5.75 0.5,correcto,comparación racional X y Z,centers.log#56
+center,X0.25_6,0.25,1/4,6,0,27/4 1/2,6.75 0.5,correcto,comparación racional X y Z,centers.log#57
+center,X0.25_7,0.25,1/4,7,0,31/4 1/2,7.75 0.5,correcto,comparación racional X y Z,centers.log#58
+center,X0.25_8,0.25,1/4,8,0,35/4 1/2,8.75 0.5,correcto,comparación racional X y Z,centers.log#59
+center,X0.25_9,0.25,1/4,9,0,39/4 1/2,9.75 0.5,correcto,comparación racional X y Z,centers.log#60
+center,X0.5_-10,0.5,1/2,-10,0,-9 1/2,-9 0.5,correcto,comparación racional X y Z,centers.log#61
+center,X0.5_-9,0.5,1/2,-9,0,-8 1/2,-8 0.5,correcto,comparación racional X y Z,centers.log#62
+center,X0.5_-8,0.5,1/2,-8,0,-7 1/2,-7 0.5,correcto,comparación racional X y Z,centers.log#63
+center,X0.5_-7,0.5,1/2,-7,0,-6 1/2,-6 0.5,correcto,comparación racional X y Z,centers.log#64
+center,X0.5_-6,0.5,1/2,-6,0,-5 1/2,-5 0.5,correcto,comparación racional X y Z,centers.log#65
+center,X0.5_-5,0.5,1/2,-5,0,-4 1/2,-4 0.5,correcto,comparación racional X y Z,centers.log#66
+center,X0.5_-4,0.5,1/2,-4,0,-3 1/2,-3 0.5,correcto,comparación racional X y Z,centers.log#67
+center,X0.5_-3,0.5,1/2,-3,0,-2 1/2,-2 0.5,correcto,comparación racional X y Z,centers.log#68
+center,X0.5_-2,0.5,1/2,-2,0,-1 1/2,-1 0.5,correcto,comparación racional X y Z,centers.log#69
+center,X0.5_-1,0.5,1/2,-1,0,0 1/2,0 0.5,correcto,comparación racional X y Z,centers.log#70
+center,X0.5_0,0.5,1/2,0,0,1 1/2,1 0.5,correcto,comparación racional X y Z,centers.log#71
+center,X0.5_1,0.5,1/2,1,0,2 1/2,2 0.5,correcto,comparación racional X y Z,centers.log#72
+center,X0.5_2,0.5,1/2,2,0,3 1/2,3 0.5,correcto,comparación racional X y Z,centers.log#73
+center,X0.5_3,0.5,1/2,3,0,4 1/2,4 0.5,correcto,comparación racional X y Z,centers.log#74
+center,X0.5_4,0.5,1/2,4,0,5 1/2,5 0.5,correcto,comparación racional X y Z,centers.log#75
+center,X0.5_5,0.5,1/2,5,0,6 1/2,6 0.5,correcto,comparación racional X y Z,centers.log#76
+center,X0.5_6,0.5,1/2,6,0,7 1/2,7 0.5,correcto,comparación racional X y Z,centers.log#77
+center,X0.5_7,0.5,1/2,7,0,8 1/2,8 0.5,correcto,comparación racional X y Z,centers.log#78
+center,X0.5_8,0.5,1/2,8,0,9 1/2,9 0.5,correcto,comparación racional X y Z,centers.log#79
+center,X0.5_9,0.5,1/2,9,0,10 1/2,10 0.5,correcto,comparación racional X y Z,centers.log#80
+center,X1.1_-10,1.1,2476979795053773/2251799813685248,-10,0,-18915118434956083/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#81
+center,X1.1_-9,1.1,2476979795053773/2251799813685248,-9,0,-16663318621270835/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#82
+center,X1.1_-8,1.1,2476979795053773/2251799813685248,-8,0,-14411518807585587/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#83
+center,X1.1_-7,1.1,2476979795053773/2251799813685248,-7,0,-12159718993900339/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#84
+center,X1.1_-6,1.1,2476979795053773/2251799813685248,-6,0,-9907919180215091/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#85
+center,X1.1_-5,1.1,2476979795053773/2251799813685248,-5,0,-7656119366529843/2251799813685248 1/2,-3.3999999999999999 0.5,correcto,comparación racional X y Z,centers.log#86
+center,X1.1_-4,1.1,2476979795053773/2251799813685248,-4,0,-5404319552844595/2251799813685248 1/2,-2.3999999999999999 0.5,correcto,comparación racional X y Z,centers.log#87
+center,X1.1_-3,1.1,2476979795053773/2251799813685248,-3,0,-3152519739159347/2251799813685248 1/2,-1.3999999999999999 0.5,correcto,comparación racional X y Z,centers.log#88
+center,X1.1_-2,1.1,2476979795053773/2251799813685248,-2,0,-900719925474099/2251799813685248 1/2,-0.39999999999999991 0.5,correcto,comparación racional X y Z,centers.log#89
+center,X1.1_-1,1.1,2476979795053773/2251799813685248,-1,0,1351079888211149/2251799813685248 1/2,0.60000000000000009 0.5,correcto,comparación racional X y Z,centers.log#90
+center,X1.1_0,1.1,2476979795053773/2251799813685248,0,0,3602879701896397/2251799813685248 1/2,1.6000000000000001 0.5,correcto,comparación racional X y Z,centers.log#91
+center,X1.1_1,1.1,2476979795053773/2251799813685248,1,0,5854679515581645/2251799813685248 1/2,2.6000000000000001 0.5,correcto,comparación racional X y Z,centers.log#92
+center,X1.1_2,1.1,2476979795053773/2251799813685248,2,0,8106479329266893/2251799813685248 1/2,3.6000000000000001 0.5,correcto,comparación racional X y Z,centers.log#93
+center,X1.1_3,1.1,2476979795053773/2251799813685248,3,0,10358279142952141/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#94
+center,X1.1_4,1.1,2476979795053773/2251799813685248,4,0,12610078956637389/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#95
+center,X1.1_5,1.1,2476979795053773/2251799813685248,5,0,14861878770322637/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#96
+center,X1.1_6,1.1,2476979795053773/2251799813685248,6,0,17113678584007885/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#97
+center,X1.1_7,1.1,2476979795053773/2251799813685248,7,0,19365478397693133/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#98
+center,X1.1_8,1.1,2476979795053773/2251799813685248,8,0,21617278211378381/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#99
+center,X1.1_9,1.1,2476979795053773/2251799813685248,9,0,23869078025063629/2251799813685248 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#100
+center,X10.1_-10,10.1,5685794529555251/562949953421312,-10,0,337769972052787/562949953421312 1/2,0.59999999999999964 0.5,correcto,comparación racional X y Z,centers.log#101
+center,X10.1_-9,10.1,5685794529555251/562949953421312,-9,0,900719925474099/562949953421312 1/2,1.5999999999999996 0.5,correcto,comparación racional X y Z,centers.log#102
+center,X10.1_-8,10.1,5685794529555251/562949953421312,-8,0,1463669878895411/562949953421312 1/2,2.5999999999999996 0.5,correcto,comparación racional X y Z,centers.log#103
+center,X10.1_-7,10.1,5685794529555251/562949953421312,-7,0,2026619832316723/562949953421312 1/2,3.5999999999999996 0.5,correcto,comparación racional X y Z,centers.log#104
+center,X10.1_-6,10.1,5685794529555251/562949953421312,-6,0,2589569785738035/562949953421312 1/2,4.5999999999999996 0.5,correcto,comparación racional X y Z,centers.log#105
+center,X10.1_-5,10.1,5685794529555251/562949953421312,-5,0,3152519739159347/562949953421312 1/2,5.5999999999999996 0.5,correcto,comparación racional X y Z,centers.log#106
+center,X10.1_-4,10.1,5685794529555251/562949953421312,-4,0,3715469692580659/562949953421312 1/2,6.5999999999999996 0.5,correcto,comparación racional X y Z,centers.log#107
+center,X10.1_-3,10.1,5685794529555251/562949953421312,-3,0,4278419646001971/562949953421312 1/2,7.5999999999999996 0.5,correcto,comparación racional X y Z,centers.log#108
+center,X10.1_-2,10.1,5685794529555251/562949953421312,-2,0,4841369599423283/562949953421312 1/2,8.5999999999999996 0.5,correcto,comparación racional X y Z,centers.log#109
+center,X10.1_-1,10.1,5685794529555251/562949953421312,-1,0,5404319552844595/562949953421312 1/2,9.5999999999999996 0.5,correcto,comparación racional X y Z,centers.log#110
+center,X10.1_0,10.1,5685794529555251/562949953421312,0,0,5967269506265907/562949953421312 1/2,10.6 0.5,correcto,comparación racional X y Z,centers.log#111
+center,X10.1_1,10.1,5685794529555251/562949953421312,1,0,6530219459687219/562949953421312 1/2,11.6 0.5,correcto,comparación racional X y Z,centers.log#112
+center,X10.1_2,10.1,5685794529555251/562949953421312,2,0,7093169413108531/562949953421312 1/2,12.6 0.5,correcto,comparación racional X y Z,centers.log#113
+center,X10.1_3,10.1,5685794529555251/562949953421312,3,0,7656119366529843/562949953421312 1/2,13.6 0.5,correcto,comparación racional X y Z,centers.log#114
+center,X10.1_4,10.1,5685794529555251/562949953421312,4,0,8219069319951155/562949953421312 1/2,14.6 0.5,correcto,comparación racional X y Z,centers.log#115
+center,X10.1_5,10.1,5685794529555251/562949953421312,5,0,8782019273372467/562949953421312 1/2,15.6 0.5,correcto,comparación racional X y Z,centers.log#116
+center,X10.1_6,10.1,5685794529555251/562949953421312,6,0,9344969226793779/562949953421312 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#117
+center,X10.1_7,10.1,5685794529555251/562949953421312,7,0,9907919180215091/562949953421312 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#118
+center,X10.1_8,10.1,5685794529555251/562949953421312,8,0,10470869133636403/562949953421312 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#119
+center,X10.1_9,10.1,5685794529555251/562949953421312,9,0,11033819087057715/562949953421312 1/2,sin valor,no evaluable,"suma X no representable, guarda de traslación",centers.log#120
+angle,-0.1,-0.1,-3602879701896397/36028797018963968,,,12966764047125132083/36028797018963968,Unevaluable,no evaluable,normalización no reversible,centers.log#121
+angle,-10.1,-10.1,-5685794529555251/562949953421312,,,196976188702117069/562949953421312,Unevaluable,no evaluable,normalización no reversible,centers.log#122
+angle,0.0,0.0,0,,,0,0,correcto,comparación módulo 360,centers.log#123
+angle,90.0,90.0,90,,,90,90,correcto,comparación módulo 360,centers.log#124
+angle,180.0,180.0,180,,,180,180,correcto,comparación módulo 360,centers.log#125
+angle,270.0,270.0,270,,,270,270,correcto,comparación módulo 360,centers.log#126
+angle,360.0,360.0,360,,,0,0,correcto,comparación módulo 360,centers.log#127
+angle,-90.0,-90.0,-90,,,270,270,correcto,comparación módulo 360,centers.log#128
+angle,-360.0,-360.0,-360,,,0,0,correcto,comparación módulo 360,centers.log#129
+angle,-1.0,-1.0,-1,,,359,359,correcto,comparación módulo 360,centers.log#130
+angle,"nextafter(-1,0)","nextafter(-1,0)",-9007199254740991/9007199254740992,,,3233584532452016129/9007199254740992,Unevaluable,no evaluable,normalización no reversible,centers.log#131
+angle,359.0,359.0,359,,,359,359,correcto,comparación módulo 360,centers.log#132
+protección neutral,H01,O=2^-54 x=1,,,,"evitar índice 1, piso exacto 0",5: U=unevaluable H01 PASS,protección verificada,proyección sin valor,neutral_ctest.log
+protección neutral,H02,O=2^51 s=0.75,,,,"no aceptar desplazamiento 0.5, esperado 3/8",5: center known=0 H02 PASS,protección verificada,centro sin valor,neutral_ctest.log
+protección neutral,H03,"-1 y nextafter(-1,0)",,,,no colisionar,5: same context=0 H03 PASS,protección verificada,359 y vecino sin contexto,neutral_ctest.log
+protección neutral,H04,"P=Q=1, Hole",,,,Invalid,5: valid=0 H04 PASS,protección verificada,contradicción área y centro,neutral_ctest.log
+protección neutral,H05,P=0 Interior,,,,Invalid,5: valid=0 H05 PASS,protección verificada,contradicción área y centro,neutral_ctest.log
+protección neutral,H06,P=0.75 Interior componentes 0.25 y 0.5,,,,Incomplete,5: valid=0 H06 PASS,protección verificada,falta área central,neutral_ctest.log
+protección neutral,H07,Area recibe Location y cancelación,,,,"sin valor ni evidencia parcial, ambos diagnósticos",5: known=0 contract error=1 H07 PASS,protección verificada,tipo incompatible descartado,neutral_ctest.log
+CTest,grid_foundations,neutral,,,,Passed,1/3 Test #3: grid_foundations .................   Passed    0.01 sec,aprobada,suite Release,neutral_ctest.log
+CTest,grid_contracts,neutral,,,,Passed,2/3 Test #4: grid_contracts ...................   Passed    0.01 sec,aprobada,suite Release,neutral_ctest.log
+CTest,grid_review,neutral,,,,Passed,3/3 Test #5: grid_review ......................   Passed    0.01 sec,aprobada,suite Release,neutral_ctest.log
+protección editor,H01,O=2^-54 x=1,,,,"evitar índice 1, piso exacto 0",20: U=unevaluable H01 PASS,protección verificada,proyección sin valor,editor_ctest.log
+protección editor,H02,O=2^51 s=0.75,,,,"no aceptar desplazamiento 0.5, esperado 3/8",20: center known=0 H02 PASS,protección verificada,centro sin valor,editor_ctest.log
+protección editor,H03,"-1 y nextafter(-1,0)",,,,no colisionar,20: same context=0 H03 PASS,protección verificada,359 y vecino sin contexto,editor_ctest.log
+protección editor,H04,"P=Q=1, Hole",,,,Invalid,20: valid=0 H04 PASS,protección verificada,contradicción área y centro,editor_ctest.log
+protección editor,H05,P=0 Interior,,,,Invalid,20: valid=0 H05 PASS,protección verificada,contradicción área y centro,editor_ctest.log
+protección editor,H06,P=0.75 Interior componentes 0.25 y 0.5,,,,Incomplete,20: valid=0 H06 PASS,protección verificada,falta área central,editor_ctest.log
+protección editor,H07,Area recibe Location y cancelación,,,,"sin valor ni evidencia parcial, ambos diagnósticos",20: known=0 contract error=1 H07 PASS,protección verificada,tipo incompatible descartado,editor_ctest.log
+CTest,grid_foundations,editor,,,,Passed,1/3 Test #18: grid_foundations .................   Passed    0.01 sec,aprobada,suite Release,editor_ctest.log
+CTest,grid_contracts,editor,,,,Passed,2/3 Test #19: grid_contracts ...................   Passed    0.01 sec,aprobada,suite Release,editor_ctest.log
+CTest,grid_review,editor,,,,Passed,3/3 Test #20: grid_review ......................   Passed    0.01 sec,aprobada,suite Release,editor_ctest.log
+jerarquía Scene,positive_1e8_child_quarter,traslación raíz 100000000,,,,100000000.25,100000000,incorrecto,pérdida en composición float,transform.log#1
+jerarquía double,positive_1e8_child_quarter,traslación raíz 100000000,,,,100000000.25,100000000.25,correcto,X coincide con referencia analítica,transform.log#1
+jerarquía long double,positive_1e8_child_quarter,traslación raíz 100000000,,,,100000000.25,100000000.25,correcto,X coincide con referencia analítica,transform.log#1
+jerarquía regional,positive_1e8_child_quarter,traslación raíz 100000000,,,,100000000.25,0.25 + (100000000),correcto,X coincide con referencia analítica,transform.log#1
+jerarquía Scene,negative_1e8_child_quarter,traslación raíz -100000000,,,,-99999999.75,-100000000,incorrecto,pérdida en composición float,transform.log#2
+jerarquía double,negative_1e8_child_quarter,traslación raíz -100000000,,,,-99999999.75,-99999999.75,correcto,X coincide con referencia analítica,transform.log#2
+jerarquía long double,negative_1e8_child_quarter,traslación raíz -100000000,,,,-99999999.75,-99999999.75,correcto,X coincide con referencia analítica,transform.log#2
+jerarquía regional,negative_1e8_child_quarter,traslación raíz -100000000,,,,-99999999.75,0.25 + (-100000000),correcto,X coincide con referencia analítica,transform.log#2
+jerarquía Scene,positive_1e6_child_quarter,traslación raíz 1000000,,,,1000000.25,1000000.25,correcto,X coincide con referencia analítica,transform.log#3
+jerarquía double,positive_1e6_child_quarter,traslación raíz 1000000,,,,1000000.25,1000000.25,correcto,X coincide con referencia analítica,transform.log#3
+jerarquía long double,positive_1e6_child_quarter,traslación raíz 1000000,,,,1000000.25,1000000.25,correcto,X coincide con referencia analítica,transform.log#3
+jerarquía regional,positive_1e6_child_quarter,traslación raíz 1000000,,,,1000000.25,0.25 + (1000000),correcto,X coincide con referencia analítica,transform.log#3
+jerarquía Scene,positive_1e8_local_point_quarter,traslación raíz 100000000,,,,100000000.25,100000000.25,correcto,X coincide con referencia analítica,transform.log#4
+jerarquía double,positive_1e8_local_point_quarter,traslación raíz 100000000,,,,100000000.25,100000000.25,correcto,X coincide con referencia analítica,transform.log#4
+jerarquía long double,positive_1e8_local_point_quarter,traslación raíz 100000000,,,,100000000.25,100000000.25,correcto,X coincide con referencia analítica,transform.log#4
+jerarquía regional,positive_1e8_local_point_quarter,traslación raíz 100000000,,,,100000000.25,0.25 + (100000000),correcto,X coincide con referencia analítica,transform.log#4
+jerarquía Scene,positive_1e8_rotated_child,traslación raíz 100000000,,,,100000000.25,100000000,incorrecto,pérdida en composición float,transform.log#5
+jerarquía double,positive_1e8_rotated_child,traslación raíz 100000000,,,,100000000.25,100000000.25,correcto,X coincide con referencia analítica,transform.log#5
+jerarquía long double,positive_1e8_rotated_child,traslación raíz 100000000,,,,100000000.25,100000000.25,correcto,X coincide con referencia analítica,transform.log#5
+jerarquía regional,positive_1e8_rotated_child,traslación raíz 100000000,,,,100000000.25,0.25 + (100000000),correcto,X coincide con referencia analítica,transform.log#5
+jerarquía Scene,three_level_scaled_rotated,traslación raíz 1000000,,,,referencia extendida 1000000.3750369349319,1000000.375,comparación sin oráculo exacto,"escala y rotación, solo contraste",transform.log#6
+jerarquía double,three_level_scaled_rotated,traslación raíz 1000000,,,,referencia extendida 1000000.3750369349319,1000000.3750369349727,comparación sin oráculo exacto,"escala y rotación, solo contraste",transform.log#6
+jerarquía long double,three_level_scaled_rotated,traslación raíz 1000000,,,,referencia extendida 1000000.3750369349319,1000000.3750369349319,comparación sin oráculo exacto,"escala y rotación, solo contraste",transform.log#6
+jerarquía regional,three_level_scaled_rotated,traslación raíz 1000000,,,,referencia extendida 1000000.3750369349319,0.37503693493189871333 + (1000000),comparación sin oráculo exacto,"escala y rotación, solo contraste",transform.log#6
+jerarquía Scene,cancellation_two_parents,traslación raíz 10000000,,,,0.25,0,incorrecto,pérdida en composición float,transform.log#7
+jerarquía double,cancellation_two_parents,traslación raíz 10000000,,,,0.25,0.25,correcto,X coincide con referencia analítica,transform.log#7
+jerarquía long double,cancellation_two_parents,traslación raíz 10000000,,,,0.25,0.25,correcto,X coincide con referencia analítica,transform.log#7
+jerarquía regional,cancellation_two_parents,traslación raíz 10000000,,,,0.25,-9999999.75 + (10000000),correcto,X coincide con referencia analítica,transform.log#7
+jerarquía Scene,large_then_cancel,traslación raíz 100000000,,,,0.25,0,incorrecto,pérdida en composición float,transform.log#8
+jerarquía double,large_then_cancel,traslación raíz 100000000,,,,0.25,0.25,correcto,X coincide con referencia analítica,transform.log#8
+jerarquía long double,large_then_cancel,traslación raíz 100000000,,,,0.25,0.25,correcto,X coincide con referencia analítica,transform.log#8
+jerarquía regional,large_then_cancel,traslación raíz 100000000,,,,0.25,-99999999.75 + (100000000),correcto,X coincide con referencia analítica,transform.log#8
+jerarquía Scene,negative_large_then_cancel,traslación raíz -100000000,,,,0.25,0,incorrecto,pérdida en composición float,transform.log#9
+jerarquía double,negative_large_then_cancel,traslación raíz -100000000,,,,0.25,0.25,correcto,X coincide con referencia analítica,transform.log#9
+jerarquía long double,negative_large_then_cancel,traslación raíz -100000000,,,,0.25,0.25,correcto,X coincide con referencia analítica,transform.log#9
+jerarquía regional,negative_large_then_cancel,traslación raíz -100000000,,,,0.25,100000000.25 + (-100000000),correcto,X coincide con referencia analítica,transform.log#9

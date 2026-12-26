@@ -1,0 +1,12 @@
+prepared pass 0 v1 backup OK neighbor OK
+prepared pass 1 v1 backup OK neighbor OK
+replacing pass 0 v1 backup OK neighbor OK
+replacing pass 1 v1 backup OK neighbor OK
+published pass 0 v2 backup OK neighbor OK
+published pass 1 v2 backup OK neighbor OK
+verifying pass 0 v2 backup OK neighbor OK
+verifying pass 1 v2 backup OK neighbor OK
+count,save_ms,open_ms,bytes,revisions,total_bytes,working_set_bytes
+10,240.243,9.2768,11252,3,23577,28024832
+100,303.76,14.1043,88022,4,111599,28340224
+1000,570.645,65.3198,859322,5,970921,30183424

@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "scene/Spatial.h"
 #include "Viewport.h"
 #include "scene/SampleScene.h"
 
@@ -38,6 +39,7 @@ MainWindow::State MainWindow::state() const
 
 void MainWindow::push(State next)
 {
+    try{validate(next.scene);}catch(const std::exception& e){statusBar()->showMessage(e.what());return;}
     history_.push(new StateCommand(*this, std::move(next)));
 }
 
@@ -45,7 +47,16 @@ void MainWindow::restore(const State& value)
 {
     const QSignalBlocker block(search_);
     search_->clear();
+    viewport_->resetSketch();
+    if(scene_.id()!=value.scene.id()){
+        viewport_->support_.clear();
+        viewport_->start_={};viewport_->end_={2,{},{}};
+        viewport_->setBrush(Viewport::Brush::Entity);
+    }
     scene_ = value.scene;
+    auto& levels=scene_.space.floors;
+    if(std::none_of(levels.begin(),levels.end(),[&](auto& f){return f.id==viewport_->filterLevel;}))
+        viewport_->filterLevel.clear();
     selection_ = value.selection;
     hidden_ = value.hidden;
     locked_ = value.locked;
@@ -55,6 +66,7 @@ void MainWindow::restore(const State& value)
 void MainWindow::replaceScene(bool demo)
 {
     if (viewport_->dragging()) return;
+    if(store_.project.readable){createScene(demo);return;}
     if (!history_.isClean() && QMessageBox::question(this, tr("Reemplazar escena"),
         tr("Hay cambios sin guardar. ¿Descartarlos y reemplazar la escena?"),
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
@@ -103,7 +115,10 @@ void MainWindow::instantiate(const QString& name, const MeshRef& mesh, Vec3 posi
     auto items = scene_.entities();
     const auto id = freshId();
     items.push_back({id, name.toStdString(), {}, mesh, {position}});
+    if(!mesh.resource.empty() && mesh.catalog!=sample::catalog)items.back().instance.id=freshId();
+    auto space=std::move(next.scene.space);
     next.scene = Scene(scene_.id(), std::move(items));
+    next.scene.space=std::move(space);
     next.selection = {id};
     push(std::move(next));
 }
@@ -172,7 +187,17 @@ void MainWindow::manage(const QString& op)
             if (hidden_.count(e.id)) next.hidden.insert(id);
             if (locked_.count(e.id)) next.locked.insert(id);
             e.id = id;
+            if(!e.instance.id.empty())e.instance.id=freshId();
             items.push_back(std::move(e));
+        }
+        for(auto v:scene_.space.supports)if(copies.count(v.anchor)){
+            v.id=freshId();v.anchor=copies.at(v.anchor);
+            for(auto& c:v.cuts)c.id=freshId();
+            next.scene.space.supports.push_back(v);
+        }
+        for(auto& f:next.scene.space.floors){
+            auto members=f.members;
+            for(auto& id:members)if(copies.count(id))f.members.push_back(copies.at(id));
         }
         next.selection = {copies.at(selected_)};
     } else if (op == "delete") {
@@ -184,12 +209,34 @@ void MainWindow::manage(const QString& op)
         if (branch.size() > 1 && QMessageBox::question(this, tr("Eliminar jerarquía"),
             tr("¿Eliminar la entidad y sus %1 descendientes?").arg(branch.size()-1),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
+        auto& space=next.scene.space;
+        QStringList affected,choices{"Desvincular","Eliminar superficies y regiones"};
+        for(auto& v:space.supports)if(branch.count(v.anchor))
+            affected<<QString::fromStdString(v.name+" "+v.id)+" · regiones "+QString::number(v.cuts.size());
+        for(auto& f:space.floors)for(auto& member:f.members)if(branch.count(member))
+            affected<<"Se quita la pertenencia de "+QString::fromStdString(member+" a "+f.name)+" (se conserva el nivel)";
+        if(!affected.empty()){
+            for(auto& e:items)if(!branch.count(e.id))choices<<"Asociar a "+QString::fromStdString(e.id);
+            auto choice=QInputDialog::getItem(this,"Resolver dependencias",affected.join("\n"),choices,0,false);
+            if(choice.isEmpty())return;
+            auto& list=space.supports;
+            if(choice==choices[1])list.erase(std::remove_if(list.begin(),list.end(),
+                [&](auto& v){return branch.count(v.anchor);}),list.end());
+            else try{
+                for(auto& v:list)if(branch.count(v.anchor))
+                    v=attached(scene_,v,choice==choices[0]?Uuid{}:choice.right(36).toStdString());
+            }catch(const std::exception& e){QMessageBox::warning(this,"Asociación",e.what());return;}
+        }
+        for(auto& f:space.floors)f.members.erase(std::remove_if(f.members.begin(),f.members.end(),
+            [&](auto& id){return branch.count(id);}),f.members.end());
         items.erase(std::remove_if(items.begin(), items.end(),
             [&](const Entity& item) { return branch.count(item.id); }), items.end());
         for (const auto& id : branch) next.hidden.erase(id);
         next.selection.clear();
     }
+    auto space=std::move(next.scene.space);
     next.scene = Scene(scene_.id(), std::move(items));
+    next.scene.space=std::move(space);
     push(std::move(next));
 }
 

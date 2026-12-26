@@ -1,0 +1,27 @@
+[OUTPUT] 
+Internal ctest changing into directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+
+[HANDLER_OUTPUT] 
+Test project C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+
+    Start 17: import_model
+1/1 Test #17: import_model .....................***Timeout  45.06 sec
+Animacion -> Animaciones no soportadas
+Esqueleto -> Esqueletos y skinning no soportados
+Morph -> Morph targets no soportados
+Extension -> Extensión requerida no soportada: EXT_ejemplo
+Referencia -> Estructura glTF inválida o referencias no resueltas
+SinBuffer -> Búfer ausente: ausente.bin
+SinTextura -> Textura ausente: ausente.png
+Invalido -> JSON inválido o versión distinta de glTF 2.0
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =  45.44 sec
+
+The following tests FAILED:
+	 17 - import_model (Timeout)
+[ERROR_MESSAGE] 
+Errors while running CTest
+

@@ -1,0 +1,1448 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -16,11 +16,17 @@
+ 
+ ### Cierre de 7D.3a
+ 
+-El autor aceptó la investigación original, la ampliación y la verificación complementaria de regresiones. **7D.3a queda formalmente cerrada** por CF01–CF04. [A-144](docs/TECHNICAL_DECISIONS.md#a-144--investigación-geométrica-de-7d3a) consolida G01–G05. La implementación funcional sigue pendiente.
++El autor aceptó la investigación original, la ampliación y la verificación complementaria de regresiones. **7D.3a queda formalmente cerrada** por CF01–CF04. [A-144](docs/TECHNICAL_DECISIONS.md#a-144--investigación-geométrica-de-7d3a) consolida G01–G05. La generación geométrica sigue pendiente.
+ 
+ En 151 casos se observaron diferencias de topología y precisión. En la ampliación, el oráculo coincidió con las 56 expectativas por superficie. Boost.Geometry obtuvo 55 coincidencias estrictas y Clipper2 pasó de 35 a 36 con reconstrucción racional en ambas escalas. Clipper2 fue más rápido en las cargas directas medidas. Ambos perdieron un corredor de una ULP. El backend y la precisión productiva siguen abiertos.
+ 
+-El último antecedente Release fue **17/17 en 253,29 s**, incluido `import_model` en 6,05 s. Tras tres timeouts, P-174 sigue abierto por intermitencia de causa indeterminada. Se conserva el límite de 45 s. El cierre documental no repitió las suites. [7D.3b](docs/ROADMAP.md#7d3--modelo-neutral-y-generación) queda pendiente de definición y autorización del autor.
++Al cierre de 7D.3a el antecedente Release era **17/17 en 253,29 s**, incluido `import_model` en 6,05 s. Tras tres timeouts, P-174 sigue abierto por intermitencia de causa indeterminada. Se conserva el límite de 45 s. El cierre documental no repitió las suites.
++
++### 7D.3b en revisión
++
++El autor aprobó [A-145](docs/TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) y autorizó su implementación. La biblioteca C++17 `en_grid` resuelve configuraciones en memoria, proyecta coordenadas y representa identidades y referencias. Los contratos de entrada, resultados, proveedores, vigencia y consultas se comprobaron con datos sintéticos. El editor de 7C.1 conserva su interfaz y sus formatos.
++
++Pasaron las dos [suites nuevas](PRUEBAS_7D3B.md) y las 17 regresiones Release. P-174 sigue abierto. El [informe](INFORME_ETAPA7D3B.md) detalla el alcance presentado al autor. Quedan pendientes la revisión y el cierre formal. No se inició 7D.3c.
+ 
+ ## Objetivos
+ 
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -618,7 +618,7 @@
+ 
+ ## Generación táctica de A-143
+ 
+-[Contrato aprobado de 7D.2](TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel). La frontera entre responsabilidades es la siguiente. La implementación y su comprobación están pendientes.
++[Contrato aprobado de 7D.2](TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel). La frontera entre responsabilidades es la siguiente. La implementación de fundamentos se describe en A-145. La generación funcional continúa pendiente.
+ 
+ |Responsabilidad|Entradas y resultados|
+ |---|---|
+@@ -650,3 +650,15 @@
+ **Incertidumbre localizada.** Para cada propiedad distinguir «cumple», «no cumple» e «indeterminado». Conservar resultados parciales comprobados. Informar causa disponible, alcance y consecuencias, y bloquear las operaciones que requieran una propiedad sin verificar. Aplicar A-77–A-84 a resultados incompletos o no evaluables. Separar duda numérica, entrada inválida, operación no soportada, cancelación y error interno. Las ocho sondas demostraron políticas. Faltan detección automática general, estados y diagnósticos productivos.
+ 
+ **Alternativas abiertas.** Clipper2 y Boost.Geometry siguen como candidatos principales. La reconstrucción racional sobre contornos corrigió A20 con Clipper2, pero ninguna variante recuperó el corredor perdido en A09. GEOS, CGAL EPICK/EPECK y rutas propias aportan alternativas con dominios y costos distintos. El oráculo racional sirve de referencia sobre los datos recibidos. P-162, P-164, P-171 y P-173 mantienen abiertos precisión, arquitectura del generador, combinación de métodos, caché y dependencias.
++
++## Núcleo neutral de 7D.3b
++
++[A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) se materializa en [en_grid](../src/grid/), destino C++17 sin dependencias de enlace con el editor. Reutiliza tipos de valor de Scene y Spatial. La resolución de configuración y las operaciones de coordenadas no consultan documentos, preferencias ni selección visual. La instantánea posee una copia constante de las entradas, separa geometría de definición y mundial e incluye procedencia, revisiones, transformaciones de ancestros y diagnósticos de pérdida previa.
++
++[Contracts.h](../src/grid/Contracts.h) distingue validar, clasificar, intersectar, restar, unir, medir área, identificar componentes, evaluar altura y calcular envolvente. Cada solicitud contiene operación, instantánea, ejecución, opciones y cancelación. El coordinador comprueba capacidades y el tipo de respuesta. El proveedor de prueba se identifica como sintético y solo devuelve un área controlada. No hay backend productivo.
++
++Los estados de A-84 se separan de ejecución, completitud, vigencia y compatibilidad. Una propiedad sin evaluar o indeterminada no entrega valor. Las causas distinguen incertidumbre numérica, pérdida heredada, entrada inválida, datos insuficientes, operación no soportada, recursos, cancelación, error interno y origen desconocido. El contrato permite conservar evidencia parcial con diagnósticos enlazados.
++
++La comprobación de publicación compara ejecución, revisiones, contexto, orden y marcas conjuntas de registros e índice. Rechaza evidencia sintética para producto. La vista prevé vectores dispersos por superficie y continuación en la misma publicación. Las consultas distinguen centro nominal, apoyo puntual e intersección nominal o real. Se conservan empates y múltiples apoyos sin tope por columna. No se construyen índices ni se ejecutan consultas. La regeneración completa será la referencia (R04).
++
++Las dos [suites de fundamentos](../PRUEBAS_7D3B.md) verifican estos controles en memoria. La revisión del autor, P-45, P-162, P-164, P-171 y P-173 siguen pendientes.
+diff --git a/docs/PROJECT_FORMAT.md b/docs/PROJECT_FORMAT.md
+--- a/docs/PROJECT_FORMAT.md
++++ b/docs/PROJECT_FORMAT.md
+@@ -1748,3 +1748,11 @@
+ [A-144](TECHNICAL_DECISIONS.md#a-144--investigación-geométrica-de-7d3a) preserva A-143 y H01–H04. La precisión de las fuentes condiciona los derivados. Una conversión del backend, una costura reconstruida o una unión temporal no altera la geometría de autoría ni fusiona identidades. Una propiedad indeterminada no acredita desaparición ni continuidad de una referencia. Conservar la fuente y bloquear los usos que dependan de comprobaciones pendientes.
+ 
+ G01–G05 y la ampliación aceptada no amplían la autoría de 7C. No se incorporan campos, estados serializados, versiones, migraciones ni persistencia táctica. Siguen abiertos la representación numérica y sus efectos sobre lectura, escritura y exportación, junto con P-163 y H13.
++
++### Declaraciones en memoria de 7D.3b
++
++[A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) representa H01 en [Grid.h](../src/grid/Grid.h). Solo la construcción explícita de un proyecto nuevo aporta valores iniciales. Las escenas v1/v2 heredan de manera implícita. En la representación lógica v3, omitir el modo produce configuración incompleta. La escena propia puede aportar todos los valores sin base de proyecto. Personalizar copia el conjunto general disponible y restablecer herencia no crea una base. No se rellenan campos ausentes.
++
++La resolución distingue configuración efectiva, ausencia deliberada, herencia sin resolver, entrada incompleta, inválida o no evaluable. La vista previa de retirada enumera dependencias y referencias heredadas suministradas, también de escenas cerradas. No modifica definiciones. Las [pruebas](../PRUEBAS_7D3B.md) usan objetos en memoria, sin abrir ni escribir documentos para resolverlos.
++
++No cambian versiones, campos JSON, lectores ni escritores. Los identificadores de ejecución y publicación y los registros derivados no adquieren autoridad persistente. P-163 y H13 siguen abiertos. El historial y las modificaciones permanentes requieren coordinación recuperable posterior.
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -89,7 +89,16 @@
+ 2. [Ampliación experimental](../INFORME_AMPLIACION_7D3A.md) completada con 50 fixtures, 56 evaluaciones por superficie, sondas de incertidumbre y nueve escenarios de transformación. G01–G05 conservan los contratos y delimitan la evidencia.
+ 3. [Verificación complementaria](../INFORME_REGRESION_7D3A.md) con antecedente final Release de 17/17 en 253,29 s. P-174 permanece abierto y no bloquea el cierre. Mantener `import_model` en regresiones con 45 s.
+ 
+-**7D.3b queda pendiente de definición, revisión y autorización del autor.** No se inició. Los bloques restantes también requieren autorización posterior. Siguen abiertos el backend, las tolerancias, la precisión productiva y la arquitectura definitiva del generador.
++**7D.3b — Fundamentos del modelo neutral.** [A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) aprobada. Implementación en memoria presentada para revisión del autor, sin cierre formal. Se verificaron configuración, coordenadas, identidad y comprobaciones de contratos con dos suites nuevas y 17 regresiones Release. La medición se limita a registros sintéticos. [Alcance y pruebas diferidas](../MATRIZ_TRAZABILIDAD_7D3B.md).
++
++Los bloques siguientes requieren autorización y no se iniciaron.
++
++- 7D.3c comprende generación geométrica, cobertura, centros, alturas y componentes.
++- 7D.3d comprende unión de exclusiones y restricciones.
++- 7D.3e comprende consultas funcionales, invalidación, regeneración y continuidad.
++- 7D.3f comprende verificación integral y rendimiento geométrico.
++
++El backend, las tolerancias, la precisión productiva y la arquitectura definitiva del generador siguen abiertos.
+ 
+ Alcance previsto del conjunto de 7D.3. Resolver configuración e identidad contextual, altura mundial, cobertura proyectada, componentes, unión de restricciones, consultas multinivel, regeneración e invalidación. Verificar con pruebas unitarias, oráculos analíticos, casos límite y comparaciones independientes, sin Qt ni OpenGL. Medir la precisión heredada y justificar las tolerancias. Probar continuidad de referencias, deshacer y rehacer sobre estados en memoria, cancelación y descarte de resultados obsoletos.
+ 
+diff --git a/docs/SCENE_MODEL.md b/docs/SCENE_MODEL.md
+--- a/docs/SCENE_MODEL.md
++++ b/docs/SCENE_MODEL.md
+@@ -338,7 +338,7 @@
+ 
+ ## Geometría táctica de A-143
+ 
+-[7D.2](TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel) define el modelo aprobado, pendiente de implementación. Las superficies de exploración libre y táctica conservan identidad, propietario, asociaciones y transformaciones de A-140 y A-141. Los niveles son organizativos. No determinan la altura ni limitan la cantidad de apoyos de una columna.
++[7D.2](TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel) define el modelo aprobado. Sus fundamentos en memoria se detallan en A-145. Las superficies de exploración libre y táctica conservan identidad, propietario, asociaciones y transformaciones de A-140 y A-141. Los niveles son organizativos. No determinan la altura ni limitan la cantidad de apoyos de una columna.
+ 
+ ### Marco de la escena
+ 
+@@ -381,3 +381,13 @@
+ En la sonda de `Scene::worldMatrix` de `Scene.cpp`, un padre en +100.000.000 m y un hijo a 0,25 m locales dieron 100.000.000 m frente a 100.000.000,25 m esperados. Ampliar después la matriz de `float` a `double` no recupera el desplazamiento. La composición experimental en `double` y el cambio a origen regional lo conservaron en los escenarios medidos. P-03 y P-162 siguen abiertos. No cambia `Transform`.
+ 
+ Cada propiedad puede cumplir, no cumplir o quedar indeterminada. Si se comprueba la cobertura pero se desconoce el número de componentes, conservar la cobertura y diagnosticar causa, alcance e impacto. Impedir usos dependientes del conteo. Las sondas de G02 no establecen un detector general ni un esquema de estados. G03–G05 dejan abiertas precisión e implementación sin extender la autoría de 7C.
++
++### Fundamentos en memoria de 7D.3b
++
++[A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) diferencia la definición en escena o en el marco local del anclaje y su evaluación mundial. El tipo mundial separado evita tratar un resultado ya transformado como otra definición. Los huecos y exclusiones conservan identidad y asociaciones. La instantánea admite plano mundial y pérdida de precisión heredada. No modifica Transform ni ejecuta transformaciones del editor.
++
++[Grid.cpp](../src/grid/Grid.cpp) usa double para proyectar sobre los ejes de 7D-02 y piso matemático en índices de 64 bits con signo. La convención semiabierta de índices no sustituye 7D-04. Se normaliza a [0°, 360°) con bases cardinales exactas. Si la normalización negativa redondea sobre un cardinal distinto se informa que no es evaluable. Se rechazan conversiones fuera de rango y centros sin medio paso representable o cuya reproyección ya no está dentro de la casilla.
++
++La clave conserva proyecto, escena, superficie, índices y contexto por valor, incluido el umbral solo para mínimo y la versión semántica. La altura, la evidencia, el proveedor y la revisión de ejecución quedan fuera. Una referencia conserva la clave original aunque no pueda probarse su continuidad.
++
++[Model.h](../src/grid/Model.h) distingue candidata, existente, descartada, indeterminada y no evaluada. La altura del plano puede conocerse sobre un hueco sin acreditar posición apoyada. La cobertura sobre Q puede conocerse sin determinar componentes. R se expresa por separado respecto del área positiva de P. Las [pruebas sintéticas](../PRUEBAS_7D3B.md) contrastan invariantes con valores suministrados. Siguen pendientes el cálculo real de P, U y R, la precisión definitiva y la integración con escenas.
+diff --git a/docs/TECHNICAL_DECISIONS.md b/docs/TECHNICAL_DECISIONS.md
+--- a/docs/TECHNICAL_DECISIONS.md
++++ b/docs/TECHNICAL_DECISIONS.md
+@@ -169,6 +169,7 @@
+ | A-142 | Evolución del documento de escena. | [Alternativa B](PROJECT_FORMAT.md#a-142--versión-explícita-v2-del-documento-de-escena) de P-163. v2 explícita con lectura v1 y actualización autorizada recuperable. |
+ | A-143 | Cuadrícula táctica multinivel. | [Doce decisiones de 7D.2 y cuatro resoluciones complementarias](#a-143--cuadrícula-táctica-multinivel) aprobadas y documentadas. Implementación y verificación funcional pendientes. |
+ | A-144 | Investigación geométrica de 7D.3a. | [G01–G05 y CF01–CF04](#a-144--investigación-geométrica-de-7d3a) aprobadas. Investigación cerrada. Backend abierto. |
++| A-145 | Fundamentos neutrales de 7D.3b. | [108 decisiones por bloques y R01–R06](#a-145--fundamentos-neutrales-de-7d3b) aprobadas. Entrega en revisión. |
+ 
+ ### Restricciones de alcance de A-134
+ 
+@@ -258,7 +259,7 @@
+ 
+ ### A-143 — Cuadrícula táctica multinivel
+ 
+-**Aprobada y documentada en 7D.2.** El ejecutable de 7C.1 no ofrece esta cuadrícula. Implementación y verificación funcional pendientes. El autor aprobó el cierre documental de 7D.2, A-143 con sus 217 reglas y la subdivisión 7D.3a–7D.3f. La autorización inicial se limitó a 7D.3a, cerrada en A-144.
++**Aprobada y documentada en 7D.2.** El ejecutable de 7C.1 no ofrece esta cuadrícula. La entrega parcial de fundamentos se documenta en A-145. La cuadrícula funcional sigue pendiente. El autor aprobó el cierre documental de 7D.2, A-143 con sus 217 reglas y la subdivisión 7D.3a–7D.3f. La autorización inicial se limitó a 7D.3a, cerrada en A-144.
+ 
+ El bloque desarrolla A-139 y conserva A-138 y A-140 a A-142. Léase junto con el [modelo geométrico](SCENE_MODEL.md#geometría-táctica-de-a-143), la [arquitectura](ARCHITECTURE.md#generación-táctica-de-a-143), el [contrato lógico de persistencia](PROJECT_FORMAT.md#persistencia-táctica-de-a-143) y la [secuencia del prototipo](ROADMAP.md#7d--cuadrícula-táctica-multinivel). El registro conserva las alternativas aprobadas. Las reglas de 7D-01 a 7D-06 proceden de una reconstrucción contextual, sin certificación literal de las conversaciones. Las restantes se consolidaron desde los contratos visibles.
+ 
+@@ -590,7 +591,7 @@
+ 
+ ### A-144 — Investigación geométrica de 7D.3a
+ 
+-**Aprobada por el autor.** CF01 acepta la investigación original, la ampliación y la verificación complementaria. Los resultados desfavorables demostrados satisfacen objetivos de investigación aunque ningún método acredite todo el contrato. CF02 conserva abierta la incidencia P-174. CF03 incorpora G01–G05 a los seis documentos oficiales. CF04 **cierra formalmente 7D.3a** por consolidación documental. 7D.3b está pendiente de definición y autorización.
++**Aprobada por el autor.** CF01 acepta la investigación original, la ampliación y la verificación complementaria. Los resultados desfavorables demostrados satisfacen objetivos de investigación aunque ningún método acredite todo el contrato. CF02 conserva abierta la incidencia P-174. CF03 incorpora G01–G05 a los seis documentos oficiales. CF04 **cierra formalmente 7D.3a** por consolidación documental. Al cierre de 7D.3a quedó pendiente la autorización de 7D.3b, otorgada después en A-145.
+ 
+ #### Decisiones complementarias
+ 
+@@ -659,6 +660,37 @@
+ | `import_model` en esa corrida | Aprobada en 6,05 s |
+ 
+ **Incidencia intermitente de causa indeterminada.** La reproducción alcanzó la interfaz gráfica tras los casos negativos del lector glTF. No hay evidencia suficiente para atribuirla exclusivamente al entorno o al producto. No se demostró regresión persistente ni se descartó un defecto intermitente. Se conservaron los registros anteriores y nuevos, sin cambios de fuentes, pruebas, timeout ni corrección productiva. El autor aceptó P-174 como pendiente no bloqueante. La consolidación documental no repitió las suites ni los benchmarks.
++
++### A-145 — Fundamentos neutrales de 7D.3b
++
++**Diseño aprobado por el autor. Implementación presentada para revisión, sin cierre formal.** El autor aprobó sin modificaciones las 108 decisiones, la auditoría de consistencia, R01–R06 y la delimitación del incremento. Esta síntesis operativa refleja la instrucción aprobada. No se localizaron las redacciones individuales originales en el repositorio. Los rangos registran la aprobación por bloque y no certifican equivalencia literal por inciso.
++
++| Bloque aprobado | Cantidad | Alcance y evidencia en memoria |
++|---|---:|---|
++| B01.01–B01.05 | 5 | Separar general opcional, declaración y resolución efectiva según H01. Proyecto nuevo con lado 1 m, X/Z cero, giro 0° y mínimo 75 %. Escena nueva heredada. Copia completa al personalizar, sin herencia por campo ni escritura. |
++| B02.01–B02.07 | 7 | Proyección X/Z, piso matemático, índices de 64 bits con signo y centro nominal. Comprobar rango y representabilidad en double. Cardinales exactos sin ajuste por proximidad. |
++| B03.01–B03.08 | 8 | Clave por proyecto, escena, superficie, índices y valores canónicos con versión semántica. Referencias por valor independientes de existencia, continuidad, compatibilidad y vigencia. |
++| B04.01–B04.09 | 9 | Instantánea inmutable con definición, geometría mundial diferenciada, plano, huecos, asociaciones de exclusiones, dependencias, procedencia y revisiones. Admitir pérdida de precisión anterior. |
++| B05.01–B05.10 | 10 | Resultados por escena, superficie y candidata. Centro único, alturas, áreas, componentes, clasificaciones y responsables separados. Cobertura sobre área nominal y restricción sobre apoyo positivo. Ausencia de registro no demuestra inexistencia. |
++| B06.01–B06.11 | 11 | A-84, ejecución, completitud, vigencia, compatibilidad y evidencia por propiedad separadas. Diagnósticos causales. Conservar evidencia parcial y bloquear usos sin comprobación. |
++| B07.01–B07.13 | 13 | Contratos de nueve operaciones, capacidades, solicitud, proveedor, diagnósticos, cancelación y métricas opcionales. Coordinación mínima con doble de prueba. Sin proveedor geométrico real. |
++| B08.01–B08.14 | 14 | Distinguir revisiones de autoría, entrada y publicación de la ejecución. Comprobar impacto de cambios confirmados y coherencia de una vista. Sin planificador, caché ni publicación efectiva. |
++| B09.01–B09.14 | 14 | Contrato de lectura multinivel por clave, índices, columna, punto, altura o región con filtros, empates, límites y continuación sobre la misma vista. Sin servicio de consultas. |
++| B10.01–B10.17 | 17 | Pruebas analíticas y sintéticas, regresión, mediciones de estructuras y documentación de límites. |
++| Total | 108 | [Trazabilidad por bloques](../MATRIZ_TRAZABILIDAD_7D3B.md). |
++
++#### Precisiones y frontera
++
++- **R01**. La altura del plano no acredita apoyo. La posición apoyada exige clasificación favorable y el único centro nominal.
++- **R02**. Una cobertura conocida no determina las demás propiedades. Se conserva la evidencia parcial.
++- **R03**. Una clave coincidente no prueba continuidad. H02 sigue rigiendo la recuperación.
++- **R04**. La regeneración completa será la referencia. Toda optimización localizada requerirá equivalencia demostrada.
++- **R05**. Resultados parciales, cancelados, provisionales, tardíos u obsoletos no se publican como plenamente válidos.
++- **R06**. Los contratos de etapas siguientes no autorizan su implementación.
++
++Se mantienen la persistencia recuperable de A-138, la separación funcional de A-139, las identidades y marcos de A-140 y A-141 y las versiones de A-142. A-143 y H01–H04 conservan sus 217 reglas. De A-144 siguen vigentes G01–G04 y el alcance experimental ya satisfecho de G05. Las comparaciones exactas de casos sintéticos no fijan tolerancias geométricas.
++
++Las [pruebas](../PRUEBAS_7D3B.md) cubren las bases y los controles de contrato. Siguen abiertos P-45, P-162, P-163, P-164, P-171, P-173, P-174 y H13. Permanecen diferidos el backend, la generación, las consultas funcionales, la continuidad verificable, el historial integrado, la persistencia y la interfaz según la [hoja de ruta](ROADMAP.md#7d3--modelo-neutral-y-generación).
+ 
+ ## Aspectos pendientes
+ 
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -113,3 +113,22 @@
+         set_tests_properties(editor entities assets import_model PROPERTIES TIMEOUT 45)
+     endif()
+ endif()
++
++add_library(en_grid src/grid/Grid.cpp src/grid/Model.cpp src/grid/Contracts.cpp)
++target_include_directories(en_grid PUBLIC src)
++target_compile_features(en_grid PUBLIC cxx_std_17)
++
++if(BUILD_TESTING)
++    add_executable(grid_test tests/GridTest.cpp)
++    target_link_libraries(grid_test PRIVATE en_grid)
++    add_test(NAME grid_foundations COMMAND grid_test)
++
++    add_executable(grid_contracts_test tests/GridContractsTest.cpp)
++    target_link_libraries(grid_contracts_test PRIVATE en_grid)
++    add_test(NAME grid_contracts COMMAND grid_contracts_test)
++
++    if(WIN32)
++        add_executable(grid_bench tests/GridBench.cpp)
++        target_link_libraries(grid_bench PRIVATE en_grid psapi)
++    endif()
++endif()
+diff --git a/src/grid/Contracts.cpp b/src/grid/Contracts.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/grid/Contracts.cpp
+@@ -0,0 +1,106 @@
++#include "Contracts.h"
++#include <cmath>
++#include <new>
++#include <type_traits>
++
++namespace en::grid {
++static bool matches(const Operation& op, const Value& value) {
++    return std::visit([&](const auto& item) {
++        using T = std::decay_t<decltype(item)>;
++        if constexpr (std::is_same_v<T, Validate>) return std::holds_alternative<Validation>(value);
++        if constexpr (std::is_same_v<T, Classify>) return std::holds_alternative<Location>(value);
++        if constexpr (std::is_same_v<T, Components>) return std::holds_alternative<std::vector<Region>>(value);
++        if constexpr (std::is_same_v<T, Envelope>) return std::holds_alternative<Bounds>(value);
++        if constexpr (std::is_same_v<T, Area> || std::is_same_v<T, Height>) {
++            const auto number = std::get_if<double>(&value);
++            return number && std::isfinite(*number) && (std::is_same_v<T, Height> || *number >= 0);
++        }
++        return std::holds_alternative<Region>(value);
++    }, op);
++}
++
++Reply dispatch(const Provider& provider, const Request& request) {
++    Reply reply{};
++    auto fail = [&](Execution state, Cause reason) {
++        reply.status.execution = state;
++        reply.status.completeness = known(reply.property) ? Completeness::Partial : Completeness::None;
++        reply.status.diagnostics.push_back({reason, "operation", "cannot publish"});
++        return std::move(reply);
++    };
++    try {
++        const auto source = provider.origin();
++        reply.origin = source;
++        if (request.cancelled) return fail(Execution::Cancelled, Cause::Cancelled);
++        reply.status.validation = request.snapshot.get().conditions;
++        if (reply.status.validation != Validation::Valid)
++            return fail(Execution::Failed, reply.status.validation == Validation::Invalid ?
++                        Cause::InvalidInput : Cause::InsufficientData);
++        if (!provider.supports(request.operation))
++            return fail(Execution::Unsupported, Cause::Unsupported);
++        reply = provider.evaluate(request);
++        reply.origin = source;
++        if (request.cancelled) return fail(Execution::Cancelled, Cause::Cancelled);
++        const auto value = known(reply.property);
++        if ((value && !matches(request.operation, *value)) ||
++            (!value && reply.status.completeness == Completeness::Complete)) {
++            reply.property = Indeterminate{Cause::Internal};
++            return fail(Execution::Failed, Cause::Internal);
++        }
++        return reply;
++    } catch (const std::bad_alloc&) {
++        return fail(Execution::Failed, Cause::Resources);
++    } catch (...) {
++        return fail(Execution::Failed, Cause::Internal);
++    }
++}
++
++bool invalidates(Change change, Mode mode) {
++    if (change == Change::Visual) return false;
++    return change != Change::General || mode == Mode::Inherit;
++}
++
++std::vector<Impact> previewRemoval(const ProjectSettings& project,
++                                   const std::vector<SceneDependency>& scenes) {
++    std::vector<Impact> affected;
++    if (!project.general) return affected;
++    for (const auto& scene : scenes) {
++        const auto& declaration = scene.declaration;
++        if (declaration.sceneVersion == 1 || declaration.sceneVersion == 2 ||
++            declaration.mode == Mode::Inherit) {
++            affected.push_back({scene.scene, resolve(project,declaration).state,
++                                resolve({},declaration).state, scene.references});
++        }
++    }
++    return affected;
++}
++
++bool publishable(const View& view, const Run& expected, bool cancelled, Audience audience) {
++    const auto& scene = view.result;
++    if ((scene.origin.synthetic && audience == Audience::Product) ||
++        cancelled || !scene.status.ready() || !(scene.run == expected) ||
++        !(view.indexSource == expected) || view.indexPublication != view.publication ||
++        expected.project.empty() || expected.scene.empty()) return false;
++    const Uuid* previous = nullptr;
++    for (const auto& surface : scene.surfaces) {
++        if (surface.origin.synthetic != scene.origin.synthetic ||
++            !surface.status.ready() || surface.surface.empty() ||
++            (previous && !(*previous < surface.surface))) return false;
++        previous = &surface.surface;
++        std::optional<Index> last;
++        for (const auto& record : surface.records) {
++            const auto& key = record.key;
++            if (record.origin.synthetic != scene.origin.synthetic ||
++                key.owner.project != expected.project || key.owner.scene != expected.scene ||
++                key.owner.surface != surface.surface || !(key.context == expected.context) ||
++                (last && !(*last < key.index)) || checkEvidence(record) != Validation::Valid)
++                return false;
++            last = key.index;
++        }
++    }
++    return true;
++}
++
++bool Cursor::matches(const View& view) const {
++    return publication == view.publication && publishable(view,run,false,Audience::Test);
++}
++} // namespace en::grid
+diff --git a/src/grid/Contracts.h b/src/grid/Contracts.h
+new file mode 100644
+--- /dev/null
++++ b/src/grid/Contracts.h
+@@ -0,0 +1,114 @@
++#pragma once
++#include "Model.h"
++#include <atomic>
++
++namespace en::grid {
++// Horizontal regions can describe Q, S, holes, exclusion inputs and derived P, U, R.
++using Contour = std::vector<Horizontal>;
++struct Polygon { Contour shell; std::vector<Contour> holes; };
++using Region = std::vector<Polygon>;
++struct Bounds { Horizontal low, high; };
++struct Validate { Region shape; };
++struct Classify { Region shape; Horizontal point; };
++struct Intersect { Region a,b; };
++struct Difference { Region a,b; };
++struct Unite { std::vector<Region> shapes; };
++struct Area { Region shape; };
++struct Components { Region shape; };
++struct Height { Uuid surface; Horizontal point; };
++struct Envelope { Region shape; };
++using Operation = std::variant<Validate, Classify, Intersect, Difference, Unite,
++                               Area, Components, Height, Envelope>;
++enum class Location { Inside, Outside, Boundary };
++using Value = std::variant<Validation, Location, Region, double, std::vector<Region>, Bounds>;
++struct Options {
++    bool metrics = false;
++    std::optional<std::size_t> byteBudget{};
++};
++struct Request {
++    const Snapshot& snapshot;
++    std::uint64_t execution;
++    Operation operation;
++    Options options{};
++    const std::atomic_bool& cancelled;
++};
++struct Metrics { std::uint64_t elapsedNs, bytes; };
++struct Reply {
++    Status status;
++    Provenance origin;
++    Property<Value> property{};
++    std::optional<Metrics> metrics{};
++};
++class Provider {
++public:
++    virtual ~Provider() = default;
++    virtual Provenance origin() const = 0;
++    virtual bool supports(const Operation&) const = 0;
++    virtual Reply evaluate(const Request&) const = 0;
++};
++Reply dispatch(const Provider&, const Request&);
++
++enum class Change { Visual, Geometry, Configuration, Ancestor, General };
++bool invalidates(Change, Mode); // Relevant confirmed changes, including closed scenes.
++// H01 impact preview includes inherited scenes even when they are closed.
++struct SceneDependency {
++    Uuid scene;
++    Declaration declaration;
++    std::vector<CellKey> references;
++};
++struct Impact {
++    Uuid scene;
++    Resolution before, after;
++    std::vector<CellKey> review;
++};
++std::vector<Impact> previewRemoval(const ProjectSettings&, const std::vector<SceneDependency>&);
++
++struct View {
++    Result result;
++    std::uint64_t publication;
++    Run indexSource;
++    std::uint64_t indexPublication;
++};
++// Eligibility check only. No cache, scheduling or publication side effects.
++enum class Audience { Product, Test };
++bool publishable(const View&, const Run& expected, bool cancelled, Audience = Audience::Product);
++
++struct ByIndex { Index index; };
++struct Column { Horizontal point; };
++struct PointSupport { Horizontal point; };
++struct HeightRange { double low, high; }; // Equality queries use low == high.
++struct Within {
++    enum class Match { NominalCenter, NominalIntersection, SupportIntersection };
++    Region region;
++    Match match;
++};
++using Selector = std::variant<CellKey, ByIndex, Column, PointSupport, HeightRange, Within>;
++struct Cursor {
++    Run run;
++    std::uint64_t publication;
++    std::size_t next;
++    bool matches(const View&) const;
++};
++struct Query {
++    Selector selector;
++    std::optional<Uuid> surface{}, level{};
++    std::optional<HeightRange> heights{};
++    std::optional<std::size_t> limit{};
++    std::optional<Cursor> continuation{};
++};
++struct Hit {
++    CellKey key;
++    Property<double> height;
++    Property<SupportClass> pointSupport;
++};
++struct Page {
++    Status status;
++    std::vector<Hit> hits; // Preserve all ties. Coverage never implies point support.
++    std::optional<Cursor> continuation;
++};
++class Queries {
++public:
++    virtual ~Queries() = default;
++    virtual Page read(const View&, const Query&) const = 0;
++};
++} // namespace en::grid
+diff --git a/src/grid/Grid.cpp b/src/grid/Grid.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/grid/Grid.cpp
+@@ -0,0 +1,111 @@
++#include "Grid.h"
++#include <cmath>
++
++namespace en::grid {
++ProjectSettings ProjectSettings::fresh() {
++    return {Settings{1, 0, 0, 0, Policy::Minimum, .75}};
++}
++
++Declaration Declaration::inherited() { return {3, Mode::Inherit, {}}; }
++Declaration Declaration::customize(const ProjectSettings& project) {
++    return {3, Mode::Own, project.general};
++}
++
++Context::Context(double s, Horizontal o, double d, Policy p, std::optional<double> m,
++                 std::uint32_t version)
++    : size(s), offset(o), angle(d), rule(p), minimum(m), semantics(version) {}
++
++bool Context::operator==(const Context& b) const {
++    return size == b.size && offset.x == b.offset.x && offset.z == b.offset.z &&
++           angle == b.angle && rule == b.rule && minimum == b.minimum && semantics == b.semantics;
++}
++
++Effective resolve(const ProjectSettings& project, const Declaration& scene, std::uint32_t semantics) {
++    if (scene.sceneVersion < 1 || scene.sceneVersion > 3 || !semantics)
++        return {Resolution::Unevaluable, {}};
++    auto mode = scene.sceneVersion < 3 ? Mode::Inherit : scene.mode;
++    if (!mode) return {Resolution::Incomplete, {}};
++    if (*mode == Mode::Disabled) return {Resolution::Disabled, {}};
++    if (*mode != Mode::Own && *mode != Mode::Inherit) return {Resolution::Invalid, {}};
++    const auto& source = *mode == Mode::Own ? scene.own : project.general;
++    if (!source)
++        return {*mode == Mode::Own ? Resolution::Incomplete : Resolution::Unresolved, {}};
++    const Settings& s = *source;
++    if (!s.side || !s.x || !s.z || !s.degrees || !s.policy ||
++        (*s.policy == Policy::Minimum && !s.minimum))
++        return {Resolution::Incomplete, {}};
++    if (!std::isfinite(*s.side) || *s.side <= 0 || !std::isfinite(*s.x) ||
++        !std::isfinite(*s.z) || !std::isfinite(*s.degrees))
++        return {Resolution::Invalid, {}};
++    std::optional<double> threshold;
++    switch (*s.policy) {
++    case Policy::Minimum:
++        if (!std::isfinite(*s.minimum) || *s.minimum < 0 || *s.minimum > 1)
++            return {Resolution::Invalid, {}};
++        threshold = s.minimum;
++        break;
++    case Policy::Center:
++    case Policy::Full: break;
++    default: return {Resolution::Invalid, {}};
++    }
++    double d = std::fmod(*s.degrees, 360.);
++    if (d < 0) {
++        double normalized = d + 360.;
++        // A tiny negative angle can round onto a cardinal during normalization.
++        if (std::fmod(normalized, 90.) == 0 && std::fmod(d, 90.) != 0)
++            return {Resolution::Unevaluable, {}};
++        d = normalized;
++    }
++    return {Resolution::Resolved, Context(*s.side, {*s.x,*s.z}, d == 0 ? 0 : d,
++                                         *s.policy, threshold, semantics)};
++}
++
++static Horizontal axis(double d) {
++    if (d == 0) return {1,0};
++    if (d == 90) return {0,1};
++    if (d == 180) return {-1,0};
++    if (d == 270) return {0,-1};
++    const double radians = d * (std::acos(-1.) / 180.);
++    return {std::cos(radians), std::sin(radians)};
++}
++
++std::optional<Continuous> project(const Context& c, Horizontal p) {
++    const auto u = axis(c.degrees());
++    const double x = p.x - c.origin().x, z = p.z - c.origin().z;
++    const double a = x*u.x + z*u.z, b = -x*u.z + z*u.x;
++    Continuous result{a / c.side(), b / c.side()};
++    if (!std::isfinite(result.u) || !std::isfinite(result.v) ||
++        (a != 0 && result.u == 0) || (b != 0 && result.v == 0)) return {};
++    return result;
++}
++
++std::optional<Index> locate(Continuous p) {
++    // INT64_MAX rounds up to 2^63 in double. The upper bound is exclusive.
++    auto fits = [](double x) { return x >= -0x1p63 && x < 0x1p63; };
++    if (!fits(p.u) || !fits(p.v)) return {};
++    return Index{static_cast<std::int64_t>(std::floor(p.u)),
++                 static_cast<std::int64_t>(std::floor(p.v))};
++}
++
++std::optional<Horizontal> center(const Context& c, Index k) {
++    constexpr std::int64_t limit = std::int64_t{1} << 52;
++    if (k.i < -limit || k.i >= limit || k.j < -limit || k.j >= limit) return {};
++    const auto u = axis(c.degrees());
++    const double a = k.i + .5, b = k.j + .5;
++    Horizontal p{c.origin().x + c.side()*(a*u.x - b*u.z),
++                 c.origin().z + c.side()*(a*u.z + b*u.x)};
++    const auto back = project(c, p);
++    // Reject centers that collapsed onto a boundary or into another cell.
++    if (!back || !(back->u > k.i && back->u < k.i+1 &&
++                   back->v > k.j && back->v < k.j+1)) return {};
++    return p;
++}
++
++bool CellKey::identified() const {
++    return !owner.project.empty() && !owner.scene.empty() && !owner.surface.empty();
++}
++bool CellKey::operator==(const CellKey& b) const {
++    return owner.project == b.owner.project && owner.scene == b.owner.scene &&
++           owner.surface == b.owner.surface && index == b.index && context == b.context;
++}
++} // namespace en::grid
+diff --git a/src/grid/Grid.h b/src/grid/Grid.h
+new file mode 100644
+--- /dev/null
++++ b/src/grid/Grid.h
+@@ -0,0 +1,78 @@
++#pragma once
++
++#include "scene/Spatial.h"
++#include <cstdint>
++#include <optional>
++#include <tuple>
++
++namespace en::grid {
++
++enum class Policy { Full, Center, Minimum };
++enum class Mode { Disabled, Inherit, Own };
++struct Settings {
++    std::optional<double> side, x, z, degrees;
++    std::optional<Policy> policy;
++    std::optional<double> minimum; // Fraction, only meaningful for Minimum.
++};
++struct ProjectSettings {
++    std::optional<Settings> general;
++    static ProjectSettings fresh();
++};
++struct Declaration {
++    int sceneVersion = 3;
++    std::optional<Mode> mode;
++    std::optional<Settings> own;
++    static Declaration inherited();
++    static Declaration customize(const ProjectSettings&);
++};
++
++struct Horizontal { double x, z; };
++struct Continuous { double u, v; };
++struct Index {
++    std::int64_t i, j;
++    bool operator==(Index b) const { return i == b.i && j == b.j; }
++    bool operator<(Index b) const { return std::tie(i,j) < std::tie(b.i,b.j); }
++};
++
++enum class Resolution { Resolved, Disabled, Unresolved, Incomplete, Invalid, Unevaluable };
++struct Effective;
++class Context {
++public:
++    double side() const { return size; }
++    Horizontal origin() const { return offset; }
++    double degrees() const { return angle; }
++    Policy policy() const { return rule; }
++    std::optional<double> threshold() const { return minimum; }
++    std::uint32_t version() const { return semantics; }
++    bool operator==(const Context&) const;
++
++private:
++    friend Effective resolve(const ProjectSettings&, const Declaration&, std::uint32_t);
++    Context(double, Horizontal, double, Policy, std::optional<double>, std::uint32_t);
++    double size;
++    Horizontal offset;
++    double angle;
++    Policy rule;
++    std::optional<double> minimum;
++    std::uint32_t semantics;
++};
++struct Effective {
++    Resolution state;
++    std::optional<Context> context;
++};
++Effective resolve(const ProjectSettings&, const Declaration&, std::uint32_t semantics = 1);
++
++// A missing value indicates a non-finite or unrepresentable result.
++std::optional<Continuous> project(const Context&, Horizontal);
++std::optional<Index> locate(Continuous);
++std::optional<Horizontal> center(const Context&, Index);
++
++struct CellKey {
++    SupportRef owner;
++    Index index;
++    Context context;
++    bool identified() const;
++    bool operator==(const CellKey&) const;
++};
++
++} // namespace en::grid
+diff --git a/src/grid/Model.cpp b/src/grid/Model.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/grid/Model.cpp
+@@ -0,0 +1,95 @@
++#include "Model.h"
++#include <algorithm>
++#include <cmath>
++
++namespace en::grid {
++bool Status::ready() const {
++    return validation == Validation::Valid && execution == Execution::Finished &&
++           completeness == Completeness::Complete && currency == Currency::Current;
++}
++
++bool Run::operator==(const Run& b) const {
++    return project == b.project && scene == b.scene && context == b.context &&
++           revisions == b.revisions && execution == b.execution;
++}
++
++static bool supported(SupportClass value) {
++    return value == SupportClass::Interior || value == SupportClass::OuterBoundary;
++}
++
++std::optional<Point> Candidate::supportedPosition() const {
++    const auto p = known(horizontal);
++    const auto h = known(planeHeight);
++    const auto classification = known(supportAtCenter);
++    if (!p || !h || !std::isfinite(*h) || !classification || !supported(*classification)) return {};
++    const auto expected = center(key.context, key.index);
++    if (!expected || expected->x != p->x || expected->z != p->z) return {};
++    return Point{p->x, *h, p->z};
++}
++
++Validation checkEvidence(const Candidate& c) {
++    const auto& context = c.key.context;
++    const auto q = known(c.nominalArea), p = known(c.supportArea);
++    const auto r = known(c.restrictedArea), fraction = known(c.coverageOverNominal);
++    const auto restricted = known(c.restrictedFraction);
++    const auto areas = known(c.componentAreas);
++    const auto count = known(c.componentCount);
++    const auto central = known(c.centralComponentArea);
++    const auto point = known(c.horizontal);
++    const auto classification = known(c.supportAtCenter);
++    const auto height = known(c.planeHeight);
++    const auto expected = center(context, c.key.index);
++    const auto nonnegative = [](double a) { return std::isfinite(a) && a >= 0; };
++    if (!c.key.identified() || (q && (!nonnegative(*q) || !*q || *q != context.side()*context.side())) ||
++        (p && (!nonnegative(*p) || (q && *p > *q))) ||
++        (r && (!nonnegative(*r) || (p && *r > *p))) ||
++        (fraction && (!nonnegative(*fraction) || *fraction > 1 || (p && q && *fraction != *p / *q))) ||
++        (restricted && (!nonnegative(restricted->overPositiveSupport) ||
++                        restricted->overPositiveSupport > 1 ||
++                        (p && (!*p || (r && restricted->overPositiveSupport != *r / *p))))) ||
++        (point && (!expected || point->x != expected->x || point->z != expected->z)) ||
++        (height && !std::isfinite(*height))) return Validation::Invalid;
++
++    if (areas) {
++        double sum = 0;
++        for (double area : *areas) {
++            if (!nonnegative(area) || !area) return Validation::Invalid;
++            sum += area;
++        }
++        if (!std::isfinite(sum) || (p && sum != *p) || (count && *count != areas->size()))
++            return Validation::Invalid;
++    }
++    if (central && (!nonnegative(*central) || !*central || (p && *central > *p) ||
++                    (classification && !supported(*classification)) ||
++                    (areas && std::find(areas->begin(), areas->end(), *central) == areas->end())))
++        return Validation::Invalid;
++    if (count && p && ((*count == 0) != (*p == 0))) return Validation::Invalid;
++    const auto exclusions = known(c.responsible);
++    if (exclusions) {
++        if (r && *r > 0 && exclusions->empty()) return Validation::Invalid;
++        for (const auto& ref : *exclusions) {
++            if (ref.exclusion.empty() || ref.owner.surface.empty() ||
++                ref.owner.project != c.key.owner.project || ref.owner.scene != c.key.owner.scene)
++                return Validation::Invalid;
++        }
++    }
++    if (!q || !p || !fraction || !point || !classification ||
++        (c.existence != Existence::Exists && c.existence != Existence::Discarded))
++        return Validation::Incomplete;
++
++    // Compare a supplied synthetic verdict with its own evidence, never infer geometry.
++    bool passes = false;
++    switch (context.policy()) {
++    case Policy::Full: passes = *p == *q; break;
++    case Policy::Center: passes = supported(*classification); break;
++    case Policy::Minimum: passes = *fraction >= *context.threshold(); break;
++    }
++    if ((c.existence == Existence::Exists) != (*p > 0 && passes)) return Validation::Invalid;
++    if (!areas || !count || !r || (*p > 0 && !restricted) || !height ||
++        !known(c.restrictionAtCenter) || !exclusions ||
++        std::holds_alternative<Indeterminate>(c.centralComponentArea) ||
++        (supported(*classification) && *count == 1 && !central))
++        return Validation::Incomplete;
++    return Validation::Valid;
++}
++} // namespace en::grid
+diff --git a/src/grid/Model.h b/src/grid/Model.h
+new file mode 100644
+--- /dev/null
++++ b/src/grid/Model.h
+@@ -0,0 +1,142 @@
++#pragma once
++#include "Grid.h"
++#include <variant>
++#include <utility>
++
++namespace en::grid {
++enum class Validation { Valid, Invalid, Incomplete, Unevaluable, NotApplicable };
++enum class Execution { Pending, Finished, Unsupported, Cancelled, Failed };
++enum class Completeness { None, Partial, Complete };
++enum class Currency { Current, Pending, Stale, Provisional, Unknown };
++enum class Compatibility { Unchecked, Compatible, Incompatible, Unknown };
++enum class Continuity { Unverified, Established, Broken, NeedsReview };
++enum class Existence { Candidate, Exists, Discarded, Indeterminate, Unevaluated };
++enum class Cause {
++    Numeric, InheritedLoss, InvalidInput, InsufficientData, Unsupported,
++    Resources, Cancelled, Internal, Unknown
++};
++struct Diagnostic {
++    Cause cause;
++    std::string scope, consequence;
++    std::optional<std::size_t> causedBy{}; // Earlier diagnostic in the same list.
++};
++using Diagnostics = std::vector<Diagnostic>;
++struct Status {
++    Validation validation = Validation::Unevaluable;
++    Execution execution = Execution::Pending;
++    Completeness completeness = Completeness::None;
++    Currency currency = Currency::Unknown;
++    Diagnostics diagnostics{};
++    bool ready() const;
++};
++
++struct Reference {
++    CellKey original;
++    Continuity continuity = Continuity::Unverified;
++    Compatibility compatibility = Compatibility::Unchecked;
++    Existence existence = Existence::Unevaluated;
++    Currency currency = Currency::Unknown;
++    Diagnostics diagnostics{};
++};
++
++// A missing or indeterminate property never contains a fallback value.
++struct Unevaluated {};
++struct Indeterminate { Cause cause; };
++template<class T> using Property = std::variant<Unevaluated, Indeterminate, T>;
++template<class T> const T* known(const Property<T>& value) { return std::get_if<T>(&value); }
++
++struct Revisions {
++    std::uint64_t authoring, geometry;
++    bool operator==(Revisions b) const {
++        return authoring == b.authoring && geometry == b.geometry;
++    }
++};
++struct Provenance {
++    std::string source;
++    std::uint64_t generatorRevision = 0;
++    bool synthetic = false;
++};
++struct Dependency {
++    enum class Kind { Surface, Cut, Ancestor, Settings };
++    Kind kind;
++    Uuid id;
++    std::uint64_t revision;
++};
++struct WorldShape {
++    Ring outline;
++    std::vector<Cut> cuts;
++    Property<std::array<double,4>> plane{}; // World plane coefficients.
++    Diagnostics diagnostics{}; // Includes known upstream precision loss.
++};
++struct SurfaceInput {
++    Support definition; // Scene space or anchor-local. Never transform world again.
++    Property<WorldShape> world;
++    std::vector<Dependency> dependencies;
++};
++struct Association {
++    ExclusionRef exclusion;
++    SupportRef appliesTo;
++    std::optional<Uuid> entity;
++};
++struct Input {
++    Uuid project, scene;
++    Context context;
++    Mode mode;
++    Revisions revisions;
++    Provenance origin;
++    std::vector<SurfaceInput> surfaces;
++    std::vector<Association> associations;
++    Validation conditions;
++};
++class Snapshot {
++public:
++    explicit Snapshot(Input input) : data(std::move(input)) {}
++    const Input& get() const { return data; }
++private:
++    const Input data;
++};
++
++enum class SupportClass { Outside, Interior, OuterBoundary, Hole, HoleBoundary };
++enum class Restriction { Outside, Interior, Boundary };
++struct RestrictedFraction { double overPositiveSupport; };
++struct Candidate {
++    CellKey key;
++    Existence existence = Existence::Unevaluated;
++    Property<Horizontal> horizontal{};
++    Property<double> planeHeight{};
++    Property<SupportClass> supportAtCenter{};
++    Property<Restriction> restrictionAtCenter{};
++    Property<double> nominalArea{}, supportArea{}, coverageOverNominal{};
++    Property<std::size_t> componentCount{};
++    Property<std::vector<double>> componentAreas{};
++    Property<double> centralComponentArea{}, restrictedArea{};
++    Property<RestrictedFraction> restrictedFraction{};
++    Property<std::vector<ExclusionRef>> responsible{};
++    Compatibility compatibility = Compatibility::Unchecked;
++    Diagnostics diagnostics{};
++    Provenance origin{};
++
++    std::optional<Point> supportedPosition() const;
++};
++// Checks supplied evidence only. No polygons are evaluated here.
++Validation checkEvidence(const Candidate&);
++struct SurfaceResult {
++    Uuid surface, level;
++    std::vector<Candidate> records; // Sparse, strictly ordered by Index.
++    Status status;
++    Provenance origin;
++};
++struct Run {
++    Uuid project, scene;
++    Context context;
++    Revisions revisions;
++    std::uint64_t execution;
++    bool operator==(const Run&) const;
++};
++struct Result {
++    Run run;
++    std::vector<SurfaceResult> surfaces;
++    Status status;
++    Provenance origin;
++};
++} // namespace en::grid
+diff --git a/tests/GridBench.cpp b/tests/GridBench.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/GridBench.cpp
+@@ -0,0 +1,43 @@
++#include "grid/Model.h"
++#include <chrono>
++#include <iostream>
++#include <windows.h>
++#include <psapi.h>
++
++using namespace en::grid;
++static PROCESS_MEMORY_COUNTERS memory() {
++    PROCESS_MEMORY_COUNTERS m{};
++    if (!GetProcessMemoryInfo(GetCurrentProcess(),&m,sizeof(m))) std::exit(2);
++    return m;
++}
++
++int main(int argc, char** argv) {
++    if (argc != 2) return 1;
++    const auto n = std::stoull(argv[1]);
++    auto c = resolve(ProjectSettings::fresh(),Declaration::inherited()).context.value();
++    SurfaceResult surface{"surface","level",{}, {}, {"synthetic",0,true}};
++    auto& records = surface.records;
++    const auto before = memory();
++    using Clock = std::chrono::steady_clock;
++    const auto begin = Clock::now();
++    records.reserve(n);
++    for (std::size_t i=0; i<n; ++i) {
++        Candidate item{{{"project","scene","surface"},{static_cast<std::int64_t>(i),0},c}};
++        item.existence = Existence::Candidate;
++        item.horizontal = Horizontal{static_cast<double>(i)+.5,.5};
++        item.nominalArea = 1.;
++        item.supportArea = item.coverageOverNominal = .75;
++        records.push_back(std::move(item));
++    }
++    const auto built = Clock::now();
++    double checksum = 0;
++    for (const auto& item : records) checksum += known(item.horizontal)->x + *known(item.supportArea);
++    const auto scanned = Clock::now();
++    const auto after = memory();
++    using Us = std::chrono::duration<double,std::micro>;
++    std::cout.precision(15);
++    std::cout << n << ',' << Us(built-begin).count() << ',' << Us(scanned-built).count()
++              << ',' << records.capacity()*sizeof(Candidate) << ',' << before.WorkingSetSize
++              << ',' << after.WorkingSetSize << ',' << after.PeakWorkingSetSize << ',' << checksum << '\n';
++    return checksum == .5*n*n + .75*n ? 0 : 3;
++}
+diff --git a/tests/GridContractsTest.cpp b/tests/GridContractsTest.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/GridContractsTest.cpp
+@@ -0,0 +1,219 @@
++#include "grid/Contracts.h"
++#include <algorithm>
++#include <iostream>
++#include <stdexcept>
++#include <type_traits>
++
++using namespace en::grid;
++#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
++
++static Context config(Policy policy = Policy::Minimum, double threshold = .75) {
++    ProjectSettings p{Settings{1,0,0,0,policy,threshold}};
++    return resolve(p,Declaration::inherited()).context.value();
++}
++static const Status done{Validation::Valid,Execution::Finished,Completeness::Complete,Currency::Current};
++static const Provenance synthetic{"fixture",1,true};
++static Candidate fixture(std::string id = "a") {
++    Candidate c{{{"p","s",id},{0,0},config()}};
++    c.existence = Existence::Exists;
++    c.horizontal = Horizontal{.5,.5};
++    c.planeHeight = 4.;
++    c.supportAtCenter = SupportClass::Hole;
++    c.restrictionAtCenter = Restriction::Outside;
++    c.nominalArea = 1.;
++    c.supportArea = .75;
++    c.coverageOverNominal = .75;
++    c.componentCount = std::size_t{2};
++    c.componentAreas = std::vector<double>{.5,.25};
++    c.restrictedArea = .375;
++    c.restrictedFraction = RestrictedFraction{.5};
++    c.responsible = std::vector<en::ExclusionRef>{{c.key.owner,"cut"}};
++    c.origin = synthetic;
++    return c;
++}
++
++static void evidence() {
++    auto c = fixture();
++    CHECK(checkEvidence(c) == Validation::Valid && !c.supportedPosition());
++    CHECK(c.compatibility == Compatibility::Unchecked);
++    c.supportAtCenter = SupportClass::OuterBoundary;
++    c.centralComponentArea = .5;
++    CHECK(c.supportedPosition().value() == en::Point{.5,4,.5});
++    c.restrictionAtCenter = Restriction::Boundary;
++    CHECK(checkEvidence(c) == Validation::Valid);
++    c.key.context = config(Policy::Full);
++    CHECK(checkEvidence(c) == Validation::Invalid);
++    c.existence = Existence::Discarded;
++    CHECK(checkEvidence(c) == Validation::Valid);
++    c.key.context = config(Policy::Center);
++    CHECK(checkEvidence(c) == Validation::Invalid);
++    c.supportAtCenter = SupportClass::HoleBoundary;
++    c.centralComponentArea = Unevaluated{};
++    CHECK(checkEvidence(c) == Validation::Valid && !c.supportedPosition());
++
++    c = fixture();
++    c.key.context = config(Policy::Minimum,0);
++    c.supportArea = c.coverageOverNominal = c.restrictedArea = 0.;
++    c.componentCount = std::size_t{0};
++    c.componentAreas = std::vector<double>{};
++    c.restrictedFraction = Unevaluated{};
++    c.responsible = std::vector<en::ExclusionRef>{};
++    CHECK(checkEvidence(c) == Validation::Invalid);
++    c.existence = Existence::Discarded;
++    CHECK(checkEvidence(c) == Validation::Valid);
++
++    for (double value : {-1.,1.25}) {
++        c = fixture(); c.supportArea = value;
++        CHECK(checkEvidence(c) == Validation::Invalid);
++        c = fixture(); c.restrictedArea = value;
++        CHECK(checkEvidence(c) == Validation::Invalid);
++        c = fixture(); c.coverageOverNominal = value;
++        CHECK(checkEvidence(c) == Validation::Invalid);
++    }
++    c = fixture(); c.responsible = std::vector<en::ExclusionRef>{};
++    CHECK(checkEvidence(c) == Validation::Invalid);
++    c = fixture(); c.restrictedArea = .875;
++    CHECK(checkEvidence(c) == Validation::Invalid);
++    c = fixture(); c.restrictedFraction = RestrictedFraction{.375};
++    CHECK(checkEvidence(c) == Validation::Invalid);
++    c = fixture(); c.componentAreas = std::vector<double>{.5,.125};
++    CHECK(checkEvidence(c) == Validation::Invalid);
++    c = fixture(); c.componentCount = std::size_t{1};
++    CHECK(checkEvidence(c) == Validation::Invalid);
++    c = fixture(); c.horizontal = Horizontal{.4,.5};
++    CHECK(checkEvidence(c) == Validation::Invalid);
++    c.horizontal = Unevaluated{};
++    CHECK(checkEvidence(c) == Validation::Incomplete);
++    c = fixture(); c.componentAreas = Indeterminate{Cause::Numeric};
++    c.diagnostics = {{Cause::InheritedLoss,"ancestor","coordinates rounded"},
++                     {Cause::Numeric,"components","no count available",0}};
++    CHECK(!known(c.componentAreas) && *known(c.coverageOverNominal) == .75);
++    CHECK(checkEvidence(c) == Validation::Incomplete && c.diagnostics[1].causedBy == 0);
++    Reference saved{c.key};
++    c.planeHeight = 7.; c.origin.generatorRevision++; c.existence = Existence::Indeterminate;
++    saved.currency = Currency::Stale;
++    CHECK(saved.original == c.key && saved.continuity == Continuity::Unverified);
++    CHECK(saved.existence == Existence::Unevaluated);
++}
++
++class Double final : public Provider {
++public:
++    bool throws = false, wrong = false;
++    std::atomic_bool* cancelDuring = nullptr;
++    Provenance origin() const override { return synthetic; }
++    bool supports(const Operation& op) const override { return std::holds_alternative<Area>(op); }
++    Reply evaluate(const Request& r) const override {
++        if (throws) throw std::runtime_error("controlled");
++        if (cancelDuring) cancelDuring->store(true);
++        CHECK(r.snapshot.get().surfaces.front().definition.id == "a");
++        return {done,synthetic,wrong ? Value{Location::Outside} : Value{.75}};
++    }
++};
++
++static void providers() {
++    Input input{"p","s",config(),Mode::Inherit,{1,2},synthetic,{}, {},Validation::Valid};
++    en::Support support{};
++    support.id = "a"; support.anchor = "parent";
++    input.surfaces.push_back({support,Indeterminate{Cause::InheritedLoss},
++                              {{Dependency::Kind::Ancestor,"parent",9}}});
++    Snapshot snapshot(input);
++    static_assert(std::is_same_v<decltype(snapshot.get()),const Input&>);
++    input.surfaces.clear();
++    CHECK(snapshot.get().surfaces.size() == 1);
++    std::atomic_bool cancelled{false};
++    Request request{snapshot,3,Area{}, {},cancelled};
++    Double test;
++    auto reply = dispatch(test,request);
++    CHECK(reply.origin.synthetic && reply.status.ready() && std::get<double>(*known(reply.property)) == .75);
++    for (const Operation& op : std::vector<Operation>{Validate{},Classify{},Intersect{},Difference{},
++                                                      Unite{},Components{},Height{},Envelope{}}) {
++        request.operation = op;
++        reply = dispatch(test,request);
++        CHECK(reply.status.execution == Execution::Unsupported && !known(reply.property));
++    }
++    request.operation = Area{};
++    test.throws = true;
++    CHECK(dispatch(test,request).status.diagnostics.at(0).cause == Cause::Internal);
++    test.throws = false; test.wrong = true;
++    CHECK(dispatch(test,request).status.execution == Execution::Failed);
++    test.wrong = false; test.cancelDuring = &cancelled;
++    reply = dispatch(test,request);
++    CHECK(!reply.status.ready() && known(reply.property) && reply.status.execution == Execution::Cancelled);
++    CHECK(!known(dispatch(test,request).property));
++    cancelled = false;
++    input.conditions = Validation::Invalid;
++    Snapshot invalid(input);
++    CHECK(dispatch(test,{invalid,4,Area{}, {},cancelled}).status.diagnostics.at(0).cause == Cause::InvalidInput);
++}
++
++static bool eligible(const View& v, const Run& run, bool cancelled) {
++    return publishable(v,run,cancelled,Audience::Test);
++}
++
++static void lifecycle() {
++    Run run{"p","s",config(),{2,3},4};
++    SurfaceResult a{"a","level1",{fixture()},done,synthetic};
++    SurfaceResult b{"b","level2",{fixture("b")},done,synthetic};
++    View view{{run,{a,b},done,synthetic},5,run,5};
++    CHECK(!publishable(view,run,false));
++    CHECK(eligible(view,run,false) && !eligible(view,run,true));
++    const auto project = ProjectSettings::fresh();
++    const auto impact = previewRemoval(project, {{"s",Declaration::inherited(),{fixture().key}},
++        {"closed",{1,{},{}},{}},{"own",Declaration::customize(project),{}},
++        {"off",{3,Mode::Disabled,{}},{}}});
++    CHECK(previewRemoval({},{{"s",Declaration::inherited(),{}}}).empty());
++    CHECK(impact.size() == 2 && impact[1].scene == "closed");
++    CHECK(impact[0].before == Resolution::Resolved && impact[0].after == Resolution::Unresolved);
++    CHECK(impact[0].review.at(0) == fixture().key && project.general);
++    CHECK(!(a.records[0].key == b.records[0].key));
++    auto late = run; ++late.revisions.geometry;
++    CHECK(!eligible(view,late,false));
++    late = run; ++late.execution;
++    CHECK(!eligible(view,late,false));
++    CHECK(invalidates(Change::Ancestor,Mode::Own) && invalidates(Change::Geometry,Mode::Own));
++    CHECK(invalidates(Change::General,Mode::Inherit) && !invalidates(Change::General,Mode::Own));
++    CHECK(!invalidates(Change::Visual,Mode::Inherit) && invalidates(Change::Configuration,Mode::Disabled));
++    Query query{Column{{.5,.5}}};
++    query.limit = 1;
++    query.continuation = Cursor{run,5,1};
++    CHECK(query.continuation->matches(view));
++    Page ties{done,{{a.records[0].key,4.,Unevaluated{}},{b.records[0].key,4.,Unevaluated{}}},{}};
++    CHECK(ties.hits.size() == 2 && !known(ties.hits[0].pointSupport));
++    ++view.indexPublication;
++    CHECK(!query.continuation->matches(view) && !eligible(view,run,false));
++    --view.indexPublication;
++    auto& status = view.result.status;
++    for (auto currency : {Currency::Provisional,Currency::Pending,Currency::Stale,Currency::Unknown}) {
++        status.currency = currency;
++        CHECK(!eligible(view,run,false));
++    }
++    status = done; status.completeness = Completeness::Partial;
++    CHECK(!eligible(view,run,false));
++    status = done; status.validation = Validation::Invalid;
++    CHECK(!eligible(view,run,false));
++    status = done; status.execution = Execution::Cancelled;
++    CHECK(!eligible(view,run,false));
++    status = done;
++    auto& surfaces = view.result.surfaces;
++    std::swap(surfaces[0],surfaces[1]);
++    CHECK(!eligible(view,run,false));
++    std::swap(surfaces[0],surfaces[1]);
++    auto& records = surfaces[0].records;
++    records.push_back(fixture());
++    CHECK(!eligible(view,run,false));
++    records[1].key.index.i = -1;
++    records[1].horizontal = Horizontal{-.5,.5};
++    CHECK(!eligible(view,run,false));
++    std::swap(records[0],records[1]);
++    CHECK(eligible(view,run,false));
++    records[0].supportAtCenter = Indeterminate{Cause::Numeric};
++    CHECK(!eligible(view,run,false));
++    CHECK(!query.continuation->matches(view));
++}
++
++int main() {
++    evidence();
++    providers();
++    lifecycle();
++    std::cout << "synthetic evidence providers lifecycle queries OK\n";
++}
+diff --git a/tests/GridTest.cpp b/tests/GridTest.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/GridTest.cpp
+@@ -0,0 +1,131 @@
++#include "grid/Grid.h"
++#include <cmath>
++#include <iostream>
++#include <limits>
++#include <stdexcept>
++
++using namespace en::grid;
++#define CHECK(...) do { if (!(__VA_ARGS__)) throw std::runtime_error(#__VA_ARGS__); } while (false)
++static const auto inherit = Declaration::inherited();
++
++static Context frame(double angle = 0, double x = 0, double z = 0, double side = 1) {
++    ProjectSettings p{Settings{side,x,z,angle,Policy::Minimum,.75}};
++    return resolve(p,inherit).context.value();
++}
++
++static void configuration() {
++    auto p = ProjectSettings::fresh();
++    const auto c = resolve(p, inherit).context.value();
++    CHECK(c.side() == 1 && c.origin().x == 0 && c.origin().z == 0 && c.degrees() == 0);
++    CHECK(c.policy() == Policy::Minimum && c.threshold() == .75);
++    ProjectSettings old{};
++    for (int version : {1,2}) {
++        Declaration legacy{version,{},{}};
++        CHECK(resolve(old, legacy).state == Resolution::Unresolved);
++        CHECK(resolve(p,legacy).context == c);
++        CHECK(legacy.sceneVersion == version && !legacy.mode && !old.general);
++    }
++    // Visual state belongs to the caller and cannot enter the effective context.
++    struct EditorState { bool gridVisible, placementGuide; ProjectSettings project; };
++    EditorState editor{false,true,p};
++    const auto before = resolve(editor.project,inherit).context;
++    editor.gridVisible = true;
++    editor.placementGuide = false;
++    CHECK(editor.gridVisible && !editor.placementGuide && resolve(editor.project,inherit).context == before);
++    CHECK(resolve(p,{}).state == Resolution::Incomplete);
++    CHECK(resolve(p,{4,Mode::Inherit,{}}).state == Resolution::Unevaluable);
++    CHECK(resolve(p,{3,Mode::Disabled,{}}).state == Resolution::Disabled);
++    auto own = Declaration::customize(p);
++    p.general->side = 2;
++    CHECK(resolve(p,own).context == c && resolve(old,own).context == c);
++    CHECK(resolve(p,inherit).context->side() == 2);
++    own.own->x.reset();
++    CHECK(resolve(p,own).state == Resolution::Incomplete);
++    CHECK(resolve(old,Declaration::customize(old)).state == Resolution::Incomplete);
++    CHECK(resolve(old,inherit).state == Resolution::Unresolved && !old.general);
++    for (double bad : {0.,-1.,std::nan(""),HUGE_VAL}) {
++        p.general->side = bad;
++        CHECK(resolve(p,inherit).state == Resolution::Invalid);
++    }
++    p = ProjectSettings::fresh();
++    for (double bad : {-1.,1.01,std::nan(""),HUGE_VAL}) {
++        p.general->minimum = bad;
++        CHECK(resolve(p,inherit).state == Resolution::Invalid);
++    }
++    p.general->minimum.reset();
++    CHECK(resolve(p,inherit).state == Resolution::Incomplete);
++    p.general->policy = Policy::Full;
++    CHECK(!resolve(p,inherit).context.value().threshold());
++    p.general->z = HUGE_VAL;
++    CHECK(resolve(p,inherit).state == Resolution::Invalid);
++    p.general->z = 0;
++    p.general->degrees = std::nan("");
++    CHECK(resolve(p,inherit).state == Resolution::Invalid);
++    p.general->degrees = -1e-20;
++    CHECK(resolve(p,inherit).state == Resolution::Unevaluable);
++}
++
++static void coordinates() {
++    auto c = frame(0,4,-2,2);
++    auto origin = project(c,{4,-2}).value();
++    CHECK(origin.u == 0 && origin.v == 0);
++    CHECK(locate(project(c,{9,-5}).value()) == Index{2,-2});
++    CHECK(locate({-1,1}) == Index{-1,1});
++    CHECK(locate({std::nextafter(-1.,-2.),std::nextafter(1.,0.)}) == Index{-2,0});
++    CHECK(locate({std::nextafter(-1.,0.),std::nextafter(1.,2.)}) == Index{-1,1});
++    CHECK(locate({std::nextafter(0.,-1.),0}) == Index{-1,0});
++    for (auto a : {0,90,180,270}) {
++        const auto d = frame(a);
++        const auto p = center(d,{0,0}).value();
++        CHECK(p.x == (a==0 || a==270 ? .5 : -.5));
++        CHECK(p.z == (a<180 ? .5 : -.5));
++        CHECK(locate(project(d,p).value()) == Index{0,0});
++    }
++    CHECK(project(frame(90),{-2,3})->u == 3 && project(frame(90),{-2,3})->v == 2);
++    CHECK(project(frame(std::nextafter(90.,0.)),{1,0})->u != 0);
++    auto rotated = center(frame(45),{0,0}).value();
++    CHECK(std::abs(rotated.x) < 1e-15 && std::abs(rotated.z-std::sqrt(.5)) < 1e-15);
++    CHECK(center(c,{-1,2})->x == 3 && center(c,{-1,2})->z == 3);
++    CHECK(!project(c,{std::nan(""),1}) && !project(c,{1,HUGE_VAL}));
++    CHECK(!locate({0,std::nan("")}) && !locate({HUGE_VAL,0}));
++    CHECK(!locate({0x1p63,0}) && !locate({std::nextafter(-0x1p63,-HUGE_VAL),0}));
++    CHECK(locate({-0x1p63,std::nextafter(0x1p63,0.)}) == Index{INT64_MIN,INT64_MAX-1023});
++    CHECK(!center(c,{INT64_MAX,0}) && !center(c,{0,INT64_MIN}));
++    CHECK(!center(frame(),{1LL<<52,0}) && center(frame(),{-(1LL<<52),0}));
++    CHECK(!center(frame(0,1e20),{0,0}));
++    CHECK(center(frame(0,1e8),{0,0})->x == 100000000.5);
++    const double max = std::numeric_limits<double>::max();
++    CHECK(!project(frame(0,max),{-max,0}) && !center(frame(0,0,0,max),{2,0}));
++    CHECK(!project(frame(0,0,0,max),{-std::numeric_limits<double>::min(),0}));
++}
++
++static void identity() {
++    CHECK(frame(-90) == frame(630) && frame(0) == frame(-720));
++    CellKey a{{"p","s","a"},{-1,0},frame()};
++    CHECK(a.identified());
++    auto b = a;
++    b.owner.surface = "b";
++    CHECK(!(a == b));
++    b = a; b.owner.project.clear();
++    CHECK(!b.identified() && !(a == b));
++    b = a; b.owner.scene = "s2";
++    CHECK(!(a == b));
++    b = a; b.index.j++;
++    CHECK(!(a == b));
++    CHECK(!(a.context == frame(0,0,0,std::nextafter(1.,2.))));
++    auto p = ProjectSettings::fresh();
++    CHECK(!(resolve(p,inherit,2).context == a.context));
++    p.general->minimum = .5;
++    CHECK(!(resolve(p,inherit).context == a.context));
++    p.general->policy = Policy::Center;
++    auto c = resolve(p,inherit).context;
++    p.general->minimum.reset();
++    CHECK(c == resolve(p,inherit).context && !(c == a.context));
++}
++
++int main() {
++    configuration();
++    coordinates();
++    identity();
++    std::cout << "configuration coordinates identity OK\n";
++}
+diff --git a/INFORME_ETAPA7D3B.md b/INFORME_ETAPA7D3B.md
+new file mode 100644
+--- /dev/null
++++ b/INFORME_ETAPA7D3B.md
+@@ -0,0 +1,47 @@
++# Enlace Nocturno · 7D.3b para revisión del autor
++
++26 de diciembre de 2026 · **Implementación del alcance autorizado presentada para revisión. Sin cierre formal.**
++
++## Autorización y trazabilidad
++
++El autor aprobó las 108 decisiones B01–B10, la auditoría de consistencia arquitectónica, R01–R06, la delimitación y A-145. Se incorporó [A-145](docs/TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b), disponible tras A-144. La [matriz](MATRIZ_TRAZABILIDAD_7D3B.md) sigue los rangos y la síntesis operativa facilitados. No se localizaron redacciones individuales originales en el repositorio. No se certifica trazabilidad literal por inciso.
++
++## Estado inicial y reutilización
++
++Rama Interfaz_grafica, HEAD `4f8f43faa009b13eedce9dc003920d32b051b49f`, índice sin cambios preparados. Los seis documentos ya estaban modificados y coincidían con las copias de cierre de 7D.3a. Se preservaron entregas anteriores, copias y experimentos. Véanse [estado inicial](resultados7D3B/inicial.txt) y [228 huellas de base](resultados7D3B/base.csv). Se indicó el directorio seguro solo por invocación de Git debido al propietario del repositorio.
++
++Se procesaron los seis documentos íntegros y se revisaron las secciones normativas, los informes, matrices, inventarios, resultados y bancos de 7D.3a. No se encontró AGENTS.md aplicable. La experiencia de cuantización, componentes y pérdida previa en worldMatrix justifica conservar incertidumbre por propiedad y mantener abierto el backend.
++
++[Project.h](src/store/Project.h) conserva Authority, Project y SceneDocument. [Scene.h](src/scene/Scene.h) aporta UUID, anclajes, Support, Cut, Point y Ring. [Spatial.h](src/scene/Spatial.h) aporta referencias contextualizadas. La geometría de definición se mantiene separada de la mundial. No se cambia la representación float de Transform ni se reutilizan las tolerancias de validación de 7C como reglas tácticas.
++
++## Implementación y contratos
++
++| Área | Entrega |
++|---|---|
++| [Grid](src/grid/Grid.cpp) | Resolución pura, modos y herencia H01. Contexto canónico con umbral fraccional solo cuando aplica. Proyección en double, piso con signo y centro nominal con controles de representabilidad. |
++| [Model](src/grid/Model.h) | Instantáneas por valor, procedencia, dependencias, identidad, referencias independientes, propiedades sin valores de relleno y resultados dispersos. [Comprobaciones](src/grid/Model.cpp) de evidencia sintética y posición apoyada. |
++| [Contracts](src/grid/Contracts.h) | Nueve operaciones neutrales, vistas de publicación y lecturas multinivel. [Coordinación mínima](src/grid/Contracts.cpp) para capacidades, tipos, cancelación, errores, impacto de retirar la general y coherencia de resultados. |
++
++El contexto se compara por sus valores y versión semántica. Las claves usan las identidades suministradas y comprueban presencia. La autenticidad del proyecto y la correspondencia de UUID dependen del origen. No se asigna UUID a cada casilla. La instantánea copia los datos para aislarlos durante la evaluación. La vista previa solo conoce las escenas y referencias suministradas por el llamador, incluidas las cerradas. El control de publicación comprueba marcas de índice y registros, orden, estados y evidencia. No existe un índice materializado ni publicación real. Los dobles se restringen a pruebas.
++
++## Verificación y mediciones
++
++| Grupo | Resultado |
++|---|---|
++| Fundamentos y contratos sin editor | 2/2 en 0,04 s en compilación final |
++| Fundamentos y contratos con editor | 2/2 en 0,05 s |
++| Regresiones anteriores | 17/17 en 194,22 s y **17/17 en 158,10 s** en configuración final |
++| import_model | 3,22 y 2,08 s en CTest. Límite de 45 s conservado. P-174 abierto. |
++
++Los [procedimientos y registros](PRUEBAS_7D3B.md) distinguen pruebas, regresiones y mediciones. Para 100.000 candidatos sintéticos se observaron medianas de 17,49 ms de construcción y 2,46 ms de lectura, con 49.600.000 bytes de capacidad y 53.002.240 bytes de pico residente del proceso. El costo de estos registros generales aconseja medir cualquier representación futura por destino. No son cifras de generación geométrica.
++
++## Límites, problemas y pendientes
++
++- No se detectó contradicción normativa que exigiera una decisión adicional. CMake indicó que no encontró WrapVulkanHeaders. Las compilaciones y suites terminaron correctamente. Git avisó de conversión futura LF/CRLF. Los archivos editados conservan LF.
++- Los cálculos básicos controlan rango y pérdidas identificables. No detectan todo error de redondeo. La comprobación exacta de áreas aportadas al ensayo no define tolerancias productivas. Persisten P-45, P-162, P-164, P-171 y P-173. No se seleccionó backend.
++- El modelo expresa entradas y resultados de Q, S, H, P, U y R. No calcula las booleanas, componentes, alturas ni clasificaciones de un escenario. No hay validación general de geometría, consultas funcionales, caché, regeneración, continuidad automática ni historial. P-163 y H13 siguen abiertos.
++- No se habilitaron cambios permanentes, esquemas, editor táctico, movimiento, combate ni exportación. Las etapas 7D.3c–f, 7D.4 y 7D.5 permanecen diferidas. Las pruebas de contrato no demuestran compatibilidad completa.
++
++## Integridad y entrega
++
++El [inventario](INVENTARIO_7D3B.md) detalla archivos, copias, tamaños y SHA-256. El [parche exclusivo](cambios_7D3B.diff) parte del estado local inicial. Se comprobaron las 217 reglas en orden y texto, referencias incorporadas, numeración, rama, HEAD, índice y git diff --check. Sin commit ni push. La decisión sobre el cierre de 7D.3b corresponde al autor.
+diff --git a/MATRIZ_TRAZABILIDAD_7D3B.md b/MATRIZ_TRAZABILIDAD_7D3B.md
+new file mode 100644
+--- /dev/null
++++ b/MATRIZ_TRAZABILIDAD_7D3B.md
+@@ -0,0 +1,33 @@
++# Enlace Nocturno · Trazabilidad de 7D.3b
++
++[A-145](docs/TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) registra 108 decisiones aprobadas. La fuente disponible es la síntesis operativa por bloques. Los enlaces temáticos a [A-143](docs/TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel) y [A-144](docs/TECHNICAL_DECISIONS.md#a-144--investigación-geométrica-de-7d3a) no reconstruyen textos ni asignaciones individuales ausentes.
++
++## Evidencia por bloque
++
++F corresponde a [grid_foundations](tests/GridTest.cpp) y C a [grid_contracts](tests/GridContractsTest.cpp). Véanse [CTest sin editor](resultados7D3B/neutral_final_ctest.log), [CTest con editor](resultados7D3B/release_grid.log) y [reproducción](PRUEBAS_7D3B.md).
++
++| Bloque | A-143 | A-144 y precisiones | Archivos | Estado y evidencia | Diferido |
++|---|---|---|---|---|---|
++| B01 (5) | 7D-01, 02.04, 03.01, 10.04–10.12, H01 | G01, R06 | [Grid.h](src/grid/Grid.h), [Grid.cpp](src/grid/Grid.cpp), Contracts.cpp | Implementado y verificado. F comprueba seis estados, personalización, proyectos anteriores y versiones. C comprueba impacto de retirar la general. | Escritura recuperable, historial y UI en 7D.4. |
++| B02 (7) | 7D-02, 04.01, 07.05–07.10 | G01, G03, R01 | Grid.h y Grid.cpp | Implementado y verificado. F contrasta ejes, índices negativos y límites inmediatos, rotaciones y centros no representables. | Robustez geométrica de 7D.3c y medición de 7D.3f. |
++| B03 (8) | 7D-08.01–08.15, H02 | G01, R03 | Grid.cpp y [Model.h](src/grid/Model.h) | Implementado y verificado para clave y comparación. F distingue propietarios y contextos. C conserva referencia ante cambio de evidencia. Contrato representado para continuidad. | Verificación y recuperación en 7D.3e, persistencia posterior. |
++| B04 (9) | 7D-03.02, 05, 06, 07.11, H03–H04 | G01, G03–G05, R06 | Model.h y [Contracts.h](src/grid/Contracts.h) | Contrato representado. C verifica instantánea constante independiente de la entrada original y procedencia. | Evaluar geometría y construir P en 7D.3c, U y R en 7D.3d. |
++| B05 (10) | 7D-03–06, H03–H04 | G01–G02, G05, R01–R02 | Model.h y [Model.cpp](src/grid/Model.cpp) | Contrato representado. Implementado y verificado el contraste de evidencia suministrada. C comprueba positividad, igualdad del umbral, denominadores, componentes, centro y superposición. | Algoritmos reales en 7D.3c/d. |
++| B06 (11) | 7D-04.02, 07.06–07.10, 09.10 | G02–G03, R02, R05 | Model.h, Model.cpp, Contracts.cpp | Implementado y verificado para estados y acceso a valores. C conserva cobertura parcial, causa y rechazo de evidencia inválida. | Detección numérica general y diagnóstico integrado. |
++| B07 (13) | 7D-07.01–07.15, 12.04, 12.14 | G02, G04, R05–R06 | Contracts.h y [Contracts.cpp](src/grid/Contracts.cpp) | Contrato representado. C verifica despacho, ocho operaciones sin soporte, excepción, tipo incorrecto, entrada inválida y cancelación antes y durante la solicitud. | Proveedor real, backend, estrategias híbridas y métricas del generador. |
++| B08 (14) | 7D-09.07–09.16, 10.14, 12.14, H01–H02 | G01–G02, R03–R05 | Model.h y Contracts.cpp | Contrato representado. C verifica predicados de impacto y publicación, orden, revisión desfasada y origen sintético. | Sistema efectivo de invalidación, regeneración, publicación y caché en 7D.3e. |
++| B09 (14) | 7D-04.03, 08.08, 09.01–09.06 | G01, G02, G05, R01–R02, R06 | Contracts.h y Contracts.cpp | Contrato representado. C conserva empate entre niveles, apoyo puntual desconocido y cursor ligado a vista. | Servicio y filtros funcionales en 7D.3e. |
++| B10 (17) | 7D-07.12–07.15, 12.03–12.04, 12.08–12.15, 12.19 | G01–G05, R01–R06 | [CMake](CMakeLists.txt), F, C y [GridBench](tests/GridBench.cpp) | Implementado y verificado para este incremento. Dos suites, [regresiones](resultados7D3B/regression.log) y [12 mediciones](resultados7D3B/mediciones.csv). | Rendimiento geométrico integral en 7D.3f e integración final en 7D.5. |
++
++## Precisiones
++
++| ID | Control o límite |
++|---|---|
++| R01 | Una altura sobre un hueco no produce posición apoyada. C, evidence. |
++| R02 | El área conocida se conserva ante componentes indeterminados. C, evidence. |
++| R03 | La misma clave conserva continuidad sin verificar. C, evidence. |
++| R04 | La regeneración completa será referencia. Equivalencia localizada diferida, sin inferirla del orden de registros. |
++| R05 | C, providers y lifecycle impiden presentar como completa una ejecución parcial, cancelada o antigua. |
++| R06 | Las interfaces no autorizan proveedores, consultas ni persistencia funcional. Véase [ROADMAP](docs/ROADMAP.md#7d3--modelo-neutral-y-generación). |
++
++**Estados.** Implementado y verificado identifica código ejercitado. Contrato representado identifica tipos o controles parciales sin servicio real. Diferido identifica etapas posteriores. Implementado, pendiente de verificación, Bloqueado y Fallido se reservan para requisitos inmediatos sin verificar, impedidos o con resultado negativo. No aplicable corresponde, por ejemplo, a medir generación real en este incremento. No hay incumplimientos obligatorios conocidos dentro de la síntesis. La aceptación funcional requiere revisión del autor.
+diff --git a/PRUEBAS_7D3B.md b/PRUEBAS_7D3B.md
+new file mode 100644
+--- /dev/null
++++ b/PRUEBAS_7D3B.md
+@@ -0,0 +1,63 @@
++# Pruebas y reproducción de 7D.3b
++
++## Resultados Release en Windows
++
++| Configuración | Resultado de CTest | Tiempo real | Registro |
++|---|---|---:|---|
++| Nuevas, sin editor, primera ejecución | 2/2 | 0,11 s | [Registro](resultados7D3B/neutral_ctest.log) |
++| Nuevas, sin editor, controles ampliados | 2/2 | 0,04 s | [Registro](resultados7D3B/neutral_final_ctest.log) |
++| Nuevas, compilación final con editor | 2/2 | 0,05 s | [Registro](resultados7D3B/release_grid.log) |
++| Regresiones, primera ejecución con en_grid | 17/17 | 194,22 s | [Salida](resultados7D3B/regression.log) y [detalle](resultados7D3B/regression_detail.log) |
++| Regresiones, configuración final | 17/17 | 158,10 s | [Salida](resultados7D3B/regression_final.log) y [detalle](resultados7D3B/regression_final_detail.log) |
++
++Se mantuvieron las 17 suites anteriores y sus expectativas. En las dos corridas oficiales de CTest, import_model pasó en 3,22 y 2,08 s respectivamente con [timeout de 45 s](resultados7D3B/ctest_registration.txt). P-174 no se reprodujo y sigue abierto. El antecedente de 253,29 s pertenece a 7D.3a. No se contabilizan ejecuciones directas como aprobación CTest.
++
++## Qué demuestran las pruebas
++
++- [GridTest.cpp](tests/GridTest.cpp) contrasta valores iniciales, modos, versiones, personalización independiente, insuficiencia de campos, parámetros inválidos y separación de preferencias. Comprueba ejes exactos, 45°, ángulos equivalentes y próximos, piso negativo, vecinos representables, no finitos, límites de int64, pérdida del medio paso, desbordamiento y origen grande. La clave discrimina proyecto, escena, superficie, índice y parámetros canónicos.
++- [GridContractsTest.cpp](tests/GridContractsTest.cpp) usa una casilla nominal de 1 m² con 0,75 m² de apoyo, componentes de 0,50 y 0,25 m², y 0,375 m² restringidos. La fracción restringida es 0,5. Se comprueba el mínimo inclusivo, el requisito de área positiva incluso al 0 %, el centro único y la diferencia entre altura y apoyo. Se rechazan áreas y componentes contradictorios. Las expectativas se fijan con constantes, sin llamar a un motor geométrico.
++- El doble solo declara área. Se controlan ocho operaciones no disponibles, respuesta de tipo incorrecto, excepción, entrada inválida, cancelación antes y durante la llamada, evidencia parcial y cadena causal. Se comprueban retiro de configuración, referencias y orden por superficie e índices, duplicados, empates, marcas de ejecución y publicación, rechazo de datos sintéticos para producto y continuación incoherente.
++- Las pruebas ejercitan estructuras aisladas. No hay ruta de escritura de documentos en en_grid. No se demuestra migración, continuidad persistente ni aplicación real del editor. Las [pruebas diferidas](MATRIZ_TRAZABILIDAD_7D3B.md) corresponden a 7D.3c–f, 7D.4 y 7D.5.
++
++## Reproducción
++
++Desde la raíz en PowerShell, con Qt 6.12.1 MinGW de 64 bits, GCC 15.1.0, Ninja y CMake de Qt. Utilizar directorios de compilación independientes. El PATH de las ejecuciones fue local al proceso. Para conservar la evidencia anterior, usar un directorio nuevo para las mediciones.
++
++```powershell
++$env:Path = 'C:\Qt\6.12.1\mingw_64\bin;C:\Qt\Tools\mingw1510_64\bin;C:\Qt\Tools\Ninja;C:\Qt\Tools\CMake_64\bin;C:\Windows\System32;C:\Windows'
++cmake -S . -B build/stage7D3b -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64
++cmake --build build/stage7D3b -j 4
++ctest --test-dir build/stage7D3b -C Release --output-on-failure -R '^grid_' -V
++ctest --test-dir build/stage7D3b -C Release --output-on-failure -E '^grid_'
++cmake -S . -B build/grid7D3b -G Ninja -DCMAKE_BUILD_TYPE=Release -DEN_BUILD_EDITOR=OFF
++cmake --build build/grid7D3b -j 3 --target grid_test grid_contracts_test grid_bench
++ctest --test-dir build/grid7D3b -C Release -R '^grid_' -V
++```
++
++Los registros de [configuración](resultados7D3B/config.log), [compilación base](resultados7D3B/base_build.log), [biblioteca](resultados7D3B/grid_build.log), [compilación final](resultados7D3B/release_final_build.log), [configuración sin editor](resultados7D3B/neutral_config.log) y [compilación neutral final](resultados7D3B/neutral_final_build.log) conservan la secuencia incremental. CMake informó ausencia de WrapVulkanHeaders al configurar Qt. La compilación finalizó correctamente.
++
++## Medición de registros sintéticos
++
++Windows x64, AMD Ryzen 5 1600X, seis núcleos y doce procesadores lógicos. Release con GCC 15.1.0, `-O3 -DNDEBUG`. [GridBench.cpp](tests/GridBench.cpp) lanza una carga por proceso. El reloj steady_clock mide reserva y construcción de un vector por superficie y después un recorrido con suma comprobada. No se incluyen arranque ni salida. Se usaron identificadores cortos, campos parciales y vectores internos vacíos. [Datos brutos](resultados7D3B/mediciones.csv).
++
++| Registros | Construcción µs | Recorrido µs | Capacidad B | Residente final B | Pico B |
++|---:|---:|---:|---:|---:|---:|
++| 100 | 23,9 | 0,1 | 49.600 | 3.440.640 | 3.444.736 |
++| 1.000 | 211,4 | 1,5 | 496.000 | 3.887.104 | 3.891.200 |
++| 10.000 | 1.750,9 | 355,7 | 4.960.000 | 8.347.648 | 8.351.744 |
++| 100.000 | 17.489,5 | 2.463,4 | 49.600.000 | 52.998.144 | 53.002.240 |
++
++Medianas de tres procesos por tamaño. La capacidad estable equivale a 496 bytes por registro en esta compilación. El conjunto residente al finalizar el recorrido mantiene vivo el vector. GetProcessMemoryInfo mide todo el proceso, incluido su pico, sin aislar temporales por operación. Las cadenas largas, áreas por componente y diagnósticos pueden requerir memoria adicional. Las duraciones más pequeñas son sensibles a la resolución del reloj. No se establecen límites ni presupuestos y no se mide generación geométrica o Dreamcast.
++
++```powershell
++New-Item -ItemType Directory -Path build/repeticion7D3b
++$env:Path = 'C:\Qt\Tools\mingw1510_64\bin;C:\Windows\System32;C:\Windows'
++'repeat,n,build_us,scan_us,capacity_bytes,ws_before,ws_after,peak_ws,checksum' | Set-Content -Encoding ascii build/repeticion7D3b/mediciones.csv
++foreach ($n in 100,1000,10000,100000) {
++    foreach ($rep in 1..3) {
++        $row = & build/grid7D3b/grid_bench.exe $n
++        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++        "$rep,$row" | Add-Content -Encoding ascii build/repeticion7D3b/mediciones.csv
++    }
++}
++```

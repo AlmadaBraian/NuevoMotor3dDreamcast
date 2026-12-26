@@ -4,11 +4,37 @@ Enlace Nocturno Editor es una herramienta de autoría y previsualización en Win
 
 ## Estado del prototipo de Windows
 
-**La etapa 5 funciona en memoria.** El [prototipo](PROTOTIPO.md) permite [editar entidades, jerarquías y transformaciones](INFORME_ETAPA3.md), [colocar cubos, esferas, cilindros y planos](INFORME_ETAPA4.md) e [importar modelos estáticos glTF 2.0 y GLB](INFORME_ETAPA5.md). Al cerrar se pierden las ediciones. La biblioteca provisional, la escena y el historial todavía no permiten guardar y reabrir un proyecto.
+**El autor aceptó funcionalmente 7C y 7C.1 para Windows tras confirmar 14 de 14 pruebas manuales satisfactorias en 7C.1.** El [prototipo](PROTOTIPO.md) permite [editar entidades, jerarquías y transformaciones](INFORME_ETAPA3.md), [colocar cubos, esferas, cilindros y planos](INFORME_ETAPA4.md) e [importar modelos estáticos glTF 2.0 y GLB](INFORME_ETAPA5.md). El ensayo sin proyecto sigue siendo temporal.
 
 **La etapa 6A de investigación concluyó y la 6B consolidó el diseño.** [A-138](docs/TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) aprueba diez decisiones de persistencia. El [contrato de autoría](docs/PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138) establece JSON versionado, documentos separados por escena y recurso, conservación de originales y guardado manual recuperable.
 
-Las [próximas etapas del prototipo](docs/ROADMAP.md#persistencia-del-prototipo-de-windows) serán 6C para proyectos y catálogos, 6D para escenas y 6E para ampliar y probar la recuperación. **6C espera autorización expresa.** Esta numeración es independiente de la [etapa 6 del plan arquitectónico general](docs/ROADMAP.md#etapa-6--runtime-y-exportación-dreamcast), dedicada al runtime y la exportación a Dreamcast.
+- [6C](INFORME_ETAPA6C.md) incorporó proyectos, catálogos y reconstrucción de modelos estáticos a partir de originales conservados.
+- [6D](INFORME_ETAPA6D.md) incorporó varias escenas por proyecto, una activa a la vez, con entidades, relaciones, transformaciones, instancias, metadatos y referencias sin resolver. El historial de edición es de sesión.
+- [6E](INFORME_ETAPA6E.md) comprobó integridad, recuperación y concurrencia local y midió rendimiento en Windows. Registró [13/13 suites aprobadas](resultados6E/ctest.txt) y 126 interrupciones de operaciones. El alcance es guardado manual en disco fijo local, carpetas de confianza y escritores cooperantes. No se demostró durabilidad ante pérdida de energía.
+
+La [investigación 7A](docs/ARCHITECTURE.md#14-antecedentes-espaciales-y-de-combate) concluyó y **7B consolidó el diseño de A-139**. La selección geométrica y la guía de colocación del editor no implementan transitabilidad ni movimiento táctico. [7C, editor de superficies transitables](docs/ROADMAP.md#7c--editor-de-superficies-transitables) incorpora autoría, previsualización y persistencia. [7C.1](PROTOTIPO.md#etapa-7c1--edición-visual-de-superficies) añade dibujo en el visor y edición de vértices. En la [ejecución final de CTest](resultadosCierre7C/ctest.txt) pasaron las 17 suites Release en una sola corrida. Ver [informe de cierre](INFORME_CIERRE_ETAPA7C.md). La manipulación de superficies completas queda [pendiente de definición](docs/TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas). El diseño de [A-143](docs/TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel) está aprobado y documentado. El autor aprobó el cierre documental de 7D.2. La subdivisión aprobada de 7D.3 comprende los bloques a–f.
+
+### Cierre de 7D.3a
+
+El autor aceptó la investigación original, la ampliación y la verificación complementaria de regresiones. **7D.3a queda formalmente cerrada** por CF01–CF04. [A-144](docs/TECHNICAL_DECISIONS.md#a-144--investigación-geométrica-de-7d3a) consolida G01–G05. La generación geométrica sigue pendiente.
+
+En 151 casos se observaron diferencias de topología y precisión. En la ampliación, el oráculo coincidió con las 56 expectativas por superficie. Boost.Geometry obtuvo 55 coincidencias estrictas y Clipper2 pasó de 35 a 36 con reconstrucción racional en ambas escalas. Clipper2 fue más rápido en las cargas directas medidas. Ambos perdieron un corredor de una ULP. El backend y la precisión productiva siguen abiertos.
+
+Al cierre de 7D.3a el antecedente Release era **17/17 en 253,29 s**, incluido `import_model` en 6,05 s. Tras tres timeouts, P-174 sigue abierto por intermitencia de causa indeterminada. Se conserva el límite de 45 s. El cierre documental no repitió las suites.
+
+### Cierre de 7D.3b
+
+El autor aprobó [A-145](docs/TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) y cerró formalmente 7D.3b tras aceptar la implementación original y las siete correcciones. La biblioteca C++17 `en_grid` resuelve configuraciones en memoria, proyecta coordenadas y representa identidades y referencias. Los contratos de entrada, resultados, proveedores, vigencia y consultas se comprobaron con datos sintéticos. El editor de 7C.1 conserva su interfaz y sus formatos.
+
+En Windows Release pasaron las tres suites neutrales con y sin editor y las 17 regresiones en 152,81 s. P-174 sigue abierto. El [informe de cierre](INFORME_CIERRE_7D3B.md) distingue estos antecedentes de la revisión independiente en Linux.
+
+La generación geométrica real sigue pendiente. Algunos orígenes y ángulos habituales quedan sin evaluar con los controles aceptados provisionalmente. P-162 y P-164 deben abordar estos rechazos antes de habilitar la generación productiva.
+
+### 7D.3c-I aceptada
+
+El autor aceptó la entrega y su auditoría independiente. 7D.3c sigue abierta. Consultar [estado actual](PROJECT_STATUS.md) y [metodología](docs/WORKFLOW.md).
+
+El autor aprobó el diseño de [A-146](docs/TECHNICAL_DECISIONS.md#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c) y autorizó únicamente la documentación, auditoría y reproducción basal de I. El [informe](INFORME_ETAPA7D3C_I.md) separa los resultados observados de los requisitos pendientes. Boost.Geometry 1.93.0 es el candidato principal provisional en Windows. No se incorporó ninguna biblioteca. [II](INFORME_ETAPA7D3C_II.md) se presenta para revisión con precisión y preparación neutrales. III–V y las etapas posteriores permanecen sin iniciar ni autorizar.
 
 ## Objetivos
 
@@ -20,8 +46,8 @@ Las [próximas etapas del prototipo](docs/ROADMAP.md#persistencia-del-prototipo-
 - Detectar incompatibilidades con cada destino durante validación y exportación.
 
 ## Alcance de esta fase
-La etapa 6B es exclusivamente documental. Los esquemas físicos, los nombres de archivos y directorios, las extensiones y la biblioteca C++ de serialización permanecen abiertos.
-Esta fase define arquitectura, formatos conceptuales, decisiones, riesgos y una hoja de ruta. No implementa código, no selecciona definitivamente tecnologías pendientes y no modifica los proyectos de referencia `VisualNovel_v6` y `Motor_rpg_3d`.
+
+La etapa 7B es exclusivamente documental. El autor aprobó los [contratos técnicos previos a 7C](docs/TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c). La implementación aceptada de 7C y su mejora visual 7C.1 preservan [7C-01 a 7C-06](docs/PROJECT_FORMAT.md#decisiones-de-autoría-7c). Las [subetapas del prototipo](docs/ROADMAP.md#sistema-espacial-del-prototipo-de-windows) son independientes del plan general, cuya etapa 7 sigue dedicada a animación esquelética.
 
 Los repositorios anteriores se conservan únicamente como referencias. Sus estructuras no son contratos para el proyecto nuevo.
 
@@ -42,6 +68,14 @@ A-132 aprueba el diseño funcional de misiones: definiciones independientes de e
 [A-136](docs/PROJECT_FORMAT.md#sistema-de-controles-y-dispositivos-de-entrada-a-136) reúne las 16 decisiones aprobadas sobre controles y dispositivos de entrada para un jugador. Windows y Dreamcast compartirán acciones lógicas configurables por contexto y perfil. La [hoja de ruta](docs/ROADMAP.md) prevé edición y pruebas aisladas en Windows, simulación de las limitaciones del mando de Dreamcast y verificación en Flycast y consola real. Los [pendientes P-134 a P-142](docs/TECHNICAL_DECISIONS.md#aspectos-pendientes) separan el diseño funcional de las decisiones técnicas y las mediciones por destino.
 
 [A-137](docs/PROJECT_FORMAT.md#sistema-de-audio-a-137) reúne las 19 decisiones aprobadas sobre audio compartido por exploración, combate táctico, narrativa, interfaces, eventos y cinemáticas. Incluye mezcla por categorías, música contextual, ambientes, [emisores y superficies de contacto](docs/SCENE_MODEL.md#audio-en-la-escena), voces y sincronización audiovisual. El sistema sigue pendiente de implementación. La [investigación de diciembre de 2026](docs/ARCHITECTURE.md#13-antecedentes-e-investigación-de-audio) documenta ejecución parcial en Flycast con el volumen en cero. La [hoja de ruta](docs/ROADMAP.md#etapa-6--runtime-y-exportación-dreamcast) prevé comprobar la salida audible y el rendimiento en consola. Los [pendientes P-143 a P-153](docs/TECHNICAL_DECISIONS.md#aspectos-pendientes) mantienen abierta la elección técnica.
+
+[A-139 — Sistema espacial, transitabilidad y movimiento](docs/TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) reúne [40 decisiones funcionales](docs/PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139). Exploración libre y combate comparten [superficies explícitas de la escena](docs/SCENE_MODEL.md#espacio-transitable-de-la-escena). La cuadrícula táctica se deriva de ellas y permite distinguir recorridos superpuestos. El [modelo neutral](docs/ARCHITECTURE.md#sistema-espacial-en-el-modelo-neutral) integra conexiones, transporte, ocupación y despliegue. La implementación y las pruebas específicas en Dreamcast siguen pendientes.
+
+**Cuadrícula táctica multinivel · A-143.** La exploración libre y el modo táctico comparten superficies. Una misma [cuadrícula horizontal X/Z](docs/SCENE_MODEL.md#geometría-táctica-de-a-143) permite distinguir una calle de una pasarela por su superficie, incluso si coinciden los índices. El proyecto admite una [configuración general opcional](docs/PROJECT_FORMAT.md#persistencia-táctica-de-a-143). Cada escena v3 declara si carece de configuración, hereda la general o usa una propia completa. Las casillas y los índices de consulta son [datos regenerables](docs/ARCHITECTURE.md#generación-táctica-de-a-143).
+
+El [alcance de 7D](docs/ROADMAP.md#7d--cuadrícula-táctica-multinivel) comprende generación, representación, consulta, inspección y persistencia de las definiciones. La guía de colocación sigue siendo independiente. Las herramientas tácticas todavía no están disponibles y el movimiento y la ocupación quedan fuera de esta entrega.
+
+**A-140, A-141 y A-142** establecen UUID de superficie únicos en el proyecto, geometría de escena o local según la asociación y actualización explícita a [escena v2](docs/PROJECT_FORMAT.md#contratos-espaciales-de-escena). El prototipo 6E sigue usando v1. P-161 a P-163 continúan parcialmente abiertos. El [plan de 7C](PLAN_ETAPA7C.md) se concreta en cuatro incrementos. Consultá el [informe de pruebas](INFORME_ETAPA7C.md) y la [guía manual](PROTOTIPO.md#verificación-manual-de-7c).
 
 La autoría contempla construir y editar visualmente escenarios 3D con una biblioteca de assets reutilizables: colocar múltiples instancias en escenas, organizar y transformar cada instancia, y conservar la composición para volver a editarla. Importar al catálogo, crear instancias, colocarlas y editar la composición son operaciones distintas. El usuario señaló `Motor_rpg_3d` como antecedente de composición. La [revisión estática de eventos y movimiento](docs/ARCHITECTURE.md#9-antecedentes-del-prototipo) identifica comportamientos aprovechables y límites de ese prototipo. El modelo neutral de escena, el renderer OpenGL de Windows y el backend/exportación Dreamcast se relacionan mediante contratos compartidos y capacidades por destino, sin fijar aquí herramientas ni integración definitiva.
 

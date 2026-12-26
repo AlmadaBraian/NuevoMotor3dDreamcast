@@ -14,15 +14,22 @@ struct Store {
     Project project;
     File manifest;
     std::map<Uuid,File> files;
-    static void create(QString root, QString name, bool catalog=false);
+    using Checkpoint=std::function<void(QString)>;
+    static void create(QString root, QString name, bool catalog=false,Checkpoint probe={});
     void open(QString root,bool reader=false);
     void link(QString root, Uuid expected={});
     void save(QString name);
+    const SceneDocument& document(const Uuid&) const;
+    void saveScene(const SceneDocument&,bool authorizeUpgrade=false);
+    void removeScene(const Uuid&);
+    SceneDocument duplicate(const Uuid&,QString name) const;
+    QString issue(const Entity&) const;
     void publish(const StaticModel&,QString source,const QMap<QString,QByteArray>&);
     static std::shared_ptr<StaticModel> rebuild(QString root,const Resource&);
-    std::function<void(QString)> checkpoint;
+    Checkpoint checkpoint;
 private:
-    void commit(File&,QJsonObject,QString folder={});
+    void commit(File&,QJsonObject,QString folder={},const File* linked=nullptr);
     void resolve(bool reader);
+    void changeScenes(const Uuid&,const SceneDocument*);
 };
 }

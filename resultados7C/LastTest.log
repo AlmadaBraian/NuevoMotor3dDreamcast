@@ -1,0 +1,417 @@
+Start testing: Dec 21 00:42 Hora estándar de Argentina
+----------------------------------------------------------
+1/16 Testing: scene
+1/16 Test: scene
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/scene_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"scene" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"scene" end time: Dec 21 00:42 Hora estándar de Argentina
+"scene" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/16 Testing: spatial
+2/16 Test: spatial
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/spatial_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"spatial" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+PASS shape, layers, cuts, references, 10 boundary cases
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"spatial" end time: Dec 21 00:42 Hora estándar de Argentina
+"spatial" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/16 Testing: manipulation
+3/16 Test: manipulation
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/manipulation_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"manipulation" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"manipulation" end time: Dec 21 00:42 Hora estándar de Argentina
+"manipulation" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/16 Testing: surface_ui
+4/16 Test: surface_ui
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/surface_ui_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"surface_ui" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+PASS generation, cancel, regeneration, duplicate, detach, undo, redo
+<end of output>
+Test time =   1.34 sec
+----------------------------------------------------------
+Test Passed.
+"surface_ui" end time: Dec 21 00:42 Hora estándar de Argentina
+"surface_ui" time elapsed: 00:00:01
+----------------------------------------------------------
+
+5/16 Testing: editor
+5/16 Test: editor
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/editor_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"editor" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+OpenGL 3.3.0 NVIDIA 566.36 / NVIDIA GeForce RTX 3060 Ti/PCIe/SSE2
+<end of output>
+Test time =   1.55 sec
+----------------------------------------------------------
+Test Passed.
+"editor" end time: Dec 21 00:42 Hora estándar de Argentina
+"editor" time elapsed: 00:00:01
+----------------------------------------------------------
+
+6/16 Testing: entities
+6/16 Test: entities
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/entities_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"entities" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   7.37 sec
+----------------------------------------------------------
+Test Passed.
+"entities" end time: Dec 21 00:42 Hora estándar de Argentina
+"entities" time elapsed: 00:00:07
+----------------------------------------------------------
+
+7/16 Testing: assets
+7/16 Test: assets
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/assets_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"assets" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   1.14 sec
+----------------------------------------------------------
+Test Passed.
+"assets" end time: Dec 21 00:42 Hora estándar de Argentina
+"assets" time elapsed: 00:00:01
+----------------------------------------------------------
+
+8/16 Testing: project_ui
+8/16 Test: project_ui
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/project_ui_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"project_ui" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   4.40 sec
+----------------------------------------------------------
+Test Passed.
+"project_ui" end time: Dec 21 00:42 Hora estándar de Argentina
+"project_ui" time elapsed: 00:00:04
+----------------------------------------------------------
+
+9/16 Testing: scene_ui
+9/16 Test: scene_ui
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/scene_ui_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"scene_ui" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   5.68 sec
+----------------------------------------------------------
+Test Passed.
+"scene_ui" end time: Dec 21 00:42 Hora estándar de Argentina
+"scene_ui" time elapsed: 00:00:05
+----------------------------------------------------------
+
+10/16 Testing: scene_store
+10/16 Test: scene_store
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/scene_store_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"scene_store" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   9.54 sec
+----------------------------------------------------------
+Test Passed.
+"scene_store" end time: Dec 21 00:42 Hora estándar de Argentina
+"scene_store" time elapsed: 00:00:09
+----------------------------------------------------------
+
+11/16 Testing: space_store
+11/16 Test: space_store
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/space_store_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"space_store" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+prepared pass 0 v1 backup OK neighbor OK
+prepared pass 1 v1 backup OK neighbor OK
+replacing pass 0 v1 backup OK neighbor OK
+replacing pass 1 v1 backup OK neighbor OK
+published pass 0 v2 backup OK neighbor OK
+published pass 1 v2 backup OK neighbor OK
+verifying pass 0 v2 backup OK neighbor OK
+verifying pass 1 v2 backup OK neighbor OK
+count,save_ms,open_ms,bytes,revisions,total_bytes,working_set_bytes
+10,240.243,9.2768,11252,3,23577,28024832
+100,303.76,14.1043,88022,4,111599,28340224
+1000,570.645,65.3198,859322,5,970921,30183424
+<end of output>
+Test time =  12.35 sec
+----------------------------------------------------------
+Test Passed.
+"space_store" end time: Dec 21 00:42 Hora estándar de Argentina
+"space_store" time elapsed: 00:00:12
+----------------------------------------------------------
+
+12/16 Testing: process_integrity
+12/16 Test: process_integrity
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/process_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"process_integrity" start time: Dec 21 00:42 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+operation,phase,result
+project/before project,before,old
+project/registered project,registered,old
+project/preparing project,preparing,old
+project/prepared project,prepared,old
+project/validating project,validating,old
+project/publish project,publish,old
+project/replacing project,replacing,old
+project/published project,published,blocked
+project/verifying project,verifying,blocked
+project/finalizing project,finalizing,blocked
+project/cleanup project,cleanup,blocked
+catalog/before catalog,before,old
+catalog/registered catalog,registered,old
+catalog/preparing catalog,preparing,old
+catalog/prepared catalog,prepared,old
+catalog/validating catalog,validating,old
+catalog/publish catalog,publish,old
+catalog/replacing catalog,replacing,old
+catalog/published catalog,published,blocked
+catalog/verifying catalog,verifying,blocked
+catalog/finalizing catalog,finalizing,blocked
+catalog/cleanup catalog,cleanup,blocked
+manifest/before manifest,before,old
+manifest/registered manifest,registered,old
+manifest/preparing manifest,preparing,old
+manifest/prepared manifest,prepared,old
+manifest/validating manifest,validating,old
+manifest/publish manifest,publish,old
+manifest/replacing manifest,replacing,old
+manifest/published manifest,published,new
+manifest/verifying manifest,verifying,new
+manifest/finalizing manifest,finalizing,new
+manifest/cleanup manifest,cleanup,new
+link/before link,before,old
+link/registered link,registered,old
+link/preparing link,preparing,old
+link/prepared link,prepared,old
+link/validating link,validating,old
+link/publish link,publish,old
+link/replacing link,replacing,old
+link/published link,published,new
+link/verifying link,verifying,new
+link/finalizing link,finalizing,new
+link/cleanup link,cleanup,new
+locate/before locate,before,old
+locate/registered locate,registered,old
+locate/preparing locate,preparing,old
+locate/prepared locate,prepared,old
+locate/validating locate,validating,old
+locate/publish locate,publish,old
+locate/replacing locate,replacing,old
+locate/published locate,published,new
+locate/verifying locate,verifying,new
+locate/finalizing locate,finalizing,new
+locate/cleanup locate,cleanup,new
+create/before create,before,old
+create/registered create,registered,old
+create/preparing create,preparing,old
+create/prepared create,prepared,old
+create/validating create,validating,old
+create/moving create,moving,old
+create/publish create,publish,old
+create/replacing create,replacing,old
+create/published create,published,new
+create/verifying create,verifying,new
+create/finalizing create,finalizing,new
+create/cleanup create,cleanup,new
+save/before save,before,old
+save/registered save,registered,old
+save/preparing save,preparing,old
+save/prepared save,prepared,old
+save/validating save,validating,old
+save/moving save,moving,old
+save/publish save,publish,old
+save/replacing save,replacing,old
+save/published save,published,new
+save/verifying save,verifying,new
+save/finalizing save,finalizing,new
+save/cleanup save,cleanup,new
+rename/before rename,before,old
+rename/registered rename,registered,old
+rename/preparing rename,preparing,old
+rename/prepared rename,prepared,old
+rename/validating rename,validating,old
+rename/moving rename,moving,old
+rename/publish rename,publish,old
+rename/replacing rename,replacing,old
+rename/published rename,published,new
+rename/verifying rename,verifying,new
+rename/finalizing rename,finalizing,new
+rename/cleanup rename,cleanup,new
+duplicate/before duplicate,before,old
+duplicate/registered duplicate,registered,old
+duplicate/preparing duplicate,preparing,old
+duplicate/prepared duplicate,prepared,old
+duplicate/validating duplicate,validating,old
+duplicate/moving duplicate,moving,old
+duplicate/publish duplicate,publish,old
+duplicate/replacing duplicate,replacing,old
+duplicate/published duplicate,published,new
+duplicate/verifying duplicate,verifying,new
+duplicate/finalizing duplicate,finalizing,new
+duplicate/cleanup duplicate,cleanup,new
+delete/before delete,before,old
+delete/registered delete,registered,old
+delete/preparing delete,preparing,old
+delete/prepared delete,prepared,old
+delete/validating delete,validating,old
+delete/publish delete,publish,old
+delete/replacing delete,replacing,old
+delete/published delete,published,new
+delete/verifying delete,verifying,new
+delete/finalizing delete,finalizing,new
+delete/cleanup delete,cleanup,new
+import/before import,before,old
+import/registered import,registered,old
+import/preparing import,preparing,old
+import/prepared import,prepared,old
+import/validating import,validating,old
+import/moving import,moving,old
+import/publish import,publish,old
+import/replacing import,replacing,old
+import/published import,published,new
+import/verifying import,verifying,new
+import/finalizing import,finalizing,new
+import/cleanup import,cleanup,new
+recover,publish,repeat-ok
+recover,published,repeat-ok
+symlink,open,rejected
+concurrency,readers-writers,ok
+locks,replace-read,ok
+<end of output>
+Test time = 144.17 sec
+----------------------------------------------------------
+Test Passed.
+"process_integrity" end time: Dec 21 00:45 Hora estándar de Argentina
+"process_integrity" time elapsed: 00:02:24
+----------------------------------------------------------
+
+13/16 Testing: evidence
+13/16 Test: evidence
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/evidence_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"evidence" start time: Dec 21 00:45 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+fault,space,prior
+fault,access,prior
+fault,missing,prior
+fault,damaged,prior
+fault,old,blocked
+fault,journal,blocked
+fault,retry,prior
+fault,interference,blocked
+compatibility,documents,ok
+identity,all-parts,ok
+<end of output>
+Test time =  13.44 sec
+----------------------------------------------------------
+Test Passed.
+"evidence" end time: Dec 21 00:45 Hora estándar de Argentina
+"evidence" time elapsed: 00:00:13
+----------------------------------------------------------
+
+14/16 Testing: integrity
+14/16 Test: integrity
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/integrity_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"integrity" start time: Dec 21 00:45 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+journal protected
+old protected
+link protected
+permission-state protected
+<end of output>
+Test time =   2.47 sec
+----------------------------------------------------------
+Test Passed.
+"integrity" end time: Dec 21 00:45 Hora estándar de Argentina
+"integrity" time elapsed: 00:00:02
+----------------------------------------------------------
+
+15/16 Testing: persistence
+15/16 Test: persistence
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/store_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"persistence" start time: Dec 21 00:45 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+Persistencia y recuperacion OK
+<end of output>
+Test time =   6.71 sec
+----------------------------------------------------------
+Test Passed.
+"persistence" end time: Dec 21 00:45 Hora estándar de Argentina
+"persistence" time elapsed: 00:00:06
+----------------------------------------------------------
+
+16/16 Testing: import_model
+16/16 Test: import_model
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C/import_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+"import_model" start time: Dec 21 00:45 Hora estándar de Argentina
+Output:
+----------------------------------------------------------
+Animacion -> Animaciones no soportadas
+Esqueleto -> Esqueletos y skinning no soportados
+Morph -> Morph targets no soportados
+Extension -> ExtensiÃ³n requerida no soportada: EXT_ejemplo
+Referencia -> Estructura glTF invÃ¡lida o referencias no resueltas
+SinBuffer -> BÃºfer ausente: ausente.bin
+SinTextura -> Textura ausente: ausente.png
+Invalido -> JSON invÃ¡lido o versiÃ³n distinta de glTF 2.0
+C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/tests/models/SinTextura.gltf
+Textura ausente: ausente.png
+C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/tests/models/Faro.glb
+C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/tests/models/Faro.gltf
+<end of output>
+Test time =   1.84 sec
+----------------------------------------------------------
+Test Passed.
+"import_model" end time: Dec 21 00:45 Hora estándar de Argentina
+"import_model" time elapsed: 00:00:01
+----------------------------------------------------------
+
+End testing: Dec 21 00:45 Hora estándar de Argentina

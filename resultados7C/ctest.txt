@@ -1,0 +1,42 @@
+[OUTPUT] 
+Internal ctest changing into directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+
+[HANDLER_OUTPUT] 
+Test project C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C
+
+      Start  1: scene
+ 1/16 Test  #1: scene ............................   Passed    0.01 sec
+      Start  2: spatial
+ 2/16 Test  #2: spatial ..........................   Passed    0.01 sec
+      Start  3: manipulation
+ 3/16 Test  #3: manipulation .....................   Passed    0.05 sec
+      Start  4: surface_ui
+ 4/16 Test  #4: surface_ui .......................   Passed    1.34 sec
+      Start  5: editor
+ 5/16 Test  #5: editor ...........................   Passed    1.55 sec
+      Start  6: entities
+ 6/16 Test  #6: entities .........................   Passed    7.37 sec
+      Start  7: assets
+ 7/16 Test  #7: assets ...........................   Passed    1.14 sec
+      Start  8: project_ui
+ 8/16 Test  #8: project_ui .......................   Passed    4.40 sec
+      Start  9: scene_ui
+ 9/16 Test  #9: scene_ui .........................   Passed    5.68 sec
+      Start 10: scene_store
+10/16 Test #10: scene_store ......................   Passed    9.54 sec
+      Start 11: space_store
+11/16 Test #11: space_store ......................   Passed   12.35 sec
+      Start 12: process_integrity
+12/16 Test #12: process_integrity ................   Passed  144.17 sec
+      Start 13: evidence
+13/16 Test #13: evidence .........................   Passed   13.44 sec
+      Start 14: integrity
+14/16 Test #14: integrity ........................   Passed    2.47 sec
+      Start 15: persistence
+15/16 Test #15: persistence ......................   Passed    6.71 sec
+      Start 16: import_model
+16/16 Test #16: import_model .....................   Passed    1.84 sec
+
+100% tests passed, 0 tests failed out of 16
+
+Total Test time (real) = 212.23 sec

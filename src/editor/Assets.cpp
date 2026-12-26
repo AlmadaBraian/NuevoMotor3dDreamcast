@@ -1,6 +1,7 @@
 ﻿#include "MainWindow.h"
 #include "import/Gltf.h"
 #include <QFileDialog>
+#include <QSettings>
 #include <QMessageBox>
 #include <cmath>
 #include <algorithm>
@@ -249,7 +250,21 @@ void MainWindow::openLibrary()
     values->addWidget(height);
     values->addWidget(step);
     layout->addLayout(values);
+    auto* prefs=new QSettings(QSettings::IniFormat,QSettings::UserScope,"EnlaceNocturno","Scenes6D",panel);
+    if(store_.project.readable){
+        prefs->beginGroup(QString::fromStdString(store_.project.id)+"/placement");
+        position->setCurrentIndex(qBound(0,prefs->value("mode",0).toInt(),2));
+        height->setValue(prefs->value("height",0).toDouble());
+        step->setValue(prefs->value("step",1).toDouble());
+        modes->button(prefs->value("continuous",false).toBool()?1:0)->setChecked(true);
+    }
     auto configure = [=] {
+        if(store_.project.readable){
+            prefs->setValue("mode",position->currentIndex());
+            prefs->setValue("height",height->value());
+            prefs->setValue("step",step->value());
+            prefs->setValue("continuous",modes->checkedId()==1);
+        }
         const auto mode = PlacementMode(position->currentIndex());
         height->setEnabled(mode != PlacementMode::Surface);
         step->setEnabled(mode == PlacementMode::Grid);

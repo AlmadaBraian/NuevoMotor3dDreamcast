@@ -1,0 +1,21 @@
+# Enlace Nocturno · Estado del proyecto
+
+Actualizado el 26/12/2026. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraian/NuevoMotor3dDreamcast](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast).
+
+**Última entrega técnica aceptada** — 7D.3c-II (C01–C02 de A-146), integrada y formalmente cerrada por el autor. El [dictamen independiente](DICTAMEN_AUDITORIA_7D3C_II.md) fue favorable con las limitaciones L01–L05 aceptadas. La rama `revision/7D3c-II` conserva el [commit auditado](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/0bb60de260817185a949c7eb6bec7ff70e3e2f9b). Véanse [informe](INFORME_ETAPA7D3C_II.md), [matriz](MATRIZ_TRAZABILIDAD_7D3C_II.md) y [pruebas de Codex](PRUEBAS_7D3C_II.md).
+
+**Formalización metodológica MT-01–MT-13** — Aceptada definitivamente junto con su regularización. Cierre administrativo autorizado y registrado. Publicada directamente en `Interfaz_grafica` mediante el commit [03729c185784d9c36af5d6941a929bc2dc7c5131](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/03729c185784d9c36af5d6941a929bc2dc7c5131). Regularización en [4d21e56](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/4d21e561a0afe1ed9e93b3cd624a78a44a0e7632).
+
+**Próximo incremento** — III requiere autorización independiente. El [registro de cierre](docs/AUTHORISATIONS.md) actualiza el estado de revisión que figura en los documentos de la entrega técnica. Se conserva la [referencia aceptada de I](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/065134dd1a2dedfedc67105be324eb715d739c32), con su [informe](INFORME_ETAPA7D3C_I.md), [matriz](MATRIZ_TRAZABILIDAD_7D3C_I.md) y [pruebas](PRUEBAS_7D3C_I.md).
+
+| Etapa | Estado |
+|---|---|
+| 7C y 7C.1 | Aceptadas funcionalmente |
+| 7D.2, 7D.3a y 7D.3b | Cerradas. A-143, A-144 y A-145 siguen vigentes |
+| 7D.3c | Abierta. A-146 es diseño aprobado. I aceptada |
+| 7D.3c-II | Cerrada. La generación geométrica y la calificación del backend siguen pendientes |
+| III–V y etapas posteriores | Sin iniciar ni autorizar |
+
+**Pendientes técnicos.** Boost.Geometry 1.93.0 sigue como candidato principal provisional para Windows. No se seleccionó backend. CB02 cuenta con evidencia complementaria en II. P-162 y P-164 siguen abiertos. También siguen abiertos P-45, P-163, P-171, P-173, P-174 y H13. El timeout de `import_model` permanece en 45 s.
+
+[Decisiones y pendientes](docs/TECHNICAL_DECISIONS.md) · [Hoja de ruta](docs/ROADMAP.md) · [Autorizaciones](docs/AUTHORISATIONS.md) · [Tareas](docs/TASKS.md) · [Metodología](docs/WORKFLOW.md)

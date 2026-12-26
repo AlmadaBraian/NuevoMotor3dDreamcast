@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "scene/Spatial.h"
 #include "Viewport.h"
 #include "scene/SampleScene.h"
 
@@ -194,6 +195,7 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     setContextMenuPolicy(Qt::NoContextMenu);
     setStyleSheet(editorStyle);
     createActions();
+    spatialTools();
     auto* panels = new QWidget;
     panels->setObjectName("panels");
     auto* layout = new QHBoxLayout(panels);
@@ -210,12 +212,19 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     headerLayout->setContentsMargins(0,0,0,0);
     headerLayout->addWidget(viewButton_);
     headerLayout->addStretch();
+    auto* context=new QLabel;
+    context->setObjectName("sceneContext");
+    context->setTextFormat(Qt::PlainText);
+    context->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+    context->setAlignment(Qt::AlignRight|Qt::AlignVCenter);
+    context->setStyleSheet("color:#bcd2ef;padding-right:14px;");
+    headerLayout->addWidget(context,3);
     centerLayout->addWidget(header);
     centerLayout->addWidget(viewport_, 1);
     layout->addWidget(center, 1);
     layout->addWidget(createInspector());
     setCentralWidget(panels);
-    statusBar()->addWidget(new QLabel(tr("   Clic para seleccionar    ·    Alt + izquierdo para girar    ·    Derecho o central para desplazar    ·    Rueda para zoom")));
+    statusBar()->showMessage(tr("Clic para seleccionar    ·    Alt + izquierdo para girar    ·    Derecho o central para desplazar    ·    Rueda para zoom"));
     count_ = new QLabel;
     statusBar()->addPermanentWidget(count_);
     rebuild();
@@ -231,6 +240,7 @@ void MainWindow::createActions()
 {
     auto* file = menuBar()->addMenu(tr("&Archivo"));
     projectActions(file);
+    sceneActions(file);
     entityActions(file);
     auto* library = entities_->addAction(tr("Biblioteca"), QKeySequence("Ctrl+B"), this, &MainWindow::openLibrary);
     connect(viewport_, &Viewport::placed, this, [this](const Asset& asset, QVector3D p) {
@@ -317,6 +327,7 @@ void MainWindow::createActions()
     addTool(Tool::Scale, Icon::Scale, tr("Escalar"), tr("Modificar la escala local"));
     bar->addSeparator();
     auto* snap = bar->addAction(icon(Icon::Snap), tr("Ajuste"));
+    snap->setObjectName("snap");
     snap->setCheckable(true);
     snap->setShortcut(QKeySequence("Ctrl+G"));
     snap->setAutoRepeat(false);
@@ -407,7 +418,7 @@ void MainWindow::rebuild()
     const QSignalBlocker block(tree_);
     tree_->clear();
     rows_.clear();
-    count_->setText(tr("%1 entidades    ·    Solo en memoria   ").arg(scene_.entities().size()));
+    refreshSceneStatus();
     for (const auto& entity : scene_.entities()) {
         auto* parent = entity.parent.empty() ? tree_->invisibleRootItem() : rows_.at(entity.parent);
         auto* row = new QTreeWidgetItem(parent, {QString::fromStdString(entity.name)});
@@ -419,6 +430,12 @@ void MainWindow::rebuild()
         row->setIcon(0, icon(entity.mesh.resource.empty() ? Icon::Axes :
                              entity.mesh == sample::plane ? Icon::Grid : entity.mesh == sample::cube ? Icon::Cube :
                              entity.mesh == sample::sphere ? Icon::Sphere : entity.mesh == sample::cylinder ? Icon::Cylinder : Icon::Frame));
+        const auto issue=problem(entity);
+        if(!issue.isEmpty()){
+            row->setText(0,"⚠ "+row->text(0));
+            row->setForeground(0,QColor("#ff92cc"));
+            row->setToolTip(0,issue+"\n"+id);
+        }
         rows_.emplace(entity.id, row);
     }
     tree_->expandAll();
@@ -486,6 +503,13 @@ QWidget* MainWindow::createInspector()
     connect(visible_, &QCheckBox::clicked, this, [this] { manage("visible"); });
     connect(lock_, &QCheckBox::clicked, this, [this] { manage("lock"); });
     layout->addLayout(form);
+    auto spatial=new QToolButton;
+    spatial->setObjectName("spatial");
+    spatial->setText("Superficies y niveles…");
+    layout->addWidget(spatial);
+    connect(spatial,&QToolButton::clicked,this,[this]{spatialEditor(viewport_->brush_==Viewport::Brush::Select?viewport_->support_:Uuid{});});
+    connect(viewport_,&Viewport::surfaceRequested,this,[this](Uuid id){spatialEditor(id);});
+    connect(viewport_,&Viewport::supportAt,this,[this](Point p){spatialEditor({},p);});
     layout->addStretch();
     return pane;
 }
@@ -539,8 +563,9 @@ void MainWindow::sync()
     QString type = entity.mesh.resource.empty() ? tr("Sin malla") : tr("Recurso no disponible");
     for (const auto& asset : viewport_->catalog())
         if (asset.mesh==entity.mesh) { type = asset.name; break; }
-    mesh_->setText(tr("Malla   ·   %1").arg(type));
-    mesh_->setToolTip(QString::fromStdString(entity.mesh.resource));
+    const auto issue=problem(entity);
+    mesh_->setText(issue.isEmpty()?tr("Malla   ·   %1").arg(type):"⚠ "+issue);
+    mesh_->setToolTip(QString::fromStdString(entity.mesh.catalog+"/"+entity.mesh.resource+"\n"+entity.instance.id));
 }
 
 void MainWindow::refreshFields()
@@ -602,6 +627,9 @@ void MainWindow::commit(const Uuid& id, const Transform& before, const Transform
     if (before.position == after.position && before.rotationDegrees == after.rotationDegrees &&
         before.scale == after.scale)
         return;
+    if(!scene_.space.empty())try{
+        Scene candidate=scene_;candidate.setTransform(id,after);validate(candidate);
+    }catch(const std::exception& e){apply(id,before);statusBar()->showMessage(e.what());return;}
     history_.push(new TransformCommand(*this, id, before, after));
 }
 

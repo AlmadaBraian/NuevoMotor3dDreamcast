@@ -8,7 +8,7 @@ Contenido conceptual: ID, nombre, configuración, entidades, jerarquía, referen
 
 ### Persistencia de escenas
 
-Según el [contrato de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138), cada escena tendrá un documento JSON versionado independiente del manifiesto. La [etapa 6D del prototipo](ROADMAP.md#etapa-6d--escenas) deberá comprobar que guardar, cerrar y reabrir conserva el mismo contenido editable.
+Según el [contrato de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138), cada escena tiene un documento JSON versionado independiente del manifiesto. [6D](../INFORME_ETAPA6D.md) comprobó guardado y reapertura de composiciones y [6E](../INFORME_ETAPA6E.md) amplió las pruebas de integridad y recuperación. La v1 del prototipo admite varias escenas por proyecto y una activa a la vez. Aún carece de [definiciones de transitabilidad](#espacio-transitable-de-la-escena).
 
 - Se restaurarán los UUID de escena y entidad, los vínculos padre/hijo, los componentes, las transformaciones locales y las referencias calificadas. La reapertura no duplicará entidades ni importará recursos de nuevo.
 - La escena representará cada `ImportedHierarchyInstance` explícitamente, con su relación con la entidad contenedora, la definición compartida y el estado de autoría propio. El catálogo conservará la jerarquía interna completa y la identidad persistente de sus nodos. El nodo resuelto en una instancia seguirá siendo contextual (A-51).
@@ -96,7 +96,7 @@ Debe poder describir entorno 3D, sprites superpuestos, texto/elementos narrativo
 
 ### Composición visual de escenarios 3D mediante assets
 
-El editor contempla una biblioteca de assets reutilizables, selección de assets para escenarios, colocación de instancias en una escena 3D, modificación de posición, rotación y escala, duplicación y organización, y edición visual de escenarios completos. La composición forma parte de los datos de autoría de la escena y deberá poder reabrirse para edición. El prototipo de la etapa 5 aún la mantiene en memoria. Un recurso puede tener múltiples instancias en una o varias escenas; cada instancia mantiene transformación y estado propios sin duplicar la identidad del recurso. Este requisito amplía la autoría de `Entity`, componentes, jerarquía y `Transform` ya descritos; no introduce un modelo paralelo ni implica que cada nodo importado sea una entidad.
+El editor contempla una biblioteca de assets reutilizables, selección de assets para escenarios, colocación de instancias en una escena 3D, modificación de posición, rotación y escala, duplicación y organización, y edición visual de escenarios completos. La composición forma parte de los datos de autoría de la escena y deberá poder reabrirse para edición. El prototipo permite guardarla desde 6D. El ensayo sin proyecto sigue siendo temporal. Un recurso puede tener múltiples instancias en una o varias escenas; cada instancia mantiene transformación y estado propios sin duplicar la identidad del recurso. Este requisito amplía la autoría de `Entity`, componentes, jerarquía y `Transform` ya descritos; no introduce un modelo paralelo ni implica que cada nodo importado sea una entidad.
 
 Se distinguen cuatro operaciones: importar un asset al catálogo, crear una instancia, colocar y organizar esa instancia en una escena, y editar la composición del escenario. Importación y composición están relacionadas, pero no son la misma operación. Quedan por definir el esquema de instancias y la integración definitiva de las herramientas con el renderer. El usuario señaló `Motor_rpg_3d` como antecedente de composición. Los [hallazgos sobre eventos y movimiento](ARCHITECTURE.md#9-antecedentes-del-prototipo) se documentan por separado.
 
@@ -118,10 +118,74 @@ La [clasificación de PE-07](PROJECT_FORMAT.md#pe-07-estado-del-editor) se aplic
 |---|---|
 | Editar una entidad, su transformación o una cámara del juego | Modifica datos de juego de la escena. |
 | Ocultar o bloquear una entidad en el editor | Modifica metadatos compartidos persistentes. Se recuperan al reabrir. No afecta a la visibilidad, activación o interacción en el videojuego. |
-| Mover la cámara de edición, seleccionar o ajustar la cuadrícula | Cambia preferencias personales locales. El proyecto conserva su estado de modificación. |
+| Mover la cámara de edición, seleccionar o ajustar la cuadrícula de edición | Cambia preferencias personales locales. El proyecto conserva su estado de modificación. |
 | Previsualizar una colocación sin confirmarla | Es trabajo temporal. No añade una entidad al documento. |
 
 Un cambio compartido marca el documento correspondiente como modificado. Los datos exclusivos de edición se excluyen de la exportación. La ubicación física de los metadatos queda abierta (P-06). El historial de deshacer y rehacer no persistirá inicialmente. El [registro de recuperación](PROJECT_FORMAT.md#pe-10-integridad-y-recuperación) debe sobrevivir a la interrupción de un guardado.
+
+## Espacio transitable de la escena
+
+[A-139](TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) amplía la escena común. El [contrato funcional](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139) distingue lo que el autor define, lo que se calcula y lo que sucede en una partida. Estos conceptos no prescriben componentes, estructuras de código ni campos del formato v1.
+
+### Propiedad, anclaje y apoyo
+
+La escena posee cada superficie con su identidad y contorno. Una superficie puede existir sin entidad asociada. Una misma entidad puede anclar varias. El recurso visual, la instancia importada, la entidad y cada superficie tienen funciones distintas. La asociación sigue la [jerarquía de transformaciones](#6-transformaciones), sin asignar un UUID genérico a cada componente ni cambiar la propiedad de los recursos.
+
+Al generar desde un objeto seleccionado en el viewport, el inspector permite elegir caras o candidatos. El resultado confirmado se edita y guarda independientemente del modelo. Otras instancias que comparten recurso permanecen intactas. Una plantilla de biblioteca permite instanciar definiciones con procedencia y personalizaciones propias. Regenerar, actualizar una plantilla, desactivar la generación o eliminar el anclaje requiere evaluar las referencias afectadas. Ocultar la capa de trabajo solo cambia la vista.
+
+| Elemento | Efecto espacial |
+|---|---|
+| Superficie | Aporta geometría de apoyo horizontal, inclinada o más compleja. Puede superponerse en X/Z con otras a distintas alturas. La selección visual del impacto más próximo no determina el piso del personaje. |
+| Hueco | Retira el apoyo en el contorno y contexto indicados. Una caída requiere una transición reglada. |
+| Exclusión | Conserva el apoyo y restringe su uso. Un escritorio puede excluir suelo y ofrecer otra superficie encima. |
+| Volumen de restricción | Limita el espacio tridimensional disponible para un cuerpo o recorrido. Se edita por separado aunque se genere desde una entidad. Ni una malla visible ni una zona de evento implican ese bloqueo. |
+| Nivel | Agrupa opcionalmente entidades y superficies con identidad de nivel, nombre, orden, color y altura de referencia. Aislarlo o cambiar la referencia de colocación no mueve a sus miembros ni crea conexiones. |
+
+Los huecos y exclusiones se vinculan a superficies o entidades con alcance vertical. Los controles distinguen creación manual, generación, visibilidad y eliminación. Los [contratos aprobados](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) precisan la propiedad y la evaluación sin alterar las reglas funcionales de A-139.
+
+### Identidad y cambios de espacio
+
+**A-140.** Cada superficie pertenece a una escena y tiene UUID persistente único dentro del proyecto para su clase. Una referencia tipada conserva proyecto, escena y UUID de superficie. El anclaje opcional es independiente. Renombrar, editar dimensiones, transformar o reasociar conserva la identidad previa validación. Una copia obtiene nuevos UUID y remapea las referencias internas correspondientes sin cambiar las externas válidas. Eliminar o introducir incompatibilidades exige analizar dependencias y resolver explícitamente los conflictos, sin reasignaciones ambiguas ni reparaciones silenciosas.
+
+**A-141.** Las superficies independientes guardan geometría en coordenadas de escena. Las asociadas la guardan en coordenadas locales de entidad. Trasladar, rotar o escalar la entidad o sus padres modifica la geometría evaluada sin cambiar la identidad ni exigir reescribir el contorno local. La evaluación incorpora cada contribución aplicable una sola vez, incluidas las de entidad, instancia y jerarquía importada. Permanecen las [convenciones matemáticas provisionales](#6-transformaciones).
+
+Al asociar, desvincular o cambiar de anclaje se conserva por defecto la geometría global. Si la conversión no puede representarse correctamente se rechaza o se solicita resolución explícita, sin aproximación silenciosa. Todo cambio de transformación relevante exige reevaluar compatibilidad. Una incompatibilidad se diagnostica sin eliminar, regenerar ni reasignar automáticamente el apoyo. Cambiar el modelo visual tampoco lo regenera.
+
+Por ejemplo, al pasar una pasarela del espacio de escena al de una entidad, sus vértices mundiales deben coincidir antes y después. Si luego se mueve el padre, la pasarela acompaña al conjunto. Al desvincularla se conserva su ubicación global actual. El historial, el guardado y la recuperación deben mantener identidad, geometría y asociación según [A-142](PROJECT_FORMAT.md#contratos-espaciales-de-escena).
+
+### Posición y cuadrícula táctica
+
+Una posición apoyada conserva la superficie y las coordenadas relativas. La geometría evaluada y las transformaciones permiten obtener la posición mundial. Se distinguen apoyo, transición, falta temporal de apoyo y posición inválida. Ante una referencia inválida se informa la causa. Las coordenadas mundiales por sí solas no autorizan cambiar de apoyo.
+
+Cuando existe configuración efectiva, la escena comparte una [retícula cuadrada X/Z](#geometría-táctica-de-a-143). Origen, orientación, tamaño y política de cobertura proceden del proyecto o del conjunto propio de la escena. La retícula de colocación personal sigue bajo PE-07. La casilla se deriva para una superficie e índices enteros en el contexto verificable de escena y configuración. Un mismo par de índices admite calle y pasarela con alturas, ocupantes y accesos distintos.
+
+Para evaluar un destino se distinguen cuatro preguntas.
+
+1. ¿La cobertura completa, el centro incluido o el porcentaje configurado permiten crear la candidata?
+2. ¿Hay apoyo en el centro horizontal obligatorio y espacio para las dimensiones del personaje?
+3. ¿Son válidos el patrón completo, los desniveles permitidos, los giros y la continuidad entre apoyos?
+4. ¿Las restricciones actuales, las ocupaciones y las reservas permiten terminar allí?
+
+Un fallo de centrado no habilita puntos alternativos dentro de la casilla. En exploración la posición sigue siendo continua. Para una criatura de varias casillas, el ancla ocupada fija la posición lógica. Cada elemento conserva su apoyo. La orientación del dibujo y la cámara no giran la huella. Un giro lógico inválido conserva la orientación anterior.
+
+### Recorridos, ocupación y transporte
+
+La continuidad real y las restricciones generan conexiones ordinarias salvo exclusión de autoría. En una unión entre suelo y rampa se verifica cada sentido. Un salto, una escalada o una caída requieren transición explícita. Los accesos por punto, segmento o región pertenecen a los apoyos de entrada y salida. Las alternativas conservan sus condiciones, costos y destinos por sentido. La exploración usa el acceso continuo y la táctica deriva centros compatibles. En ambas se comprueban dimensiones, huella y recorrido, salvo las excepciones de [7B-25](PROJECT_FORMAT.md#7b-25--validación-espacial-y-excepciones).
+
+La ocupación describe presencia efectiva. Una reserva protege temporalmente un destino o parte del recorrido. Se actualiza durante el avance y se libera al terminar, fallar o cancelar cuando corresponda. Poder atravesar un lugar no autoriza terminar en él. Cerrar un acceso invalida planes afectados sin borrar la definición. Se respetan [las rutas y las ejecuciones activas](#eventos-en-la-escena).
+
+Un pasajero transportado conserva apoyo y posición relativa salvo movimiento autorizado. Esto no exige reparentarlo. Un ascensor vertical puede mantener centros compatibles. Si una plataforma lateral pierde alineación, se mantiene la presencia espacial del pasajero en transporte. Solo se recupera la ocupación táctica tras comprobar centros, altura, patrón, restricciones y disponibilidad en la misma retícula global. Las acciones permitidas durante el transporte y las salidas obedecen a [7B-23](PROJECT_FORMAT.md#7b-23--transporte-táctico).
+
+### Regiones y participantes
+
+| Concepto | Pregunta que resuelve |
+|---|---|
+| Zona de activación (D-31 y D-32) | ¿Qué presencia, entrada, salida o interacción puede solicitar el encuentro? |
+| Región de despliegue (7B-27) | ¿Dónde puede colocarse cada integrante antes de confirmar? Puede ser fija o relativa a una entidad y abarcar varios apoyos. |
+| Región de combate (7B-30) | ¿Dónde rigen los límites del encuentro y qué ocurre al alcanzarlos? Puede comprender toda la escena. |
+| Participación (7B-31) | ¿Quién interviene, en qué bando y cuándo? La presencia solo cuenta si la regla de incorporación lo establece. |
+
+Una región de acceso a una conexión cumple otra función. Las regiones pueden coincidir por configuración. Cambiarlas obliga a comprobar posiciones, ocupaciones y reservas. La preparación valida la formación completa antes del primer turno. Un refuerzo debe poder entrar de forma válida y una retirada puede dejar la entidad en escena. La actividad ajena al encuentro se configura aparte. El [estado de partida](PROJECT_FORMAT.md#7b-34--estado-espacial-de-partida) conserva los cambios necesarios sin sobrescribir las definiciones.
 
 ## Integridad y disponibilidad de recursos
 
@@ -263,3 +327,77 @@ Los [marcadores opcionales de animación](PROJECT_FORMAT.md#au-10-sincronizació
 Los resultados del combate determinan qué se representa. Un sonido de impacto no decide el acierto ni aplica daño. Un cambio de página, el bloqueo del movimiento manual o una desconexión mantienen las reglas de las rutas programadas y de las habilidades iniciadas (A-120, A-127, A-128 y A-136).
 
 Al destruir una entidad o descargar el escenario se distinguirán la disponibilidad de la referencia, la duración de la reproducción y la conservación de los datos compartidos. La [política de ciclo de vida](PROJECT_FORMAT.md#au-15-ciclo-de-vida) podrá mantener música independiente aunque desaparezca el emisor de un efecto. Las esperas, las pausas concurrentes y la restauración por contexto se coordinarán con D-28 a D-30, P-99, P-100, P-115 y P-145.
+
+## Autoría espacial en 7C
+
+La [edición visual aceptada en 7C.1](../INFORME_CIERRE_ETAPA7C.md) permite elegir por UUID entre superficies superpuestas y mover vértices de apoyos, huecos y exclusiones en su plano. En superficies asociadas se convierte el resultado al marco local de la entidad. La operación conserva las identidades y admite deshacer y rehacer. Mover el apoyo completo después de crearlo queda registrado en [P-172](TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas).
+
+Las [decisiones 7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c) concretan A-139 a A-142. Cada apoyo guarda su contorno y los de sus huecos y exclusiones. Un hueco retira geometría de apoyo. Una exclusión restringe su uso. La superposición en planta conserva cada UUID, incluso al cruzar una rampa. El nivel agrupa entidades y superficies con una altura de referencia opcional para colocar. Aislar los contornos de un nivel es una preferencia de vista.
+
+El anclaje determina el marco de todos los vértices del apoyo. La geometría global se evalúa a demanda. Al cambiar el anclaje se convierte también cada región. Al duplicar una rama se remapean sus apoyos y regiones, conservando las referencias válidas a niveles. Al duplicar la escena se remapean también los niveles. Antes de quitar la rama se enumeran apoyos, regiones afectadas y pertenencias. El autor elige desvincular, reasociar o eliminar con sus regiones, o cancela la operación completa. Se conserva el nivel.
+
+## Geometría táctica de A-143
+
+[7D.2](TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel) define el modelo aprobado. Sus fundamentos en memoria se detallan en A-145. Las superficies de exploración libre y táctica conservan identidad, propietario, asociaciones y transformaciones de A-140 y A-141. Los niveles son organizativos. No determinan la altura ni limitan la cantidad de apoyos de una columna.
+
+### Marco de la escena
+
+Con [modo y configuración efectivos](PROJECT_FORMAT.md#documentos-y-resolución-del-modo), todas las superficies usan el mismo lado positivo s en metros, origen de esquina O en X/Z y rotación θ en grados, positiva de +X hacia +Z. Normalizar ángulos equivalentes. No existe parámetro Y de la retícula. Los proyectos nuevos comienzan con lado 1 m, origen (0,0), giro 0° y mínimo 75 %, modificables. El tamaño del personaje y la guía de colocación del editor son independientes de estos valores.
+
+En orden (X,Z), los ejes son `u=(cos θ,sin θ)` y `v=(−sin θ,cos θ)`. Para un punto horizontal p, los índices con signo son `i=floor(((p−O)·u)/s)` y `j=floor(((p−O)·v)/s)`. El piso matemático de −0,2 es −1. El centro horizontal obligatorio es `O+s[(i+½)u+(j+½)v]`. No se ofrecen puntos alternativos. Comprobar finitud, rango, representabilidad y recursos antes de generar.
+
+Evaluar el plano mundial del apoyo en el centro, después de aplicar la jerarquía y las escalas a la definición asociada. Para un punto de ese plano (x₀,y₀,z₀) y normal mundial n, la altura es `y=y₀−[nₓ(x−x₀)+n_z(z−z₀)]/n_y` si hay apoyo inequívoco y el divisor es válido. Son posibles cotas negativas y pendientes. No atribuir apoyo a la prolongación del plano sobre un hueco. Conservar la incertidumbre si no se puede resolver de forma fiable.
+
+### Cobertura y centro
+
+Para una casilla horizontal Q y una única superficie proyectada S con huecos H, definir `P = Q ∩ (S ∖ H)`. La cobertura es área(P)/s². Se exige área positiva incluso con mínimo 0 %. Un contacto puntual o lineal sin área no genera casilla. Evaluar por separado cada superficie, incluso si coincide exactamente con otra en altura y posición.
+
+|Política|Condición adicional|
+|---|---|
+|Completa|El apoyo cubre toda la casilla horizontal.|
+|Centro incluido|El centro pertenece al apoyo geométrico.|
+|Porcentaje mínimo|La fracción alcanza o supera el umbral. El redondeo visual no participa en la comparación.|
+
+Borde y vértices exteriores pertenecen al apoyo. Borde y vértices de un hueco carecen de apoyo. Borde y vértices de una exclusión pertenecen a la región restringida. Si la clasificación es dudosa, intentar un cálculo más robusto. Si persiste la incertidumbre, diagnosticar resultado indeterminado e impedir uso táctico sin desplazar vértices ni centros.
+
+Ejemplo analítico de [7D-12](TECHNICAL_DECISIONS.md#7d-12). Un hueco central de 0,2 × 0,2 m en una casilla de 1 m² apoyada en el resto deja 96 % de cobertura. Se genera al 75 %, pero el centro carece de apoyo. La existencia por cobertura no acredita disponibilidad ni compatibilidad de ocupación.
+
+### Componentes y restricciones
+
+[H03](TECHNICAL_DECISIONS.md#h03) determina los componentes sobre P por continuidad bidimensional. Un punto o un tramo sin anchura como único puente no fusionan áreas. Un borde común dentro de una unión bidimensional continua y las costuras artificiales del recorte o triangulación no crean islas. Una conexión de anchura positiva verificable puede unir áreas. No se fija anchura mínima funcional ni se confunden tolerancias numéricas con dimensiones de personajes. Conservar incertidumbre y diagnosticarla sin corregir contornos.
+
+Sumar sin duplicación las áreas de todos los componentes de la misma superficie. Conservar cantidad de componentes, cobertura total, clasificación del centro y área de su componente cuando sea inequívoca. Una sola casilla por clave aunque haya islas. No sumar áreas entre superficies. La continuidad geométrica no implica conectividad funcional.
+
+Según [H04](TECHNICAL_DECISIONS.md#h04), para la unión U de exclusiones aplicables, `R = P ∩ U`. Medir área(R) una sola vez, incluso ante superposición, anidación o coincidencia. No descontar R de P para generar casillas ni cambiar los componentes. Donde coincidan hueco y exclusión no hay apoyo que restringir. Conservar las identidades responsables y clasificar por separado la relación del centro con la restricción. Una exclusión aplicable que alcanza el centro restringe su uso. Una parcial alejada del centro no bloquea automáticamente toda la casilla. Sin perfil la compatibilidad queda sin evaluar.
+
+### Identidad de casilla
+
+Proyecto, escena, UUID de superficie, índices y contexto canónico verificable distinguen los apoyos, incluso superpuestos. La altura se evalúa y no identifica la casilla. Cambios de marco, política, geometría, altura o restricciones exigen reevaluación. Una referencia no resuelta mantiene identidad y causa. [H02](TECHNICAL_DECISIONS.md#h02) exige continuidad demostrable para recuperación automática de la misma identidad. Si no se demuestra, queda pendiente de revisión y admite confirmación expresa reversible. Nunca reasignar por cercanía, nombre, orden o coincidencia geométrica. Recuperarla no garantiza compatibilidad. Véase la [vigencia de los resultados](ARCHITECTURE.md#vigencia-y-publicación).
+
+### Precisión e incertidumbre en 7D.3a
+
+[A-144](TECHNICAL_DECISIONS.md#a-144--investigación-geométrica-de-7d3a) conserva A-143 y H01–H04. La ampliación ensayó fragmentos de una misma superficie, costuras y bordes compartidos frente a contactos puntuales y corredores positivos. Aplicar H03 sobre la unión por identidad. Evaluar por separado cobertura, centro bajo 7D-04 y restricciones de H04 incluso si dos apoyos coinciden en proyección. Las comprobaciones multinivel fueron sintéticas. Queda pendiente la integración con escenas 3D reales del editor.
+
+En la sonda de `Scene::worldMatrix` de `Scene.cpp`, un padre en +100.000.000 m y un hijo a 0,25 m locales dieron 100.000.000 m frente a 100.000.000,25 m esperados. Ampliar después la matriz de `float` a `double` no recupera el desplazamiento. La composición experimental en `double` y el cambio a origen regional lo conservaron en los escenarios medidos. P-03 y P-162 siguen abiertos. No cambia `Transform`.
+
+Cada propiedad puede cumplir, no cumplir o quedar indeterminada. Si se comprueba la cobertura pero se desconoce el número de componentes, conservar la cobertura y diagnosticar causa, alcance e impacto. Impedir usos dependientes del conteo. Las sondas de G02 no establecen un detector general ni un esquema de estados. G03–G05 dejan abiertas precisión e implementación sin extender la autoría de 7C.
+
+### Fundamentos en memoria de 7D.3b
+
+[A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) diferencia la definición en escena o en el marco local del anclaje y su evaluación mundial. El tipo mundial separado evita tratar un resultado ya transformado como otra definición. Los huecos y exclusiones conservan identidad y asociaciones. La instantánea admite plano mundial y pérdida de precisión heredada. No modifica Transform ni ejecuta transformaciones del editor.
+
+[Grid.cpp](../src/grid/Grid.cpp) usa double para proyectar sobre los ejes de 7D-02 y piso matemático en índices de 64 bits con signo. La convención semiabierta de índices no sustituye 7D-04. Se normaliza a [0°, 360°) con bases cardinales exactas. Si el ángulo normalizado no recupera exactamente el resto negativo original, la resolución no es evaluable. Al proyectar sobre un índice entero se comprueban pérdidas en la resta del origen y la división. Se rechazan conversiones fuera de rango, medios pasos no representables y pérdidas detectadas al sumar el desplazamiento al origen. El mero hecho de que la reproyección quede dentro de la casilla no acredita el centro. En ejes cardinales se comprueba también el retorno exacto al medio paso. Son guardas conservadoras y no una prueba general de exactitud.
+
+El autor cerró formalmente 7D.3b y aceptó provisionalmente estos controles. En la [sonda independiente de CB02](TECHNICAL_DECISIONS.md#cierre-formal-de-7d3b), con lado 1 m y giro 0°, el origen X de 0,1 m dejó sin evaluar los 20 centros. Con 0,25 m se aceptaron los 20. Los giros −0,1° y −10,1° tampoco pudieron normalizarse con los controles actuales. Son configuraciones válidas. P-162 y P-164 deben tratar estas pérdidas y rechazos antes de habilitar la generación real de 7D.3c, aún sin autorizar.
+
+La clave conserva proyecto, escena, superficie, índices y contexto por valor, incluido el umbral solo para mínimo y la versión semántica. La altura, la evidencia, el proveedor y la revisión de ejecución quedan fuera. Una referencia conserva la clave original aunque no pueda probarse su continuidad.
+
+[Model.h](../src/grid/Model.h) distingue candidata, existente, descartada, indeterminada y no evaluada. La altura del plano puede conocerse sobre un hueco sin acreditar posición apoyada. La cobertura sobre Q puede conocerse sin determinar componentes. R se expresa por separado respecto del área positiva de P. Sobre evidencia determinada, la cobertura completa contradice un centro dentro de un hueco y el apoyo nulo contradice un centro interior. Un centro interior requiere el área de su componente aun si hay varios. Si falta, la comprobación queda incompleta. La incertidumbre numérica se conserva en la propiedad afectada. Las [pruebas sintéticas](../PRUEBAS_7D3B.md) contrastan invariantes con valores suministrados. Siguen pendientes el cálculo real de P, U y R, la precisión definitiva y la integración con escenas.
+
+### Generación geométrica prevista en 7D.3c
+
+[A-146](TECHNICAL_DECISIONS.md#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c) conserva las superficies confirmadas, incluidas las procedentes de cara o caja. Una malla visual no aporta apoyo por sí sola. En [II](../INFORME_ETAPA7D3C_II.md), la preparación parte de la definición independiente o anclada. La evaluación mundial conserva contornos, plano o cotas disponibles y diagnósticos por superficie. La instancia visual no establece el marco del apoyo. La clave contextual mantiene proyecto, escena, superficie, índices y configuración canónica, sin altura ni identidad adicional por componente.
+
+Q es el cuadrado cerrado de área s². La indexación por piso sigue siendo semiabierta. Para cada superficie se evalúa P = Q ∩ (S − H) en X/Z, con la frontera exterior incluida y los huecos y sus fronteras sin apoyo. Un contacto de área cero no genera casilla. El mínimo es inclusivo y la política de centro requiere apoyo en el centro nominal. Ambas exigen área positiva. La política completa exige pertenencia de toda Q, incluidas fronteras. Una frontera de hueco tangente puede impedirla aunque el área dé 100 %. Las exclusiones quedan sin evaluar y no reducen P.
+
+La altura del centro único se obtendrá del plano mundial cuando el divisor vertical sea fiable. No acredita por sí sola posición apoyada. H03 de A-143 exige continuidad bidimensional, sin costuras artificiales ni fusión por un punto o línea. Un corredor positivo verificable conserva la unión. Si el centro pertenece a fronteras de varios componentes, se conserva su apoyo y se distingue la pertenencia múltiple de incertidumbre numérica. No se elige arbitrariamente un componente ni se duplican casillas. I solo contrasta estos requisitos con el modelo disponible.

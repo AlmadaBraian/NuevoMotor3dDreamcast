@@ -96,3 +96,13 @@ Se cierra III exclusivamente como investigación experimental. Siguen vigentes A
 ## Investigación complementaria 7D.3c-III.1
 
 Con posterioridad al cierre de III, el autor autorizó sobre `61ee53a1351181089be1cb859715700cd06fb7e6` la comparación experimental de CGAL y alternativas, la verificación geométrica y una recomendación para A-146 y AC03. [Entrega local](../INFORME_ETAPA7D3C_III_1.md) pendiente de revisión. No autoriza cambios productivos o normativos, incorporación de dependencias, commit, publicación ni inicio de IV o V.
+
+## Cierre de 7D.3c-III.1
+
+El estado anterior corresponde a la presentación local. El autor autorizó después la publicación para auditoría en `revision/7D3c-III.1`. ChatGPT verificó la [entrega publicada](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/5aaa13a59ffe2e3ec6cc29492c6a5b2fb1925a08) de un commit con nueve archivos nuevos y tres modificados, sin cambios productivos ni normativos.
+
+**Dictamen independiente favorable con limitaciones.** ChatGPT revisó código, documentación y CSV sin recompilar ni repetir las ejecuciones Windows de Codex. Contrastó 100/100 casos en las propiedades geométricas directas evaluadas con Boost racional y 35/35 consultas independientes. CGAL tuvo mayor rendimiento experimental, con nueve discrepancias de componentes y dos de área central. El código y los resultados publicados respaldan los siete controles de detección.
+
+El autor aceptó la entrega y el dictamen, autorizó la integración, el cierre formal y la publicación de un único commit administrativo de coordinación. Se integró `5aaa13a59ffe2e3ec6cc29492c6a5b2fb1925a08` mediante `git merge --ff-only` desde la base indicada en `Interfaz_grafica`, conservando la rama de revisión. Se cierra exclusivamente la investigación complementaria.
+
+Boost racional queda recomendado como candidato prioritario, sin selección definitiva. La exactitud comienza en las coordenadas binary64 recibidas. Siguen pendientes la conversión fiel desde II, la validación de entradas, la certificación de fronteras y continuidad, los límites de recursos y la evaluación de distribución. Se preservan A-146, AC03, O01–O06, L01–L05 y todos los pendientes técnicos. No se autorizan nuevas investigaciones, IV ni V.

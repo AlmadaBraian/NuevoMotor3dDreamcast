@@ -118,3 +118,7 @@ El registro anterior describe la presentación local. El autor autorizó despué
 Los [registros de Codex](../resultados7D3C_IV/correccion/verification.log) acreditan 8/8 pruebas focales Release y 100 contrastes sin discrepancias por configuración, con y sin editor. La vigencia se refiere a la instantánea evaluada. La carga del hueco decimal terminó con código 1 y cero candidatos examinados por área proyectada sin verificar. Bajo AC03 siguen bloqueadas las rotaciones no cardinales y los huecos decimales problemáticos.
 
 Se cierra únicamente IV. Boost.Geometry 1.93.0 con Boost.Multiprecision `cpp_rational` sigue como backend inicial condicionado de Windows. Se mantienen O01–O06, L01–L05, CB02 y todos los pendientes técnicos, incluidos P-45, P-162, P-163, P-164, P-171, P-173, P-174 y H13. A-146 permanece incompleta. La verificación integral, incluidas las 17 regresiones Release, queda reservada a V, sin iniciar ni autorizar.
+
+## Verificación de 7D.3c-V
+
+Después del cierre de IV el autor autorizó la verificación integral sobre `Interfaz_grafica` en `6d5f340343c1808eecbcd7ec71ddf162ad14ac31`. Comprende pruebas, mediciones, trazabilidad e informe. La [entrega local](../INFORME_ETAPA7D3C.md) queda presentada para revisión. Toda corrección productiva requiere autorización previa. Se mantienen AC03, CB02, O01–O06, L01–L05 y todos los pendientes. No se autorizaron commit, publicación, integración, aceptación, cierre ni etapas posteriores.

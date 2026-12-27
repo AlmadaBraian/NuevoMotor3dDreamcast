@@ -1,0 +1,18 @@
+0 6.617 cmake --version
+0 2.939 g++ --version
+0 1.047 ninja --version
+0 52.084 cmake -S . -B build\7D3cV\OFF -G Ninja -DCMAKE_BUILD_TYPE=Release -DEN_BUILD_EDITOR=OFF -DBUILD_TESTING=ON
+0 142.684 cmake --build build\7D3cV\OFF --parallel 3 --target all grid_generation_bench
+0 1.107 ctest --test-dir build\7D3cV\OFF -C Release --show-only=json-v1
+0 0.636 ctest --test-dir build\7D3cV\OFF -C Release -j 1 -V --no-tests=error
+0 0.012 build\7D3cV\OFF\grid_precision_test.exe
+0 0.01 build\7D3cV\OFF\grid_review_test.exe
+0 0.194 objdump -p build\7D3cV\OFF\grid_generation_test.exe
+0 15.889 cmake -S . -B build\7D3cV\ON -G Ninja -DCMAKE_BUILD_TYPE=Release -DEN_BUILD_EDITOR=ON -DBUILD_TESTING=ON
+0 250.877 cmake --build build\7D3cV\ON --parallel 3 --target all grid_generation_bench
+0 9.508 ctest --test-dir build\7D3cV\ON -C Release --show-only=json-v1
+0 364.306 ctest --test-dir build\7D3cV\ON -C Release -j 1 -V --no-tests=error
+0 0.012 build\7D3cV\ON\grid_precision_test.exe
+0 0.01 build\7D3cV\ON\grid_review_test.exe
+0 0.631 objdump -p build\7D3cV\ON\grid_generation_test.exe
+0 1.794 %USERPROFILE%\AppData\Local\Programs\Python\Python313-32\python.exe -B -X utf8 tests/run_generation.py resultados7D3C_V\replay.csv build\7D3cV

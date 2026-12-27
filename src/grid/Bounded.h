@@ -4,7 +4,6 @@
 namespace en::grid {
 // Derived bounds are not exact Fraction values and cannot be published as such.
 // One rectangular surface, ordered corners, no cuts. No implicit scene currency.
-struct IntervalValue { Fraction lower, upper; };
 struct BoundedCell {
     CellKey key;
     IntervalValue coverage, area, height;

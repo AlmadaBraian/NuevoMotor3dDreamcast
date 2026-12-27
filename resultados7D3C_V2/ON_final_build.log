@@ -1,0 +1,37 @@
+[1/37] Building CXX object CMakeFiles/en_scene.dir/src/scene/Spatial.cpp.obj
+[2/37] Linking CXX static library liben_scene.a
+[3/37] Building CXX object CMakeFiles/en_grid.dir/src/grid/Preparation.cpp.obj
+[4/37] Building CXX object CMakeFiles/en_grid.dir/src/grid/Generation.cpp.obj
+[5/37] Building CXX object CMakeFiles/grid_general_test.dir/tests/GridGeneralTest.cpp.obj
+[6/37] Linking CXX executable scene_test.exe
+[7/37] Linking CXX executable spatial_test.exe
+[8/37] Linking CXX executable EnlaceNocturnoEditor.exe
+[9/37] Building CXX object CMakeFiles/en_grid.dir/src/grid/detail/Oblique.cpp.obj
+[10/37] Linking CXX executable manipulation_test.exe
+[11/37] Linking CXX static library liben_grid.a
+[12/37] Linking CXX executable sketch_test.exe
+[13/37] Linking CXX executable surface_ui_test.exe
+[14/37] Linking CXX executable editor_test.exe
+[15/37] Linking CXX executable entities_test.exe
+[16/37] Linking CXX executable assets_test.exe
+[17/37] Linking CXX executable project_ui_test.exe
+[18/37] Linking CXX executable scene_store_test.exe
+[19/37] Linking CXX executable scene_ui_test.exe
+[20/37] Linking CXX executable space_store_test.exe
+[21/37] Linking CXX executable persistence_bench.exe
+[22/37] Linking CXX executable process_test.exe
+[23/37] Linking CXX executable evidence_test.exe
+[24/37] Linking CXX executable integrity_test.exe
+[25/37] Linking CXX executable ui_bench.exe
+[26/37] Linking CXX executable store_test.exe
+[27/37] Linking CXX executable grid_test.exe
+[28/37] Linking CXX executable grid_contracts_test.exe
+[29/37] Linking CXX executable import_test.exe
+[30/37] Linking CXX executable grid_review_test.exe
+[31/37] Linking CXX executable grid_precision_test.exe
+[32/37] Linking CXX executable grid_general_test.exe
+[33/37] Linking CXX executable grid_bounds_test.exe
+[34/37] Linking CXX executable grid_generation_test.exe
+[35/37] Linking CXX executable grid_certificate_test.exe
+[36/37] Linking CXX executable grid_bench.exe
+[37/37] Linking CXX executable grid_generation_bench.exe

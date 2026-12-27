@@ -27,6 +27,7 @@ struct Plane { WidePoint through, normal; };
 struct PlaneBounds {
     WidePoint lowerPoint, upperPoint, lowerNormal, upperNormal;
 };
+struct PointBounds { WidePoint lower,upper; };
 struct Prepared {
     SupportRef owner;
     Support definition;
@@ -43,11 +44,14 @@ struct Prepared {
     Diagnostics diagnostics;
     // Positive exact measure when the legacy long double field cannot carry it.
     std::optional<std::string> exactArea;
+    // Present on certified snapshots only. Linear basis and translation are
+    // enclosed separately to avoid cancellation at large world offsets.
+    struct AffineBounds { PointBounds origin; std::array<PointBounds,3> axes; };
+    std::optional<AffineBounds> affine;
     bool ready() const { return issue==Issue::None && plane &&
         ((projectedArea && *projectedArea>0) || exactArea); }
 };
 std::vector<Prepared> prepare(const Scene&, const Uuid& project, Revisions);
 std::vector<Prepared> prepareCertified(const Scene&, const Uuid& project, Revisions);
-struct PointBounds { WidePoint lower,upper; };
 std::optional<PointBounds> boundPoint(const Scene&,const Origin&,Point);
 } // namespace en::grid

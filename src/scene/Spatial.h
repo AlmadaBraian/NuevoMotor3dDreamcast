@@ -12,6 +12,7 @@ bool equivalent(Point,Point);
 const Support& resolve(const Scene&,const Uuid&,const SupportRef&);
 void validate(const Scene&);
 void validateShape(const Support&,bool world);
+void validateLegacyShape(const Support&,bool world);
 // Tactical preparation only. Preserve the original editing checks.
 void validateGridShape(const Support&,bool world);
 Point mapped(const Matrix&,Point);

@@ -1,5 +1,5 @@
 #include "Generation.h"
-#include "detail/Certificate.h"
+#include "detail/Oblique.h"
 #include <algorithm>
 #include <cmath>
 #include <chrono>
@@ -198,6 +198,7 @@ template<class F> void guarded(CellEvidence& r,F action) {
     catch(const Cancel&) { failure(r,Cause::Cancelled,"cancelled"); }
     catch(const Budget&) { failure(r,Cause::Resources,"work, storage or arithmetic budget"); }
     catch(const Unsupported&) { failure(r,Cause::Unsupported,"uncertified orientation"); }
+    catch(const Uncertified&) { failure(r,Cause::Numeric,"uncertified bounds or topology"); }
     catch(const Mismatch&) { failure(r,Cause::Numeric,"overlay contradicts source"); }
     catch(const std::invalid_argument& e) { failure(r,Cause::InvalidInput,e.what()); }
     catch(const std::bad_alloc&) { throw; }
@@ -260,6 +261,17 @@ void finish(Status& s) {
 std::size_t bytes(const CellEvidence& r) {
     std::size_t size=sizeof(r)*2+r.key.owner.project.size()+r.key.owner.scene.size()+r.key.owner.surface.size();
     for(auto p:{&r.nominal,&r.area,&r.coverage,&r.height}) if(auto x=known(*p)) size+=x->value.capacity();
+    if(r.bounds){
+        size+=sizeof(CertifiedBounds)+2*sizeof(void*);
+        auto& b=*r.bounds;
+        auto count=[&](const IntervalValue& x){size+=x.lower.value.capacity()+x.upper.value.capacity();};
+        for(auto p:{&b.area,&b.coverage,&b.height,&b.x,&b.z})if(*p)count(**p);
+        if(b.components){
+            size+=b.components->capacity()*sizeof(IntervalValue);
+            for(auto& x:*b.components)count(x);
+        }
+        if(b.owners)size+=b.owners->capacity()*sizeof(size_t);
+    }
     if(auto p=known(r.supported)) size+=p->x.value.capacity()+p->y.value.capacity()+p->z.value.capacity();
     if(auto p=known(r.components)) {
         size+=p->areas.capacity()*sizeof(Fraction)+p->owners.capacity()*sizeof(std::size_t);
@@ -285,6 +297,13 @@ CellEvidence evaluateCell(const CellKey& k,const Footprint& p,const std::atomic_
 CellEvidence inspect(const Context& c,const Prepared& p,Index index,const std::atomic_bool& stop,Limits l) {
     CellEvidence r{{p.owner,index,c}};
     Guard g{stop,l.work,l.bits};
+    if(oblique(p,c)){
+        guarded(r,[&]{
+            if(!r.key.identified())throw std::invalid_argument("identity");
+            Oblique(c,p,g,l).evaluate(r,g,l);
+        });
+        return r;
+    }
     if(!p.ready()) {
         r.diagnostics=p.diagnostics;
         failure(r,p.issue==Issue::InvalidInput?Cause::InvalidInput:Cause::Numeric,"preparation unresolved");
@@ -327,22 +346,31 @@ Generation generate(const Context& c,const std::vector<Prepared>& input,
                    (pos && order[pos-1]->owner.surface==p.owner.surface) ||
                    (pos+1<order.size() && order[pos+1]->owner.surface==p.owner.surface))
                     throw std::invalid_argument("mixed snapshot or duplicate surface");
-                if(!p.ready()) {
+                if(!p.ready() && !oblique(p,c)) {
                     status.diagnostics=p.diagnostics;
                     partial(status,p.issue==Issue::InvalidInput?Cause::InvalidInput:Cause::Numeric,
                             "preparation unresolved");
                 } else {
-                    FrameMap frame(c,g);
-                    auto d=convert(fromPrepared(p,g,l),frame,g,l);
+                    std::optional<FrameMap> frame;
+                    std::optional<Oblique> certified;
+                    Domain d;
+                    Index start{},end{};
                     auto t=l.timings?Clock::now():Clock::time_point{};
-                    XY lo=d.support.front().front(),hi=lo;
-                    for(auto& v:d.support.front()) {
-                        lo.x=std::min(lo.x,v.x); lo.y=std::min(lo.y,v.y);
-                        hi.x=std::max(hi.x,v.x); hi.y=std::max(hi.y,v.y);
+                    if(oblique(p,c)){
+                        certified.emplace(c,p,g,l);
+                        start=certified->first;end=certified->last;
+                    } else {
+                        frame.emplace(c,g);
+                        d=convert(fromPrepared(p,g,l),*frame,g,l);
+                        XY lo=d.support.front().front(),hi=lo;
+                        for(auto& v:d.support.front()) {
+                            lo.x=std::min(lo.x,v.x); lo.y=std::min(lo.y,v.y);
+                            hi.x=std::max(hi.x,v.x); hi.y=std::max(hi.y,v.y);
+                        }
+                        // Closed support. Cells touching only at the upper bound have zero area.
+                        start={bound(lo.x,false),bound(lo.y,false)};
+                        end={bound(hi.x,true),bound(hi.y,true)};
                     }
-                    // Closed support. Cells touching only at the upper bound have zero area.
-                    Index start{bound(lo.x,false),bound(lo.y,false)};
-                    Index end{bound(hi.x,true),bound(hi.y,true)};
                     if(end.i<start.i || end.j<start.j) throw std::invalid_argument("empty envelope");
                     if((R(end.i)-start.i+1)*(R(end.j)-start.j+1)>left) throw Budget{};
                     if(l.timings) l.timings->envelope+=elapsed(t);
@@ -353,7 +381,10 @@ Generation generate(const Context& c,const std::vector<Prepared>& input,
                             auto available=l;
                             available.bytes-=out.retainedEstimate;
                             if(available.bytes<MiB) throw Budget{};
-                            guarded(r,[&]{decide(r,frame,d,g,available);});
+                            guarded(r,[&]{
+                                if(certified)certified->evaluate(r,g,available);
+                                else decide(r,*frame,d,g,available);
+                            });
                             if(stop.load()) throw Cancel{};
                             if(!r.diagnostics.empty() && status.execution==Execution::Running)
                                 partial(status,r.diagnostics.front().cause,"partial cell evidence");
@@ -373,6 +404,7 @@ Generation generate(const Context& c,const std::vector<Prepared>& input,
                 }
                 finish(status);
             } catch(const Unsupported&) {partial(status,Cause::Unsupported,"uncertified orientation");}
+              catch(const Uncertified&) {partial(status,Cause::Numeric,"uncertified surface transform");}
               catch(const RangeError&) {partial(status,Cause::Numeric,"index outside int64");}
               catch(const Budget&) {partial(status,Cause::Resources,"surface budget exceeded");}
               catch(const std::invalid_argument& e) {partial(status,Cause::InvalidInput,e.what());}

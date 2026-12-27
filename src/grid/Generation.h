@@ -1,6 +1,7 @@
 #pragma once
 #include "Preparation.h"
 #include <atomic>
+#include <memory>
 
 namespace en::grid {
 // Exact decimal integers or reduced numerator/denominator. Derived only.
@@ -12,6 +13,12 @@ struct ComponentsEvidence {
     std::vector<std::size_t> owners;
     std::optional<Fraction> uniqueArea;
 };
+struct IntervalValue { Fraction lower, upper; };
+struct CertifiedBounds {
+    std::optional<IntervalValue> coverage,area,height,x,z;
+    std::optional<std::vector<IntervalValue>> components;
+    std::optional<std::vector<std::size_t>> owners;
+};
 struct CellEvidence {
     CellKey key;
     Existence existence=Existence::Candidate;
@@ -22,6 +29,8 @@ struct CellEvidence {
     Property<ComponentsEvidence> components{};
     Property<Restriction> restrictions{};
     Diagnostics diagnostics{};
+    // Exact fields remain unknown when only an enclosure is available.
+    std::shared_ptr<const CertifiedBounds> bounds{};
     Nominal nominalCenter() const { return {key.context,key.index}; }
 };
 struct Timings {

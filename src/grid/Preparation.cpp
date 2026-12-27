@@ -179,7 +179,7 @@ void retryExact(Prepared& r,const Support& world,bool grid) {
         }
         return n;
     };
-    try { (grid?validateGridShape:validateShape)(world,false); }
+    try { (grid?validateShape:validateLegacyShape)(world,false); }
     catch(const std::invalid_argument& e){ return stop(r,Issue::InvalidInput,e.what()); }
     V n=normal(world.points);
     if(n[1]==0) return stop(r,Issue::ZeroProjection,"Zero projection");
@@ -216,10 +216,30 @@ void build(Prepared& r,const Scene& scene,bool grid) {
     auto c=chain(scene,{s.anchor.empty()?Frame::Scene:Frame::Entity,s.anchor});
     r.ancestors=c.ids;
     if (c.issue!=Issue::None) return stop(r,c.issue,"Invalid anchor or transform");
-    try { (grid?validateGridShape:validateShape)(s,false); }
+    try { (grid?validateShape:validateLegacyShape)(s,false); }
     catch (const std::invalid_argument& e) { return stop(r,Issue::InvalidInput,e.what()); }
 
     r.enclosure=enclose(s.points,c);
+    if(grid && r.enclosure){
+        auto linear=c;
+        for(auto& t:linear.steps)t.position={0,0,0};
+        auto translation=enclose(Ring{Point{}},c);
+        if(translation){
+            Prepared::AffineBounds m{};
+            m.origin={translation->lowerPoint,translation->upperPoint};
+            Arithmetic verifier;
+            auto origin=verifier.apply(c,Point{});
+            if(verifier.issue==Issue::None)m.origin={origin,origin};
+            bool valid=true;
+            for(int k=0;k<3;++k){
+                Point axis{};axis[k]=1;
+                auto b=enclose(Ring{axis},linear);
+                if(!b){valid=false;break;}
+                m.axes[k]={b->lowerPoint,b->upperPoint};
+            }
+            if(valid)r.affine=m;
+        }
+    }
     Support world=s;
     world.anchor.clear();
     Arithmetic transform;
@@ -253,7 +273,7 @@ void build(Prepared& r,const Scene& scene,bool grid) {
     if (plane.issue!=Issue::None) return retryExact(r,world,grid);
     if (n==WidePoint{}) return stop(r,Issue::InvalidInput,"Degenerate plane");
     r.plane=Plane{r.outline.front(),n};
-    try { (grid?validateGridShape:validateShape)(world,false); }
+    try { (grid?validateShape:validateLegacyShape)(world,false); }
     catch (const std::invalid_argument& e) { return stop(r,Issue::InvalidInput,e.what()); }
     if (!n[1]) {
         r.projectedArea=0;

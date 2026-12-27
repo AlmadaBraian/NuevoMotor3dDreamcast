@@ -50,6 +50,33 @@ bool inside(const Ring& r,Point p,Point n){
     return std::abs(angle)>3;
 }
 }
+// Distinguish two opposing walls of a positive-width corridor from
+// a single vertex approaching an edge (the existing 7C.1 proximity rule).
+// A tested segment can also be the incident continuation at either end.
+// Strict separation of its own coordinate interval is always required.
+static bool corridor(const Ring& r,size_t i,size_t j,int axis,double winding){
+    int other=2-axis;
+    size_t n=r.size();
+    auto range=[&](size_t k,int d){
+        double a=r[k][d],b=r[(k+1)%n][d];
+        return std::make_pair(std::min(a,b),std::max(a,b));
+    };
+    auto x=range(i,axis),y=range(j,axis);
+    if(y.second<x.first){std::swap(i,j);std::swap(x,y);}
+    if(!(x.second<y.first))return false;
+    // In XZ, the Y normal is the negative of the signed shoelace sum.
+    auto wall=[&](size_t k,double limit,int sign){
+        auto a=r[k],b=r[(k+1)%n];
+        return a[axis]==limit && b[axis]==limit &&
+            (b[other]-a[other])*winding*(axis==2?-1:1)*sign>0;
+    };
+    for(auto u:{(i+n-1)%n,i,(i+1)%n})if(wall(u,x.second,1))
+        for(auto v:{(j+n-1)%n,j,(j+1)%n})if(wall(v,y.first,-1)){
+            auto a=range(u,other),b=range(v,other);
+            if(std::max(a.first,b.first)<std::min(a.second,b.second))return true;
+        }
+    return false;
+}
 static void validateContours(const Support& s,bool world,bool grid){
     auto n=normal(s.points);
     if(world)require(std::abs(n[1])>slope,"Plano vertical incompatible con apoyo");
@@ -70,15 +97,10 @@ static void validateContours(const Support& s,bool world,bool grid){
                     // Strict separation of closed coordinate intervals is
                     // sufficient even when the distance rounds below contact.
                     // Only within one horizontal outline, never between cuts.
-                    if(grid && !k && n[0]==0 && n[2]==0){
-                        auto c=q[j],d=q[(j+1)%q.size()];
-                        auto separate=[&](int axis){
-                            return std::max(a[axis],b[axis])<std::min(c[axis],d[axis]) ||
-                                   std::max(c[axis],d[axis])<std::min(a[axis],b[axis]);
-                        };
-                        if(separate(0)||separate(2))continue;
-                    }
-                    require(!hit(a,b,q[j],q[(j+1)%q.size()],n),"Cruce o contacto de contornos");
+                    if(!hit(a,b,q[j],q[(j+1)%q.size()],n))continue;
+                    if(grid && !k && n[0]==0 && n[2]==0 &&
+                       (corridor(r,i,j,0,n[1])||corridor(r,i,j,2,n[1])))continue;
+                    require(false,"Cruce o contacto de contornos");
                 }
             }
         }
@@ -87,7 +109,8 @@ static void validateContours(const Support& s,bool world,bool grid){
             require(!inside(*rings[h],r.front(),n)&&!inside(r,rings[h]->front(),n),"Regiones anidadas");
     }
 }
-void validateShape(const Support& s,bool world){ validateContours(s,world,false); }
+void validateLegacyShape(const Support& s,bool world){ validateContours(s,world,false); }
+void validateShape(const Support& s,bool world){ validateGridShape(s,world); }
 void validateGridShape(const Support& s,bool world){
     bool horizontal=!s.points.empty() && std::all_of(s.points.begin(),s.points.end(),
         [&](const Point& p){ return p[1]==s.points.front()[1]; });

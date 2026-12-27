@@ -1,0 +1,136 @@
+case,parts,expected,area_ok,parts_ok,P_witness,R_witness,R_area_ok,SHE,reference,point_ok,central_ok,owners,complete,adapted,adapted_owners,adapted_ok
+A01_edge_shared,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,True,1,1,True
+A02_point_only,1/4;1/4,1/4;1/4,True,True,,,True,0 -1 -1,0 -1 -1,True,True,2,False,1/4;1/4,2,True
+A03_line_zero_width,38942226439011211537434364744827/162259276829213363391578010288128;38942226439011211537434364744827/162259276829213363391578010288128,38942226439011211537434364744827/162259276829213363391578010288128;38942226439011211537434364744827/162259276829213363391578010288128,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,38942226439011211537434364744827/162259276829213363391578010288128;38942226439011211537434364744827/162259276829213363391578010288128,0,True
+A04_corridor_1e-1,33263151749988740936425372867625/40564819207303340847894502572032,33263151749988740936425372867625/40564819207303340847894502572032,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,33263151749988740936425372867625/40564819207303340847894502572032,1,True
+A05_corridor_1e-2,16266492502128640607747218769707/20282409603651670423947251286016,16266492502128640607747218769707/20282409603651670423947251286016,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,16266492502128640607747218769707/20282409603651670423947251286016,1,True
+A06_corridor_1e-3,32459968329684135153329351459183/40564819207303340847894502572032,32459968329684135153329351459183/40564819207303340847894502572032,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,32459968329684135153329351459183/40564819207303340847894502572032,1,True
+A07_corridor_2^-30,3868562623667533499282227/4835703278458516698824704,3868562623667533499282227/4835703278458516698824704,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,3868562623667533499282227/4835703278458516698824704,1,True
+A08_corridor_2^-40,3961408125714117819504997171/4951760157141521099596496896,3961408125714117819504997171/4951760157141521099596496896,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,3961408125714117819504997171/4951760157141521099596496896,1,True
+A09_corridor_one_ulp,32451855365842675380475378479923/40564819207303340847894502572032,32451855365842675380475378479923/40564819207303340847894502572032,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,32451855365842675380475378479923/40564819207303340847894502572032,1,True
+A10_partial_coincident_edge,3/4,3/4,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,3/4,1,True
+A11_positive_overlap,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,True,1,1,True
+A12_positive_gap_2^-40,549755813887/1099511627776;549755813887/1099511627776,549755813887/1099511627776;549755813887/1099511627776,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,549755813887/1099511627776;549755813887/1099511627776,0,True
+A13_U_polygon,5/8,5/8,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,5/8,0,True
+A14_U_triangulation_diag_a,5/8,5/8,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,5/8,0,True
+A15_U_triangulation_diag_b,5/8,5/8,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,5/8,0,True
+A16_U_fragment_order_reversed,5/8,5/8,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,5/8,0,True
+A17_same_fragment_vertices_reversed,5/8,5/8,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,5/8,0,True
+A18_hole_in_fragments,19471113219505603967277331424215/20282409603651670423947251286016,19471113219505603967277331424215/20282409603651670423947251286016,True,True,,,True,1 1 -1,1 1 -1,True,True,0,False,19471113219505603967277331424215/20282409603651670423947251286016,0,True
+A19_hole_splits_corridor,66364044223148269212020709594759/162259276829213363391578010288128;66364044223148269212020709594759/162259276829213363391578010288128,66364044223148269212020709594759/162259276829213363391578010288128;66364044223148269212020709594759/162259276829213363391578010288128,True,True,,,True,1 1 -1,1 1 -1,True,True,0,False,66364044223148269212020709594759/162259276829213363391578010288128;66364044223148269212020709594759/162259276829213363391578010288128,0,True
+A20_concave_point_pinch,3/8;3/8,3/8;3/8,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,3/8;3/8,0,True
+C01_outer_edge_center,1/2,1/2,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,1/2,1,True
+C02_outer_vertex_center,1/4,1/4,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,1/4,1,True
+C03_hole_edge_center,7/8,7/8,True,True,,,True,1 0 -1,1 0 -1,True,True,0,False,7/8,0,True
+C04_hole_vertex_center,31/32,31/32,True,True,,,True,1 0 -1,1 0 -1,True,True,0,False,31/32,0,True
+C05_exclusion_edge_center,1,1,True,True,,,True,1 -1 0,1 -1 0,True,True,1,True,1,1,True
+C06_exclusion_vertex_center,1,1,True,True,,,True,1 -1 0,1 -1 0,True,True,1,True,1,1,True
+C07_outer_boundary_nextafter_low,9007199254740991/18014398509481984,9007199254740991/18014398509481984,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,9007199254740991/18014398509481984,0,True
+C08_outer_boundary_nextafter_high,4503599627370497/9007199254740992,4503599627370497/9007199254740992,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,4503599627370497/9007199254740992,1,True
+C09_coincident_exclusions,1,1,True,True,,,True,1 -1 1,1 -1 1,True,True,1,True,1,1,True
+C10_overlapping_exclusions,1,1,True,True,,,True,1 -1 1,1 -1 1,True,True,1,True,1,1,True
+C11_exclusion_nested,1,1,True,True,,,True,1 -1 1,1 -1 1,True,True,1,True,1,1,True
+C12_hole_boundary_one_ulp_low,31525197391593471/36028797018963968,31525197391593471/36028797018963968,True,True,,,True,1 1 -1,1 1 -1,True,True,0,False,31525197391593471/36028797018963968,0,True
+C13_hole_boundary_one_ulp_high,15762598695796737/18014398509481984,15762598695796737/18014398509481984,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,15762598695796737/18014398509481984,1,True
+C14_exclusion_boundary_one_ulp_low,1,1,True,True,,,True,1 -1 1,1 -1 1,True,True,1,True,1,1,True
+C15_exclusion_boundary_one_ulp_high,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,True,1,1,True
+C16_nearly_coincident_exclusion_edges,1,1,True,True,,,True,1 -1 1,1 -1 1,True,True,1,True,1,1,True
+D01_full_coverage,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,True,1,1,True
+D02_center_policy_partial,1/2,1/2,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,1/2,1,True
+D03_threshold_exact_75,3/4,3/4,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,3/4,1,True
+D04_threshold_one_ulp_below,6755399441055743/9007199254740992,6755399441055743/9007199254740992,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,6755399441055743/9007199254740992,1,True
+D05_threshold_one_ulp_above,6755399441055745/9007199254740992,6755399441055745/9007199254740992,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,6755399441055745/9007199254740992,1,True
+D06_tiny_positive_area,1/1099511627776,1/1099511627776,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,1/1099511627776,0,True
+D07_zero_area_contact,-,-,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,-,0,True
+D08_exclusion_covers_support,1/4,1/4,True,True,,,True,1 -1 1,1 -1 1,True,True,1,False,1/4,1,True
+D09_exclusion_looks_like_split,1,1,True,True,,,True,1 -1 1,1 -1 1,True,True,1,True,1,1,True
+D10_exclusion_overlaps_hole,19471113219505603967277331424215/20282409603651670423947251286016,19471113219505603967277331424215/20282409603651670423947251286016,True,True,,,True,1 1 1,1 1 1,True,True,0,False,19471113219505603967277331424215/20282409603651670423947251286016,0,True
+B01_different_uuid_shared_edge.00000000-0000-0000-0000-000000000001,1/2,1/2,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,1/2,1,True
+B01_different_uuid_shared_edge.00000000-0000-0000-0000-000000000002,1/2,1/2,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,1/2,1,True
+B02_different_uuid_same_projection.00000000-0000-0000-0000-000000000011,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,True,1,1,True
+B02_different_uuid_same_projection.00000000-0000-0000-0000-000000000012,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,True,1,1,True
+B03_different_heights.00000000-0000-0000-0000-000000000021,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,True,1,1,True
+B03_different_heights.00000000-0000-0000-0000-000000000022,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,True,1,1,True
+B03_different_heights.00000000-0000-0000-0000-000000000023,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,True,1,1,True
+B04_fragmented_vs_independent.00000000-0000-0000-0000-000000000031,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,True,1,1,True
+B04_fragmented_vs_independent.00000000-0000-0000-0000-000000000032,1/2,1/2,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,1/2,1,True
+B04_fragmented_vs_independent.00000000-0000-0000-0000-000000000033,1/2,1/2,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,1/2,1,True
+A09_reverse,32451855365842675380475378479923/40564819207303340847894502572032,32451855365842675380475378479923/40564819207303340847894502572032,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,32451855365842675380475378479923/40564819207303340847894502572032,1,True
+A09_cycle,32451855365842675380475378479923/40564819207303340847894502572032,32451855365842675380475378479923/40564819207303340847894502572032,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,32451855365842675380475378479923/40564819207303340847894502572032,1,True
+A09_flipXZ,32451855365842675380475378479923/40564819207303340847894502572032,32451855365842675380475378479923/40564819207303340847894502572032,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,32451855365842675380475378479923/40564819207303340847894502572032,1,True
+A12_reverse,549755813887/1099511627776;549755813887/1099511627776,549755813887/1099511627776;549755813887/1099511627776,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,549755813887/1099511627776;549755813887/1099511627776,0,True
+A12_cycle,549755813887/1099511627776;549755813887/1099511627776,549755813887/1099511627776;549755813887/1099511627776,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,549755813887/1099511627776;549755813887/1099511627776,0,True
+A12_flipXZ,549755813887/1099511627776;549755813887/1099511627776,549755813887/1099511627776;549755813887/1099511627776,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,549755813887/1099511627776;549755813887/1099511627776,0,True
+A20_reverse,3/8;3/8,3/8;3/8,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,3/8;3/8,0,True
+A20_cycle,3/8;3/8,3/8;3/8,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,3/8;3/8,0,True
+A20_flipXZ,3/8;3/8,3/8;3/8,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,3/8;3/8,0,True
+threshold_below,6755399441055743/9007199254740992,6755399441055743/9007199254740992,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,6755399441055743/9007199254740992,1,True
+threshold_equal,3/4,3/4,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,3/4,1,True
+threshold_above,6755399441055745/9007199254740992,6755399441055745/9007199254740992,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,6755399441055745/9007199254740992,1,True
+touchHoleEdge,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,1,1,True
+touchHoleVertex,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,1,1,True
+holeBeyond,1,1,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,True,1,1,True
+zeroLine,-,-,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,-,0,True
+zeroPoint,-,-,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,-,0,True
+clipSlope,1/2,1/2,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,1/2,1,True
+sameA,1/2,1/2,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,1/2,1,True
+sameB,1/2,1/2,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,1/2,1,True
+lineOnly,1/4;1/4,1/4;1/4,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,1/4;1/4,0,True
+directU,5/8,5/8,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,5/8,0,True
+corridor16,65537/131072,65537/131072,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,65537/131072,1,True
+largeClip,3/4,3/4,True,True,,,True,1 -1 -1,1 -1 -1,True,True,1,False,3/4,1,True
+U0,19/32,19/32,True,True,,,True,1 1 0,1 1 0,True,True,0,False,19/32,0,True
+U1,19/32,19/32,True,True,,,True,1 0 0,1 0 0,True,True,0,False,19/32,0,True
+U2,19/32,19/32,True,True,,,True,1 0 1,1 0 1,True,True,0,False,19/32,0,True
+U3,19/32,19/32,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,19/32,1,True
+U4,19/32,19/32,True,True,,,True,0 -1 0,0 -1 0,True,True,1,False,19/32,1,True
+U5,19/32,19/32,True,True,,,True,-1 -1 0,-1 -1 0,True,True,0,False,19/32,0,True
+U6,19/32,19/32,True,True,,,True,1 -1 0,1 -1 0,True,True,1,False,19/32,1,True
+U7,19/32,19/32,True,True,,,True,-1 -1 0,-1 -1 0,True,True,0,False,19/32,0,True
+U8,19/32,19/32,True,True,,,True,0 -1 0,0 -1 0,True,True,1,False,19/32,1,True
+U9,19/32,19/32,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,19/32,1,True
+A09Hole,31184204765614445978978675274547/40564819207303340847894502572032,31184204765614445978978675274547/40564819207303340847894502572032,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,31184204765614445978978675274547/40564819207303340847894502572032,1,True
+A12Hole,515396075519/1099511627776;549755813887/1099511627776,515396075519/1099511627776;549755813887/1099511627776,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,515396075519/1099511627776;549755813887/1099511627776,0,True
+A20Hole,11/32;3/8,11/32;3/8,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,11/32;3/8,0,True
+island,23/32,23/32,True,True,,,True,1 1 -1,1 1 -1,True,True,0,False,23/32,0,True
+pinch,1/4;1/4,1/4;1/4,True,True,,,True,0 -1 -1,0 -1 -1,True,True,2,False,1/4;1/4,2,True
+obliqueHole,5973737535744319174662775416471685/10384593717069655257060992658440192,5973737535744319174662775416471685/10384593717069655257060992658440192,True,True,,,True,-1 -1 -1,-1 -1 -1,True,True,0,False,5973737535744319174662775416471685/10384593717069655257060992658440192,0,True
+barrier_hit,3/8;3/8,3/8;3/8,True,True,,,True,1 1 -1,1 1 -1,True,True,0,False,3/8;3/8,0,True
+barrier_miss,54043195528445953/72057594037927936,54043195528445953/72057594037927936,True,True,,,True,1 1 -1,1 1 -1,True,True,0,False,hole ownership,,blocked
+barrier_cross,27021597764222981/72057594037927952;27021597764222981/72057594037927952,27021597764222981/72057594037927952;27021597764222981/72057594037927952,True,True,,,True,1 1 -1,1 1 -1,True,True,0,False,27021597764222981/72057594037927952;27021597764222981/72057594037927952,0,True
+slantGap,81129638414606663681390495662081/162259276829213363391578010288128;1/2,81129638414606663681390495662081/162259276829213363391578010288128;1/2,True,True,,,True,0 -1 -1,0 -1 -1,True,True,1,False,81129638414606663681390495662081/162259276829213363391578010288128;1/2,1,True
+query_outer_edge,,,,,,,,0,0,True,,,,,,
+query_outer_vertex,,,,,,,,0,0,True,,,,,,
+query_outer_inside,,,,,,,,1,1,True,,,,,,
+query_outer_outside,,,,,,,,-1,-1,True,,,,,,
+query_outer_low,,,,,,,,-1,-1,True,,,,,,
+query_outer_high,,,,,,,,1,1,True,,,,,,
+query_outer_diagonal,,,,,,,,0,0,True,,,,,,
+query_outer_diagonalRev,,,,,,,,0,0,True,,,,,,
+query_outer_diagonalLow,,,,,,,,-1,-1,True,,,,,,
+query_outer_diagonalHigh,,,,,,,,1,1,True,,,,,,
+query_hole_edge,,,,,,,,0,0,True,,,,,,
+query_hole_vertex,,,,,,,,0,0,True,,,,,,
+query_hole_inside,,,,,,,,1,1,True,,,,,,
+query_hole_outside,,,,,,,,-1,-1,True,,,,,,
+query_hole_low,,,,,,,,-1,-1,True,,,,,,
+query_hole_high,,,,,,,,1,1,True,,,,,,
+query_hole_diagonal,,,,,,,,0,0,True,,,,,,
+query_hole_diagonalRev,,,,,,,,0,0,True,,,,,,
+query_hole_diagonalLow,,,,,,,,-1,-1,True,,,,,,
+query_hole_diagonalHigh,,,,,,,,1,1,True,,,,,,
+query_exclusion_edge,,,,,,,,0,0,True,,,,,,
+query_exclusion_vertex,,,,,,,,0,0,True,,,,,,
+query_exclusion_inside,,,,,,,,1,1,True,,,,,,
+query_exclusion_outside,,,,,,,,-1,-1,True,,,,,,
+query_exclusion_low,,,,,,,,-1,-1,True,,,,,,
+query_exclusion_high,,,,,,,,1,1,True,,,,,,
+query_exclusion_diagonal,,,,,,,,0,0,True,,,,,,
+query_exclusion_diagonalRev,,,,,,,,0,0,True,,,,,,
+query_exclusion_diagonalLow,,,,,,,,-1,-1,True,,,,,,
+query_exclusion_diagonalHigh,,,,,,,,1,1,True,,,,,,
+query_neighbor_below,,,,,,,,1,1,True,,,,,,
+query_neighbor_above,,,,,,,,-1,-1,True,,,,,,
+query_negative,,,,,,,,1,1,True,,,,,,
+query_regional,,,,,,,,1,1,True,,,,,,
+query_world,,,,,,,,1,1,True,,,,,,

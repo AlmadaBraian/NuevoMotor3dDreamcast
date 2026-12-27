@@ -92,3 +92,7 @@ El autor aceptó posteriormente la entrega y el [dictamen independiente de ChatG
 Por autorización expresa se integró mediante `git merge --ff-only` desde `11400d0ca0809cd9b4f48837d6f4b90c0a5f262f` en `Interfaz_grafica`, conservando la rama de revisión. El autor autorizó un único commit administrativo con el dictamen y los tres documentos de coordinación, su publicación y la excepción puntual para los dos archivos locales sin seguimiento identificados en el cierre de II.
 
 Se cierra III exclusivamente como investigación experimental. Siguen vigentes A-146, AC03 y todos los pendientes técnicos. El backend sigue sin seleccionar. IV, V y nuevas investigaciones carecen de autorización.
+
+## Investigación complementaria 7D.3c-III.1
+
+Con posterioridad al cierre de III, el autor autorizó sobre `61ee53a1351181089be1cb859715700cd06fb7e6` la comparación experimental de CGAL y alternativas, la verificación geométrica y una recomendación para A-146 y AC03. [Entrega local](../INFORME_ETAPA7D3C_III_1.md) pendiente de revisión. No autoriza cambios productivos o normativos, incorporación de dependencias, commit, publicación ni inicio de IV o V.

@@ -128,3 +128,9 @@ Después del cierre de IV el autor autorizó la verificación integral sobre `In
 Tras la presentación local, el autor autorizó publicar V en `revision/7D3c-V`, aceptó la [entrega publicada](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/20a472d81fe88ac3684f48e416cf8298de309f6b) y el dictamen independiente favorable con limitaciones. Autorizó el avance rápido desde 6d5f340, el cierre exclusivo de V y un commit documental con publicación en desarrollo. Se integró por avance rápido conservando la rama de revisión.
 
 7D.3c y A-146 siguen abiertas. Se mantienen las condiciones y pendientes anteriores. La autorización de V.1 cubre las correcciones CV01–CV04 y su verificación local. No incluye publicación de V.1 ni avances posteriores.
+
+## Cierre de 7D.3c-V.1
+
+Tras la autorización inicial de ejecución local, el autor autorizó por separado la publicación para auditoría en `revision/7D3c-V.1`. Aprobó el dictamen independiente y aceptó técnicamente la [entrega CV01–CV04](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/78e7da52954271d3f0a707c00e5b9f9c356ac063) dentro de su alcance limitado. Autorizó la integración, un único commit documental y su publicación en desarrollo. Se integró por avance rápido desde `528db1ef03968641ec87ff7f3bcb0021145db73a` y se conservó la rama de revisión.
+
+Queda formalmente cerrada solo V.1. La generación oblicua certificada para paralelogramos sin recortes sigue separada del generador general. No se ha demostrado la generación oblicua general con huecos, concavidades, componentes múltiples o cargas grandes. Continúa pendiente coordinar la validación táctica y la de autoría. Se mantienen el timeout intermitente de `sketch`, los bloqueos geométricos restantes, AC03, CB02, O01–O06, L01–L05 y todos los pendientes anteriores. 7D.3c y A-146 siguen abiertas. No se autorizan nuevas etapas ni correcciones.

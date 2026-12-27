@@ -138,3 +138,9 @@ Queda formalmente cerrada solo V.1. La generación oblicua certificada para para
 ## Ejecución local de 7D.3c-V.2
 
 El autor autorizó CG01–CG05 sobre `592251f9cc7b4ff92f1dec3248de5f2c5bf32bd2`. El alcance comprende generalización e integración geométrica, validación de autoría, mediciones y verificación de A-146. Se mantienen AC03 y los contratos vigentes. La [entrega local](../INFORME_ETAPA7D3C_V2.md) queda pendiente de revisión. No se autorizan commit, publicación, integración, cierre ni etapas posteriores.
+
+## Cierre de 7D.3c-V.2
+
+Tras la entrega local, el autor autorizó publicar un único commit para auditoría independiente en `revision/7D3c-V.2`. Aprobó el dictamen técnico favorable y aceptó la [entrega CG01–CG05](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/8f534f53d6392ce9eb76cb08e546077620960c78). Por autorización expresa, `Interfaz_grafica` avanzó por fast-forward desde `592251f9cc7b4ff92f1dec3248de5f2c5bf32bd2` hasta `8f534f53d6392ce9eb76cb08e546077620960c78`. Se conserva la rama de revisión. El autor autorizó el commit administrativo de cierre y su publicación en desarrollo.
+
+Se cierra exclusivamente V.2. Quedan pendientes los contactos oblicuos exactos y la certificación de cobertura y componentes en los casos indeterminados, incluidos los límites documentados en [edge_1 y edge_2](../INFORME_ETAPA7D3C_V2.md#cg05--evidencia-y-límites). Sigue pendiente completar la equivalencia con la validación de autoría de 7C.1 (L04). Se mantienen AC03, las limitaciones y los pendientes anteriores. 7D.3c y A-146 siguen abiertas. No se autoriza iniciar V.3 ni 7D.3d.

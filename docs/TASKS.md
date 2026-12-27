@@ -12,7 +12,7 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | [7D.3c-IV](../INFORME_ETAPA7D3C_IV.md) | Cerrada | El autor aceptó la entrega y la corrección final con [dictamen favorable y limitaciones](AUTHORISATIONS.md#cierre-de-7d3c-iv). Se mantienen los bloqueos de AC03 |
 | [7D.3c-V](../INFORME_ETAPA7D3C.md) | Cerrada | [Aceptación con limitaciones](AUTHORISATIONS.md#cierre-de-7d3c-v). A-146 abierta |
 | [7D.3c-V.1](../INFORME_ETAPA7D3C_V1.md) | Cerrada | CV01–CV04 aceptadas dentro del [alcance auditado](AUTHORISATIONS.md#cierre-de-7d3c-v1). Sin autorización adicional en ese cierre |
-| [7D.3c-V.2](../INFORME_ETAPA7D3C_V2.md) | Presentada para revisión | CG01–CG05. Entrega local pendiente de auditoría y decisión del autor. Sin autorización de publicación ni cierre |
+| [7D.3c-V.2](../INFORME_ETAPA7D3C_V2.md) | Cerrada | [CG01–CG05 aceptadas e integradas](AUTHORISATIONS.md#cierre-de-7d3c-v2). Pendientes los contactos oblicuos exactos, la certificación de cobertura y componentes y la equivalencia con la validación de autoría de 7C.1. 7D.3c y A-146 siguen abiertas |
 
 ## Significado de los estados
 

@@ -1,0 +1,17 @@
+7D.3c-IV - Correccion sobre 398de7344b8308ec5425561c1edbe1797ea2ec7c
+Registro consolidado de la verificacion local previa a la publicacion.
+Boost 1.93.0 - boost_1_93_0.zip, archivos bajo boost/ y LICENSE_1_0.txt
+Salida original: SHA-256 del ZIP, archivos comparados byte a byte, diferencias,
+primeras rutas discrepantes y SHA-256 de la licencia BSL-1.0:
+bbd41bccca000a50cb1b7ad0cd62a852978edbb851a222a613601b2d35092b6c
+16624 0 []
+beb8e42e9d6b4284e03304d05a81a0755200a965fc8d0a5e0aea1e84cf805d6e
+CMake rechazo tanto una raiz incompleta como un archivo con SHA-256 incorrecto.
+Release OFF y ON: 8/8 pruebas focales por configuracion.
+Compilador: resultados7D3C_IV/run/compiler.log (mismo texto, normalizado).
+Contraste de 100 casos por configuracion: 200 evaluaciones, cero discrepancias.
+CSV identico a resultados7D3C_IV/run/verified.csv
+SHA-256 27534ab6642c45035405796b04a095c209386b813146d893301fa7b2ac375e4f
+Salida conjunta 1: decimal, 100 candidatos, 0 examinados, Projected area unresolved.
+Se preserva el bloqueo AC03. Ver bench.csv (bytes originales).
+Los registros de texto se copiaron con LF y sin espacios finales.

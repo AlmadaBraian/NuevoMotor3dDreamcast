@@ -85,8 +85,11 @@ static void generation() {
     for(double d:{0.,90.,-90.,180.}) {
         auto r=generate(frame(Policy::Full,0,d),shapes,stopped);
         REQUIRE(r.status.completeness==Completeness::Complete && r.layers.size()==2);
+        REQUIRE(r.status.currency==Currency::Current && r.status.ready());
         REQUIRE(r.layers[0].owner.surface=="a");
         for(auto& layer:r.layers) {
+            REQUIRE(layer.status.currency==Currency::Current && layer.status.ready());
+            REQUIRE(layer.revisions==Revisions{1,2});
             REQUIRE(layer.cells.size()==2 && layer.cells[0].key.index<layer.cells[1].key.index);
             REQUIRE(getKnown(layer.cells[0].coverage).value=="1");
         }
@@ -99,6 +102,8 @@ static void generation() {
     }
     auto blocked=generate(frame(Policy::Full,0,45),shapes,stopped);
     REQUIRE(blocked.status.completeness==Completeness::Partial && blocked.layers[0].cells.empty());
+    REQUIRE(!blocked.status.ready() && blocked.status.currency!=Currency::Current);
+    REQUIRE(!blocked.layers[0].status.ready() && blocked.layers[0].status.currency!=Currency::Current);
     for(bool upper:{true,false}) {
         Scene edge("edge",{});
         double x=upper?-.5:0.;
@@ -136,8 +141,15 @@ static void generation() {
     shapes[0].issue=Issue::InheritedLoss;
     auto r=generate(frame(),shapes,stopped);
     REQUIRE(r.status.completeness==Completeness::Partial && r.layers.front().cells.size()==2);
+    REQUIRE(!r.status.ready() && r.status.currency!=Currency::Current);
+    REQUIRE(r.layers.front().status.ready() && !r.layers.back().status.ready());
+    REQUIRE(r.layers.back().status.currency!=Currency::Current);
+    auto empty=generate(frame(),{},stopped);
+    REQUIRE(empty.status.ready() && empty.layers.empty());
     stopped=true;
-    REQUIRE(generate(frame(),shapes,stopped).status.execution==Execution::Cancelled);
+    auto cancelled=generate(frame(),shapes,stopped);
+    REQUIRE(cancelled.status.execution==Execution::Cancelled);
+    REQUIRE(!cancelled.status.ready() && cancelled.status.currency!=Currency::Current);
     stopped=false;
 }
 static std::vector<PathXZ> readPaths() {

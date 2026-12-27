@@ -1,0 +1,31 @@
+[1/31] Building CXX object CMakeFiles/en_scene.dir/src/scene/SampleScene.cpp.obj
+[2/31] Building CXX object CMakeFiles/en_scene.dir/src/scene/Scene.cpp.obj
+[3/31] Building CXX object CMakeFiles/en_scene.dir/src/scene/Spatial.cpp.obj
+[4/31] Building CXX object CMakeFiles/en_grid.dir/src/grid/Grid.cpp.obj
+[5/31] Linking CXX static library liben_scene.a
+[6/31] Building CXX object CMakeFiles/en_grid.dir/src/grid/Model.cpp.obj
+[7/31] Building CXX object CMakeFiles/en_grid.dir/src/grid/Precision.cpp.obj
+[8/31] Building CXX object CMakeFiles/en_grid.dir/src/grid/Contracts.cpp.obj
+[9/31] Building CXX object CMakeFiles/en_grid.dir/src/grid/Preparation.cpp.obj
+[10/31] Building CXX object CMakeFiles/en_grid.dir/src/grid/detail/Certificate.cpp.obj
+[11/31] Building CXX object CMakeFiles/scene_test.dir/tests/SceneTest.cpp.obj
+[12/31] Building CXX object CMakeFiles/en_grid.dir/src/grid/Generation.cpp.obj
+[13/31] Building CXX object CMakeFiles/grid_test.dir/tests/GridTest.cpp.obj
+[14/31] Building CXX object CMakeFiles/spatial_test.dir/tests/SpatialTest.cpp.obj
+[15/31] Building CXX object CMakeFiles/grid_review_test.dir/tests/GridReviewTest.cpp.obj
+[16/31] Building CXX object CMakeFiles/grid_contracts_test.dir/tests/GridContractsTest.cpp.obj
+[17/31] Building CXX object CMakeFiles/grid_precision_test.dir/tests/GridPrecisionTest.cpp.obj
+[18/31] Building CXX object CMakeFiles/grid_generation_test.dir/tests/GridGenerationTest.cpp.obj
+[19/31] Building CXX object CMakeFiles/grid_certificate_test.dir/tests/GridCertificateTest.cpp.obj
+[20/31] Linking CXX executable scene_test.exe
+[21/31] Linking CXX executable spatial_test.exe
+[22/31] Building CXX object CMakeFiles/en_grid.dir/src/grid/detail/Overlay.cpp.obj
+[23/31] Linking CXX static library liben_grid.a
+[24/31] Linking CXX executable grid_test.exe
+[25/31] Linking CXX executable grid_contracts_test.exe
+[26/31] Linking CXX executable grid_review_test.exe
+[27/31] Linking CXX executable grid_precision_test.exe
+[28/31] Linking CXX executable grid_certificate_test.exe
+[29/31] Linking CXX executable grid_generation_test.exe
+[30/31] Building CXX object CMakeFiles/grid_generation_bench.dir/tests/GridGenerationBench.cpp.obj
+[31/31] Linking CXX executable grid_generation_bench.exe

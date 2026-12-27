@@ -253,6 +253,9 @@ void finish(Status& s) {
     s.validation=Validation::Valid;
     s.execution=Execution::Finished;
     s.completeness=Completeness::Complete;
+    // Current for this immutable request only. Publication still requires
+    // an independent comparison with the live run and its revisions.
+    s.currency=Currency::Current;
 }
 std::size_t bytes(const CellEvidence& r) {
     std::size_t size=sizeof(r)*2+r.key.owner.project.size()+r.key.owner.scene.size()+r.key.owner.surface.size();

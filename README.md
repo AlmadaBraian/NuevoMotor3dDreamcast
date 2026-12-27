@@ -40,7 +40,15 @@ El autor aprobó el diseño de [A-146](docs/TECHNICAL_DECISIONS.md#a-146--diseñ
 
 Tras aceptar II, III y III.1, el autor aprobó Boost.Geometry 1.93.0 con Multiprecision racional como backend inicial condicionado de Windows. [Generación en memoria y límites de IV](INFORME_ETAPA7D3C_IV.md). V sigue sin autorización.
 
-Antes de configurar CMake, guardar [Boost 1.93.0](https://archives.boost.io/release/1.93.0/source/boost_1_93_0.zip) en `build/III/boost_1_93_0.zip` y ejecutar `cmake -P cmake/PrepareGridBoost.cmake` desde la raíz. Se verifica el SHA-256 antes de extraer. También se admite una extracción ya verificada con `-DEN_GRID_BOOST_ROOT=<directorio que contiene boost/>`. No hay descarga automática.
+CMake reutiliza Boost 1.93.0 en `build/III/boost_1_93_0` o en la raíz verificada indicada por `EN_GRID_BOOST_ROOT` (entorno o `-D`). Comprueba versión, cabeceras principales y huella de la licencia BSL 1.0. Si falta el árbol predeterminado, extrae únicamente las cabeceras y la licencia del [ZIP oficial](https://archives.boost.io/release/1.93.0/source/boost_1_93_0.zip) en `build/III/boost_1_93_0.zip` o `-DEN_GRID_BOOST_ARCHIVE=<archivo>`, tras verificar el SHA-256 fijado en [PrepareGridBoost.cmake](cmake/PrepareGridBoost.cmake). No descarga archivos ni reemplaza instalaciones incompletas. Para comprobar una extracción externa completa, cotejar los archivos de `boost/` con ese ZIP verificado.
+
+Para las pruebas de IV, usar una consola de desarrollo con MinGW compatible con Qt 6, CMake, Ninja y Python 3.10 o posterior en PATH. Indicar el prefijo del kit de Qt mediante QTDIR, CMAKE_PREFIX_PATH o `-QtPrefix`. Desde la raíz, con directorios nuevos para una compilación limpia, ejecutar lo siguiente.
+
+```powershell
+./tests/run_generation.ps1 -BuildRoot build/iv-clean -out build/iv-logs
+```
+
+El ejecutor construye las dos configuraciones Release y el editor, ejecuta las pruebas focales y el contraste, y mide las cargas. La última carga puede devolver 1 si la preparación bloquea el hueco decimal. Consultar los registros CTest, verified.csv y bench.csv por separado.
 
 ## Objetivos
 

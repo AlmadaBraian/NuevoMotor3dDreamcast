@@ -120,11 +120,7 @@ target_link_libraries(en_grid PUBLIC en_scene)
 target_include_directories(en_grid PUBLIC src)
 target_compile_features(en_grid PUBLIC cxx_std_17)
 
-# Offline only. See cmake/PrepareGridBoost.cmake for the verified archive.
-set(EN_GRID_BOOST_ROOT "${CMAKE_SOURCE_DIR}/build/III/boost_1_93_0" CACHE PATH "Boost 1.93.0 header root")
-if(NOT EXISTS "${EN_GRID_BOOST_ROOT}/boost/version.hpp")
-    message(FATAL_ERROR "Run cmake -P cmake/PrepareGridBoost.cmake or set EN_GRID_BOOST_ROOT")
-endif()
+include(cmake/PrepareGridBoost.cmake)
 target_include_directories(en_grid SYSTEM PRIVATE "${EN_GRID_BOOST_ROOT}")
 target_sources(en_grid PRIVATE src/grid/detail/Overlay.cpp src/grid/Generation.cpp
     src/grid/detail/Certificate.cpp)

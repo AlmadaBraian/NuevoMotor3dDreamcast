@@ -7,15 +7,19 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
-os.environ['III_OUT']='build/III1'
+build=Path(sys.argv[2]) if len(sys.argv)>2 else Path('build/IV')
+original_path=os.environ['PATH']
+os.environ['III_OUT']=str(build)
 lab=runpy.run_path('experiments/7D3c_III_1/run.py')
+# The historical lab sets its own compiler path. Use the caller's for IV.
+os.environ['PATH']=original_path
 cases=[r for r in lab['records'] if not r['id'].startswith('query_')]
 assert len(cases)==100
 encode=lab['hist'].encode
 data=''.join(r['id']+'\n'+encode(r['support'])+'\n'+encode(r['holes'])+'\n' for r in cases)
 rows=[]
 for mode in ('OFF','ON'):
-    binary=Path('build/IV')/mode/'grid_generation_test.exe'
+    binary=build/mode/'grid_generation_test.exe'
     result=subprocess.run([binary,'replay'],input=data,capture_output=True,text=True,check=True)
     for c,line in zip(cases,result.stdout.splitlines(),strict=True):
         # Point probes in III.1 could move. Production always uses the nominal center.

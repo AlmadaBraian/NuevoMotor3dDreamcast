@@ -44,7 +44,9 @@ struct Generation {
     Status status{};
     std::size_t peakBits=0, workUsed=0, retainedEstimate=0;
 };
-// Caller keeps the same immutable prepared data and context for inspection.
+// Current refers only to the supplied snapshot, independently for each layer
+// and the whole request. Retain the same data and context for inspection.
+// A ready layer cannot certify a partial run or authorize publication.
 Generation generate(const Context&,const std::vector<Prepared>&,
                     const std::atomic_bool&, Limits={});
 CellEvidence inspect(const Context&,const Prepared&,Index,const std::atomic_bool&,Limits={});

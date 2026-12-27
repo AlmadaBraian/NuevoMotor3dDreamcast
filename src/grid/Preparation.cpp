@@ -2,6 +2,7 @@
 #include "Enclosure.h"
 #include <cmath>
 #include <map>
+#include <boost/multiprecision/cpp_int.hpp>
 #include <limits>
 #include <stdexcept>
 
@@ -163,12 +164,59 @@ void stop(Prepared& r,Issue issue,std::string reason) {
     r.diagnostics.push_back({issue==Issue::InvalidInput ? Cause::InvalidInput : Cause::Numeric,
                              r.owner.surface,std::move(reason)});
 }
-void build(Prepared& r,const Scene& scene) {
+// Retry only from the original, losslessly transformed dyadics.
+void retryExact(Prepared& r,const Support& world,bool grid) {
+    using Q=boost::multiprecision::cpp_rational;
+    using V=std::array<Q,3>;
+    auto normal=[](const Ring& ring){
+        V n{};
+        for(size_t k=0;k<ring.size();++k){
+            auto& a=ring[k]; auto& b=ring[(k+1)%ring.size()];
+            for(int i=0;i<3;++i){
+                int x=(i+1)%3,y=(i+2)%3;
+                n[i]+=Q(a[x])*b[y]-Q(a[y])*b[x];
+            }
+        }
+        return n;
+    };
+    try { (grid?validateGridShape:validateShape)(world,false); }
+    catch(const std::invalid_argument& e){ return stop(r,Issue::InvalidInput,e.what()); }
+    V n=normal(world.points);
+    if(n[1]==0) return stop(r,Issue::ZeroProjection,"Zero projection");
+    auto coplanar=[&](const Ring& ring){
+        for(auto& p:ring){
+            Q d=0;
+            for(int i=0;i<3;++i)d+=n[i]*(Q(p[i])-world.points.front()[i]);
+            if(d!=0)return false;
+        }
+        return true;
+    };
+    if(!coplanar(world.points))return stop(r,Issue::Uncertain,"Nonplanar outline");
+    Q twice=abs(n[1]);
+    for(auto& cut:world.cuts) if(cut.hole){
+        if(!coplanar(cut.points))return stop(r,Issue::Uncertain,"Hole off plane");
+        twice-=abs(normal(cut.points)[1]);
+    }
+    if(twice<=0)return stop(r,Issue::Contradiction,"Invalid net area");
+    WidePoint unit{};
+    for(int i=0;i<3;++i){
+        Q v=n[i]/abs(n[1]);
+        unit[i]=v.convert_to<Real>();
+        if(!std::isfinite(unit[i]) || Q(unit[i])!=v)
+            return stop(r,Issue::Unrepresentable,"Normal needs rational coefficients");
+    }
+    r.plane=Plane{r.outline.front(),unit};
+    Q area=twice/2;
+    r.exactArea=area.str();
+    Real a=area.convert_to<Real>();
+    if(std::isfinite(a) && Q(a)==area) r.projectedArea=a;
+}
+void build(Prepared& r,const Scene& scene,bool grid) {
     const auto& s=r.definition;
     auto c=chain(scene,{s.anchor.empty()?Frame::Scene:Frame::Entity,s.anchor});
     r.ancestors=c.ids;
     if (c.issue!=Issue::None) return stop(r,c.issue,"Invalid anchor or transform");
-    try { validateShape(s,false); }
+    try { (grid?validateGridShape:validateShape)(s,false); }
     catch (const std::invalid_argument& e) { return stop(r,Issue::InvalidInput,e.what()); }
 
     r.enclosure=enclose(s.points,c);
@@ -199,13 +247,13 @@ void build(Prepared& r,const Scene& scene) {
     for (auto& cut:world.cuts) r.cuts.push_back(mapRing(cut.points,cut.id,cut.hole));
     if (transform.issue!=Issue::None)
         return stop(r,transform.issue,"World estimates only; transform not certified");
+    if (narrow) return stop(r,Issue::UnsafeConversion,"World validation would lose coordinates");
     Arithmetic plane;
     auto n=plane.normal(r.outline);
-    if (plane.issue!=Issue::None) return stop(r,plane.issue,"Plane arithmetic unresolved");
+    if (plane.issue!=Issue::None) return retryExact(r,world,grid);
     if (n==WidePoint{}) return stop(r,Issue::InvalidInput,"Degenerate plane");
     r.plane=Plane{r.outline.front(),n};
-    if (narrow) return stop(r,Issue::UnsafeConversion,"World validation would lose coordinates");
-    try { validateShape(world,false); }
+    try { (grid?validateGridShape:validateShape)(world,false); }
     catch (const std::invalid_argument& e) { return stop(r,Issue::InvalidInput,e.what()); }
     if (!n[1]) {
         r.projectedArea=0;
@@ -216,7 +264,7 @@ void build(Prepared& r,const Scene& scene) {
     for (size_t k=0;k<s.cuts.size();++k)
         if (s.cuts[k].hole) twice=area.add(twice,-std::abs(area.normal(r.cuts[k])[1]));
     Real value=area.mul(twice,.5L);
-    if (area.issue!=Issue::None) return stop(r,area.issue,"Projected area unresolved");
+    if (area.issue!=Issue::None) return retryExact(r,world,grid);
     if (!(value>0)) return stop(r,Issue::Contradiction,"Inconsistent area after holes");
     r.projectedArea=value;
 }
@@ -231,7 +279,7 @@ Evaluation evaluatePoint(const Scene& scene,const Origin& o,Point p) {
     return {q,o.inheritedLoss ? Issue::InheritedLoss : a.issue};
 }
 
-std::vector<Prepared> prepare(const Scene& scene,const Uuid& project,Revisions rev) {
+static std::vector<Prepared> prepareImpl(const Scene& scene,const Uuid& project,Revisions rev,bool grid) {
     std::vector<Prepared> out;
     std::map<Uuid,int> ids,holes,exclusions,levels;
     for (const auto& f:scene.space.floors) ++levels[f.id];
@@ -252,8 +300,18 @@ std::vector<Prepared> prepare(const Scene& scene,const Uuid& project,Revisions r
             if (cut.id.empty() || (cut.hole?holes:exclusions)[cut.id]!=1) invalid=true;
         }
         if (invalid) stop(r,Issue::InvalidInput,"Invalid identity, level or source");
-        else build(r,scene);
+        else build(r,scene,grid);
     }
     return out;
+}
+std::vector<Prepared> prepare(const Scene& s,const Uuid& p,Revisions r){return prepareImpl(s,p,r,false);}
+std::vector<Prepared> prepareCertified(const Scene& s,const Uuid& p,Revisions r){return prepareImpl(s,p,r,true);}
+std::optional<PointBounds> boundPoint(const Scene& s,const Origin& o,Point p){
+    auto c=chain(s,o);
+    if(o.inheritedLoss || c.issue!=Issue::None)return {};
+    for(auto x:p)if(!std::isfinite(x))return {};
+    auto b=enclose(Ring{p},c);
+    if(!b)return {};
+    return PointBounds{b->lowerPoint,b->upperPoint};
 }
 } // namespace en::grid

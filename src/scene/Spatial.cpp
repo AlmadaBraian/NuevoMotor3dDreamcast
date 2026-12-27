@@ -50,7 +50,7 @@ bool inside(const Ring& r,Point p,Point n){
     return std::abs(angle)>3;
 }
 }
-void validateShape(const Support& s,bool world){
+static void validateContours(const Support& s,bool world,bool grid){
     auto n=normal(s.points);
     if(world)require(std::abs(n[1])>slope,"Plano vertical incompatible con apoyo");
     std::vector<const Ring*> rings{&s.points};
@@ -67,6 +67,17 @@ void validateShape(const Support& s,bool world){
                 auto& q=*rings[h];
                 for(size_t j=0;j<q.size();j++){
                     if(h==k&&(i==j||(i+1)%r.size()==j||(j+1)%r.size()==i))continue;
+                    // Strict separation of closed coordinate intervals is
+                    // sufficient even when the distance rounds below contact.
+                    // Only within one horizontal outline, never between cuts.
+                    if(grid && !k && n[0]==0 && n[2]==0){
+                        auto c=q[j],d=q[(j+1)%q.size()];
+                        auto separate=[&](int axis){
+                            return std::max(a[axis],b[axis])<std::min(c[axis],d[axis]) ||
+                                   std::max(c[axis],d[axis])<std::min(a[axis],b[axis]);
+                        };
+                        if(separate(0)||separate(2))continue;
+                    }
                     require(!hit(a,b,q[j],q[(j+1)%q.size()],n),"Cruce o contacto de contornos");
                 }
             }
@@ -75,6 +86,12 @@ void validateShape(const Support& s,bool world){
         for(size_t h=1;h<k;h++)
             require(!inside(*rings[h],r.front(),n)&&!inside(r,rings[h]->front(),n),"Regiones anidadas");
     }
+}
+void validateShape(const Support& s,bool world){ validateContours(s,world,false); }
+void validateGridShape(const Support& s,bool world){
+    bool horizontal=!s.points.empty() && std::all_of(s.points.begin(),s.points.end(),
+        [&](const Point& p){ return p[1]==s.points.front()[1]; });
+    validateContours(s,world,horizontal);
 }
 const Support& resolve(const Scene& s,const Uuid& project,const SupportRef& ref){
     if(project==ref.project&&s.id()==ref.scene)

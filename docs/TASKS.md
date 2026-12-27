@@ -11,7 +11,7 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | 7D.3c-III.1 | Cerrada | [Comparación experimental de construcciones exactas](../INFORME_ETAPA7D3C_III_1.md). Publicada en `revision/7D3c-III.1`, aceptada e integrada. [Dictamen y límites](AUTHORISATIONS.md#cierre-de-7d3c-iii1). Sin selección definitiva |
 | [7D.3c-IV](../INFORME_ETAPA7D3C_IV.md) | Cerrada | El autor aceptó la entrega y la corrección final con [dictamen favorable y limitaciones](AUTHORISATIONS.md#cierre-de-7d3c-iv). Se mantienen los bloqueos de AC03 |
 | [7D.3c-V](../INFORME_ETAPA7D3C.md) | Cerrada | [Aceptación con limitaciones](AUTHORISATIONS.md#cierre-de-7d3c-v). A-146 abierta |
-| 7D.3c-V.1 | Autorizada | CV01–CV04 y verificación local. Publicación pendiente de autorización |
+| [7D.3c-V.1](../INFORME_ETAPA7D3C_V1.md) | Presentada para revisión | CV01–CV04. Publicación autorizada solo para auditoría independiente |
 
 ## Significado de los estados
 

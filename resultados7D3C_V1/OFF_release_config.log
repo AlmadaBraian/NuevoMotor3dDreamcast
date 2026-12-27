@@ -1,0 +1,10 @@
+-- The CXX compiler identification is GNU 15.1.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Qt/Tools/mingw1510_64/bin/c++.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Grid: Boost 1.93.0 (BSL-1.0), C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/III/boost_1_93_0
+-- Configuring done (3.1s)
+-- Generating done (0.6s)
+-- Build files have been written to: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/V1/OFF

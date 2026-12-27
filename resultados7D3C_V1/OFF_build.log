@@ -1,0 +1,20 @@
+[1/88] Building CXX object CMakeFiles/en_scene.dir/src/scene/SampleScene.cpp.obj
+[2/88] Building CXX object CMakeFiles/en_scene.dir/src/scene/Scene.cpp.obj
+[3/88] Building CXX object CMakeFiles/en_scene.dir/src/scene/Spatial.cpp.obj
+[4/88] Linking CXX static library liben_scene.a
+[5/88] Building CXX object CMakeFiles/en_import.dir/src/store/SceneCodec.cpp.obj
+[6/88] Building CXX object CMakeFiles/en_import.dir/src/import/Gltf.cpp.obj
+[7/88] Building CXX object CMakeFiles/en_grid.dir/src/grid/Model.cpp.obj
+[8/88] Building CXX object CMakeFiles/en_grid.dir/src/grid/Grid.cpp.obj
+[9/88] Building CXX object CMakeFiles/en_grid.dir/src/grid/Precision.cpp.obj
+[10/88] Building CXX object CMakeFiles/en_grid.dir/src/grid/Contracts.cpp.obj
+[11/88] Building CXX object CMakeFiles/en_import.dir/src/store/Store.cpp.obj
+[12/88] Linking CXX static library liben_import.a
+[13/88] Automatic MOC for target en_editor
+[14/88] Building CXX object CMakeFiles/en_grid.dir/src/grid/Preparation.cpp.obj
+[15/88] Building CXX object CMakeFiles/en_grid.dir/src/grid/Generation.cpp.obj
+[16/88] Building CXX object CMakeFiles/en_grid.dir/src/grid/detail/Certificate.cpp.obj
+[17/88] Building CXX object CMakeFiles/en_editor.dir/en_editor_autogen/mocs_compilation.cpp.obj
+[18/88] Building CXX object CMakeFiles/en_editor.dir/src/editor/Assets.cpp.obj
+[19/88] Building CXX object CMakeFiles/en_editor.dir/src/editor/Projects.cpp.obj
+[20/88] Building CXX object CMakeFiles/en_editor.dir/src/editor/Scenes.cpp.obj

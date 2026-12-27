@@ -41,7 +41,13 @@ struct Prepared {
     std::optional<long double> projectedArea;
     Issue issue = Issue::None;
     Diagnostics diagnostics;
-    bool ready() const { return issue==Issue::None && plane && projectedArea && *projectedArea>0; }
+    // Positive exact measure when the legacy long double field cannot carry it.
+    std::optional<std::string> exactArea;
+    bool ready() const { return issue==Issue::None && plane &&
+        ((projectedArea && *projectedArea>0) || exactArea); }
 };
 std::vector<Prepared> prepare(const Scene&, const Uuid& project, Revisions);
+std::vector<Prepared> prepareCertified(const Scene&, const Uuid& project, Revisions);
+struct PointBounds { WidePoint lower,upper; };
+std::optional<PointBounds> boundPoint(const Scene&,const Origin&,Point);
 } // namespace en::grid

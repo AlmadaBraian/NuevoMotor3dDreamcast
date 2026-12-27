@@ -82,3 +82,13 @@ Por «Enlace Nocturno — Ejecución autorizada de 7D.3c-III», el autor autoriz
 ## Mantenimiento
 
 Añadir cada decisión posterior sin borrar la anterior. Registrar tipo de acto, alcance, exclusiones, fuente verificable y, cuando se conozcan, fecha comunicada, rama, SHA y destino. En una rectificación indicar qué decisión reemplaza. Si falta una referencia, dejar constancia y completarla cuando exista. Actualizar [tareas](TASKS.md) y [estado](../PROJECT_STATUS.md) de forma coherente.
+
+## Publicación, aceptación y cierre de 7D.3c-III · 27/12/2026
+
+El autor autorizó publicar la entrega para auditoría en `revision/7D3c-III`. El [commit experimental a7fb454](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/a7fb4541f5b01947d60265f20dd8465c00de717b) conserva el estado de presentación local anterior a esa autorización.
+
+El autor aceptó posteriormente la entrega y el [dictamen independiente de ChatGPT](../DICTAMEN_AUDITORIA_7D3C_III.md), incluidas O01–O06 y la continuidad de L01–L05. ChatGPT verificó 13 huellas seleccionadas y revisó los registros. Las 74 comprobaciones y las ejecuciones Release con y sin editor corresponden a Codex.
+
+Por autorización expresa se integró mediante `git merge --ff-only` desde `11400d0ca0809cd9b4f48837d6f4b90c0a5f262f` en `Interfaz_grafica`, conservando la rama de revisión. El autor autorizó un único commit administrativo con el dictamen y los tres documentos de coordinación, su publicación y la excepción puntual para los dos archivos locales sin seguimiento identificados en el cierre de II.
+
+Se cierra III exclusivamente como investigación experimental. Siguen vigentes A-146, AC03 y todos los pendientes técnicos. El backend sigue sin seleccionar. IV, V y nuevas investigaciones carecen de autorización.

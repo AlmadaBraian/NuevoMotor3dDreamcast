@@ -106,3 +106,7 @@ El estado anterior corresponde a la presentación local. El autor autorizó desp
 El autor aceptó la entrega y el dictamen, autorizó la integración, el cierre formal y la publicación de un único commit administrativo de coordinación. Se integró `5aaa13a59ffe2e3ec6cc29492c6a5b2fb1925a08` mediante `git merge --ff-only` desde la base indicada en `Interfaz_grafica`, conservando la rama de revisión. Se cierra exclusivamente la investigación complementaria.
 
 Boost racional queda recomendado como candidato prioritario, sin selección definitiva. La exactitud comienza en las coordenadas binary64 recibidas. Siguen pendientes la conversión fiel desde II, la validación de entradas, la certificación de fronteras y continuidad, los límites de recursos y la evaluación de distribución. Se preservan A-146, AC03, O01–O06, L01–L05 y todos los pendientes técnicos. No se autorizan nuevas investigaciones, IV ni V.
+
+## Ejecución de 7D.3c-IV
+
+Tras III.1, el autor aprobó Boost.Geometry 1.93.0 con Boost.Multiprecision `cpp_rational` como backend inicial condicionado del editor Windows y autorizó IV sobre `37169bdd2016619eee223d3e27a3eb0d436ad988`. El alcance comprende adaptador neutral, conversión verificable, C04–C05, recursos, diagnósticos y comprobaciones focales. AC03 bloquea operaciones sin garantía suficiente. Se mantienen O01–O06, L01–L05 y los pendientes técnicos. [Entrega local](../INFORME_ETAPA7D3C_IV.md) pendiente de auditoría y aceptación. Sin autorización de commit, publicación, cierre ni inicio de V.

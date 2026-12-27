@@ -15,11 +15,12 @@ Actualizado el 27/12/2026. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraia
 | 7C y 7C.1 | Aceptadas funcionalmente |
 | 7D.2, 7D.3a y 7D.3b | Cerradas. A-143, A-144 y A-145 siguen vigentes |
 | 7D.3c | Abierta. A-146 es diseño aprobado. I aceptada |
-| 7D.3c-II | Cerrada. La generación productiva sigue pendiente |
+| 7D.3c-II | Cerrada. Preparación de entrada para IV |
 | 7D.3c-III | Investigación experimental cerrada. Sin selección definitiva |
 | [7D.3c-III.1](INFORME_ETAPA7D3C_III_1.md) | Cerrada. Sin autorización de nuevas investigaciones |
-| IV–V y etapas posteriores | Sin iniciar ni autorizar |
+| [7D.3c-IV](INFORME_ETAPA7D3C_IV.md) | Generación en memoria presentada para auditoría independiente y aceptación |
+| V y etapas posteriores | Sin iniciar ni autorizar |
 
-**Pendientes técnicos.** Boost.Geometry 1.93.0 con `cpp_rational` es el candidato prioritario recomendado para Windows. No se seleccionó backend. CB02 cuenta con evidencia complementaria en II. P-162 y P-164 siguen abiertos. También siguen abiertos P-45, P-163, P-171, P-173, P-174 y H13. El timeout de `import_model` permanece en 45 s.
+**Pendientes técnicos.** Boost.Geometry 1.93.0 con `cpp_rational` es el backend inicial condicionado aprobado para Windows en IV. Solo se habilitan operaciones verificadas. CB02 cuenta con evidencia complementaria en II. P-162 y P-164 siguen abiertos. También siguen abiertos P-45, P-163, P-171, P-173, P-174 y H13. El timeout de `import_model` permanece en 45 s.
 
 [Decisiones y pendientes](docs/TECHNICAL_DECISIONS.md) · [Hoja de ruta](docs/ROADMAP.md) · [Autorizaciones](docs/AUTHORISATIONS.md) · [Tareas](docs/TASKS.md) · [Metodología](docs/WORKFLOW.md)

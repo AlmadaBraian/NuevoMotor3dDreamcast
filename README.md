@@ -30,11 +30,17 @@ En Windows Release pasaron las tres suites neutrales con y sin editor y las 17 r
 
 La generación geométrica real sigue pendiente. Algunos orígenes y ángulos habituales quedan sin evaluar con los controles aceptados provisionalmente. P-162 y P-164 deben abordar estos rechazos antes de habilitar la generación productiva.
 
-### 7D.3c-I aceptada
+### 7D.3c-I aceptada (estado histórico)
 
 El autor aceptó la entrega y su auditoría independiente. 7D.3c sigue abierta. Consultar [estado actual](PROJECT_STATUS.md) y [metodología](docs/WORKFLOW.md).
 
 El autor aprobó el diseño de [A-146](docs/TECHNICAL_DECISIONS.md#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c) y autorizó únicamente la documentación, auditoría y reproducción basal de I. El [informe](INFORME_ETAPA7D3C_I.md) separa los resultados observados de los requisitos pendientes. Boost.Geometry 1.93.0 es el candidato principal provisional en Windows. No se incorporó ninguna biblioteca. [II](INFORME_ETAPA7D3C_II.md) se presenta para revisión con precisión y preparación neutrales. III–V y las etapas posteriores permanecen sin iniciar ni autorizar.
+
+### 7D.3c-IV en revisión
+
+Tras aceptar II, III y III.1, el autor aprobó Boost.Geometry 1.93.0 con Multiprecision racional como backend inicial condicionado de Windows. [Generación en memoria y límites de IV](INFORME_ETAPA7D3C_IV.md). V sigue sin autorización.
+
+Antes de configurar CMake, guardar [Boost 1.93.0](https://archives.boost.io/release/1.93.0/source/boost_1_93_0.zip) en `build/III/boost_1_93_0.zip` y ejecutar `cmake -P cmake/PrepareGridBoost.cmake` desde la raíz. Se verifica el SHA-256 antes de extraer. También se admite una extracción ya verificada con `-DEN_GRID_BOOST_ROOT=<directorio que contiene boost/>`. No hay descarga automática.
 
 ## Objetivos
 

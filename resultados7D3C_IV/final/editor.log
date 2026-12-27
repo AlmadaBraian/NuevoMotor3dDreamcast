@@ -1,0 +1,21 @@
+[1/21] Building CXX object CMakeFiles/en_import.dir/src/store/SceneCodec.cpp.obj
+[2/21] Building CXX object CMakeFiles/en_import.dir/src/import/Gltf.cpp.obj
+[3/21] Building CXX object CMakeFiles/en_import.dir/src/store/Store.cpp.obj
+[4/21] Linking CXX static library liben_import.a
+[5/21] Automatic MOC for target en_editor
+[6/21] Building CXX object CMakeFiles/en_editor.dir/en_editor_autogen/mocs_compilation.cpp.obj
+[7/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/Assets.cpp.obj
+[8/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/MainWindow.cpp.obj
+[9/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/Projects.cpp.obj
+[10/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/Scenes.cpp.obj
+[11/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/Hierarchy.cpp.obj
+[12/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/Surfaces.cpp.obj
+[13/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/Viewport.cpp.obj
+[14/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/Sketch.cpp.obj
+[15/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/Entities.cpp.obj
+[16/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/EditorCamera.cpp.obj
+[17/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/Geometry.cpp.obj
+[18/21] Building CXX object CMakeFiles/en_editor.dir/src/editor/Manipulator.cpp.obj
+[19/21] Linking CXX static library liben_editor.a
+[20/21] Building CXX object CMakeFiles/EnlaceNocturnoEditor.dir/src/editor/main.cpp.obj
+[21/21] Linking CXX executable EnlaceNocturnoEditor.exe

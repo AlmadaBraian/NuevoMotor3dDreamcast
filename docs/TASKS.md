@@ -9,7 +9,8 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | 7D.3c-II, precisión y preparación | Cerrada | El autor aceptó la [entrega de II](../INFORME_ETAPA7D3C_II.md) y el [dictamen con L01–L05](../DICTAMEN_AUDITORIA_7D3C_II.md). Integración por fast-forward. Se mantienen las [condiciones de avance](TECHNICAL_DECISIONS.md#puertas-aprobadas-y-condiciones-de-avance) |
 | 7D.3c-III, calificación experimental | Cerrada | [Informe](../INFORME_ETAPA7D3C_III.md) y [matriz por operación](../MATRIZ_CALIFICACION_BACKENDS_7D3C_III.md). Publicada en `revision/7D3c-III`, aceptada e integrada por avance rápido. Cierre exclusivamente experimental con [O01–O06 y L01–L05 vigentes](../DICTAMEN_AUDITORIA_7D3C_III.md) |
 | 7D.3c-III.1 | Cerrada | [Comparación experimental de construcciones exactas](../INFORME_ETAPA7D3C_III_1.md). Publicada en `revision/7D3c-III.1`, aceptada e integrada. [Dictamen y límites](AUTHORISATIONS.md#cierre-de-7d3c-iii1). Sin selección definitiva |
-| 7D.3c-IV y V | Propuestas | Sin autorización. Revisar cada incremento y decidir expresamente sobre el backend antes de IV |
+| [7D.3c-IV](../INFORME_ETAPA7D3C_IV.md) | Presentada para revisión | Backend inicial condicionado y generación en memoria. Pendientes auditoría y aceptación |
+| 7D.3c-V | Propuesta | Sin iniciar ni autorizar |
 
 ## Significado de los estados
 

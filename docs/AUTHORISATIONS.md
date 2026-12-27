@@ -122,3 +122,9 @@ Se cierra únicamente IV. Boost.Geometry 1.93.0 con Boost.Multiprecision `cpp_ra
 ## Verificación de 7D.3c-V
 
 Después del cierre de IV el autor autorizó la verificación integral sobre `Interfaz_grafica` en `6d5f340343c1808eecbcd7ec71ddf162ad14ac31`. Comprende pruebas, mediciones, trazabilidad e informe. La [entrega local](../INFORME_ETAPA7D3C.md) queda presentada para revisión. Toda corrección productiva requiere autorización previa. Se mantienen AC03, CB02, O01–O06, L01–L05 y todos los pendientes. No se autorizaron commit, publicación, integración, aceptación, cierre ni etapas posteriores.
+
+## Cierre de 7D.3c-V
+
+Tras la presentación local, el autor autorizó publicar V en `revision/7D3c-V`, aceptó la [entrega publicada](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/20a472d81fe88ac3684f48e416cf8298de309f6b) y el dictamen independiente favorable con limitaciones. Autorizó el avance rápido desde 6d5f340, el cierre exclusivo de V y un commit documental con publicación en desarrollo. Se integró por avance rápido conservando la rama de revisión.
+
+7D.3c y A-146 siguen abiertas. Se mantienen las condiciones y pendientes anteriores. La autorización de V.1 cubre las correcciones CV01–CV04 y su verificación local. No incluye publicación de V.1 ni avances posteriores.

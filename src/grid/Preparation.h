@@ -22,7 +22,11 @@ struct ProjectedRing {
     Uuid id;
     std::vector<std::array<long double,2>> xz;
 };
-struct Plane { WidePoint through, normal; };
+struct Plane {
+    WidePoint through, normal;
+    // When present these are authoritative. normal is only a display estimate.
+    std::optional<std::array<std::string,3>> exactNormal{};
+};
 // Conservative component bounds, not a substitute for a validated world shape.
 struct PlaneBounds {
     WidePoint lowerPoint, upperPoint, lowerNormal, upperNormal;

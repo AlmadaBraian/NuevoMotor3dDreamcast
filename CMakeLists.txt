@@ -36,6 +36,7 @@ if(EN_BUILD_EDITOR)
         src/editor/Tactical.cpp
         src/editor/Surfaces.cpp
         src/editor/Sketch.cpp
+        src/editor/RampInspector.cpp
         src/editor/Hierarchy.cpp
         src/editor/Entities.cpp
         src/editor/Viewport.cpp
@@ -124,6 +125,18 @@ if(EN_BUILD_EDITOR)
         target_link_libraries(tactical_test PRIVATE en_editor Qt6::Test)
         add_test(NAME tactical COMMAND tactical_test)
         set_tests_properties(tactical PROPERTIES TIMEOUT 60)
+        add_executable(draw_motion_test tests/DrawMotionTest.cpp)
+        target_link_libraries(draw_motion_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME draw_motion COMMAND draw_motion_test)
+        set_tests_properties(draw_motion PROPERTIES TIMEOUT 90)
+        add_executable(anchored_route_test tests/AnchoredRouteTest.cpp)
+        target_link_libraries(anchored_route_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME anchored_route COMMAND anchored_route_test)
+        set_tests_properties(anchored_route PROPERTIES TIMEOUT 90)
+        add_executable(profile_slope_test tests/ProfileSlopeTest.cpp)
+        target_link_libraries(profile_slope_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME profile_slope COMMAND profile_slope_test)
+        set_tests_properties(profile_slope PROPERTIES TIMEOUT 90)
     endif()
 endif()
 target_link_libraries(en_grid PUBLIC en_scene)
@@ -132,7 +145,7 @@ target_compile_features(en_grid PUBLIC cxx_std_17)
 
 include(cmake/PrepareGridBoost.cmake)
 target_include_directories(en_grid SYSTEM PRIVATE "${EN_GRID_BOOST_ROOT}")
-target_sources(en_grid PRIVATE src/grid/detail/Overlay.cpp src/grid/Generation.cpp src/grid/Access.cpp
+target_sources(en_grid PRIVATE src/grid/detail/Overlay.cpp src/grid/Generation.cpp src/grid/Access.cpp src/grid/Motion.cpp
     src/grid/detail/Certificate.cpp src/grid/detail/Oblique.cpp)
 if(MINGW)
     set_source_files_properties(src/grid/detail/Overlay.cpp PROPERTIES COMPILE_OPTIONS "-O1;-fno-fast-math")

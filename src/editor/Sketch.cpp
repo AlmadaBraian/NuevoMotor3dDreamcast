@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 #include "Viewport.h"
+#include "RampInspector.h"
 #include "scene/Spatial.h"
 #include <QtWidgets>
 #include <cmath>
@@ -20,13 +21,34 @@ Point normal(const Ring& ring){
 Ring& contour(Support& s,int index){return index?s.cuts.at(index-1).points:s.points;}
 double widthAt(Point a,Point b,Point p){
     auto d=diff(b,a),r=diff(p,a);
+    if(d[0]==0&&d[2]!=0)return 2*std::abs(r[0]);
+    if(d[2]==0&&d[0]!=0)return 2*std::abs(r[2]);
     return 2*std::abs(d[0]*r[2]-d[2]*r[0])/std::hypot(d[0],d[2]);
 }
-Ring ramp(Point a,Point b,double width){
+Ring ramp(Point a,Point b,double width,bool* constructed=nullptr){
     auto d=diff(b,a);
     double len=std::hypot(d[0],d[2]);
     if(!(len>0&&width>0&&a[1]!=b[1]))throw std::invalid_argument("Revisá distancia, desnivel y ancho");
-    double x=d[2]*width/(2*len),z=-d[0]*width/(2*len);
+    double x=d[0]==0?std::copysign(width/2,d[2]):d[2]*width/(2*len);
+    double z=d[2]==0?-std::copysign(width/2,d[0]):-d[0]*width/(2*len);
+    // Use a common binary unit for both ends when the four independent
+    // sums would round differently. This makes opposite edges identical
+    // in the stored coordinates, before the user accepts the preview.
+    auto prepare=[&](int axis,double& half){
+        auto exact=[](double u,double v){
+            double s=u+v,t=s-u;
+            return (u-(s-t))+(v-t)==0;
+        };
+        double& u=a[axis];double& v=b[axis];
+        if(!half||u==v||(exact(u,half)&&exact(u,-half)&&exact(v,half)&&exact(v,-half)))return;
+        int e=0;
+        std::frexp(std::max({std::abs(u),std::abs(v),std::abs(half)}),&e);
+        double step=std::ldexp(1.,e-std::numeric_limits<double>::digits+1);
+        if(!step)throw std::invalid_argument("Ancho fuera de rango");
+        for(auto value:{&u,&v,&half})*value=std::round(*value/step)*step;
+        if(constructed)*constructed=true;
+    };
+    prepare(0,x);prepare(2,z);
     return {{a[0]+x,a[1],a[2]+z},{b[0]+x,b[1],b[2]+z},
             {b[0]-x,b[1],b[2]-z},{a[0]-x,a[1],a[2]-z}};
 }
@@ -36,7 +58,8 @@ const Support* Viewport::findSupport(const Uuid& id)const{
     return nullptr;
 }
 void Viewport::resetSketch(){
-    moving_.reset();path_.clear();cursor3_.reset();conflict_.clear();update();
+    moving_.reset();path_.clear();cursor3_.reset();conflict_.clear();attachedTo_.clear();update();
+    if(brush_==Brush::EdgeRamp&&rampInspector_)rampInspector_->clear();
 }
 void Viewport::setBrush(Brush mode){
     if(drag_)return;
@@ -54,8 +77,8 @@ void MainWindow::spatialTools(){
     auto bar=addToolBar("Edición espacial");
     bar->setMovable(false);
     bar->setObjectName("spatialTools");
-    auto tool=[&](QString text,B mode){
-        auto a=bar->addAction(text);
+    auto tool=[&](QString text,B mode,QMenu* menu=nullptr){
+        auto a=menu?menu->addAction(text):bar->addAction(text);
         a->setCheckable(true);
         a->setChecked(v->brush_==mode);
         connect(a,&QAction::triggered,this,[=]{
@@ -72,9 +95,23 @@ void MainWindow::spatialTools(){
     bar->addSeparator();
     tool("Seleccionar superficies",B::Select);
     tool("Dibujar superficie",B::Surface);
+    auto figures=new QToolButton;
+    figures->setText("Figuras");
+    figures->setPopupMode(QToolButton::InstantPopup);
+    auto shapes=new QMenu(figures);
+    figures->setMenu(shapes);bar->addWidget(figures);
+    tool("Rectángulo",B::Rectangle,shapes);
+    tool("Cuadrado",B::Square,shapes);
+    tool("Rampa por borde",B::EdgeRamp);
     tool("Dibujar rampa",B::Ramp);
     tool("Dibujar hueco",B::Hole);
     tool("Dibujar exclusión",B::Exclusion);
+    auto attach=bar->addAction("Anclar");
+    attach->setCheckable(true);attach->setObjectName("attachEdges");
+    attach->setToolTip("Al dibujar, tomar vértices, medios y bordes a la misma cota. Con Ajuste, tienen prioridad sobre la guía.");
+    connect(attach,&QAction::toggled,v,[v](bool on){
+        v->attachEdges_=on;v->attachedTo_.clear();v->cursor3_.reset();v->update();
+    });
     bar->addSeparator();
     for(bool last:{false,true}){
         auto button=new QToolButton;
@@ -100,10 +137,13 @@ void MainWindow::spatialTools(){
             menu->clear();
             auto choose=[=](Viewport::WorkPlane p){
                 *plane=p;
-                if(v->brush_==B::Ramp&&last){
+                if(v->brush_==B::EdgeRamp){
+                    if(!last)v->resetSketch();
+                    v->rampInspector_->planeChanged(last);
+                }else if(v->brush_==B::Ramp&&last){
                     if(v->path_.size()>1)v->path_.resize(1);
                     v->cursor3_.reset();v->update();
-                }else if(!last&&(v->brush_==B::Surface||v->brush_==B::Ramp))v->resetSketch();
+                }else if(!last&&(v->drawingFigure()||v->brush_==B::Surface||v->brush_==B::Ramp))v->resetSketch();
                 sync();v->setFocus();
             };
             menu->addAction("Cota en metros…",this,[=]{
@@ -126,7 +166,8 @@ void MainWindow::spatialTools(){
     });
 }
 
-Point Viewport::projectPoint(QPointF px)const{
+Point Viewport::projectPoint(QPointF px){
+    attachedTo_.clear();
     bool ok=false;
     auto inv=viewProjection().inverted(&ok);
     if(!ok)throw std::invalid_argument("Vista no invertible");
@@ -136,6 +177,11 @@ Point Viewport::projectPoint(QPointF px)const{
     };
     auto a=unproject(-1),d=diff(unproject(1),a);
     auto work=brush_==Brush::Ramp&&path_.size()==1?end_:start_;
+    if(brush_==Brush::EdgeRamp){
+        work=path_.size()>=2?end_:start_;
+        if(path_.size()==1)work={path_[0][1],{},{}};
+        if(path_.size()>=2)if(auto h=rampInspector_->overrideHeight())work={*h,{},{}};
+    }
     if(brush_==Brush::Ramp&&path_.size()==2)work={path_[0][1],{},{}};
     if(brush_==Brush::Select||brush_==Brush::Hole||brush_==Brush::Exclusion)
         work={0,{},support_};
@@ -152,14 +198,51 @@ Point Viewport::projectPoint(QPointF px)const{
         auto r=evaluated(scene_,*s).points;
         o=r.front();n=normal(r);
     }
+    if(drawingFigure()&&(n[0]!=0||n[2]!=0))throw std::invalid_argument("Elegí una cota horizontal para la figura");
     double den=dot(n,d);
     if(std::abs(den)<=1e-10*std::sqrt(dot(n,n)*dot(d,d)))throw std::invalid_argument("Plano de canto · girá la cámara");
     double t=dot(n,diff(o,a))/den;
     if(!(t>=0&&t<=1))throw std::invalid_argument("Plano fuera de vista");
     Point p{};
     for(int i=0;i<3;i++)p[i]=a[i]+t*d[i];
-    if(snap_>0)for(int i:{0,2})p[i]=std::round(p[i]/snap_)*snap_;
+    if(drawingStep_>0)for(int i:{0,2})p[i]=std::round(p[i]/drawingStep_)*drawingStep_;
     p[1]=o[1]-((p[0]-o[0])*n[0]+(p[2]-o[2])*n[2])/n[1];
+    if(attachEdges_&&(drawingFigure()||brush_==Brush::Ramp||brush_==Brush::Surface||brush_==Brush::EdgeRamp)&&n[0]==0&&n[2]==0){
+        // This radius is only for pointer picking. Never bridge a gap at
+        // generation time or change the elevation selected by the author.
+        constexpr double pixels=10;
+        Point best=p;
+        int priority=0;
+        double distance=pixels;
+        auto offer=[&](Point candidate,int rank,QString name){
+            if(candidate[1]!=p[1]||rank<priority)return;
+            auto screen=screenRing({candidate});if(screen.isEmpty())return;
+            auto delta=QLineF(px,screen.first()).length();
+            if(delta>pixels||(rank==priority&&delta>=distance))return;
+            best=candidate;distance=delta;priority=rank;attachedTo_=name;
+        };
+        if((brush_==Brush::Ramp||brush_==Brush::EdgeRamp)&&path_.size()==1){
+            offer({path_[0][0],p[1],p[2]},1,"Eje Z");
+            offer({p[0],p[1],path_[0][2]},1,"Eje X");
+        }
+        for(auto& support:scene_.space.supports){
+            if(!filterLevel.empty()&&filterLevel!=support.level)continue;
+            auto ring=evaluated(scene_,support).points;
+            for(size_t i=0;i<ring.size();++i){
+                auto u=ring[i],v=ring[(i+1)%ring.size()];
+                offer(u,4,"Vértice");
+                if(u[1]!=p[1]||v[1]!=p[1])continue;
+                if(u[0]==v[0]||u[2]==v[2]){
+                    offer({(u[0]+v[0])/2,u[1],(u[2]+v[2])/2},3,"Punto medio");
+                    int axis=u[0]==v[0]?2:0;
+                    Point q=u;
+                    q[axis]=std::clamp(p[axis],std::min(u[axis],v[axis]),std::max(u[axis],v[axis]));
+                    offer(q,2,"Borde");
+                }
+            }
+        }
+        return best;
+    }
     return p;
 }
 }
@@ -191,6 +274,8 @@ void Viewport::sketchPress(QPointF px){
     }
     sketchMove(px);
     if(!cursor3_)return;
+    if(drawingFigure()&&!path_.empty()){confirmFigure(*cursor3_);return;}
+    if(brush_==Brush::EdgeRamp){rampInspector_->click(*cursor3_);return;}
     if(brush_==Brush::Ramp&&path_.size()==2){
         confirmRamp(widthAt(path_[0],path_[1],*cursor3_));return;
     }
@@ -206,6 +291,7 @@ void Viewport::sketchMove(QPointF px){
     try{
         auto p=projectPoint(px);
         cursor3_=p;
+        if(brush_==Brush::EdgeRamp&&path_.size()==2)rampInspector_->preview(p);
         if(moving_){
             auto original=findSupport(support_);
             if(!original)throw std::invalid_argument("Apoyo inexistente");
@@ -241,6 +327,8 @@ void Viewport::sketchRelease(QPointF px){
     publishSupport(copy);
 }
 void Viewport::sketchFinish(){
+    if(drawingFigure())return;
+    if(brush_==Brush::EdgeRamp){rampInspector_->commit();return;}
     if(brush_==Brush::Entity||brush_==Brush::Select||brush_==Brush::Ramp)return;
     try{
         if(brush_==Brush::Surface){
@@ -266,6 +354,7 @@ void Viewport::keyPressEvent(QKeyEvent* e){
             else setBrush(brush_==Brush::Select?Brush::Entity:Brush::Select);
             return;
         case Qt::Key_Backspace:
+            if(brush_==Brush::EdgeRamp){rampInspector_->back();return;}
             if(!path_.empty())path_.pop_back();
             cursor3_.reset();conflict_.clear();update();return;
         case Qt::Key_Enter:case Qt::Key_Return:sketchFinish();return;
@@ -280,6 +369,110 @@ void Viewport::mouseDoubleClickEvent(QMouseEvent* e){
     }
     QOpenGLWidget::mouseDoubleClickEvent(e);
 }
+namespace {
+// Exact additions keep the two translated edges identical in stored doubles.
+double exactSum(double a,double b){
+    double s=a+b,t=s-a;
+    if(!std::isfinite(s)||(a-(s-t))+(b-t)!=0)
+        throw std::invalid_argument("Precisión insuficiente en esta posición. Revisá la esquina o las dimensiones.");
+    return s;
+}
+Ring figure(Point a,Point corner,bool square,double w,double l,double degrees,bool alignOrigin=false){
+    if(!(w>0&&l>0)||std::abs(degrees)>360)
+        throw std::invalid_argument("Usá medidas positivas y una orientación entre −360° y 360°.");
+    double sx=std::copysign(1.,corner[0]-a[0]),sz=std::copysign(1.,corner[2]-a[2]);
+    if(degrees==0&&!square)return {a,{corner[0],a[1],a[2]},corner,{a[0],a[1],corner[2]}};
+    // Use one integer direction and its quarter-turn. Both multipliers
+    // keep the products within the double significand, including diagonals.
+    double scale=std::max({std::abs(a[0]),std::abs(a[2]),w,l});
+    if(!std::isfinite(scale))throw std::invalid_argument("Medidas fuera de rango");
+    double unit=std::ldexp(1.,std::ilogb(scale)-50);
+    if(!unit)throw std::invalid_argument("Medidas demasiado pequeñas");
+    if(alignOrigin)for(int axis:{0,2})a[axis]=std::round(a[axis]/unit)*unit;
+    double angle=degrees*std::acos(-1.)/180;
+    double k=std::fmod(degrees,90.)==0?1.:0x1p24;
+    double x=std::round(k*std::cos(angle)),z=std::round(k*std::sin(angle));
+    double step=unit*std::hypot(x,z);
+    double u=sx*std::round(w/step)*unit,v=sz*std::round(l/step)*unit;
+    auto shift=[](Point p,double dx,double dz){
+        return Point{exactSum(p[0],dx),p[1],exactSum(p[2],dz)};
+    };
+    auto b=shift(a,u*x,u*z),d=shift(a,-v*z,v*x);
+    return {a,b,shift(b,-v*z,v*x),d};
+}
+Ring diagonal(Point a,Point b,bool square){
+    double w=std::abs(b[0]-a[0]),l=std::abs(b[2]-a[2]);
+    if(square)w=l=std::max(w,l);
+    return figure(a,b,square,w,l,0);
+}
+}
+void Viewport::confirmFigure(Point end){
+    const auto a=path_.front();
+    bool square=brush_==Brush::Square;
+    double w=std::abs(end[0]-a[0]),l=std::abs(end[2]-a[2]);
+    if(square)w=l=std::max(w,l);
+    double sx=std::copysign(1.,end[0]-a[0]),sz=std::copysign(1.,end[2]-a[2]);
+    QString name=square?"Cuadrado":"Rectángulo";
+    QDialog dialog(this);
+    dialog.setWindowTitle(name);
+    auto form=new QFormLayout(&dialog);
+    form->addRow(new QLabel("Primera esquina · giro desde los ejes dibujados"));
+    auto field=[&](QString title,QString key,double value){
+        auto e=new QLineEdit(QString::number(value,'g',17));
+        e->setObjectName("figure"+key);form->addRow(title,e);return e;
+    };
+    auto x=field("X (m)","X",a[0]),z=field("Z (m)","Z",a[2]),y=field("Altura Y (m)","Y",a[1]);
+    auto width=field(square?"Lado (m)":"Ancho (m)","Width",w);
+    auto length=square?width:field("Longitud (m)","Length",l);
+    auto angle=field("Giro (°)","Angle",0);
+    auto align=new QCheckBox("Permitir ajuste binario de la primera esquina");
+    align->setToolTip("Si la posición impide conservar ángulos rectos, permite redondear X y Z. Puede perderse el anclaje.");
+    form->addRow(align);
+    auto note=new QLabel;note->setWordWrap(true);note->setMinimumWidth(290);form->addRow(note);
+    auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
+    buttons->button(QDialogButtonBox::Ok)->setText("Crear "+name.toLower());
+    buttons->button(QDialogButtonBox::Cancel)->setText("Cancelar");
+    form->addRow(buttons);
+    connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);
+    connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+    auto value=[](QLineEdit* e){
+        bool ok;auto n=e->text().replace(',','.').toDouble(&ok);
+        if(!ok||!std::isfinite(n))throw std::invalid_argument("Ingresá un número finito.");
+        return n;
+    };
+    auto id=fresh();
+    auto refresh=[&]{
+        draft.reset();
+        try{
+            Point p{value(x),value(y),value(z)};
+            double dx=value(width),dz=value(length),turn=value(angle);
+            Point q{p[0]==a[0]&&dx==w?end[0]:p[0]+sx*dx,p[1],p[2]==a[2]&&dz==l?end[2]:p[2]+sz*dz};
+            if(square||turn!=0)q={p[0]+sx*dx,p[1],p[2]+sz*dz};
+            auto r=figure(p,q,square,dx,dz,turn,align->isChecked());
+            Support s{id,{},start_.level,name.toStdString(),"manual",r,{}};
+            validateShape(s,false);validateShape(s,true);draft=s;
+            auto size=[&](Point b){return std::hypot(b[0]-r[0][0],b[2]-r[0][2]);};
+            QString info=QString("Medidas resultantes · %1 × %2 m").arg(size(r[1]),0,'g',12).arg(size(r[3]),0,'g',12);
+            if(std::fmod(turn,90.)!=0){
+                auto actual=std::atan2(sx*(r[1][2]-r[0][2]),sx*(r[1][0]-r[0][0]))*180/std::acos(-1.);
+                info+=QString("\nGiro aproximado · %1° · ángulos rectos conservados").arg(actual,0,'g',12);
+            }
+            if(r[0]!=p)info+=QString("\nPrimera esquina ajustada a X %1, Z %2. Revisá el anclaje.").arg(r[0][0],0,'g',17).arg(r[0][2],0,'g',17);
+            if(!attachedTo_.isEmpty()&&r[2]!=end)info+="\nLa esquina opuesta ya no coincide con el anclaje.";
+            note->setText(info);
+        }catch(const std::exception& e){note->setText(QString::fromUtf8(e.what()));}
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(bool(draft));update();
+    };
+    for(auto e:dialog.findChildren<QLineEdit*>())connect(e,&QLineEdit::textChanged,&dialog,refresh);
+    connect(align,&QCheckBox::toggled,&dialog,refresh);
+    cursor3_.reset();refresh();dialog.adjustSize();
+    auto area=screen()->availableGeometry();
+    dialog.move(std::min(mapToGlobal(QPoint(this->width()-20,0)).x(),area.right()-dialog.width()-12),
+                std::max(area.top()+35,area.center().y()-dialog.height()/2));
+    bool accepted=dialog.exec()==QDialog::Accepted;
+    auto result=draft;draft.reset();resetSketch();
+    if(accepted&&result)publishSupport(*result);
+}
 void Viewport::confirmRamp(double width){
     QDialog dialog(this);
     dialog.setWindowTitle("Confirmar rampa");
@@ -291,7 +484,7 @@ void Viewport::confirmRamp(double width){
     from->setText(format(path_[0]));to->setText(format(path_[1]));
     span->setText(QString::number(width,'g',17));
     form->addRow("Inicio X Y Z",from);form->addRow("Fin X Y Z",to);form->addRow("Ancho (m)",span);
-    auto error=new QLabel;form->addRow(error);
+    auto error=new QLabel;error->setWordWrap(true);error->setMinimumWidth(290);form->addRow(error);
     auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
     form->addRow(buttons);
     connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);
@@ -308,8 +501,21 @@ void Viewport::confirmRamp(double width){
     auto refresh=[&]{
         draft.reset();error->clear();
         try{
-            Support s{fresh(),{},{},"Rampa","manual",ramp(parse(from),parse(to),span->text().toDouble()),{}};
+            bool constructed=false;
+            auto start=parse(from),end=parse(to);
+            Support s{fresh(),{},{},"Rampa","manual",ramp(start,end,span->text().toDouble(),&constructed),{}};
             validateShape(s,true);draft=s;
+            auto length=std::hypot(end[0]-start[0],end[2]-start[2]);
+            auto rise=std::abs(end[1]-start[1]);
+            auto slope=std::atan2(rise,length)*180/std::acos(-1.);
+            QString note=QString("Pendiente: %1°").arg(slope,0,'g',10);
+            if(rise>length)note+=" · Supera los 45° del perfil inicial.";
+            if(constructed)note+="\nExtremos calculados con precisión binaria común para conservar el plano.";
+            QStringList points;
+            for(auto& point:s.points)points<<format(point);
+            if(constructed)note+=" Pasá el cursor para ver los vértices finales.";
+            error->setText(note);
+            error->setToolTip(points.join("\n"));
         }catch(const std::exception& e){error->setText(QString::fromUtf8(e.what()));}
         buttons->button(QDialogButtonBox::Ok)->setEnabled(bool(draft));update();
     };
@@ -338,7 +544,7 @@ void Viewport::drawSketch(QPainter& painter){
     };
     auto s=findSupport(support_);
     QString hint;
-    if(s&&brush_!=Brush::Surface&&brush_!=Brush::Ramp&&(filterLevel.empty()||s->level==filterLevel)){
+    if(s&&!drawingFigure()&&brush_!=Brush::Surface&&brush_!=Brush::Ramp&&brush_!=Brush::EdgeRamp&&(filterLevel.empty()||s->level==filterLevel)){
         auto world=evaluated(scene_,*s);
         if(moving_&&cursor3_)contour(world,contour_).at(vertex_)=*cursor3_;
         if(brush_==Brush::Select){
@@ -354,7 +560,27 @@ void Viewport::drawSketch(QPainter& painter){
     else{
         auto r=path_;
         if(cursor3_)r.push_back(*cursor3_);
-        if(brush_==Brush::Ramp){
+        if(drawingFigure()){
+            hint=brush_==Brush::Square?"Cuadrado · ":"Rectángulo · ";
+            hint+=path_.empty()?"Primera esquina":"Esquina opuesta · Esc para cancelar";
+            if(r.size()==2){
+                try{
+                    auto shape=diagonal(r[0],r[1],brush_==Brush::Square);
+                    line(shape,true);
+                    hint+=QString(" · %1 × %2 m").arg(std::abs(shape[2][0]-r[0][0])).arg(std::abs(shape[2][2]-r[0][2]));
+                    if(shape[2]!=r[1])hint+=" · lado ajustado";
+                }catch(const std::exception& e){hint=QString::fromUtf8(e.what());}
+            }else if(!draft)line(r,false);
+        }else if(brush_==Brush::EdgeRamp){
+            hint=path_.empty()?"1 / 3   Inicio A":path_.size()==1?"2 / 3   Borde inicial B":
+                path_.size()==2?"3 / 3   Centro del borde final":"Revisá el inspector · Enter para crear · Retroceso para ajustar";
+            if(r.size()>2)r.resize(2);
+            line(r,false);
+            if(draft&&path_.size()>=2){
+                auto end=screenRing({draft->points[1],draft->points[2]});
+                painter.setPen(QPen(QColor("#55e5ff"),4));painter.drawPolyline(end);
+            }
+        }else if(brush_==Brush::Ramp){
             hint=path_.empty()?"1 / 3    Inicio":path_.size()==1?"2 / 3    Fin a otra altura":"3 / 3    Ancho";
             if(r.size()==3){
                 auto w=widthAt(r[0],r[1],r[2]);
@@ -373,7 +599,20 @@ void Viewport::drawSketch(QPainter& painter){
             }
         }
     }
+    if(cursor3_&&(drawingFigure()||brush_==Brush::Surface||brush_==Brush::Ramp||brush_==Brush::EdgeRamp)){
+        auto& p=*cursor3_;
+        hint=QString("X %1   Y %2   Z %3 m   ·   ").arg(p[0],0,'g',8).arg(p[1],0,'g',8).arg(p[2],0,'g',8)+hint;
+    }
+    if(cursor3_&&!attachedTo_.isEmpty()){
+        auto marker=screenRing({*cursor3_});
+        if(!marker.isEmpty()){
+            painter.setPen(QPen(QColor("#59f9d0"),2));painter.setBrush(Qt::NoBrush);
+            painter.drawEllipse(marker.first(),9,9);
+        }
+        hint=attachedTo_+" · "+hint;
+    }
     if(!conflict_.isEmpty())hint=conflict_;
+    if(brush_==Brush::EdgeRamp&&rampInspector_)rampInspector_->highlight(painter);
     painter.fillRect(QRect(8,height()-40,width()-16,32),QColor("#101926"));
     painter.setPen(accent);
     painter.drawText(QRect(18,height()-40,width()-36,32),Qt::AlignVCenter,

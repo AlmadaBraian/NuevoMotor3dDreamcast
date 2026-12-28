@@ -11,5 +11,6 @@ public:
     virtual void run()=0;
 };
 TacticalPanel* makeTactical(Viewport&,const Scene&,const Uuid&);
-Scene tacticalDemo();
+Scene tacticalDemo(bool connected=true);
+void frameTacticalDemo(Viewport&);
 }

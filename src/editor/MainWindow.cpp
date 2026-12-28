@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 #include "Tactical.h"
+#include "RampInspector.h"
 #include "scene/Spatial.h"
 #include "Viewport.h"
 #include "scene/SampleScene.h"
@@ -243,6 +244,16 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     });
     connect(viewport_,&Viewport::brushChanged,this,[=]{
         if(viewport_->brush_!=Viewport::Brush::Entity)toggle->setChecked(false);
+        bool edge=viewport_->brush_==Viewport::Brush::EdgeRamp;
+        if(edge&&!viewport_->rampInspector_){
+            viewport_->rampInspector_=new RampInspector(*viewport_);
+            layout->addWidget(viewport_->rampInspector_);
+        }
+        if(auto panel=viewport_->rampInspector_){
+            panel->setVisible(edge);
+            if(edge)panel->begin();
+        }
+        inspector->setVisible(!edge&&!toggle->isChecked());
     });
     setCentralWidget(panels);
     statusBar()->showMessage(tr("Clic para seleccionar    ·    Alt + izquierdo para girar    ·    Derecho o central para desplazar    ·    Rueda para zoom"));
@@ -366,7 +377,7 @@ void MainWindow::createActions()
     bar->addSeparator();
     bar->addAction(library);
     auto updateSnap = [this, snap, interval] {
-        viewport_->setSnap(snap->isChecked() ? float(interval->value()) : 0.f);
+        viewport_->setSnap(snap->isChecked() ? interval->value() : 0.);
     };
     connect(snap, &QAction::toggled, this, updateSnap);
     connect(interval, &QDoubleSpinBox::valueChanged, this, updateSnap);

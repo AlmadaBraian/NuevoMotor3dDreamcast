@@ -1,12 +1,19 @@
 #include "Tactical.h"
 #include "Viewport.h"
-#include "grid/Access.h"
+#include "grid/Motion.h"
 #include <QtWidgets>
 #include <cmath>
 #include <future>
 
 namespace en {
-Scene tacticalDemo(){
+void frameTacticalDemo(Viewport& view){
+    auto camera=view.camera();
+    camera.setMode(View::Perspective);
+    float aspect=float(view.width())/std::max(1,view.height());
+    camera.restore({1.f,1.f,.35f,19.f,42.f,std::max(11.8f,14.5f/aspect)});
+    view.restoreCamera(camera);
+}
+Scene tacticalDemo(bool connected){
     Scene scene("97f5150a-0b68-48bd-9cc7-f23e9433c913",{});
     scene.space.supports={
         {"c8a24e7d-31a3-4a37-8666-22f011fe0e13","","","Patio","manual",
@@ -17,6 +24,7 @@ Scene tacticalDemo(){
         {"a9e2538d-088e-4872-b8fe-328ed6bc119e","","","Pasarela","manual",
          {{-1,2,1},{3,2,1},{3,2,2},{-1,2,2}},{}}
     };
+    if(connected)scene.space.supports[2].points={{3,2,-1},{5,2,-1},{5,2,1},{3,2,1}};
     auto& cuts=scene.space.supports.front().cuts;
     cuts.push_back({"19f14099-b835-401c-a4a6-90c248698729",false,
         {{-2.75,0,.25},{-2.25,0,.25},{-2.25,0,.75},{-2.75,0,.75}}});
@@ -80,6 +88,7 @@ struct Preview {
     std::vector<Prepared> input;
     Generation result;
     AccessMap access;
+    Network network;
 };
 struct Hit { const CellEvidence* cell; QString name; };
 bool pending(const CellEvidence& c){
@@ -109,6 +118,199 @@ class Panel final: public TacticalPanel {
     QPushButton *generateButton;
     QLabel *status,*info;
     QTimer timer;
+    QCheckBox *play,*join,*eight,*rootTwo;
+    QListWidget* links;
+    QDoubleSpinBox *radius,*heightField,*incline,*cost,*diagonal,*speed;
+    QLabel* guide;
+    QPushButton* confirm;
+    QPushButton *diagnose,*alignGrid,*applyProfile;
+    QComboBox *fromFloor,*toFloor;
+    QLabel* report;
+    std::optional<Point> suggestedOrigin;
+    QString slopeText(const Uuid& id)const{
+        auto& net=data->network;
+        auto it=net.slopes.find(id);
+        if(it==net.slopes.end())return "Pendiente no evaluada";
+        auto& grade=it->second;
+        auto angle=grade.displayDegrees?"≈ "+QString::number(*grade.displayDegrees,'g',12)+"°":"sin calcular";
+        auto verdict=grade.state==SlopeState::Within?"dentro del límite":
+            grade.state==SlopeState::Exceeds?"supera el límite":"sin certificar";
+        return QString("Pendiente %1 · Máximo aplicado %2° · %3").arg(angle,num(grade.maximum),verdict);
+    }
+    QString explain(){
+        suggestedOrigin.reset();
+        if(!data)return "Generá la cuadrícula para evaluar las conexiones.";
+        auto& net=data->network;
+        if(!net.unavailable.empty())return text(net.unavailable)+"\nCompatibilidad sin certificar.";
+        auto a=fromFloor->currentData().toString().toStdString();
+        auto b=toFloor->currentData().toString().toStdString();
+        if(a.empty()||b.empty())return "Elegí dos superficies.";
+        QStringList lines;
+        if(a!=b){
+            auto link=net.junctions.find({a,b});
+            if(link==net.junctions.end())lines<<"Sin borde común de longitud positiva en X/Z. La superposición o el contacto puntual no bastan. Revisá los vértices con Anclar.";
+            else{
+                auto& j=link->second;
+                if(j.level){
+                    lines<<QString("Borde a igual altura · %1 pasos directos en este sentido.").arg(j.passages);
+                    if(j.canAlign)suggestedOrigin=j.origin;
+                }
+                if(!j.passages)for(auto& why:j.obstacles)lines<<text(why);
+            }
+        }
+        for(auto id:{a,b}){
+            int places=0,reachable=0;
+            for(auto& [key,place]:net.places)if(key.first==id){
+                ++places;if(reach.count(key))++reachable;
+            }
+            for(auto& layer:data->result.layers)if(layer.owner.surface==id){
+                auto name=id==a?fromFloor->currentText():toFloor->currentText();
+                lines<<QString("%1 · %2 de %3 centros compatibles%4").arg(name).arg(places).arg(layer.cells.size())
+                    .arg(active?QString(" · %1 al alcance").arg(reachable):QString());
+                lines<<slopeText(id);
+                if(layer.discarded)lines<<QString("%1 descartes por área o cobertura (%2).").arg(layer.discarded)
+                    .arg(policy->currentIndex()==2?num(minimum->value())+" %":policy->currentText());
+            }
+            auto notes=net.issues.find(id);
+            if(notes!=net.issues.end())for(auto& s:notes->second)lines<<"• "+text(s);
+            if(a==b)break;
+        }
+        if(suggestedOrigin)lines<<QString("Origen propuesto X/Z ≈ %1 / %2 m. Solo cambia la cuadrícula.")
+            .arg(num((*suggestedOrigin)[0]),num((*suggestedOrigin)[2]));
+        return lines.join("\n");
+    }
+    void refreshReport(){
+        if(!diagnose->isChecked())return;
+        report->setText(explain());alignGrid->setEnabled(suggestedOrigin.has_value()&&!moving);
+    }
+    void inspectFailure(const Address& goal){
+        auto a=pawn->first,b=goal.first;
+        auto& net=data->network;
+        if(a!=b&&!net.junctions.count({a,b})){
+            std::set<Uuid> reached;
+            for(auto& id:reach)reached.insert(id.first);
+            for(auto& [pair,entry]:net.junctions)
+                if(reached.count(pair.first)&&!reached.count(pair.second)&&!entry.passages){
+                    a=pair.first;b=pair.second;if(b==goal.first)break;
+                }
+        }
+        fromFloor->setCurrentIndex(fromFloor->findData(text(a)));
+        toFloor->setCurrentIndex(toFloor->findData(text(b)));
+        diagnose->setChecked(true);refreshReport();
+        verticalScrollBar()->setValue(0);
+    }
+    std::optional<Address> pawn;
+    bool active=false,moving=false;
+    std::set<Address> reach;
+    std::vector<Address> path;
+    std::vector<Point> walk;
+    Point position{};
+    QElapsedTimer elapsed;
+    QTimer advance;
+    Walker profile()const{
+        Walker w{radius->value(),heightField->value(),incline->value(),cost->value(),
+                rootTwo->isChecked()?cost->value()*std::sqrt(2.):diagonal->value(),
+                eight->isChecked(),join->isChecked(),{}};
+        for(int i=0;i<links->count();++i)if(links->item(i)->checkState()==Qt::Unchecked)
+            w.isolated.insert(links->item(i)->data(Qt::UserRole).toString().toStdString());
+        return w;
+    }
+    void resetWalk(){
+        advance.stop();moving=active=false;pawn.reset();reach.clear();path.clear();walk.clear();
+        confirm->setEnabled(false);
+        guide->setText("Generá la cuadrícula para empezar.");
+    }
+    void spawn(){
+        resetWalk();
+        if(!data)return;
+        auto& net=data->network;
+        auto previousA=fromFloor->currentData(),previousB=toFloor->currentData();
+        for(auto box:{fromFloor,toFloor}){
+            QSignalBlocker block(box);box->clear();
+            int n=0;
+            for(auto& s:snapshot->space.supports)box->addItem(QString::number(++n)+" · "+text(s.name),text(s.id));
+        }
+        if(fromFloor->findData(previousA)>=0&&toFloor->findData(previousB)>=0){
+            fromFloor->setCurrentIndex(fromFloor->findData(previousA));
+            toFloor->setCurrentIndex(toFloor->findData(previousB));
+        }else for(auto& [pair,j]:net.junctions)if(!j.passages){
+            fromFloor->setCurrentIndex(fromFloor->findData(text(pair.first)));
+            toFloor->setCurrentIndex(toFloor->findData(text(pair.second)));break;
+        }
+        if(fromFloor->currentIndex()==toFloor->currentIndex()&&toFloor->count()>1)toFloor->setCurrentIndex(1);
+        refreshReport();
+        if(net.places.empty()){
+            guide->setText(net.unavailable.empty()?"Sin posiciones compatibles. Revisá el diagnóstico.":text(net.unavailable));
+            diagnose->setChecked(true);return;
+        }
+        for(auto& s:snapshot->space.supports){
+            auto first=net.places.lower_bound({s.id,{INT64_MIN,INT64_MIN}});
+            if(first==net.places.end()||first->first.first!=s.id)continue;
+            pawn=first->first;
+            Address start{s.id,{-2,0}};
+            if(net.places.count(start))pawn=start;
+            break;
+        }
+        if(!pawn)return;
+        position=net.places.at(*pawn).position;
+        guide->setText("Seleccioná la ficha dorada o pulsá Seleccionar.");
+    }
+    void selectPawn(){
+        if(!current()||!pawn||moving)return;
+        play->setChecked(true);visible->setChecked(true);selection->setChecked(true);
+        state->setCurrentIndex(0);surface->setCurrentIndex(0);
+        active=true;reach=data->network.reachable(*pawn);
+        refreshReport();
+        path.clear();walk.clear();confirm->setEnabled(false);
+        guide->setText(QString("%1 destinos · Elegí una casilla azul.").arg(reach.size()-1));
+        view.update();
+    }
+    void begin(){
+        if(!current()||moving||path.size()<2||!play->isChecked()||!visible->isChecked())return;
+        moving=true;elapsed.start();advance.start(16);confirm->setEnabled(false);
+        refreshReport();
+        guide->setText("En movimiento…");
+    }
+    void tick(){
+        if(!current()||!moving)return;
+        double left=elapsed.elapsed()*.001*speed->value();
+        for(size_t k=1;k<walk.size();++k){
+            auto a=walk[k-1],b=walk[k];
+            double d=std::hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+            if(left<d){
+                for(int axis=0;axis<3;++axis)position[axis]=a[axis]+(b[axis]-a[axis])*left/d;
+                guide->setText("En movimiento · Y = "+QString::number(position[1],'f',2)+" m");
+                view.update();return;
+            }
+            left-=d;
+        }
+        position=walk.back();pawn=path.back();moving=false;advance.stop();
+        selectPawn();
+        for(auto& s:snapshot->space.supports)if(s.id==pawn->first)
+            guide->setText(QString("Llegaste a %1 · Y = %2 m\nElegí otro destino.").arg(text(s.name),num(position[1])));
+    }
+    void target(Address id){
+        if(!pawn||moving)return;
+        if(id==*pawn){selectPawn();return;}
+        if(!active)return;
+        if(!path.empty()&&id==path.back()){begin();return;}
+        auto& net=data->network;
+        path=net.route(*pawn,id);walk.clear();confirm->setEnabled(!path.empty());
+        if(path.empty()){
+            auto reason=net.refused.find(id);
+            guide->setText(reason==net.refused.end()?"Sin ruta. Revisá el diagnóstico de conexiones.":text(reason->second));
+            inspectFailure(id);return;
+        }
+        double sum=0;walk.push_back(position);
+        for(size_t i=1;i<path.size();++i){
+            auto e=net.edge(path[i-1],path[i]);
+            sum+=e->cost;
+            if(e->seam)walk.push_back(*e->seam);
+            walk.push_back(net.places.at(path[i]).position);
+        }
+        guide->setText(QString("%1 pasos · Costo %2\nRepetí el clic o pulsá Confirmar.").arg(path.size()-1).arg(num(sum)));
+    }
+    void drawWalk(QPainter& p);
     const Access& accessFor(const CellEvidence& c)const{
         static const Access unknown{};
         auto it=data->access.cells.find({c.key.owner.surface,c.key.index});
@@ -132,8 +334,10 @@ class Panel final: public TacticalPanel {
     }
     void invalidate(){
         if(!snapshot)return;
+        resetWalk();
         if(stop)*stop=true;
         snapshot.reset();data.reset();
+        suggestedOrigin.reset();refreshReport();
         surface->clear();surface->addItem("Todas las superficies");
         status->setText("Cambios pendientes · Regenerá la cuadrícula.");
         clearSelection();
@@ -151,6 +355,7 @@ class Panel final: public TacticalPanel {
         if(!worker.valid() || worker.wait_for(std::chrono::seconds(0))!=std::future_status::ready)return;
         generateButton->setText("Regenerar");
         generateButton->setEnabled(true);
+        applyProfile->setEnabled(true);
         try{
             auto result=worker.get();
             if(!snapshot||*stop)return;
@@ -181,6 +386,7 @@ class Panel final: public TacticalPanel {
             for(auto& v:snapshot->space.supports)surface->addItem(text(v.name),text(v.id));
             visible->setChecked(true);
             clearSelection();
+            spawn();
         }catch(const std::exception& e){
             invalidate();status->setText("Generación interrumpida · "+QString::fromUtf8(e.what()));
         }
@@ -221,7 +427,7 @@ class Panel final: public TacticalPanel {
             QString reason=a.unsupported?"Bloqueada · Centro sin apoyo":
                 a.center==CenterAccess::Blocked?(a.boundary?"Bloqueada · Borde de exclusión":"Bloqueada · Exclusión central"):
                 a.center==CenterAccess::Clear?"Centro libre":"Indeterminada · Centro o exclusión sin certificar";
-            details=reason+"\n"+details+"\nÁrea restringida (m²)  "+
+            details=reason+"\n"+slopeText(c.key.owner.surface)+"\n"+details+"\nÁrea restringida (m²)  "+
                 (a.restrictedArea?compact(*a.restrictedArea):"Indeterminada");
             if(a.restrictedShare)details+="\nFracción restringida  "+compact(*a.restrictedShare);
             for(auto& ref:a.affected){
@@ -239,7 +445,7 @@ class Panel final: public TacticalPanel {
         };
         exact("Cobertura",c.coverage,b.coverage);exact("Área",c.area,b.area);exact("Altura",c.height,b.height);
         info->setToolTip(tip);
-        QTimer::singleShot(0,this,[this]{ensureWidgetVisible(info,0,10);});
+        if(!play->isChecked())QTimer::singleShot(0,this,[this]{ensureWidgetVisible(info,0,10);});
         view.update();
     }
     void render(QPainter*,QPointF,std::vector<Hit>*);
@@ -272,6 +478,77 @@ public:
         };
         label("Cuadrícula táctica","font-size:16px;font-weight:bold");
         label("Vista temporal · Sin guardar","color:#9bb8df");
+        play=new QCheckBox("Movimiento de prueba");play->setObjectName("motionPlay");box->addWidget(play);
+        guide=label("Generá la cuadrícula para empezar.","color:#ffe19a;font-weight:bold;");
+        guide->setObjectName("motionGuide");
+        auto buttons=new QHBoxLayout;box->addLayout(buttons);
+        auto choose=new QPushButton("Seleccionar");choose->setObjectName("motionSelect");
+        confirm=new QPushButton("Confirmar");confirm->setEnabled(false);confirm->setObjectName("motionConfirm");
+        buttons->addWidget(choose);buttons->addWidget(confirm);
+        connect(choose,&QPushButton::clicked,this,[this]{selectPawn();});
+        connect(confirm,&QPushButton::clicked,this,[this]{begin();});
+        connect(&advance,&QTimer::timeout,this,[this]{tick();});
+        connect(play,&QCheckBox::toggled,this,[this](bool on){
+            if(!on){active=false;path.clear();walk.clear();moving=false;advance.stop();confirm->setEnabled(false);
+                if(pawn&&data)position=data->network.places.at(*pawn).position;
+                guide->setText("Inspección geométrica");}
+            else if(pawn)guide->setText("Seleccioná la ficha dorada.");
+            view.update();
+        });
+        auto options=new QPushButton("Perfil y reglas de paso");options->setCheckable(true);box->addWidget(options);
+        diagnose=new QPushButton("Diagnóstico de conexiones");diagnose->setObjectName("motionDiagnostics");
+        diagnose->setCheckable(true);box->addWidget(diagnose);
+        auto panel=new QWidget;auto rows=new QVBoxLayout(panel);rows->setContentsMargins(0,0,0,0);
+        box->addWidget(panel);panel->hide();
+        fromFloor=new QComboBox;toFloor=new QComboBox;
+        for(auto cb:{fromFloor,toFloor}){
+            cb->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
+            rows->addWidget(new QLabel(cb==fromFloor?"Desde":"Hasta"));rows->addWidget(cb);
+            connect(cb,&QComboBox::currentIndexChanged,this,[this]{refreshReport();});
+        }
+        report=new QLabel;report->setWordWrap(true);report->setTextFormat(Qt::PlainText);
+        report->setObjectName("motionReport");report->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Minimum);
+        report->setStyleSheet("background:#151d2b;border-radius:5px;padding:7px;color:#cde2ff;");
+        rows->addWidget(report);
+        alignGrid=new QPushButton("Usar este origen y regenerar");alignGrid->setObjectName("alignJunction");rows->addWidget(alignGrid);
+        connect(diagnose,&QPushButton::toggled,this,[this,panel](bool on){panel->setVisible(on);refreshReport();});
+        connect(alignGrid,&QPushButton::clicked,this,[this]{
+            if(!current()||!suggestedOrigin||moving||worker.valid())return;
+            auto p=*suggestedOrigin;ox->setValue(p[0]);oz->setValue(p[2]);run();
+        });
+        auto config=new QWidget;auto fields=new QFormLayout(config);
+        fields->setContentsMargins(0,0,0,0);box->addWidget(config);config->hide();
+        connect(options,&QPushButton::toggled,config,&QWidget::setVisible);
+        auto param=[&](QString title,QString key,double initial,double maximum,QString units){
+            auto spin=new QDoubleSpinBox;spin->setObjectName(key);spin->setDecimals(3);
+            spin->setRange(0.001,maximum);spin->setSingleStep(.05);spin->setValue(initial);
+            spin->setSuffix(units);spin->setKeyboardTracking(false);fields->addRow(title,spin);
+            connect(spin,&QDoubleSpinBox::valueChanged,this,[this]{invalidate();});return spin;
+        };
+        radius=param("Radio","motionRadius",.25,100," m");
+        heightField=param("Altura","motionHeight",1.75,100," m");
+        incline=param("Pendiente máx.","motionSlope",45,90,"°");incline->setMinimum(0);incline->setSingleStep(1);
+        applyProfile=new QPushButton("Aplicar perfil y regenerar");
+        applyProfile->setObjectName("applyProfile");fields->addRow(applyProfile);
+        connect(applyProfile,&QPushButton::clicked,this,[this]{run();});
+        connect(incline,&QDoubleSpinBox::valueChanged,this,[this](double value){
+            guide->setText("Máximo pendiente de aplicar: "+num(value)+"°. Pulsá Aplicar perfil y regenerar.");
+        });
+        speed=param("Velocidad","motionSpeed",2,100," m/s");
+        cost=param("Costo recto","motionCost",1,1000,"");
+        auto option=[&](QString title,QString name){
+            auto w=new QCheckBox(title);w->setObjectName(name);w->setChecked(true);fields->addRow(w);
+            connect(w,&QCheckBox::toggled,this,[this]{invalidate();});return w;
+        };
+        join=option("Conectar superficies","motionJoin");
+        links=new QListWidget;links->setMaximumHeight(76);
+        fields->addRow(links);
+        connect(join,&QCheckBox::toggled,links,&QListWidget::setEnabled);
+        connect(links,&QListWidget::itemChanged,this,[this]{invalidate();});
+        eight=option("Diagonales · ambos lados libres","motionEight");
+        rootTwo=option("Costo diagonal = recto × √2","motionRoot");
+        diagonal=param("Costo diagonal","motionDiagonal",1.414,1000,"");diagonal->setDisabled(true);
+        connect(rootTwo,&QCheckBox::toggled,diagonal,&QWidget::setDisabled);
         auto form=new QFormLayout;box->addLayout(form);
         form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
         auto field=[&](QString title,const char* key,double low,double high,double value,QString units){
@@ -302,7 +579,10 @@ public:
         visible=new QCheckBox("Mostrar");visible->setChecked(true);visible->setObjectName("tacticalVisible");
         selection=new QCheckBox("Inspeccionar");selection->setChecked(true);
         flags->addWidget(visible);flags->addWidget(selection);
-        connect(visible,&QCheckBox::toggled,this,[this]{view.update();});
+        connect(visible,&QCheckBox::toggled,this,[this](bool on){
+            if(!on&&active)play->setChecked(false);
+            view.update();
+        });
         surface=new QComboBox;surface->setObjectName("tacticalSurface");surface->addItem("Todas las superficies");
         surface->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
         state=new QComboBox;state->addItems({"Todos los estados","Centro libre","Fragmentadas","Sin resolver","Bloqueadas"});
@@ -315,7 +595,7 @@ public:
         traces->setCurrentIndex(1);box->addWidget(traces);
         connect(traces,&QComboBox::currentIndexChanged,this,[this]{clearSelection();});
         label("● Centro libre   × Bloqueada   ? Incierta\n◇ Fragmentada · Naranja = exclusión\nLíneas de continuidad en cada superficie","color:#98dce8;font-size:12px");
-        label("Compatibilidad de personaje sin evaluar","color:#ffc979;font-weight:bold");
+        label("La ficha usa solo el perfil de prueba.","color:#ffc979;font-weight:bold");
         info=label("");info->setObjectName("tacticalInfo");
         info->setTextInteractionFlags(Qt::TextSelectableByMouse);
         clearSelection();
@@ -368,36 +648,131 @@ public:
                                      Policy(policy->currentIndex()),minimum->value()/100}},Declaration::inherited());
         if(!effective.context){status->setText("Configuración no evaluable.");return;}
         snapshot=std::make_shared<Scene>(scene);projectId=project;
+        {
+            QSignalBlocker block(links);
+            auto previous=profile().isolated;
+            links->clear();
+            for(auto& s:scene.space.supports){
+                auto row=new QListWidgetItem(text(s.name),links);
+                row->setData(Qt::UserRole,text(s.id));
+                row->setCheckState(previous.count(s.id)?Qt::Unchecked:Qt::Checked);
+            }
+        }
         stop=std::make_shared<std::atomic_bool>(false);
         auto revision=++serial;
         generateButton->setText("Cancelar");status->setText("Generando…");
+        applyProfile->setEnabled(false);
         try{
             worker=std::async(std::launch::async,[copy=snapshot,flag=stop,frame=*effective.context,
-                                               id=projectId,revision]{
+                                               id=projectId,revision,walker=profile()]{
                 auto input=prepareCertified(*copy,id.empty()?"temporary":id,{revision,revision});
                 Limits limits;limits.candidates=12000;
                 auto result=generate(frame,input,*flag,limits);
                 auto access=assess(input,result,*flag);
-                return Preview{frame,std::move(input),std::move(result),std::move(access)};
+                auto network=buildNetwork(input,result,access,walker,*flag);
+                // The midpoint only chooses a nearby index for inspection.
+                // Report the generator's evidence, never infer coverage from the sample.
+                for(auto& [pair,j]:network.junctions){
+                    if(*flag)break;
+                    if(!j.canAlign||frame.policy()!=Policy::Minimum)continue;
+                    auto uv=grid::project(frame,{j.middle[0],j.middle[2]});
+                    if(!uv)continue;
+                    auto key=locate(*uv);if(!key)continue;
+                    for(auto& p:input)if(p.owner.surface==pair.first){
+                        auto cell=inspect(frame,p,*key,*flag);
+                        auto fraction=known(cell.coverage);
+                        if(cell.existence==Existence::Discarded&&fraction&&fraction->value!="0"){
+                            j.obstacles.insert("En origen, casilla ("+std::to_string(key->i)+", "+
+                                std::to_string(key->j)+"): cobertura "+compact(*fraction).toStdString()+" inferior al mínimo.");
+                        }
+                        break;
+                    }
+                }
+                return Preview{frame,std::move(input),std::move(result),std::move(access),std::move(network)};
             });
-        }catch(const std::exception&){invalidate();generateButton->setText("Generar");status->setText("No se pudo iniciar el cálculo.");}
+        }catch(const std::exception&){invalidate();applyProfile->setEnabled(true);generateButton->setText("Generar");status->setText("No se pudo iniciar el cálculo.");}
     }
     void draw(QPainter& p) override {
-        if(isVisible() && visible->isChecked() && current() && data)render(&p,{},nullptr);
+        if(isVisible() && visible->isChecked() && current() && data){
+            render(&p,{},nullptr);
+            if(play->isChecked()&&pawn)drawWalk(p);
+        }
     }
     bool pick(QPointF point) override {
         if(!isVisible()||!selection->isChecked()||!visible->isChecked()||!current()||!data)return false;
+        if(moving)return true;
+        if(play->isChecked()&&pawn&&!active){
+            auto tip=position;tip[1]+=heightField->value();
+            auto segment=view.screenRing({position,tip});
+            if(segment.size()==2){
+                QPainterPath marker;marker.moveTo(segment[0]);marker.lineTo(segment[1]);
+                QPainterPathStroker pen;pen.setWidth(26);
+                if(pen.createStroke(marker).contains(point)||QLineF(segment[0],point).length()<12){
+                    selectPawn();return true;
+                }
+            }
+        }
         std::vector<Hit> hits;
         render(nullptr,point,&hits);
-        if(hits.empty()){clearSelection();return true;}
+        if(hits.empty()){clearSelection();if(active)selectPawn();return true;}
         size_t next=0;
         for(size_t i=0;i<hits.size();++i)
             if(selected && *selected==hits[i].cell->key)next=(i+1)%hits.size();
         showCell(*hits[next].cell,hits[next].name);
+        if(play->isChecked()){
+            if(hits.size()>1&&active){
+                path.clear();walk.clear();confirm->setEnabled(false);
+                guide->setText("Varios apoyos. Filtrá por superficie para elegir el destino.");
+            }else target({selected->owner.surface,selected->index});
+        }
         if(hits.size()>1)info->setText(info->text()+QString("\nPiso %1 de %2 · Clic para alternar").arg(next+1).arg(hits.size()));
         return true;
     }
 };
+
+void Panel::drawWalk(QPainter& p){
+    p.save();p.setRenderHint(QPainter::Antialiasing);
+    auto projectPoint=[&](Point pos){return view.screenRing({pos});};
+    auto& net=data->network;
+    for(auto& [key,place]:net.places){
+        if(surface->currentIndex()&&surface->currentData().toString()!=text(key.first))continue;
+        auto q=projectPoint(place.position);if(q.isEmpty())continue;
+        if(active&&reach.count(key)){
+            p.setPen(QPen(QColor("#b5edff"),1));p.setBrush(QColor("#1686dc"));
+            p.drawEllipse(q[0],5,5);
+        }
+        for(auto& e:place.edges)if(e.seam&&key<e.to){
+            auto line=view.screenRing({place.position,*e.seam,net.places.at(e.to).position});
+            p.setPen(QPen(QColor("#7ebcff"),2));p.drawPolyline(line);
+        }
+    }
+    auto line=view.screenRing(walk);
+    if(line.size()>1){
+        p.setPen(QPen(QColor("#16213b"),7,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));p.drawPolyline(line);
+        p.setPen(QPen(QColor("#ffe378"),4,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));p.drawPolyline(line);
+        p.setBrush(Qt::NoBrush);p.drawEllipse(line.last(),10,10);
+    }
+    auto top=position;top[1]+=heightField->value();
+    auto figure=view.screenRing({position,top});
+    if(figure.size()==2){
+        auto foot=figure[0];auto head=figure[1]*.86+foot*.14;
+        p.setPen(QPen(QColor("#161e32"),3));p.setBrush(QColor("#ffcf52"));p.drawEllipse(foot,11,7);
+        if(QLineF(foot,head).length()>24){
+            auto axis=head-foot;
+            auto limb=[&](QPointF a,QPointF b,int width,QColor color){
+                p.setPen(QPen(QColor("#20273b"),width+3,Qt::SolidLine,Qt::RoundCap));p.drawLine(a,b);
+                p.setPen(QPen(color,width,Qt::SolidLine,Qt::RoundCap));p.drawLine(a,b);
+            };
+            for(int sign:{-1,1}){
+                limb(foot+axis*.43+QPointF(4*sign,0),foot+QPointF(6*sign,0),7,QColor("#668bb4"));
+                limb(foot+axis*.74+QPointF(8*sign,0),foot+axis*.43+QPointF(14*sign,0),6,QColor("#ffcc79"));
+            }
+            limb(foot+axis*.48,foot+axis*.74,18,QColor("#f6a73b"));
+        }
+        p.setPen(QPen(QColor("#20273b"),2));p.setBrush(QColor("#ffe69a"));p.drawEllipse(head,10,10);
+    }
+    p.restore();
+}
 
 // Projection is display-only. Never use screen polygons to decide coverage.
 void Panel::render(QPainter* painter,QPointF click,std::vector<Hit>* hits){

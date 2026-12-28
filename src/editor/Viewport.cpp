@@ -427,8 +427,9 @@ void Viewport::setTool(Tool tool)
     update();
 }
 
-void Viewport::setSnap(float interval)
+void Viewport::setSnap(double interval)
 {
+    drawingStep_=interval;
     snap_ = interval;
     if (drag_ && tool_ == Tool::Move)
         emit transformPreview(selected_, drag_->drag(lastMouse_, snap_));

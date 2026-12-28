@@ -199,13 +199,16 @@ void retryExact(Prepared& r,const Support& world,bool grid) {
     }
     if(twice<=0)return stop(r,Issue::Contradiction,"Invalid net area");
     WidePoint unit{};
+    bool exact=true;
     for(int i=0;i<3;++i){
         Q v=n[i]/abs(n[1]);
         unit[i]=v.convert_to<Real>();
-        if(!std::isfinite(unit[i]) || Q(unit[i])!=v)
+        if(!std::isfinite(unit[i]) || (!grid && Q(unit[i])!=v))
             return stop(r,Issue::Unrepresentable,"Normal needs rational coefficients");
+        exact &= Q(unit[i])==v;
     }
     r.plane=Plane{r.outline.front(),unit};
+    if(!exact)r.plane->exactNormal=std::array<std::string,3>{n[0].str(),n[1].str(),n[2].str()};
     Q area=twice/2;
     r.exactArea=area.str();
     Real a=area.convert_to<Real>();

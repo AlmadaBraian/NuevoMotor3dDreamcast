@@ -48,6 +48,7 @@ void MainWindow::restore(const State& value)
     const QSignalBlocker block(search_);
     search_->clear();
     viewport_->resetSketch();
+    if(viewport_->brush_==Viewport::Brush::EdgeRamp)viewport_->setBrush(Viewport::Brush::Select);
     if(scene_.id()!=value.scene.id()){
         viewport_->support_.clear();
         viewport_->start_={};viewport_->end_={2,{},{}};

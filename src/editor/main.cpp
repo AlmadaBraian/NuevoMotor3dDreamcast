@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 #include "Tactical.h"
 #include <QToolButton>
+#include <QCheckBox>
 #include "Viewport.h"
 #include "scene/SampleScene.h"
 
@@ -29,7 +30,10 @@ int main(int argc, char** argv)
     window.show();
     if(demo){
         window.findChild<QToolButton*>("tacticalToggle")->click();
-        window.findChild<en::Viewport*>()->tactical->run();
+        window.findChild<QCheckBox*>("motionPlay")->setChecked(true);
+        auto view=window.findChild<en::Viewport*>();
+        en::frameTacticalDemo(*view);
+        view->tactical->run();
     }
     return app.exec();
 }

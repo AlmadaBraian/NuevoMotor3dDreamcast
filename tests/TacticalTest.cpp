@@ -1,6 +1,7 @@
 #include "editor/MainWindow.h"
 #include "scene/Spatial.h"
 #include "grid/Access.h"
+#include "grid/Motion.h"
 #include "editor/Tactical.h"
 #include "editor/Viewport.h"
 #include "editor/Style.h"
@@ -69,11 +70,105 @@ static void checkAccess(const Scene& scene){
     stop=true;
     CHECK(assess(prepared,generation,stop).cells.empty());
 }
+static void checkMovement(const QString& image){
+    using namespace en::grid;
+    Scene demo=tacticalDemo();validate(demo);
+    std::atomic_bool stop{false};
+    auto frame=*resolvePrecise(ProjectSettings::fresh(),Declaration::inherited()).context;
+    auto prepared=prepareCertified(demo,"demo",{1,1});
+    auto result=generate(frame,prepared,stop);
+    auto access=assess(prepared,result,stop);
+    auto a=prepared[0].owner.surface,b=prepared[1].owner.surface,c=prepared[2].owner.surface;
+    Walker w{.25,1.75,45,1,std::sqrt(2.),true,true,{}};
+    auto graph=[&]{return buildNetwork(prepared,result,access,w,stop);};
+    auto net=graph();
+    Address origin{a,{-2,0}},dest{c,{4,0}};
+    auto route=net.route(origin,dest);
+    CHECK(route.size()==7&&net.route(dest,origin).size()==7);
+    auto low=net.edge({a,{0,0}},{b,{1,0}});
+    auto high=net.edge({b,{2,0}},{c,{3,0}});
+    CHECK(low&&low->seam&&low->seam->at(1)==0);
+    CHECK(high&&high->seam&&high->seam->at(1)==2);
+    CHECK(!net.edge({a,{-1,-2}},{a,{0,-2}}));
+    CHECK(!net.edge({a,{-2,-2}},{a,{-1,-1}}));
+    CHECK(!net.places.count({a,{-3,0}}));
+    CHECK(net.places.count({a,{-3,1}})&&!net.edge({a,{-3,1}},origin));
+    CHECK(net.route({a,{-3,1}},origin).size()==3);
+    CHECK(net.edge({a,{-1,0}},{a,{0,1}}));
+    CHECK(net.edge({a,{-1,0}},{a,{0,1}})->cost==std::sqrt(2.));
+    w.eight=false;CHECK(!graph().edge({a,{-1,0}},{a,{0,1}}));w.eight=true;
+    w.join=false;CHECK(graph().route(origin,dest).empty());w.join=true;
+    w.isolated.insert(b);CHECK(graph().route(origin,dest).empty());w.isolated.clear();
+    w.slope=44;CHECK(graph().route(origin,dest).empty());w.slope=45;
+    w.radius=.55;CHECK(graph().route(origin,dest).empty());w.radius=.25;
+    auto modified=[&](Scene scene){
+        auto input=prepareCertified(scene,"demo",{2,2});
+        auto g=generate(frame,input,stop);
+        return buildNetwork(input,g,assess(input,g,stop),w,stop);
+    };
+    auto raised=demo;
+    for(auto& point:raised.space.supports[2].points)point[1]+=.01;
+    CHECK(modified(raised).route(origin,dest).empty());
+    auto over=tacticalDemo(false);
+    CHECK(modified(over).route(origin,{c,{-1,1}}).empty());
+    w.height=2.1;CHECK(!modified(over).places.count({a,{-1,1}}));w.height=1.75;
+    auto obstacle=demo;
+    obstacle.space.supports[0].cuts.push_back({"offset",false,
+        {{-.125,0,.625},{.125,0,.625},{.125,0,.75},{-.125,0,.75}}});
+    auto narrow=modified(obstacle);
+    CHECK(narrow.places.count({a,{-1,0}})&&narrow.places.count({a,{0,0}}));
+    CHECK(!narrow.edge({a,{-1,0}},{a,{0,0}}));
+    MainWindow window(demo);window.resize(1380,880);window.show();
+    CHECK(QTest::qWaitForWindowExposed(&window));
+    auto view=window.findChild<Viewport*>();
+    window.findChild<QToolButton*>("tacticalToggle")->click();
+    window.findChild<QCheckBox*>("motionPlay")->setChecked(true);
+    auto guide=window.findChild<QLabel*>("motionGuide");
+    auto confirm=window.findChild<QPushButton*>("motionConfirm");
+    auto generate=window.findChild<QPushButton*>("tacticalRun");
+    auto start=[&]{
+        generate->click();
+        CHECK(QTest::qWaitFor([&]{return guide->text().contains("dorada");},10000));
+    };
+    start();frameTacticalDemo(*view);QTest::qWait(120);
+    auto click=[&](Point p){
+        auto q=view->screenRing({p}).front().toPoint();
+        CHECK(view->rect().contains(q));
+        QTest::mouseClick(view,Qt::LeftButton,Qt::NoModifier,q);
+        std::cout<<guide->text().toStdString()<<std::endl;
+    };
+    click({-1.5,0,.5});CHECK(guide->text().contains("destinos"));
+    click({-2.5,0,.5});CHECK(!confirm->isEnabled());
+    click({4.5,2,.5});CHECK(confirm->isEnabled()&&guide->text().contains("6 pasos"));
+    frameTacticalDemo(*view);QTest::qWait(180);
+    for(auto& floor:demo.space.supports)for(auto pixel:view->screenRing(floor.points))
+        CHECK(view->rect().contains(pixel.toPoint()));
+    if(!image.isEmpty()){
+        auto fb=view->grabFramebuffer();
+        auto shot=window.grab();QPainter painter(&shot);
+        painter.drawImage(view->mapTo(&window,QPoint{}),fb);painter.end();
+        CHECK(shot.save(image));
+    }
+    QTest::qWait(80);click({4.5,2,.5});
+    CHECK(guide->text().contains("movimiento"));
+    CHECK(QTest::qWaitFor([&]{return guide->text().contains("Y = 1.");},6000));
+    CHECK(QTest::qWaitFor([&]{return guide->text().contains("Pasarela");},8000));
+    CHECK(guide->text().contains("Y = 2"));
+    view->setView(View::Top);QTest::qWait(80);
+    click({-1.5,0,.5});confirm->click();
+    CHECK(guide->text().contains("movimiento"));
+    demo.space.supports[0].cuts.pop_back();
+    CHECK(QTest::qWaitFor([&]{return guide->text().contains("Generá");}));
+    CHECK(!confirm->isEnabled());
+    start();window.findChild<QCheckBox*>("motionJoin")->click();
+    CHECK(guide->text().contains("Generá"));
+}
 int main(int argc,char** argv)try{
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
     QApplication app(argc,argv);
     app.setStyleSheet(applicationStyle);
-    Scene scene=tacticalDemo();
+    checkMovement(argc>2?QString::fromLocal8Bit(argv[2]):QString());
+    Scene scene=tacticalDemo(false); // Original overlapping-floor regression fixture
     validate(scene);
     checkAccess(scene);
     MainWindow w(scene);w.resize(1280,800);w.show();

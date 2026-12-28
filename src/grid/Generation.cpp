@@ -107,20 +107,23 @@ Domain convert(const Footprint& shape,const FrameMap& f,Guard& g,const Limits& l
     };
     return {map(shape.fragments),map(shape.holes),shape.plane};
 }
+R coefficient(const Plane& plane,int axis,Guard& g){
+    if(!plane.exactNormal)return number(plane.normal[axis],g);
+    R q(plane.exactNormal->at(axis));g.check(q);return q;
+}
 void planeAt(CellEvidence& r,const FrameMap& frame,const Domain& d,Guard& g) {
     if(!d.plane) {
         r.height=Unevaluable{Cause::InsufficientData};
         r.diagnostics.push_back({Cause::InsufficientData,"plane","missing plane"});
         return;
     }
-    auto& n=d.plane->normal;
     auto& p=d.plane->through;
     try {
         auto center=frame.center(r.key.index);
-        R ny=number(n[1],g);
+        R ny=coefficient(*d.plane,1,g);
         if(ny==0) throw std::invalid_argument("zero vertical normal");
-        R y=number(p[1],g)-(number(n[0],g)*(center.x-number(p[0],g))
-                             +number(n[2],g)*(center.y-number(p[2],g)))/ny;
+        R y=number(p[1],g)-(coefficient(*d.plane,0,g)*(center.x-number(p[0],g))
+                             +coefficient(*d.plane,2,g)*(center.y-number(p[2],g)))/ny;
         r.height=value(y,g);
         if(auto loc=known(r.center)) {
             if(*loc==SupportClass::Interior || *loc==SupportClass::OuterBoundary)
@@ -222,7 +225,7 @@ Footprint fromPrepared(const Prepared& p,Guard& g,const Limits& limits) {
             auto& v=points[i];
             R dot=0;
             for(int axis=0;axis<3;++axis)
-                dot+=number(p.plane->normal[axis],g)*
+                dot+=coefficient(*p.plane,axis,g)*
                      (number(v[axis],g)-number(p.plane->through[axis],g));
             if(dot!=0 || path.xz[i][0]!=v[0] || path.xz[i][1]!=v[2])
                 throw std::invalid_argument("plane/projection mismatch");

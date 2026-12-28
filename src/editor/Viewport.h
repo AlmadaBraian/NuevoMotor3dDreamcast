@@ -18,6 +18,7 @@
 
 namespace en {
 class TacticalPanel;
+class RampInspector;
 
 class Viewport final : public QOpenGLWidget, protected QOpenGLFunctions {
     Q_OBJECT
@@ -35,7 +36,7 @@ public:
     void showAxes(bool visible);
     void setView(View mode);
     void setTool(Tool tool);
-    void setSnap(float interval);
+    void setSnap(double interval);
     bool dragging() const { return drag_.has_value() || moving_.has_value(); }
     bool ready() const { return program_ && program_->isLinked() && vao_.isCreated(); }
 
@@ -83,7 +84,9 @@ protected:
 
 private:
     friend class MainWindow;
-    enum class Brush { Entity, Select, Surface, Ramp, Hole, Exclusion };
+    friend class RampInspector;
+    RampInspector* rampInspector_=nullptr;
+    enum class Brush { Entity, Select, Surface, Rectangle, Square, Ramp, EdgeRamp, Hole, Exclusion };
     Brush brush_=Brush::Entity;
     struct WorkPlane {double height=0; Uuid level, surface;};
     WorkPlane start_,end_{2,{},{}};
@@ -101,8 +104,13 @@ private:
     void sketchMove(QPointF);
     void sketchFinish();
     void sketchRelease(QPointF);
-    Point projectPoint(QPointF) const;
+    bool attachEdges_=false;
+    QString attachedTo_;
+    double drawingStep_=0;
+    Point projectPoint(QPointF);
     void publishSupport(Support);
+    bool drawingFigure() const {return brush_==Brush::Rectangle||brush_==Brush::Square;}
+    void confirmFigure(Point);
     void confirmRamp(double);
     void releaseResources();
     void drawCompass(QPainter& painter, const QMatrix4x4& view);

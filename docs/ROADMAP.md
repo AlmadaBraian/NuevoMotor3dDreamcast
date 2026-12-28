@@ -1,5 +1,14 @@
 # Hoja de ruta de definición y desarrollo
 
+## Hitos funcionales del editor
+
+1. Movimiento integrado. Aceptado en `3e978d5`, con representación 3D y selección por malla en `cc57f73`.
+2. Playtest. Aceptado tras 16 comprobaciones manuales. **Ejecutar juego** (F5) usa la escena actual sin guardarla, con pausa, reanudación, reinicio y detención. El estado de juego se descarta. El alcance excluye exportación, emulación, partidas, combate, animaciones, físicas y cámaras nuevas.
+
+Se conservan los contratos y pendientes de las etapas técnicas.
+
+## Plan técnico
+
 A-60–A-86, A-88–A-92 y A-93–A-134 fijan identidad, referencias, resolución, capacidades operativas, validación, ciclo de vida/consistencia/recuperación conceptual, contratos de importación y reglas funcionales de gameplay para vulnerabilidades, habilidades, aprendizaje/dominio, tiendas, automatismos, IA, misiones, eventos, scripting, novela visual y diálogos. A-87 no es una decisión independiente; su contenido queda absorbido por A-80 y A-92. Esta hoja ordena el trabajo futuro. No autoriza ni inicia implementación. Las etapas siguientes desarrollan aspectos pendientes sin reabrir decisiones aprobadas.
 
 [A-135](PROJECT_FORMAT.md#interfaces-de-usuario-menús-y-hud-a-135) agrega el diseño funcional de interfaces, menús y HUD. Los [pendientes P-123 a P-133](TECHNICAL_DECISIONS.md#aspectos-pendientes) se distribuyen en las etapas existentes. Los casos que siguen son verificaciones futuras.

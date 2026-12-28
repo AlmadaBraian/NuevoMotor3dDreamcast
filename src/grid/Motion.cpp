@@ -313,6 +313,7 @@ Exploration::Exploration(const std::vector<Prepared>& input,const Walker& w){
         f.enabled=w.join&&!w.isolated.count(p.owner.surface)&&f.grade.state==SlopeState::Within;
     }
 }
+Exploration::Exploration(const Exploration& source):state(std::make_unique<State>(*source.state)){}
 Exploration::~Exploration()=default;
 bool Exploration::place(const Uuid& id,double x,double z){
     if(!state->floors.count(id)||!std::isfinite(x)||!std::isfinite(z))return state->reject("Inicio no válido.");

@@ -114,6 +114,12 @@ public:
 };
 }
 
+void Viewport::copyModelsTo(Viewport& target)const{
+    for(const auto& item:catalog_)
+        if(auto model=geometry_.find(item.mesh))
+            target.registerModel(item.name,model->source);
+}
+
 void Viewport::resetModels(){
     cancelPlacement();
     if(context()){makeCurrent();textures_.clear();doneCurrent();}

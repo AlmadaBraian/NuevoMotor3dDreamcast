@@ -17,6 +17,7 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | [7D.3c-V.4](../INFORME_ETAPA7D3C_V4.md) | Integrada localmente | Base aceptada. Se conservan los pendientes de la [matriz](../MATRIZ_TRAZABILIDAD_7D3C_V4.md) |
 | Cuadrícula táctica en el editor | Cuadrícula y restricciones aceptadas y publicadas | Movimiento D1–D5, rampas, anclaje, diagnósticos, rectángulos y cuadrados aceptados. Sin persistencia adicional |
 | Primer hito funcional de movimiento | Finalizado y aceptado | Exploración libre, movimiento táctico y cambio de modo. Se mantienen la configuración temporal, el límite de 12.000 candidatos, la validación conservadora de altura libre y los pendientes de 7D.3c y A-146. |
+| Playtest · segundo hito funcional | Aceptado · 16 comprobaciones manuales | Verificados ambos modos, pausa, reinicio y preservación de cambios sin guardar, archivos e historial. |
 
 ## Significado de los estados
 

@@ -1,0 +1,120 @@
+#include "editor/MainWindow.h"
+#include "editor/Viewport.h"
+#include "editor/Tactical.h"
+#include "editor/Style.h"
+#include "import/Gltf.h"
+#include "scene/SampleScene.h"
+#include <QtWidgets>
+#include <QTest>
+#include <iostream>
+using namespace en;
+#define CHECK(x) do{if(!(x))throw std::runtime_error(#x);}while(false)
+int main(int argc,char** argv)try{
+    QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
+    QApplication app(argc,argv);app.setStyleSheet(applicationStyle);
+    QTemporaryDir temp;CHECK(temp.isValid());
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
+    auto root=temp.path()+"/Proyecto";
+    Store::create(root,"Prueba");
+    auto files=[&]{
+        QMap<QString,QByteArray> bytes;
+        QDirIterator it(root,QStringList{"*.json"},QDir::Files,QDirIterator::Subdirectories);
+        while(it.hasNext()){
+            QFile file(it.next());CHECK(file.open(QIODevice::ReadOnly));
+            bytes.insert(file.fileName(),file.readAll());
+        }
+        return bytes;
+    };
+    Scene scene("test",{});
+    MainWindow w(scene);w.resize(1380,830);w.show();w.activateWindow();
+    CHECK(QTest::qWaitForWindowExposed(&w));
+    auto editor=w.findChild<Viewport*>();
+    auto action=[&](QString name){
+        for(auto a:w.findChildren<QAction*>())if(a->text()==name)return a;
+        throw std::runtime_error(name.toStdString());
+    };
+    CHECK(w.switchProject(root));
+    QTimer::singleShot(0,[]{
+        if(auto dlg=qobject_cast<QInputDialog*>(QApplication::activeModalWidget())){
+            dlg->setTextValue("Patio");dlg->accept();
+        }
+    });
+    action("Nueva escena")->trigger();action("Superior")->trigger();
+    action("Ajuste")->trigger();w.findChild<QDoubleSpinBox*>("interval")->setValue(.5);
+    action("Dibujar superficie")->trigger();
+    for(Point p:Ring{{-3,0,-2},{3,0,-2},{3,0,2},{-3,0,2}})
+        QTest::mouseClick(editor,Qt::LeftButton,{},editor->screenRing({p}).front().toPoint());
+    QTest::keyClick(editor,Qt::Key_Return);
+    CHECK(scene.space.supports.size()==1&&action("Deshacer")->isEnabled());
+    auto original=scene.space.supports.front();
+    auto model=std::make_shared<StaticModel>(readGltf(QCoreApplication::applicationDirPath()+"/Vigia.glb",sample::catalog));
+    editor->registerModel("Vigía",model);
+    w.findChild<QToolButton*>("tacticalToggle")->click();
+    w.findChild<QComboBox*>("characterModel")->setCurrentIndex(1);
+    w.findChild<QDoubleSpinBox*>("characterScale")->setValue(.8);
+    w.findChild<QDoubleSpinBox*>("motionSpeed")->setValue(1.25);
+    w.findChild<QPushButton*>("switchMode")->click();
+    auto character=editor->tactical->character();CHECK(character);
+    auto saved=*character;
+    auto camera=editor->camera().values();
+    auto disk=files();CHECK(disk.size()>=2&&w.windowTitle().contains(" *"));
+    auto launch=w.findChild<QPushButton*>("runGame");launch->click();
+    auto game=w.findChild<QDialog*>("playtest");CHECK(game&&QTest::qWaitForWindowExposed(game));
+    auto view=game->findChild<Viewport*>("gameViewport");
+    auto button=[&](QString name){return game->findChild<QPushButton*>(name);};
+    auto actor=[&](){return view->tactical->character();};
+    auto mode=[&]{return game->findChild<QLabel*>("motionGuide")->text();};
+    CHECK(view&&view!=editor&&actor()&&actor()->id==saved.id&&actor()->instance.id==saved.instance.id);
+    CHECK(actor()->local.position==saved.local.position&&actor()->instance.offset.scale[0]==.8f);
+    game->activateWindow();view->setFocus();
+    CHECK(QTest::qWaitFor([&]{return view->hasFocus();},4000));
+    if(qEnvironmentVariableIsSet("EN_CAPTURE_GAME")){
+        view->grabFramebuffer().save("play-frame.png");
+    }
+    QTest::keyPress(view,Qt::Key_D);
+    CHECK(QTest::qWaitFor([&]{return actor()->local.position[0]>.25;},4000));
+    button("pauseGame")->click();
+    auto paused=actor()->local.position;
+    QTest::qWait(180);CHECK(actor()->local.position==paused);
+    button("pauseGame")->click();QTest::keyRelease(view,Qt::Key_D);
+    CHECK(editor->tactical->character()->local.position==saved.local.position);
+    button("switchMode")->click();
+    CHECK(QTest::qWaitFor([&]{return mode().contains("destinos");},15000));
+    auto point=view->screenRing({{-2.5,0,.5}}).front().toPoint();
+    QTest::mouseClick(view,Qt::LeftButton,{},point);
+    CHECK(button("motionConfirm")->isEnabled());button("motionConfirm")->click();
+    CHECK(QTest::qWaitFor([&]{return actor()->local.position[0]<.2;},4000));
+    button("pauseGame")->click();paused=actor()->local.position;QTest::qWait(500);
+    CHECK(actor()->local.position==paused);button("pauseGame")->click();
+    QTest::qWait(60);CHECK(std::abs(actor()->local.position[0]-paused[0])<.4);
+    CHECK(QTest::qWaitFor([&]{return mode().contains("Llegaste");},6000));
+    button("switchMode")->click();CHECK(actor()->local.position[0]==-2.5f);
+    QTest::keyClick(view,Qt::Key_Escape);
+    CHECK(game->findChild<QLabel*>("gameState")->text().contains("PAUSA"));
+    button("restartGame")->click();
+    CHECK(actor()&&actor()->local.position==saved.local.position&&actor()->id==saved.id);
+    button("stopGame")->click();
+    CHECK(QTest::qWaitFor([&]{return !w.findChild<QDialog*>("playtest");},2000));
+    CHECK(editor->tactical->character()->local.position==saved.local.position);
+    CHECK(editor->camera().values()==camera);
+    CHECK(w.windowTitle().contains(" *")&&files()==disk);
+    w.activateWindow();editor->setFocus();
+    CHECK(QTest::qWaitFor([&]{return w.isActiveWindow();},4000));
+    QTest::keyClick(editor,Qt::Key_F5);
+    CHECK(QTest::qWaitFor([&]{return w.findChild<QDialog*>("playtest")!=nullptr;},3000));
+    auto second=w.findChild<QDialog*>("playtest");CHECK(second);
+    CHECK(second->findChild<Viewport*>()->tactical->character()->local.position==saved.local.position);
+    second->findChild<QPushButton*>("switchMode")->click();
+    second->findChild<QPushButton*>("restartGame")->click();
+    CHECK(second->findChild<Viewport*>()->tactical->character()->local.position==saved.local.position);
+    second->close();
+    CHECK(QTest::qWaitFor([&]{return !w.findChild<QDialog*>("playtest");},2000));
+    CHECK(files()==disk);
+    CHECK(scene.space.supports.size()==1&&scene.space.supports.front().points==original.points);
+    CHECK(scene.space.supports.front().id==original.id&&scene.entities().empty());
+    CHECK(action("Deshacer")->isEnabled());action("Deshacer")->trigger();
+    CHECK(scene.space.supports.empty());action("Rehacer")->trigger();
+    CHECK(scene.space.supports.front().points==original.points);
+    std::cout<<"PASS unsaved drawing, actor, free/tactical pause, restart, stop, undo/redo"<<std::endl;
+    return 0;
+}catch(const std::exception& e){std::cerr<<e.what()<<std::endl;return 1;}

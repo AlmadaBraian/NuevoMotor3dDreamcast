@@ -15,6 +15,7 @@ class Exploration {
     std::unique_ptr<State> state;
 public:
     Exploration(const std::vector<Prepared>&,const Walker&);
+    Exploration(const Exploration&);
     ~Exploration();
     bool place(const Uuid&,double x,double z);
     bool resume(const Address&,const Network&);

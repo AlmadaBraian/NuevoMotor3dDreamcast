@@ -43,6 +43,7 @@ public:
     const std::deque<Asset>& catalog() const { return catalog_; }
     bool imported(const MeshRef& mesh) const {return geometry_.find(mesh)!=nullptr;}
     bool hitsCharacter(const Entity& actor,QPointF point)const;
+    void copyModelsTo(Viewport&) const;
     void resetModels();
     QMap<QByteArray,QPixmap> icons;
     QPixmap registerModel(QString name, std::shared_ptr<const StaticModel> model);

@@ -34,6 +34,7 @@ if(EN_BUILD_EDITOR)
         src/editor/Scenes.cpp
         src/editor/MainWindow.cpp
         src/editor/Tactical.cpp
+        src/editor/Playtest.cpp
         src/editor/Surfaces.cpp
         src/editor/Sketch.cpp
         src/editor/RampInspector.cpp
@@ -151,6 +152,10 @@ if(EN_BUILD_EDITOR)
         target_link_libraries(character_visual_test PRIVATE en_editor Qt6::Test)
         add_test(NAME character_visual COMMAND character_visual_test)
         set_tests_properties(character_visual PROPERTIES TIMEOUT 90)
+        add_executable(playtest_test tests/PlaytestTest.cpp)
+        target_link_libraries(playtest_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME playtest COMMAND playtest_test)
+        set_tests_properties(playtest PROPERTIES TIMEOUT 90)
     endif()
 endif()
 target_link_libraries(en_grid PUBLIC en_scene)

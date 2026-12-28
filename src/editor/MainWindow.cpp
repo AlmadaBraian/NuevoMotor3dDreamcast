@@ -1,5 +1,8 @@
 #include "MainWindow.h"
 #include "Tactical.h"
+#include "Playtest.h"
+#include <QPushButton>
+#include <QProcess>
 #include "RampInspector.h"
 #include "scene/Spatial.h"
 #include "Viewport.h"
@@ -231,7 +234,19 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     toggle->setText(tr("Cuadrícula táctica"));
     toggle->setCheckable(true);
     toggle->setToolTip(tr("Configuración e inspección temporal de casillas"));
+    auto runGame=new QPushButton("▶  Ejecutar juego");
+    runGame->setObjectName("runGame");runGame->setShortcut(QKeySequence(Qt::Key_F5));
+    runGame->setToolTip("F5 · Ejecutar la escena actual en una sesión temporal");
+    runGame->setStyleSheet("QPushButton{background:#17665e;color:white;border-radius:4px;padding:6px 11px;font-weight:bold;} QPushButton:hover{background:#218876;}");
+    auto editMode=new QLabel("EDICIÓN");
+    editMode->setStyleSheet("color:#92afcb;font-size:11px;font-weight:bold;padding-right:5px;");
+    headerLayout->addWidget(editMode);
+    headerLayout->addWidget(runGame);
     headerLayout->addWidget(toggle);
+    connect(runGame,&QPushButton::clicked,this,[this]{
+        if(viewport_->dragging()){statusBar()->showMessage("Terminá el arrastre antes de ejecutar.");return;}
+        openPlaytest(this,*viewport_,scene_,store_.project.id);
+    });
     connect(toggle,&QToolButton::toggled,this,[=](bool on){
         if(on)viewport_->setBrush(Viewport::Brush::Entity);
         inspector->setVisible(!on);
@@ -277,6 +292,10 @@ void MainWindow::createActions()
     auto* library = entities_->addAction(tr("Biblioteca"), QKeySequence("Ctrl+B"), this, &MainWindow::openLibrary);
     connect(viewport_, &Viewport::placed, this, [this](const Asset& asset, QVector3D p) {
         instantiate(asset.name, asset.mesh, {p.x(), p.y(), p.z()});
+    });
+    file->addAction(tr("Abrir ejemplo 3D en otra ventana"),this,[this]{
+        if(!QProcess::startDetached(QCoreApplication::applicationFilePath(),{"--demo-3d"}))
+            statusBar()->showMessage("No se pudo abrir el ejemplo 3D.");
     });
     file->addAction(tr("&Salir"), QKeySequence::Quit, this, &QWidget::close);
     auto* edit = menuBar()->addMenu(tr("&Edición"));

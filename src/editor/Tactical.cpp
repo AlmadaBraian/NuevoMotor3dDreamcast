@@ -1,4 +1,5 @@
 #include "Tactical.h"
+#include "Playtest.h"
 #include "Viewport.h"
 #include "grid/Motion.h"
 #include <QtWidgets>
@@ -250,7 +251,7 @@ class Panel final: public TacticalPanel {
             return;
         }
         walk={position,net.places.at(*landing).position};
-        moving=true;elapsed.start();advance.start(16);
+        moving=true;beforePause=0;elapsed.start();advance.start(16);
         guide->setText("Centrando la ficha en el mismo apoyo…");
         view.update();
     }
@@ -342,10 +343,64 @@ class Panel final: public TacticalPanel {
         if(dx||dz)actor.local.rotationDegrees[1]=float(std::atan2(dx,dz)*180/std::acos(-1.));
     }
     const Entity* character()override{
-        if(!isVisible()||actor.mesh.resource.empty()||
+        if(!presenting()||actor.mesh.resource.empty()||
            !(roaming||(pawn&&play->isChecked()&&visible->isChecked()))||!current())return nullptr;
         for(int i=0;i<3;++i)actor.local.position[i]=float(position[i]);
         return &actor;
+    }
+    bool inGame=false,paused=false;
+    qint64 beforePause=0;
+    std::optional<Walker> sessionProfile;
+    std::optional<Settings> sessionGrid;
+    Settings settings() const {
+        if(sessionGrid)return *sessionGrid;
+        return {side->value(),ox->value(),oz->value(),angle->value(),
+                Policy(policy->currentIndex()),minimum->value()/100};
+    }
+    bool presenting() const {return inGame||isVisible();}
+    void suspend(bool on) override {
+        if(paused==on)return;
+        pressed.clear();paused=on;
+        if(on){
+            if(moving)beforePause+=elapsed.elapsed();
+            pulse.stop();advance.stop();timer.stop();
+        }else{
+            timer.start(80);
+            if(moving){elapsed.start();advance.start(16);}
+            else if(roaming&&!entering){clock.start();pulse.start(16);}
+        }
+    }
+    PlaySetup capture() override {
+        if(moving||worker.valid())throw std::runtime_error("Esperá a que termine el movimiento o el cálculo.");
+        PlaySetup setup{actor,profile(),settings(),speed->value(),
+            origin->currentData().toString().toStdString(),{}};
+        if(current()){
+            if(roaming)setup.initial=std::make_shared<Exploration>(*roaming);
+            else if(pawn&&data&&play->isChecked()){
+                auto start=std::make_shared<Exploration>(data->input,setup.profile);
+                if(!start->resume(*pawn,data->network))throw std::runtime_error(start->message());
+                setup.initial=std::move(start);
+            }
+        }
+        return setup;
+    }
+    void beginGame(const PlaySetup* setup,QHBoxLayout* hud) override {
+        inGame=true;
+        hud->addWidget(guide,1);hud->addWidget(switchMode);hud->addWidget(confirm);
+        guide->setVisible(true);switchMode->setVisible(true);
+        if(setup){
+            actor=setup->actor;
+            auto& w=setup->profile;
+            radius->setValue(w.radius);heightField->setValue(w.height);incline->setValue(w.slope);
+            speed->setValue(setup->speed);
+            sessionProfile=w;sessionGrid=setup->grid;
+            origins();
+            auto index=origin->findData(text(setup->start));
+            if(index>=0)origin->setCurrentIndex(index);
+            if(setup->initial)roaming=std::make_unique<Exploration>(*setup->initial);
+        }
+        explore->setChecked(true);
+        if(!roaming)switchMode->setDisabled(true);
     }
     void origins(){
         auto previous=origin->currentData();
@@ -362,7 +417,7 @@ class Panel final: public TacticalPanel {
         for(auto& s:scene.space.supports)if(s.id==id)name=text(s.name);
         auto why=text(roaming->message());
         guide->setText(name+QString(" · X %1   Y %2   Z %3 m").arg(position[0],0,'f',3).arg(position[1],0,'f',3).arg(position[2],0,'f',3)+
-                       "\n"+(why.isEmpty()?"WASD o flechas · Esc para salir":why));
+                       "\n"+(why.isEmpty()?(inGame?"WASD o flechas · Esc para pausar":"WASD o flechas · Esc para salir"):why));
         view.update();
     }
     void startFree(){
@@ -402,12 +457,19 @@ class Panel final: public TacticalPanel {
         }catch(const std::exception& e){roaming.reset();guide->setText(QString::fromUtf8(e.what()));}
     }
     bool eventFilter(QObject* target,QEvent* event)override{
-        if(target==&view&&roaming){
+        if(target==&view&&inGame&&event->type()==QEvent::MouseButtonPress){
+            auto mouse=static_cast<QMouseEvent*>(event);
+            if(mouse->button()==Qt::LeftButton&&!(mouse->modifiers()&Qt::AltModifier)){
+                if(!paused){view.setFocus();pick(mouse->position());}
+                return true;
+            }
+        }
+        if(target==&view&&roaming&&!paused){
             if(event->type()==QEvent::FocusOut)pressed.clear();
             if(event->type()==QEvent::KeyPress||event->type()==QEvent::KeyRelease){
                 auto k=static_cast<QKeyEvent*>(event);
                 if(entering)return true;
-                if(k->key()==Qt::Key_Escape){explore->setChecked(false);return true;}
+                if(!inGame&&k->key()==Qt::Key_Escape){explore->setChecked(false);return true;}
                 switch(k->key()){
                 case Qt::Key_W: case Qt::Key_S: case Qt::Key_A: case Qt::Key_D:
                 case Qt::Key_Up: case Qt::Key_Down: case Qt::Key_Left: case Qt::Key_Right:
@@ -422,8 +484,9 @@ class Panel final: public TacticalPanel {
         return TacticalPanel::eventFilter(target,event);
     }
     void freeTick(){
+        if(paused)return;
         double dt=std::min(.05,clock.restart()/1000.);
-        if(!isVisible()||!view.hasFocus()||!view.isActiveWindow()){pressed.clear();return;}
+        if(!presenting()||!view.hasFocus()||!view.isActiveWindow()){pressed.clear();return;}
         if(pressed.empty()||!current()||!roaming)return;
         auto down=[&](int a,int b){return int(pressed.contains(a)||pressed.contains(b));};
         double x=down(Qt::Key_D,Qt::Key_Right)-down(Qt::Key_A,Qt::Key_Left);
@@ -444,6 +507,7 @@ class Panel final: public TacticalPanel {
         }
     }
     Walker profile()const{
+        if(sessionProfile)return *sessionProfile;
         Walker w{radius->value(),heightField->value(),incline->value(),cost->value(),
                 rootTwo->isChecked()?cost->value()*std::sqrt(2.):diagonal->value(),
                 eight->isChecked(),join->isChecked(),{}};
@@ -504,13 +568,13 @@ class Panel final: public TacticalPanel {
     }
     void begin(){
         if(!current()||moving||path.size()<2||!play->isChecked()||!visible->isChecked())return;
-        moving=true;elapsed.start();advance.start(16);confirm->setEnabled(false);
+        moving=true;beforePause=0;elapsed.start();advance.start(16);confirm->setEnabled(false);
         refreshReport();
         guide->setText("En movimiento…");
     }
     void tick(){
-        if(!current()||!moving)return;
-        double left=elapsed.elapsed()*.001*speed->value();
+        if(paused||!current()||!moving)return;
+        double left=(beforePause+elapsed.elapsed())*.001*speed->value();
         for(size_t k=1;k<walk.size();++k){
             auto a=walk[k-1],b=walk[k];
             double d=std::hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
@@ -598,6 +662,7 @@ class Panel final: public TacticalPanel {
         return false;
     }
     void refresh(){
+        if(paused)return;
         current();
         if(!worker.valid() || worker.wait_for(std::chrono::seconds(0))!=std::future_status::ready)return;
         generateButton->setText("Regenerar");
@@ -773,7 +838,10 @@ public:
             applyProfile->setText(on?"Aplicar perfil y reiniciar":"Aplicar perfil y regenerar");
             generateButton->setVisible(!on);diagnose->setChecked(false);diagnose->setVisible(!on);
             if(on){
-                if(!resume)startFree();
+                if(inGame&&roaming&&!resume){
+                    snapshot=std::make_shared<Scene>(scene);projectId=project;
+                    clock.start();pulse.start(16);freeStatus();
+                }else if(!resume)startFree();
                 else freeStatus();
             }else if(!pawn){invalidate();guide->setText("Generá la cuadrícula para empezar.");}
             view.update();
@@ -948,8 +1016,7 @@ public:
         if(scene.space.supports.empty()){
             status->setText("No hay apoyos. Dibujá una superficie o abrí el ejemplo.");return;
         }
-        auto effective=resolvePrecise({Settings{side->value(),ox->value(),oz->value(),angle->value(),
-                                     Policy(policy->currentIndex()),minimum->value()/100}},Declaration::inherited());
+        auto effective=resolvePrecise({settings()},Declaration::inherited());
         if(!effective.context){if(entering)keepFree("Configuración no evaluable.");else status->setText("Configuración no evaluable.");return;}
         snapshot=std::make_shared<Scene>(scene);projectId=project;
         refreshLinks();
@@ -991,15 +1058,15 @@ public:
         }
     }
     void draw(QPainter& p) override {
-        if(isVisible()&&roaming&&current()){drawWalk(p);return;}
-        if(isVisible() && visible->isChecked() && current() && data){
+        if(presenting()&&roaming&&current()){drawWalk(p);return;}
+        if(presenting() && visible->isChecked() && current() && data){
             render(&p,{},nullptr);
             if(play->isChecked()&&pawn)drawWalk(p);
         }
     }
     bool pick(QPointF point) override {
-        if(isVisible()&&explore->isChecked()){view.setFocus();return true;}
-        if(!isVisible()||!selection->isChecked()||!visible->isChecked()||!current()||!data)return false;
+        if(presenting()&&explore->isChecked()){view.setFocus();return true;}
+        if(!presenting()||!selection->isChecked()||!visible->isChecked()||!current()||!data)return false;
         if(moving)return true;
         if(play->isChecked()&&pawn&&!active&&!actor.mesh.resource.empty()){
             if(auto model=character();model&&view.hitsCharacter(*model,point)){selectPawn();return true;}

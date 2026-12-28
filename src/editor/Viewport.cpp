@@ -1,4 +1,5 @@
 #include "Viewport.h"
+#include "Tactical.h"
 #include "scene/Spatial.h"
 #include <QMenu>
 #include "scene/SampleScene.h"
@@ -333,6 +334,7 @@ void Viewport::paintGL()
         if(filterLevel.empty()||filterLevel==v.level)overlay(v,false);
     if(draft)overlay(*draft,true);
     painter.restore();
+    if(tactical)tactical->draw(painter);
     if (axes_) {
         painter.save();
         drawCompass(painter, camera_.view());
@@ -550,6 +552,8 @@ void Viewport::mousePressEvent(QMouseEvent* event)
     if (gesture_ != Gesture::Idle)
         return;
     if(moving_)return;
+    if(tactical && !asset_ && brush_==Brush::Entity && event->button()==Qt::LeftButton &&
+       event->modifiers()==Qt::NoModifier && tactical->pick(event->position()))return;
     if(brush_!=Brush::Entity&&event->button()==Qt::LeftButton&&!(event->modifiers()&Qt::AltModifier)){
         setFocus();sketchPress(event->position());return;
     }

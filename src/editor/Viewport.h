@@ -17,6 +17,7 @@
 #include <optional>
 
 namespace en {
+class TacticalPanel;
 
 class Viewport final : public QOpenGLWidget, protected QOpenGLFunctions {
     Q_OBJECT
@@ -49,6 +50,7 @@ public:
 
     std::optional<Support> draft;
     Uuid filterLevel;
+    TacticalPanel* tactical=nullptr;
     Ring candidate(const Entity&,bool approximate) const;
     QPolygonF screenRing(const Ring&) const;
 signals:

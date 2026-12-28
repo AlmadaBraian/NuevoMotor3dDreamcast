@@ -14,7 +14,8 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | [7D.3c-V.1](../INFORME_ETAPA7D3C_V1.md) | Cerrada | CV01–CV04 aceptadas dentro del [alcance auditado](AUTHORISATIONS.md#cierre-de-7d3c-v1). Sin autorización adicional en ese cierre |
 | [7D.3c-V.2](../INFORME_ETAPA7D3C_V2.md) | Cerrada | [CG01–CG05 aceptadas e integradas](AUTHORISATIONS.md#cierre-de-7d3c-v2). Pendientes los contactos oblicuos exactos, la certificación de cobertura y componentes y la equivalencia con la validación de autoría de 7C.1. 7D.3c y A-146 siguen abiertas |
 | [7D.3c-V.3](../INFORME_ETAPA7D3C_V3.md) | Cerrada | [Aceptación e integración de CV3-01 a CV3-05](AUTHORISATIONS.md#cierre-de-7d3c-v3). Se mantienen AC03, 31 incisos parciales y dos diferidos. 7D.3c y A-146 siguen abiertas |
-| [7D.3c-V.4](../INFORME_ETAPA7D3C_V4.md) | Presentada para revisión | V4-01 a V4-05. [Matriz](../MATRIZ_TRAZABILIDAD_7D3C_V4.md) y recomendación técnica. Solo ejecución local |
+| [7D.3c-V.4](../INFORME_ETAPA7D3C_V4.md) | Integrada localmente | Base aceptada. Se conservan los pendientes de la [matriz](../MATRIZ_TRAZABILIDAD_7D3C_V4.md) |
+| Cuadrícula táctica en el editor | Implementación local para comprobar | Generación e inspección temporal. Pendientes persistencia y transitabilidad |
 
 ## Significado de los estados
 

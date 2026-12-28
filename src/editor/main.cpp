@@ -1,4 +1,6 @@
 #include "MainWindow.h"
+#include "Tactical.h"
+#include <QToolButton>
 #include "Viewport.h"
 #include "scene/SampleScene.h"
 
@@ -21,8 +23,13 @@ int main(int argc, char** argv)
                               "El viewport requiere OpenGL 3.3 o superior. Revisá el controlador de video.");
         return 1;
     }
-    auto scene = en::sample::makeScene();
+    const bool demo=app.arguments().contains("--demo-tactica");
+    auto scene = demo?en::tacticalDemo():en::sample::makeScene();
     en::MainWindow window(scene);
     window.show();
+    if(demo){
+        window.findChild<QToolButton*>("tacticalToggle")->click();
+        window.findChild<en::Viewport*>()->tactical->run();
+    }
     return app.exec();
 }

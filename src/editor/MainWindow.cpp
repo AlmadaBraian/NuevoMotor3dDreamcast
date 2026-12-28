@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "Tactical.h"
 #include "scene/Spatial.h"
 #include "Viewport.h"
 #include "scene/SampleScene.h"
@@ -222,7 +223,27 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     centerLayout->addWidget(header);
     centerLayout->addWidget(viewport_, 1);
     layout->addWidget(center, 1);
-    layout->addWidget(createInspector());
+    auto* inspector=createInspector();
+    layout->addWidget(inspector);
+    auto* toggle=new QToolButton;
+    toggle->setObjectName("tacticalToggle");
+    toggle->setText(tr("Cuadrícula táctica"));
+    toggle->setCheckable(true);
+    toggle->setToolTip(tr("Configuración e inspección temporal de casillas"));
+    headerLayout->addWidget(toggle);
+    connect(toggle,&QToolButton::toggled,this,[=](bool on){
+        if(on)viewport_->setBrush(Viewport::Brush::Entity);
+        inspector->setVisible(!on);
+        if(on && !viewport_->tactical){
+            viewport_->tactical=makeTactical(*viewport_,scene_,store_.project.id);
+            layout->addWidget(viewport_->tactical);
+        }
+        if(viewport_->tactical)viewport_->tactical->setVisible(on);
+        viewport_->update();
+    });
+    connect(viewport_,&Viewport::brushChanged,this,[=]{
+        if(viewport_->brush_!=Viewport::Brush::Entity)toggle->setChecked(false);
+    });
     setCentralWidget(panels);
     statusBar()->showMessage(tr("Clic para seleccionar    ·    Alt + izquierdo para girar    ·    Derecho o central para desplazar    ·    Rueda para zoom"));
     count_ = new QLabel;

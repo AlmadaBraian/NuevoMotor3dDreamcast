@@ -33,6 +33,7 @@ if(EN_BUILD_EDITOR)
         src/editor/Projects.cpp
         src/editor/Scenes.cpp
         src/editor/MainWindow.cpp
+        src/editor/Tactical.cpp
         src/editor/Surfaces.cpp
         src/editor/Sketch.cpp
         src/editor/Hierarchy.cpp
@@ -116,6 +117,15 @@ endif()
 
 add_library(en_grid src/grid/Grid.cpp src/grid/Model.cpp src/grid/Contracts.cpp
     src/grid/Precision.cpp src/grid/Preparation.cpp src/grid/Bounded.cpp)
+if(EN_BUILD_EDITOR)
+    target_link_libraries(en_editor PRIVATE en_grid)
+    if(BUILD_TESTING)
+        add_executable(tactical_test tests/TacticalTest.cpp)
+        target_link_libraries(tactical_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME tactical COMMAND tactical_test)
+        set_tests_properties(tactical PROPERTIES TIMEOUT 60)
+    endif()
+endif()
 target_link_libraries(en_grid PUBLIC en_scene)
 target_include_directories(en_grid PUBLIC src)
 target_compile_features(en_grid PUBLIC cxx_std_17)

@@ -158,3 +158,7 @@ Se cierra exclusivamente V.3. La [matriz](../MATRIZ_TRAZABILIDAD_7D3C_V3.md) man
 ## Ejecución local de 7D.3c-V.4
 
 Tras cerrar V.3, el autor autorizó la implementación, investigación complementaria y verificación local de V4-01 a V4-05 sobre `d4515ca6e2128226fed2a95d9cafc0397e3eaf44` en Interfaz_grafica. Se conservan los contratos y AC01–AC07. La [entrega](../INFORME_ETAPA7D3C_V4.md) incluye la recomendación solicitada. Quedan pendientes la autorización de publicación y la revisión independiente. No se autorizan commit, publicación, integración, cierre ni etapas posteriores.
+
+## Primera cuadrícula táctica en el editor
+
+El autor aceptó V.4 como base de desarrollo y autorizó integrarla localmente en Interfaz_grafica. Se adelanta la visualización de 7D.4 con generación, selección, inspección y regeneración manual en memoria. Se mantienen A-143 y las decisiones aprobadas. Quedan pendientes la persistencia definitiva y las restricciones de transitabilidad. Sin cierre formal, commit ni publicación de la nueva implementación.

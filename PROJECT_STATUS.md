@@ -27,6 +27,7 @@ Actualizado el 27/12/2026. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraia
 | 7D.3c-V.1 | [Cerrada con limitaciones](docs/AUTHORISATIONS.md#cierre-de-7d3c-v1) |
 | [7D.3c-V.2](INFORME_ETAPA7D3C_V2.md) | [Aceptada, integrada y cerrada](docs/AUTHORISATIONS.md#cierre-de-7d3c-v2) en el alcance de CG01–CG05 |
 | [7D.3c-V.3](INFORME_ETAPA7D3C_V3.md) | [Aceptada, integrada y cerrada](docs/AUTHORISATIONS.md#cierre-de-7d3c-v3) en el alcance de CV3-01 a CV3-05. Persisten límites geométricos y de autoría |
+| [7D.3c-V.4](INFORME_ETAPA7D3C_V4.md) | Ejecución local presentada para revisión. Pendientes auditoría y decisión del autor. 7D.3c y A-146 abiertas |
 | Etapas posteriores | Sin iniciar ni autorizar |
 
 **Pendientes técnicos.** Boost.Geometry 1.93.0 con `cpp_rational` es el backend inicial condicionado aprobado para Windows en IV. Solo se habilitan operaciones verificadas. CB02 cuenta con evidencia complementaria en II. P-162 y P-164 siguen abiertos. También siguen abiertos P-45, P-163, P-171, P-173, P-174 y H13. El timeout de `import_model` permanece en 45 s.

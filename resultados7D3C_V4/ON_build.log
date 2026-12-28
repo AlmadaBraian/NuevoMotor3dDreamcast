@@ -1,0 +1,163 @@
+config4ON
+-- The CXX compiler identification is GNU 15.1.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Qt/Tools/mingw1510_64/bin/c++.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR)
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR)
+-- Grid: Boost 1.93.0 (BSL-1.0), C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/III/boost_1_93_0
+-- Configuring done (9.5s)
+-- Generating done (0.8s)
+-- Build files have been written to: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/V4/ON
+
+build4ON
+[1/92] Building CXX object CMakeFiles/en_scene.dir/src/scene/SampleScene.cpp.obj
+[2/92] Building CXX object CMakeFiles/en_scene.dir/src/scene/Scene.cpp.obj
+[3/92] Building CXX object CMakeFiles/en_scene.dir/src/scene/Spatial.cpp.obj
+[4/92] Linking CXX static library liben_scene.a
+[5/92] Building CXX object CMakeFiles/en_import.dir/src/store/SceneCodec.cpp.obj
+[6/92] Building CXX object CMakeFiles/en_grid.dir/src/grid/Grid.cpp.obj
+[7/92] Building CXX object CMakeFiles/en_grid.dir/src/grid/Model.cpp.obj
+[8/92] Building CXX object CMakeFiles/en_import.dir/src/store/Store.cpp.obj
+[9/92] Building CXX object CMakeFiles/en_import.dir/src/import/Gltf.cpp.obj
+[10/92] Linking CXX static library liben_import.a
+[11/92] Building CXX object CMakeFiles/en_grid.dir/src/grid/Contracts.cpp.obj
+[12/92] Building CXX object CMakeFiles/en_grid.dir/src/grid/Precision.cpp.obj
+[13/92] Automatic MOC for target en_editor
+[14/92] Building CXX object CMakeFiles/en_grid.dir/src/grid/Bounded.cpp.obj
+[15/92] Building CXX object CMakeFiles/en_grid.dir/src/grid/Preparation.cpp.obj
+[16/92] Building CXX object CMakeFiles/en_grid.dir/src/grid/detail/Certificate.cpp.obj
+[17/92] Building CXX object CMakeFiles/en_grid.dir/src/grid/Generation.cpp.obj
+[18/92] Building CXX object CMakeFiles/en_editor.dir/en_editor_autogen/mocs_compilation.cpp.obj
+[19/92] Building CXX object CMakeFiles/en_grid.dir/src/grid/detail/Oblique.cpp.obj
+[20/92] Building CXX object CMakeFiles/en_grid.dir/src/grid/detail/Overlay.cpp.obj
+[21/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/Assets.cpp.obj
+[22/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/MainWindow.cpp.obj
+[23/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/Projects.cpp.obj
+[24/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/Scenes.cpp.obj
+[25/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/Hierarchy.cpp.obj
+[26/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/Surfaces.cpp.obj
+[27/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/Sketch.cpp.obj
+[28/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/Entities.cpp.obj
+[29/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/Viewport.cpp.obj
+[30/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/Geometry.cpp.obj
+[31/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/EditorCamera.cpp.obj
+[32/92] Building CXX object CMakeFiles/en_editor.dir/src/editor/Manipulator.cpp.obj
+[33/92] Linking CXX static library liben_editor.a
+[34/92] Building CXX object CMakeFiles/scene_test.dir/tests/SceneTest.cpp.obj
+[35/92] Building CXX object CMakeFiles/spatial_test.dir/tests/SpatialTest.cpp.obj
+[36/92] Building CXX object CMakeFiles/manipulation_test.dir/tests/ManipulationTest.cpp.obj
+[37/92] Building CXX object CMakeFiles/EnlaceNocturnoEditor.dir/src/editor/main.cpp.obj
+[38/92] Building CXX object CMakeFiles/editor_test.dir/tests/EditorTest.cpp.obj
+[39/92] Building CXX object CMakeFiles/sketch_test.dir/tests/SketchTest.cpp.obj
+[40/92] Building CXX object CMakeFiles/surface_ui_test.dir/tests/SurfaceUiTest.cpp.obj
+[41/92] Building CXX object CMakeFiles/entities_test.dir/tests/EntitiesTest.cpp.obj
+[42/92] Building CXX object CMakeFiles/assets_test.dir/tests/AssetsTest.cpp.obj
+[43/92] Building CXX object CMakeFiles/project_ui_test.dir/tests/ProjectUiTest.cpp.obj
+[44/92] Building CXX object CMakeFiles/scene_store_test.dir/tests/SceneStoreTest.cpp.obj
+[45/92] Building CXX object CMakeFiles/space_store_test.dir/tests/SpaceStoreTest.cpp.obj
+[46/92] Building CXX object CMakeFiles/scene_ui_test.dir/tests/SceneUiTest.cpp.obj
+[47/92] Building CXX object CMakeFiles/persistence_bench.dir/tests/PersistenceBench.cpp.obj
+[48/92] Building CXX object CMakeFiles/process_test.dir/tests/ProcessTest.cpp.obj
+[49/92] Building CXX object CMakeFiles/evidence_test.dir/tests/EvidenceTest.cpp.obj
+[50/92] Building CXX object CMakeFiles/integrity_test.dir/tests/IntegrityTest.cpp.obj
+[51/92] Building CXX object CMakeFiles/store_test.dir/tests/StoreTest.cpp.obj
+[52/92] Linking CXX static library liben_grid.a
+[53/92] Building CXX object CMakeFiles/grid_test.dir/tests/GridTest.cpp.obj
+[54/92] Building CXX object CMakeFiles/ui_bench.dir/tests/UiBench.cpp.obj
+[55/92] Building CXX object CMakeFiles/grid_review_test.dir/tests/GridReviewTest.cpp.obj
+[56/92] Building CXX object CMakeFiles/import_test.dir/tests/ImportTest.cpp.obj
+[57/92] Building CXX object CMakeFiles/grid_contracts_test.dir/tests/GridContractsTest.cpp.obj
+[58/92] Building CXX object CMakeFiles/grid_precision_test.dir/tests/GridPrecisionTest.cpp.obj
+[59/92] Building CXX object CMakeFiles/grid_bounds_test.dir/tests/GridBoundsTest.cpp.obj
+[60/92] Building CXX object CMakeFiles/grid_general_test.dir/tests/GridGeneralTest.cpp.obj
+[61/92] Building CXX object CMakeFiles/grid_generation_test.dir/tests/GridGenerationTest.cpp.obj
+[62/92] Linking CXX executable scene_test.exe
+[63/92] Linking CXX executable spatial_test.exe
+[64/92] Building CXX object CMakeFiles/grid_certificate_test.dir/tests/GridCertificateTest.cpp.obj
+[65/92] Linking CXX executable manipulation_test.exe
+[66/92] Linking CXX executable EnlaceNocturnoEditor.exe
+[67/92] Linking CXX executable surface_ui_test.exe
+[68/92] Linking CXX executable sketch_test.exe
+[69/92] Building CXX object CMakeFiles/grid_bench.dir/tests/GridBench.cpp.obj
+[70/92] Linking CXX executable editor_test.exe
+[71/92] Linking CXX executable entities_test.exe
+[72/92] Linking CXX executable assets_test.exe
+[73/92] Linking CXX executable scene_store_test.exe
+[74/92] Linking CXX executable project_ui_test.exe
+[75/92] Linking CXX executable scene_ui_test.exe
+[76/92] Linking CXX executable space_store_test.exe
+[77/92] Linking CXX executable persistence_bench.exe
+[78/92] Linking CXX executable process_test.exe
+[79/92] Linking CXX executable evidence_test.exe
+[80/92] Linking CXX executable integrity_test.exe
+[81/92] Linking CXX executable store_test.exe
+[82/92] Linking CXX executable ui_bench.exe
+[83/92] Linking CXX executable grid_test.exe
+[84/92] Linking CXX executable grid_contracts_test.exe
+[85/92] Linking CXX executable grid_review_test.exe
+[86/92] Linking CXX executable grid_precision_test.exe
+[87/92] Linking CXX executable import_test.exe
+[88/92] Linking CXX executable grid_general_test.exe
+[89/92] Linking CXX executable grid_bounds_test.exe
+[90/92] Linking CXX executable grid_generation_test.exe
+[91/92] Linking CXX executable grid_bench.exe
+[92/92] Linking CXX executable grid_certificate_test.exe
+
+final4ON
+[1/13] Building CXX object CMakeFiles/en_grid.dir/src/grid/Bounded.cpp.obj
+[2/13] Building CXX object CMakeFiles/en_grid.dir/src/grid/Preparation.cpp.obj
+[3/13] Building CXX object CMakeFiles/en_grid.dir/src/grid/Generation.cpp.obj
+[4/13] Linking CXX static library liben_grid.a
+[5/13] Linking CXX executable grid_test.exe
+[6/13] Linking CXX executable grid_contracts_test.exe
+[7/13] Linking CXX executable grid_review_test.exe
+[8/13] Linking CXX executable grid_precision_test.exe
+[9/13] Linking CXX executable grid_general_test.exe
+[10/13] Linking CXX executable grid_bounds_test.exe
+[11/13] Linking CXX executable grid_certificate_test.exe
+[12/13] Linking CXX executable grid_generation_test.exe
+[13/13] Linking CXX executable grid_bench.exe
+
+adjusted4ON
+[1/33] Building CXX object CMakeFiles/en_scene.dir/src/scene/Spatial.cpp.obj
+[2/33] Linking CXX static library liben_scene.a
+[3/33] Linking CXX executable scene_test.exe
+[4/33] Linking CXX executable spatial_test.exe
+[5/33] Linking CXX executable manipulation_test.exe
+[6/33] Linking CXX executable EnlaceNocturnoEditor.exe
+[7/33] Linking CXX executable sketch_test.exe
+[8/33] Linking CXX executable surface_ui_test.exe
+[9/33] Linking CXX executable editor_test.exe
+[10/33] Linking CXX executable entities_test.exe
+[11/33] Linking CXX executable project_ui_test.exe
+[12/33] Linking CXX executable assets_test.exe
+[13/33] Linking CXX executable scene_store_test.exe
+[14/33] Linking CXX executable space_store_test.exe
+[15/33] Linking CXX executable scene_ui_test.exe
+[16/33] Linking CXX executable persistence_bench.exe
+[17/33] Linking CXX executable process_test.exe
+[18/33] Linking CXX executable evidence_test.exe
+[19/33] Linking CXX executable integrity_test.exe
+[20/33] Linking CXX executable ui_bench.exe
+[21/33] Linking CXX executable store_test.exe
+[22/33] Linking CXX executable import_test.exe
+[23/33] Building CXX object CMakeFiles/en_grid.dir/src/grid/Preparation.cpp.obj
+[24/33] Linking CXX static library liben_grid.a
+[25/33] Linking CXX executable grid_test.exe
+[26/33] Linking CXX executable grid_contracts_test.exe
+[27/33] Linking CXX executable grid_review_test.exe
+[28/33] Linking CXX executable grid_precision_test.exe
+[29/33] Linking CXX executable grid_general_test.exe
+[30/33] Linking CXX executable grid_bounds_test.exe
+[31/33] Linking CXX executable grid_generation_test.exe
+[32/33] Linking CXX executable grid_bench.exe
+[33/33] Linking CXX executable grid_certificate_test.exe

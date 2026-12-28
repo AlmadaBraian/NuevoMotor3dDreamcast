@@ -1,0 +1,46 @@
+OFF ['1', '1', '0'] 0.71132486540518711774542560974902127217619912436493656199069883675801116384853333 0
+ON ['1', '1', '0'] 0.71132486540518711774542560974902127217619912436493656199069883675801116384853333 0
+OFF Counter({'correcto': 51}) []
+ON Counter({'correcto': 51}) []
+OFF_ctest
+OFF_precision
+OFF_review
+OFF_bounds
+OFF_oracle
+OFF_audit
+OFF_imports
+Counter({'correcto': 512, 'no soportado': 111, 'indeterminado justificado': 5})
+ON_precision
+ON_review
+ON_bounds
+ON_oracle
+ON_audit
+ON_imports
+Counter({'correcto': 512, 'no soportado': 111, 'indeterminado justificado': 5})
+replay
+compare
+python : 1 + one ULP, certified area 6 + 2^-52, legacy rejection preserved
+At line:16 char:1
++ python -B -X utf8 tests/verify_v4.py resultados7D3C_V4/release *> bui ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (1 + one ULP, ce...ction preserved:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+1 + one ULP, certified area 6 + 2^-52, legacy rejection preserved
+-0.1 36 16
+-10.1 36 16
+45.0 36 12
+tilted 12 3
+resultados7D3C_V4\release\regression\OFF_policies_2.csv verified 12
+resultados7D3C_V4\release\regression\OFF_policies_3.csv verified 3
+1 + one ULP, certified area 6 + 2^-52, legacy rejection preserved
+1 + one ULP, certified area 6 + 2^-52, legacy rejection preserved
+-0.1 36 16
+-10.1 36 16
+45.0 36 12
+tilted 12 3
+resultados7D3C_V4\release\regression\ON_policies_2.csv verified 12
+resultados7D3C_V4\release\regression\ON_policies_3.csv verified 3
+8 synthetic states, 35 free points
+OFF 42 exact comparisons
+ON 42 exact comparisons

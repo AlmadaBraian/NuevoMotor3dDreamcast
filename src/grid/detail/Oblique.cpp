@@ -123,6 +123,27 @@ Oblique::Oblique(const Context& c,const Prepared& p,Guard& g,const Limits& l):so
         si=ratio>0?co:-co;
     }
     nominal=side*side; g.check(nominal);
+    int quarter=0;
+    if(p.horizontal && m.origin.lower==m.origin.upper &&
+       m.origin.lower[0]==c.origin().x && m.origin.lower[2]==c.origin().z){
+        R turns=(R(p.horizontal->yaw)+R(c.signedDegrees()))/90;
+        g.check(turns);
+        if(denominator(turns)==1){
+            quarter=(numerator(turns)%4).convert_to<int>();
+            rationalFrame=true;
+        }
+    }
+    if(s.anchor.empty() || p.horizontal){
+        if(std::all_of(s.points.begin(),s.points.end(),[&](const auto& v){return v[1]==s.points.front()[1];})){
+            R y=s.points.front()[1];
+            if(p.horizontal)y=y*R(p.horizontal->sy)+R(m.origin.lower[1]);
+            g.check(y);
+            constantHeight=y;
+        }
+    }
+    if(s.anchor.empty()){
+        witnessScale=co*co+si*si;
+    }
     Real minX=HUGE_VALL,maxX=-HUGE_VALL,minZ=minX,maxZ=maxX;
     R radius=0;
     // One affine witness for every vertex and hole. Never snap individual
@@ -146,6 +167,19 @@ Oblique::Oblique(const Context& c,const Prepared& p,Guard& g,const Limits& l):so
             auto [z,t]=world(2,c.origin().z);
             V a{finite(quotient(cs*x+sn*z,c.side())),finite(quotient(diff(cs*z,sn*x),c.side()))};
             XY b{(co*u+si*t)/side,(co*t-si*u)/side};
+            if(rationalFrame){
+                R X=R(v[0])*R(p.horizontal->sx)/side;
+                R Z=R(v[2])*R(p.horizontal->sz)/side;
+                for(int n=0;n<(quarter+4)%4;++n){R prev=X;X=Z;Z=-prev;}
+                auto encloseExact=[&](const R& q){
+                    g.check(q);
+                    Real t=q.convert_to<Real>();
+                    if(!std::isfinite(t))throw Uncertified{};
+                    return Range{R(t)>q?down(t):t,R(t)<q?up(t):t};
+                };
+                b={X,Z};
+                a={encloseExact(X),encloseExact(Z)};
+            }
             // An axis vertex may lose the irrational term entirely. Keep a
             // singleton only if the rational result round-trips exactly.
             if(s.anchor.empty() && (halfSin || halfCos)){
@@ -219,11 +253,8 @@ void Oblique::evaluate(CellEvidence& r,Guard& g,const Limits& l) const {
         if(std::abs(t.hi)<unit)t.hi=unit;
         return interval(t,g);
     };
-    if(source.anchor.empty() && plane.lowerPoint[1]==plane.upperPoint[1] &&
-       std::all_of(source.points.begin(),source.points.end(),[&](auto& p){return p[1]==source.points[0][1];}))
-    {
-        R constant=source.points[0][1];
-        bounds.height=interval(constant,constant,g);
+    if(constantHeight){
+        bounds.height=interval(*constantHeight,*constantHeight,g);
         r.height=bounds.height->lower;
     }else bounds.height=output(y);
     bounds.x=output(x);bounds.z=output(z);
@@ -342,7 +373,7 @@ void Oblique::evaluate(CellEvidence& r,Guard& g,const Limits& l) const {
     };
     if(!boundary && in){finishExact(*in);return;}
     if(!in)r.center=Indeterminate{Cause::Numeric};
-    if(!stable){
+    if(!stable && !rationalFrame){
         // No topology claim. Only an interior center proves positive area.
         if(in && c.policy()==Policy::Center)
             r.existence=*in?Existence::Exists:Existence::Discarded;
@@ -360,6 +391,12 @@ void Oblique::evaluate(CellEvidence& r,Guard& g,const Limits& l) const {
     auto proof=verify(s,h,faces,g,std::min(l.componentBands,l.bytes/(128+l.bits/4)));
     if(metrics)metrics->verificationAndComponents+=ns(start);
     // Center incidence must be invariant separately from the topology.
+    if(rationalFrame){
+        in=proof.shell>=0 && proof.hole<0;
+        r.center=proof.hole==0?SupportClass::HoleBoundary:
+                 proof.hole>0?SupportClass::Hole:proof.shell<0?SupportClass::Outside:
+                 proof.shell==0?SupportClass::OuterBoundary:SupportClass::Interior;
+    }
     if(in && *in!=(proof.shell>=0 && proof.hole<0))throw Mismatch{};
     if(proof.area==0 || proof.area==1){
         bool full=proof.area==1;
@@ -370,6 +407,34 @@ void Oblique::evaluate(CellEvidence& r,Guard& g,const Limits& l) const {
             r.full=false;
             if(c.policy()==Policy::Full)r.existence=Existence::Discarded;
         }
+        return;
+    }
+    // If the entire unanchored domain lies inside the cell, clipping is
+    // identity. Correct the witness determinant to the true unit rotation.
+    if(rationalFrame || (source.anchor.empty() && first==k && last==k)){
+        g.check(witnessScale);
+        R coverage=proof.area/witnessScale,area=coverage*nominal;
+        g.check(coverage);g.check(area);
+        if(coverage<=0 || coverage>=1)throw Mismatch{};
+        r.coverage=Fraction{coverage.str()};
+        r.area=Fraction{area.str()};
+        r.full=false;
+        if(c.policy()!=Policy::Center || in){
+            bool live=c.policy()==Policy::Center?*in:
+                c.policy()==Policy::Minimum && coverage>=R(*c.threshold());
+            r.existence=live?Existence::Exists:Existence::Discarded;
+        }
+        if(proof.limited)throw Budget{};
+        if(!in)throw Uncertified{};
+        ComponentsEvidence parts;
+        for(auto& size:proof.parts){
+            R value=size*nominal/witnessScale;
+            g.check(value);
+            parts.areas.push_back({value.str()});
+        }
+        parts.owners=proof.owners;
+        if(parts.owners.size()==1)parts.uniqueArea=parts.areas.at(parts.owners.front());
+        r.components=std::move(parts);
         return;
     }
     // A single boundary chord through the center divides the square

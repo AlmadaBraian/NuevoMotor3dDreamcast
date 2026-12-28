@@ -14,6 +14,9 @@ struct Oblique {
     PlaneBounds plane;
     const Support& source;
     R nominal,error;
+    bool rationalFrame=false;
+    R witnessScale=1;
+    std::optional<R> constantHeight;
     std::size_t edges=0;
     Oblique(const Context&,const Prepared&,Guard&,const Limits&);
     void evaluate(CellEvidence&,Guard&,const Limits&) const;

@@ -77,7 +77,41 @@ static void probe(){
         for(auto& d:layer.status.diagnostics)std::cerr<<id<<" "<<d.consequence<<"\n";
     }
 }
+static void relativeFrames(){
+    Entity parent{},child{};
+    parent.id="parent";child.id="child";child.parent=parent.id;
+    parent.local.position[0]=1e8f;
+    parent.local.rotationDegrees[1]=11;
+    child.local.rotationDegrees[1]=16;
+    child.local.scale={2,1,1};
+    Scene s("s",{parent,child});
+    Support a{"a",child.id,"","test","manual",{{0,0,0},{.375,0,0},{.375,0,1},{0,0,1}},{}};
+    s.space.supports={a};
+    auto input=prepareCertified(s,"p",{1,2});
+    for(double t:{std::nextafter(.75,0.),.75,std::nextafter(.75,1.)}){
+        auto c=*resolvePrecise({Settings{1,1e8,0,-27,Policy::Minimum,t}},Declaration::inherited()).context;
+        auto r=inspect(c,input.front(),{0,0},stop);
+        CHECK(known(r.coverage) && known(r.coverage)->value=="3/4");
+        CHECK(r.existence==(t<=.75?Existence::Exists:Existence::Discarded));
+        CHECK(known(r.components) && known(r.components)->owners.size()==1);
+        Limits l;l.componentBands=0;
+        auto partial=inspect(c,input.front(),{0,0},stop,l);
+        CHECK(known(partial.coverage) && !known(partial.components));
+        CHECK(partial.existence==r.existence);
+    }
+    a.anchor.clear();
+    a.points={{.25,0,.25},{.5,0,.25},{.5,0,.5},{.25,0,.5}};
+    s.space.supports={a};
+    auto small=prepareCertified(s,"p",{1,2});
+    for(double t:{std::nextafter(.0625,0.),.0625,std::nextafter(.0625,1.)}){
+        auto c=*resolvePrecise({Settings{1,0,0,13,Policy::Minimum,t}},Declaration::inherited()).context;
+        auto r=inspect(c,small.front(),{0,0},stop);
+        CHECK(known(r.coverage) && known(r.coverage)->value=="1/16");
+        CHECK(r.existence==(t<=.0625?Existence::Exists:Existence::Discarded));
+    }
+}
 static void contracts(){
+    relativeFrames();
     Scene s("s",{});
     Support a{"a","","","test","manual",{{-2,0,-2},{2,0,-2},{2,0,2},{-2,0,2}},{}};
     s.space.supports={a};
@@ -137,6 +171,10 @@ static void contracts(){
         s.space.supports={ramp};
         validate(s);
         CHECK(prepareCertified(s,"p",{1,2})[0].ready());
+        for(auto& p:ramp.points)p[1]=sign*.5*p[axis];
+        s.space.supports={ramp};
+        validate(s);
+        CHECK(prepareCertified(s,"p",{1,2})[0].ready());
     }
     s.space.supports={a};
     auto rejects=[](const Support& b){
@@ -158,7 +196,7 @@ static PROCESS_MEMORY_COUNTERS memory(){
     CHECK(GetProcessMemoryInfo(GetCurrentProcess(),&p,sizeof p));
     return p;
 }
-static void bench(std::string name,int n){
+static void bench(std::string name,int n,bool extended){
     const double rad=.17453292519943295;
     int w=n==100?10:n==1000?25:n==10000?100:250,h=n/w;
     double co=std::cos(rad),si=std::sin(rad),den=co*co-si*si;
@@ -199,13 +237,20 @@ static void bench(std::string name,int n){
              <<","<<std::chrono::duration<double,std::milli>(v-u).count()
              <<","<<m.envelope<<","<<m.overlay<<","<<m.center<<","<<m.verificationAndComponents<<","<<m.plane
              <<","<<result.peakBits<<","<<result.workUsed<<","<<result.retainedEstimate
-             <<","<<before.WorkingSetSize<<","<<after.WorkingSetSize<<","<<after.PeakWorkingSetSize<<"\n";
+             <<","<<before.WorkingSetSize<<","<<after.WorkingSetSize<<","<<after.PeakWorkingSetSize;
+    if(extended){
+        result=Generation{};
+        auto released=memory();
+        std::cout<<","<<before.PagefileUsage<<","<<after.PagefileUsage<<","<<after.PeakPagefileUsage
+                 <<","<<released.PagefileUsage<<","<<released.WorkingSetSize;
+    }
+    std::cout<<"\n";
 }
 #endif
 int main(int argc,char** argv){
     if(argc==1)contracts();
     else if(argc==2)probe();
 #ifdef _WIN32
-    else bench(argv[1],std::stoi(argv[2]));
+    else bench(argv[1],std::stoi(argv[2]),argc==4);
 #endif
 }

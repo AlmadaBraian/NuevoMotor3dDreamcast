@@ -1,0 +1,4 @@
+cell 0 0 faces 2 area 3/4
+cell 0 1 faces 2 area 3/4
+cell 0 2 faces 1 area 1
+point contact in rotated frame: two central owners, two quarters

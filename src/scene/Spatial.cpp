@@ -77,8 +77,9 @@ static bool corridor(const Ring& r,size_t i,size_t j,int axis,double winding){
         }
     return false;
 }
-static void validateContours(const Support& s,bool world,bool grid){
+static void validateContours(const Support& s,bool world,bool grid,const Ring* original=nullptr){
     auto n=normal(s.points);
+    const double winding=original?normal(*original)[1]:0;
     if(world)require(std::abs(n[1])>slope,"Plano vertical incompatible con apoyo");
     std::vector<const Ring*> rings{&s.points};
     for(auto& c:s.cuts)rings.push_back(&c.points);
@@ -100,6 +101,11 @@ static void validateContours(const Support& s,bool world,bool grid){
                     if(!hit(a,b,q[j],q[(j+1)%q.size()],n))continue;
                     if(grid && !k && std::abs(n[1])>slope &&
                        (corridor(r,i,j,0,n[1])||corridor(r,i,j,2,n[1])))continue;
+                    // Positive scales and yaw are injective on XZ. A strictly
+                    // separated pair of opposing walls stays disjoint even
+                    // if its two world projections round to the same line.
+                    if(original && !k && (corridor(*original,i,j,0,winding) ||
+                                          corridor(*original,i,j,2,winding)))continue;
                     require(false,"Cruce o contacto de contornos");
                 }
             }
@@ -111,15 +117,37 @@ static void validateContours(const Support& s,bool world,bool grid){
 }
 void validateLegacyShape(const Support& s,bool world){ validateContours(s,world,false); }
 void validateShape(const Support& s,bool world){ validateGridShape(s,world); }
+// Prove y = m*x + b (or y = m*z + b) without fitting or dividing.
+// Require exact differences and compare both halves of each product.
+static bool rampGraph(const Ring& ring,int axis){
+    if(ring.empty())return false;
+    auto& o=ring.front();
+    auto d=std::find_if(ring.begin(),ring.end(),[&](const Point& p){return p[axis]!=o[axis];});
+    if(d==ring.end())return false;
+    bool exact=true;
+    auto delta=[&](const Point& p,int k){
+        long double a=p[k],b=-o[k],s=a+b,t=s-a;
+        if(!std::isfinite(s) || (a-(s-t))+(b-t)!=0)exact=false;
+        return s;
+    };
+    auto dx=delta(*d,axis),dy=delta(*d,1);
+    for(auto& p:ring){
+        auto x=delta(p,axis),y=delta(p,1);
+        long double a=dx*y,b=dy*x;
+        if(!exact || !std::isfinite(a) || a!=b)return false;
+        if(a==0){
+            if(y!=0 || (dy!=0 && x!=0))return false;
+        }else if(std::abs(a)<0x1p-850L ||
+                 std::fma(dx,y,-a)!=std::fma(dy,x,-b))return false;
+    }
+    return true;
+}
 void validateGridShape(const Support& s,bool world){
     bool horizontal=!s.points.empty() && std::all_of(s.points.begin(),s.points.end(),
         [&](const Point& p){ return p[1]==s.points.front()[1]; });
     // Exact graph identity in binary input. Projection to XZ is injective
     // and preserves the opposing walls and their strict separation.
-    bool graph=horizontal;
-    for(int axis:{0,2})for(int sign:{-1,1})
-        graph=graph || std::all_of(s.points.begin(),s.points.end(),
-            [&](const Point& p){return p[1]==sign*p[axis];});
+    bool graph=horizontal || rampGraph(s.points,0) || rampGraph(s.points,2);
     validateContours(s,world,graph);
 }
 const Support& resolve(const Scene& s,const Uuid& project,const SupportRef& ref){
@@ -168,6 +196,19 @@ Support evaluated(const Scene& s,Support v){
     }
     return v;
 }
+static void validateWorld(const Scene& s,const Support& v){
+    auto world=evaluated(s,v);
+    bool horizontal=!v.anchor.empty() && !v.points.empty() &&
+        std::all_of(v.points.begin(),v.points.end(),[&](const auto& p){return p[1]==v.points[0][1];});
+    for(auto id=v.anchor;horizontal && !id.empty();){
+        const auto& e=s.entity(id);
+        horizontal=!e.local.rotationDegrees[0] && !e.local.rotationDegrees[2] &&
+                   std::isfinite(e.local.rotationDegrees[1]);
+        id=e.parent;
+    }
+    if(horizontal)validateContours(world,true,true,&v.points);
+    else validateShape(world,true);
+}
 Support attached(const Scene& s,const Support& from,Uuid target){
     auto result=evaluated(s,from);
     result.anchor=target;
@@ -184,7 +225,7 @@ Support attached(const Scene& s,const Support& from,Uuid target){
         });
     }
     validateShape(result,false);
-    validateShape(evaluated(s,result),true);
+    validateWorld(s,result);
     return result;
 }
 void validate(const Scene& s){
@@ -198,7 +239,7 @@ void validate(const Scene& s){
         require(v.level.empty()||levels.count(v.level),"Nivel inexistente");
         for(auto& c:v.cuts)require(!c.id.empty()&&(c.hole?holes:excluded).insert(c.id).second,"Región duplicada");
         validateShape(v,false);
-        validateShape(evaluated(s,v),true);
+        validateWorld(s,v);
     }
 }
 }

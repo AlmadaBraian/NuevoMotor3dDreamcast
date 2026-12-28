@@ -238,6 +238,24 @@ void build(Prepared& r,const Scene& scene,bool grid) {
                 m.axes[k]={b->lowerPoint,b->upperPoint};
             }
             if(valid)r.affine=m;
+            if(valid && !c.steps.empty() && verifier.issue==Issue::None){
+                Prepared::Horizontal h;
+                Arithmetic proof;
+                bool planar=true;
+                for(const auto& t:c.steps){
+                    // A nonuniform parent scale does not commute with yaw.
+                    if(t.rotationDegrees[0] || t.rotationDegrees[2] ||
+                       (h.yaw!=0 && t.scale[0]!=t.scale[2])){
+                        planar=false;
+                        break;
+                    }
+                    h.sx=proof.mul(h.sx,t.scale[0]);
+                    h.sy=proof.mul(h.sy,t.scale[1]);
+                    h.sz=proof.mul(h.sz,t.scale[2]);
+                    h.yaw=proof.add(h.yaw,std::remainder(Real(t.rotationDegrees[1]),360.L));
+                }
+                if(planar && proof.issue==Issue::None)r.horizontal=h;
+            }
         }
     }
     Support world=s;
@@ -267,7 +285,20 @@ void build(Prepared& r,const Scene& scene,bool grid) {
     for (auto& cut:world.cuts) r.cuts.push_back(mapRing(cut.points,cut.id,cut.hole));
     if (transform.issue!=Issue::None)
         return stop(r,transform.issue,"World estimates only; transform not certified");
-    if (narrow) return stop(r,Issue::UnsafeConversion,"World validation would lose coordinates");
+    if (narrow){
+        // Keep the original geometry and use the certified affine path.
+        // A rounded world contour is only a validation gate, never input
+        // to the clipping operation. Preserve legacy conversion diagnostics.
+        if(grid && r.horizontal && r.affine){
+            try{
+                validateShape(evaluated(scene,s),true);
+                return stop(r,Issue::Uncertain,"World conversion unsafe; use original affine coordinates");
+            }catch(const std::invalid_argument&){
+                return stop(r,Issue::UnsafeConversion,"World validation would lose coordinates");
+            }
+        }
+        return stop(r,Issue::UnsafeConversion,"World validation would lose coordinates");
+    }
     Arithmetic plane;
     auto n=plane.normal(r.outline);
     if (plane.issue!=Issue::None) return retryExact(r,world,grid);

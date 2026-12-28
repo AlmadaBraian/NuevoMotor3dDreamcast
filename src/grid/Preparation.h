@@ -48,6 +48,9 @@ struct Prepared {
     // enclosed separately to avoid cancellation at large world offsets.
     struct AffineBounds { PointBounds origin; std::array<PointBounds,3> axes; };
     std::optional<AffineBounds> affine;
+    // Lossless linear XZ factorization R(-yaw) * diag(sx,sz).
+    struct Horizontal { long double yaw=0,sx=1,sz=1,sy=1; };
+    std::optional<Horizontal> horizontal;
     bool ready() const { return issue==Issue::None && plane &&
         ((projectedArea && *projectedArea>0) || exactArea); }
 };

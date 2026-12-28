@@ -161,6 +161,19 @@ static void exercise(double shift,bool split,bool figures=false){
     };
     travel("Y = 2 m");
     click(shift==.5?-1:-1.5,.5);travel("Y = 0 m");
+    if(figures){
+        w.activateWindow();
+        w.findChild<QCheckBox*>("freeMode")->click();
+        CHECK(QTest::qWaitFor([&]{return v->hasFocus();},4000));
+        for(auto key:{Qt::Key_D,Qt::Key_A}){
+            QTest::keyPress(v,key);
+            CHECK(QTest::qWaitFor([&]{return guide->text().contains("Rampa");},6000));
+            CHECK(QTest::qWaitFor([&]{return guide->text().contains(key==Qt::Key_D?"Y 2.000":"Y 0.000")&&
+                guide->text().contains("Rectángulo");},6000));
+            QTest::keyRelease(v,key);
+            std::cout<<"Free: "<<guide->text().toStdString()<<std::endl;
+        }
+    }
 }
 int main(int argc,char** argv)try{
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());

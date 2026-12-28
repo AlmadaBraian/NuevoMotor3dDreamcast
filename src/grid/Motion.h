@@ -1,11 +1,25 @@
 #pragma once
 #include "Access.h"
 #include <set>
+#include <memory>
 namespace en::grid {
 struct Walker {
     double radius,height,slope,orthogonal,diagonal;
     bool eight,join;
     std::set<Uuid> isolated;
+};
+// Continuous motion owns a prepared snapshot, never a tactical cell or graph.
+class Exploration {
+    struct State;
+    std::unique_ptr<State> state;
+public:
+    Exploration(const std::vector<Prepared>&,const Walker&);
+    ~Exploration();
+    bool place(const Uuid&,double x,double z);
+    bool move(double dx,double dz);
+    Point position()const;
+    Uuid surface()const;
+    std::string message()const;
 };
 struct Step {
     Address to;

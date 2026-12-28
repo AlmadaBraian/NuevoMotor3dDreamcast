@@ -207,6 +207,108 @@ class Panel final: public TacticalPanel {
     Point position{};
     QElapsedTimer elapsed;
     QTimer advance;
+    QCheckBox* explore=nullptr;
+    QComboBox* origin;
+    QPushButton* restart;
+    QTimer pulse;
+    QElapsedTimer clock;
+    QSet<int> pressed;
+    std::unique_ptr<Exploration> roaming;
+    void origins(){
+        auto previous=origin->currentData();
+        QSignalBlocker block(origin);
+        origin->clear();
+        int i=0;
+        for(auto& s:scene.space.supports)origin->addItem(QString::number(++i)+" · "+text(s.name),text(s.id));
+        if(origin->findData(previous)>=0)origin->setCurrentIndex(origin->findData(previous));
+    }
+    void freeStatus(){
+        position=roaming->position();
+        auto id=roaming->surface();
+        QString name;
+        for(auto& s:scene.space.supports)if(s.id==id)name=text(s.name);
+        auto why=text(roaming->message());
+        guide->setText(name+QString(" · X %1   Y %2   Z %3 m").arg(position[0],0,'f',3).arg(position[1],0,'f',3).arg(position[2],0,'f',3)+
+                       "\n"+(why.isEmpty()?"WASD o flechas · Esc para salir":why));
+        view.update();
+    }
+    void startFree(){
+        invalidate();
+        if(worker.valid()){guide->setText("Esperá la cancelación y pulsá Reiniciar.");return;}
+        origins();
+        if(!origin->count()){guide->setText("Dibujá una superficie y reiniciá.");return;}
+        snapshot=std::make_shared<Scene>(scene);projectId=project;
+        refreshLinks();
+        try{
+            auto input=prepareCertified(*snapshot,projectId.empty()?"temporary":projectId,{++serial,serial});
+            roaming=std::make_unique<Exploration>(input,profile());
+            auto id=origin->currentData().toString().toStdString();
+            for(auto& p:input)if(p.owner.surface==id){
+                long double x=0,z=0;
+                for(auto& q:p.outline){x+=q[0];z+=q[2];}
+                x/=p.outline.size();z/=p.outline.size();
+                // Try the center, then interior candidates toward vertices and edge midpoints.
+                bool placed=roaming->place(id,x,z);
+                for(size_t i=0;!placed&&i<p.outline.size();++i){
+                    auto& a=p.outline[i];auto& b=p.outline[(i+1)%p.outline.size()];
+                    for(double t:{.5,.25,.75}){
+                        if(roaming->place(id,x+(a[0]-x)*t,z+(a[2]-z)*t)||
+                           roaming->place(id,x+((a[0]+b[0])/2-x)*t,z+((a[2]+b[2])/2-z)*t)){
+                            placed=true;break;
+                        }
+                    }
+                }
+                break;
+            }
+            if(roaming->surface().empty()){
+                guide->setText("Sin inicio automático. "+text(roaming->message())+" Probá otro apoyo.");
+                roaming.reset();return;
+            }
+            status->setText("Exploración libre · sin casillas");
+            view.setFocus();clock.start();pulse.start(16);freeStatus();
+        }catch(const std::exception& e){roaming.reset();guide->setText(QString::fromUtf8(e.what()));}
+    }
+    bool eventFilter(QObject* target,QEvent* event)override{
+        if(target==&view&&roaming){
+            if(event->type()==QEvent::FocusOut)pressed.clear();
+            if(event->type()==QEvent::KeyPress||event->type()==QEvent::KeyRelease){
+                auto k=static_cast<QKeyEvent*>(event);
+                if(k->key()==Qt::Key_Escape){explore->setChecked(false);return true;}
+                switch(k->key()){
+                case Qt::Key_W: case Qt::Key_S: case Qt::Key_A: case Qt::Key_D:
+                case Qt::Key_Up: case Qt::Key_Down: case Qt::Key_Left: case Qt::Key_Right:
+                    if(!k->isAutoRepeat()){
+                        if(event->type()==QEvent::KeyPress)pressed.insert(k->key());
+                        else pressed.remove(k->key());
+                    }
+                    return true;
+                }
+            }
+        }
+        return TacticalPanel::eventFilter(target,event);
+    }
+    void freeTick(){
+        double dt=std::min(.05,clock.restart()/1000.);
+        if(!isVisible()||!view.hasFocus()||!view.isActiveWindow()){pressed.clear();return;}
+        if(pressed.empty()||!current()||!roaming)return;
+        auto down=[&](int a,int b){return int(pressed.contains(a)||pressed.contains(b));};
+        double x=down(Qt::Key_D,Qt::Key_Right)-down(Qt::Key_A,Qt::Key_Left);
+        double z=down(Qt::Key_S,Qt::Key_Down)-down(Qt::Key_W,Qt::Key_Up);
+        if(!x&&!z)return;
+        double length=speed->value()*dt/std::hypot(x,z);
+        roaming->move(x*length,z*length);
+        freeStatus();
+    }
+    void refreshLinks(){
+        QSignalBlocker block(links);
+        auto previous=profile().isolated;
+        links->clear();
+        for(auto& s:scene.space.supports){
+            auto row=new QListWidgetItem(text(s.name),links);
+            row->setData(Qt::UserRole,text(s.id));
+            row->setCheckState(previous.count(s.id)?Qt::Unchecked:Qt::Checked);
+        }
+    }
     Walker profile()const{
         Walker w{radius->value(),heightField->value(),incline->value(),cost->value(),
                 rootTwo->isChecked()?cost->value()*std::sqrt(2.):diagonal->value(),
@@ -333,6 +435,7 @@ class Panel final: public TacticalPanel {
         view.update();
     }
     void invalidate(){
+        pulse.stop();pressed.clear();roaming.reset();
         if(!snapshot)return;
         resetWalk();
         if(stop)*stop=true;
@@ -340,6 +443,10 @@ class Panel final: public TacticalPanel {
         suggestedOrigin.reset();refreshReport();
         surface->clear();surface->addItem("Todas las superficies");
         status->setText("Cambios pendientes · Regenerá la cuadrícula.");
+        if(explore&&explore->isChecked()){
+            guide->setText("Cambios pendientes · Reiniciá la exploración.");
+            status->setText("Exploración detenida");
+        }
         clearSelection();
     }
     bool current(){
@@ -495,6 +602,25 @@ public:
             else if(pawn)guide->setText("Seleccioná la ficha dorada.");
             view.update();
         });
+        explore=new QCheckBox("Exploración libre");explore->setObjectName("freeMode");box->addWidget(explore);
+        origin=new QComboBox;origin->setObjectName("freeOrigin");origin->setToolTip("Superficie de inicio");
+        origin->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
+        box->addWidget(origin);origin->hide();
+        restart=new QPushButton("Reiniciar exploración");restart->setObjectName("freeReset");box->addWidget(restart);restart->hide();
+        view.installEventFilter(this);
+        connect(&pulse,&QTimer::timeout,this,[this]{freeTick();});
+        connect(restart,&QPushButton::clicked,this,[this]{startFree();});
+        connect(origin,&QComboBox::activated,this,[this]{startFree();});
+        connect(explore,&QCheckBox::toggled,this,[this,choose](bool on){
+            if(on)play->setChecked(false);
+            play->setVisible(!on);choose->setVisible(!on);confirm->setVisible(!on);
+            origin->setVisible(on);restart->setVisible(on);
+            applyProfile->setText(on?"Aplicar perfil y reiniciar":"Aplicar perfil y regenerar");
+            generateButton->setVisible(!on);diagnose->setChecked(false);diagnose->setVisible(!on);
+            if(on)startFree();
+            else{invalidate();guide->setText("Generá la cuadrícula para empezar.");}
+            view.update();
+        });
         auto options=new QPushButton("Perfil y reglas de paso");options->setCheckable(true);box->addWidget(options);
         diagnose=new QPushButton("Diagnóstico de conexiones");diagnose->setObjectName("motionDiagnostics");
         diagnose->setCheckable(true);box->addWidget(diagnose);
@@ -532,7 +658,7 @@ public:
         applyProfile->setObjectName("applyProfile");fields->addRow(applyProfile);
         connect(applyProfile,&QPushButton::clicked,this,[this]{run();});
         connect(incline,&QDoubleSpinBox::valueChanged,this,[this](double value){
-            guide->setText("Máximo pendiente de aplicar: "+num(value)+"°. Pulsá Aplicar perfil y regenerar.");
+            guide->setText("Máximo pendiente de aplicar: "+num(value)+"°. Aplicá el perfil.");
         });
         speed=param("Velocidad","motionSpeed",2,100," m/s");
         cost=param("Costo recto","motionCost",1,1000,"");
@@ -549,6 +675,7 @@ public:
         rootTwo=option("Costo diagonal = recto × √2","motionRoot");
         diagonal=param("Costo diagonal","motionDiagonal",1.414,1000,"");diagonal->setDisabled(true);
         connect(rootTwo,&QCheckBox::toggled,diagonal,&QWidget::setDisabled);
+        auto tacticalStart=box->count();
         auto form=new QFormLayout;box->addLayout(form);
         form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
         auto field=[&](QString title,const char* key,double low,double high,double value,QString units){
@@ -627,15 +754,33 @@ public:
                 return;
             }
         });
+        // Grid settings and A* costs have no effect on continuous movement.
+        QList<QWidget*> gridWidgets;
+        std::function<void(QLayoutItem*)> collect=[&](QLayoutItem* item){
+            if(auto w=item->widget())gridWidgets.append(w);
+            if(auto l=item->layout())for(int k=0;k<l->count();++k)collect(l->itemAt(k));
+        };
+        for(int k=tacticalStart;k<box->count();++k)collect(box->itemAt(k));
+        auto freeHelp=label("W / ↑  −Z     S / ↓  +Z\nA / ←  −X     D / →  +X\nElegí el apoyo inicial arriba. Hacé clic en la vista para retomar el control. Esc para salir.","color:#98dce8");
+        freeHelp->hide();
+        connect(explore,&QCheckBox::toggled,this,[this,gridWidgets,fields,freeHelp](bool on){
+            for(auto w:gridWidgets)w->setVisible(!on);
+            fields->setRowVisible(cost,!on);
+            fields->setRowVisible(eight,!on);
+            fields->setRowVisible(rootTwo,!on);
+            fields->setRowVisible(diagonal,!on);
+            freeHelp->setVisible(on);
+        });
         auto demo=new QPushButton("Abrir ejemplo en otra ventana");
         connect(demo,&QPushButton::clicked,this,[this]{
-            if(!QProcess::startDetached(QCoreApplication::applicationFilePath(),{"--demo-tactica"}))
+            if(!QProcess::startDetached(QCoreApplication::applicationFilePath(),{explore->isChecked()?"--demo-libre":"--demo-tactica"}))
                 status->setText("No se pudo abrir el ejemplo.");
         });
         box->insertWidget(2,demo);box->addStretch();
         connect(&timer,&QTimer::timeout,this,[this]{refresh();});timer.start(80);
     }
     void run() override {
+        if(explore->isChecked()){startFree();return;}
         if(worker.valid()){
             invalidate();generateButton->setEnabled(false);
             status->setText("Cancelada · Sin resultados vigentes.");return;
@@ -648,16 +793,7 @@ public:
                                      Policy(policy->currentIndex()),minimum->value()/100}},Declaration::inherited());
         if(!effective.context){status->setText("Configuración no evaluable.");return;}
         snapshot=std::make_shared<Scene>(scene);projectId=project;
-        {
-            QSignalBlocker block(links);
-            auto previous=profile().isolated;
-            links->clear();
-            for(auto& s:scene.space.supports){
-                auto row=new QListWidgetItem(text(s.name),links);
-                row->setData(Qt::UserRole,text(s.id));
-                row->setCheckState(previous.count(s.id)?Qt::Unchecked:Qt::Checked);
-            }
-        }
+        refreshLinks();
         stop=std::make_shared<std::atomic_bool>(false);
         auto revision=++serial;
         generateButton->setText("Cancelar");status->setText("Generando…");
@@ -693,12 +829,14 @@ public:
         }catch(const std::exception&){invalidate();applyProfile->setEnabled(true);generateButton->setText("Generar");status->setText("No se pudo iniciar el cálculo.");}
     }
     void draw(QPainter& p) override {
+        if(isVisible()&&roaming&&current()){drawWalk(p);return;}
         if(isVisible() && visible->isChecked() && current() && data){
             render(&p,{},nullptr);
             if(play->isChecked()&&pawn)drawWalk(p);
         }
     }
     bool pick(QPointF point) override {
+        if(isVisible()&&explore->isChecked()){view.setFocus();return true;}
         if(!isVisible()||!selection->isChecked()||!visible->isChecked()||!current()||!data)return false;
         if(moving)return true;
         if(play->isChecked()&&pawn&&!active){
@@ -733,8 +871,15 @@ public:
 void Panel::drawWalk(QPainter& p){
     p.save();p.setRenderHint(QPainter::Antialiasing);
     auto projectPoint=[&](Point pos){return view.screenRing({pos});};
-    auto& net=data->network;
-    for(auto& [key,place]:net.places){
+    if(roaming){
+        Ring disk;
+        for(int i=0;i<48;++i){
+            double t=2*std::acos(-1.)*i/48;
+            disk.push_back({position[0]+radius->value()*std::cos(t),position[1],position[2]+radius->value()*std::sin(t)});
+        }
+        QColor edge=roaming->message().empty()?QColor("#ffe186"):QColor("#ff766e");
+        p.setPen(QPen(edge,2));edge.setAlpha(65);p.setBrush(edge);p.drawPolygon(view.screenRing(disk));
+    }else for(auto& [key,place]:data->network.places){
         if(surface->currentIndex()&&surface->currentData().toString()!=text(key.first))continue;
         auto q=projectPoint(place.position);if(q.isEmpty())continue;
         if(active&&reach.count(key)){
@@ -742,7 +887,7 @@ void Panel::drawWalk(QPainter& p){
             p.drawEllipse(q[0],5,5);
         }
         for(auto& e:place.edges)if(e.seam&&key<e.to){
-            auto line=view.screenRing({place.position,*e.seam,net.places.at(e.to).position});
+            auto line=view.screenRing({place.position,*e.seam,data->network.places.at(e.to).position});
             p.setPen(QPen(QColor("#7ebcff"),2));p.drawPolyline(line);
         }
     }

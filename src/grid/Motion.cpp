@@ -216,6 +216,118 @@ std::optional<Point> crossing(const Site& a,const Site& b,const R& r2,std::strin
     return {};
 }
 }
+namespace {
+bool inside(const std::vector<Line>& ring,V p,size_t start=0,size_t count=SIZE_MAX){
+    bool in=false;
+    for(size_t i=start;i<ring.size()&&i-start<count;++i){
+        auto& edge=ring[i];
+        if((edge.a.y>p.y)==(edge.b.y>p.y))continue;
+        if((side(edge,p)>0)==(edge.b.y>edge.a.y))in=!in;
+    }
+    return in;
+}
+}
+struct Exploration::State {
+    Walker profile;
+    Floors floors;
+    std::map<Uuid,std::vector<size_t>> cuts;
+    Uuid owner;
+    V pos{};
+    R radius2;
+    std::string why;
+    explicit State(const Walker& w):profile(w),radius2(R(w.radius)*R(w.radius)){}
+    bool reject(std::string reason){why=std::move(reason);return false;}
+    bool sweep(const Uuid& id,Line path,bool placing=false){
+        auto& f=floors.at(id);
+        if(f.grade.state!=SlopeState::Within)return reject(f.grade.state==SlopeState::Exceeds?
+            "Pendiente superior al máximo.":"Pendiente sin certificar.");
+        if(placing){
+            if(!inside(f.walls,path.a))return reject("Inicio fuera del apoyo.");
+            size_t start=0;
+            for(auto count:cuts.at(id)){
+                if(inside(f.cuts,path.a,start,count))return reject("Inicio en hueco o exclusión.");
+                start+=count;
+            }
+        }
+        for(size_t i=0;i<f.cuts.size();++i)if(touches(path,f.cuts[i],radius2))
+            return reject(i<f.holes?"Hueco":"Exclusión");
+        const Line* wall=nullptr;
+        for(auto& edge:f.walls)if(touches(path,edge,radius2)){
+            if(wall)return reject("La huella alcanza una esquina.");
+            wall=&edge;
+        }
+        Uuid next=id;
+        const FloorShape* neighbor=nullptr;
+        R y0=f.height(path.a),y1=f.height(path.b);
+        R low=std::min(y0,y1),high=std::max(y0,y1);
+        if(wall){
+            if(!f.enabled)return reject("Conexión desactivada.");
+            if(distance2(wall->a,path)<=radius2||distance2(wall->b,path)<=radius2)
+                return reject("Extremo del borde.");
+            // The disk can straddle a seam before and after the center crosses it.
+            // Require one common straight interval, opposite interiors and clear
+            // swept capsules on both sides, even while walking along the seam.
+            for(auto& [key,g]:floors){
+                if(&g==&f||!g.enabled)continue;
+                for(auto& t:g.walls){
+                    if(side(*wall,t.a)!=0||side(*wall,t.b)!=0||!touches(path,t,radius2))continue;
+                    if((dot(wall->b-wall->a,t.b-t.a)>0)==(f.positiveWinding==g.positiveWinding))continue;
+                    if(distance2(t.a,path)<=radius2||distance2(t.b,path)<=radius2||
+                       !sameElevation(f,g,t)||!g.clear(path,radius2,&t))continue;
+                    if(neighbor)return reject("Unión ambigua.");
+                    neighbor=&g;
+                    R a=side(*wall,path.a),b=side(*wall,path.b);
+                    if((b>0)!=f.positiveWinding&&b!=0){
+                        next=key;
+                        R seam=f.height(along(path,a/(a-b)));
+                        y1=g.height(path.b);
+                        low=std::min({y0,seam,y1});high=std::max({y0,seam,y1});
+                    }
+                }
+            }
+            if(!neighbor)return reject("Límite o unión incompatible con el perfil.");
+        }
+        // Conservative clearance over the entire segment, including the seam.
+        for(auto& [key,g]:floors){
+            if(&g==&f||&g==neighbor)continue;
+            if(g.left>std::max(path.a.x,path.b.x)+profile.radius||g.right<std::min(path.a.x,path.b.x)-profile.radius||
+               g.low>std::max(path.a.y,path.b.y)+profile.radius||g.high<std::min(path.a.y,path.b.y)-profile.radius||
+               g.bottom>high+profile.height||g.top<low)continue;
+            return reject("Espacio vertical sin certificar.");
+        }
+        owner=next;pos=path.b;why.clear();return true;
+    }
+};
+Exploration::Exploration(const std::vector<Prepared>& input,const Walker& w){
+    if(!(w.radius>0&&w.height>0&&w.slope>=0&&w.slope<=90&&std::isfinite(w.radius+w.height)))
+        throw std::invalid_argument("Perfil inválido.");
+    state=std::make_unique<State>(w);
+    for(auto& p:input){
+        if(!p.ready()||p.plane->normal[1]==0)throw std::invalid_argument("Plano sin certificar: "+p.definition.name);
+        auto& f=state->floors.try_emplace(p.owner.surface,p).first->second;
+        auto& sizes=state->cuts[p.owner.surface];
+        for(bool hole:{true,false})for(size_t i=0;i<p.cuts.size();++i)
+            if(p.definition.cuts[i].hole==hole)sizes.push_back(p.cuts[i].size());
+        f.grade=f.slope(w.slope);
+        f.enabled=w.join&&!w.isolated.count(p.owner.surface)&&f.grade.state==SlopeState::Within;
+    }
+}
+Exploration::~Exploration()=default;
+bool Exploration::place(const Uuid& id,double x,double z){
+    if(!state->floors.count(id)||!std::isfinite(x)||!std::isfinite(z))return state->reject("Inicio no válido.");
+    V p{R(x),R(z)};
+    return state->sweep(id,{p,p},true);
+}
+bool Exploration::move(double dx,double dz){
+    if(state->owner.empty()||!std::isfinite(dx)||!std::isfinite(dz))return state->reject("Elegí un inicio.");
+    auto p=state->pos;
+    return state->sweep(state->owner,{p,{p.x+R(dx),p.y+R(dz)}});
+}
+Point Exploration::position()const{
+    return displayPoint(state->pos,state->floors.at(state->owner).height(state->pos));
+}
+Uuid Exploration::surface()const{return state->owner;}
+std::string Exploration::message()const{return state->why;}
 const Step* Network::edge(const Address& a,const Address& b)const{
     auto it=places.find(a);
     if(it!=places.end())for(auto& e:it->second.edges)if(e.to==b)return &e;

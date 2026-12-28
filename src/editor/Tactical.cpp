@@ -214,6 +214,66 @@ class Panel final: public TacticalPanel {
     QElapsedTimer clock;
     QSet<int> pressed;
     std::unique_ptr<Exploration> roaming;
+    // One viewport character. The modes exchange its support and exact center;
+    // the animation only interpolates its displayed position on the same plane.
+    QPushButton* switchMode=nullptr;
+    bool entering=false;
+    std::optional<Address> landing;
+    void controls(bool enabled){
+        switchMode->setEnabled(enabled);
+        explore->setEnabled(enabled);
+        restart->setEnabled(enabled);
+        origin->setEnabled(enabled);
+    }
+    void keepFree(QString why){
+        entering=false;landing.reset();controls(true);
+        guide->setText("Seguís en exploración · "+why);
+        status->setText("Exploración libre");
+        view.setFocus();clock.restart();pulse.start(16);view.update();
+    }
+    void requestTactical(){
+        if(!roaming||!current()||entering||worker.valid())return;
+        pressed.clear();pulse.stop();controls(false);
+        entering=true;
+        guide->setText("Buscando un centro accesible en este apoyo…");
+        if(data)alignCharacter();
+        else run();
+    }
+    void alignCharacter(){
+        auto& net=data->network;
+        if(!net.unavailable.empty()){keepFree(text(net.unavailable));return;}
+        landing=roaming->entry(net);
+        if(!landing){
+            auto reason=text(roaming->message());
+            keepFree(reason.isEmpty()?"No hay centros compatibles en este apoyo.":
+                     "Sin trayecto directo a un centro compatible. "+reason);
+            return;
+        }
+        walk={position,net.places.at(*landing).position};
+        moving=true;elapsed.start();advance.start(16);
+        guide->setText("Centrando la ficha en el mismo apoyo…");
+        view.update();
+    }
+    void finishEntry(){
+        pawn=landing;landing.reset();entering=false;
+        roaming.reset();controls(true);
+        explore->setChecked(false);
+        play->setChecked(true);selectPawn();
+    }
+    bool resumeCharacter(){
+        if(moving||!current()||!data||!pawn)return false;
+        auto candidate=std::make_unique<Exploration>(data->input,profile());
+        if(!candidate->resume(*pawn,data->network)){
+            guide->setText("Seguís en modo táctico · "+text(candidate->message()));
+            return false;
+        }
+        origins();
+        origin->setCurrentIndex(origin->findData(text(pawn->first)));
+        roaming=std::move(candidate);
+        resetWalk();pressed.clear();clock.start();pulse.start(16);
+        view.setFocus();
+        return true;
+    }
     void origins(){
         auto previous=origin->currentData();
         QSignalBlocker block(origin);
@@ -273,6 +333,7 @@ class Panel final: public TacticalPanel {
             if(event->type()==QEvent::FocusOut)pressed.clear();
             if(event->type()==QEvent::KeyPress||event->type()==QEvent::KeyRelease){
                 auto k=static_cast<QKeyEvent*>(event);
+                if(entering)return true;
                 if(k->key()==Qt::Key_Escape){explore->setChecked(false);return true;}
                 switch(k->key()){
                 case Qt::Key_W: case Qt::Key_S: case Qt::Key_A: case Qt::Key_D:
@@ -341,6 +402,7 @@ class Panel final: public TacticalPanel {
         }
         if(fromFloor->currentIndex()==toFloor->currentIndex()&&toFloor->count()>1)toFloor->setCurrentIndex(1);
         refreshReport();
+        if(entering){alignCharacter();return;}
         if(net.places.empty()){
             guide->setText(net.unavailable.empty()?"Sin posiciones compatibles. Revisá el diagnóstico.":text(net.unavailable));
             diagnose->setChecked(true);return;
@@ -386,7 +448,9 @@ class Panel final: public TacticalPanel {
             }
             left-=d;
         }
-        position=walk.back();pawn=path.back();moving=false;advance.stop();
+        position=walk.back();moving=false;advance.stop();
+        if(entering){finishEntry();return;}
+        pawn=path.back();
         selectPawn();
         for(auto& s:snapshot->space.supports)if(s.id==pawn->first)
             guide->setText(QString("Llegaste a %1 · Y = %2 m\nElegí otro destino.").arg(text(s.name),num(position[1])));
@@ -435,6 +499,7 @@ class Panel final: public TacticalPanel {
         view.update();
     }
     void invalidate(){
+        if(entering){entering=false;landing.reset();controls(true);}
         pulse.stop();pressed.clear();roaming.reset();
         if(!snapshot)return;
         resetWalk();
@@ -495,6 +560,7 @@ class Panel final: public TacticalPanel {
             clearSelection();
             spawn();
         }catch(const std::exception& e){
+            if(entering){keepFree(QString::fromUtf8(e.what()));return;}
             invalidate();status->setText("Generación interrumpida · "+QString::fromUtf8(e.what()));
         }
     }
@@ -588,6 +654,15 @@ public:
         play=new QCheckBox("Movimiento de prueba");play->setObjectName("motionPlay");box->addWidget(play);
         guide=label("Generá la cuadrícula para empezar.","color:#ffe19a;font-weight:bold;");
         guide->setObjectName("motionGuide");
+        switchMode=new QPushButton("Pasar a exploración libre");
+        switchMode->setObjectName("switchMode");box->addWidget(switchMode);
+        connect(switchMode,&QPushButton::clicked,this,[this]{
+            if(moving||worker.valid()){guide->setText("Esperá a que termine el movimiento o el cálculo.");return;}
+            if(explore->isChecked()){
+                if(roaming)requestTactical();
+                else explore->setChecked(false);
+            }else explore->setChecked(true);
+        });
         auto buttons=new QHBoxLayout;box->addLayout(buttons);
         auto choose=new QPushButton("Seleccionar");choose->setObjectName("motionSelect");
         confirm=new QPushButton("Confirmar");confirm->setEnabled(false);confirm->setObjectName("motionConfirm");
@@ -602,7 +677,7 @@ public:
             else if(pawn)guide->setText("Seleccioná la ficha dorada.");
             view.update();
         });
-        explore=new QCheckBox("Exploración libre");explore->setObjectName("freeMode");box->addWidget(explore);
+        explore=new QCheckBox("Exploración libre",body);explore->setObjectName("freeMode");explore->hide();
         origin=new QComboBox;origin->setObjectName("freeOrigin");origin->setToolTip("Superficie de inicio");
         origin->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
         box->addWidget(origin);origin->hide();
@@ -612,13 +687,20 @@ public:
         connect(restart,&QPushButton::clicked,this,[this]{startFree();});
         connect(origin,&QComboBox::activated,this,[this]{startFree();});
         connect(explore,&QCheckBox::toggled,this,[this,choose](bool on){
+            bool resume=on&&pawn.has_value();
+            if(resume&&!resumeCharacter()){
+                QSignalBlocker guard(explore);explore->setChecked(false);return;
+            }
+            switchMode->setText(on?"Pasar a modo táctico":"Pasar a exploración libre");
             if(on)play->setChecked(false);
             play->setVisible(!on);choose->setVisible(!on);confirm->setVisible(!on);
             origin->setVisible(on);restart->setVisible(on);
             applyProfile->setText(on?"Aplicar perfil y reiniciar":"Aplicar perfil y regenerar");
             generateButton->setVisible(!on);diagnose->setChecked(false);diagnose->setVisible(!on);
-            if(on)startFree();
-            else{invalidate();guide->setText("Generá la cuadrícula para empezar.");}
+            if(on){
+                if(!resume)startFree();
+                else freeStatus();
+            }else if(!pawn){invalidate();guide->setText("Generá la cuadrícula para empezar.");}
             view.update();
         });
         auto options=new QPushButton("Perfil y reglas de paso");options->setCheckable(true);box->addWidget(options);
@@ -763,7 +845,8 @@ public:
         for(int k=tacticalStart;k<box->count();++k)collect(box->itemAt(k));
         auto freeHelp=label("W / ↑  −Z     S / ↓  +Z\nA / ←  −X     D / →  +X\nElegí el apoyo inicial arriba. Hacé clic en la vista para retomar el control. Esc para salir.","color:#98dce8");
         freeHelp->hide();
-        connect(explore,&QCheckBox::toggled,this,[this,gridWidgets,fields,freeHelp](bool on){
+        connect(explore,&QCheckBox::toggled,this,[this,gridWidgets,fields,freeHelp](bool){
+            bool on=explore->isChecked();
             for(auto w:gridWidgets)w->setVisible(!on);
             fields->setRowVisible(cost,!on);
             fields->setRowVisible(eight,!on);
@@ -780,18 +863,18 @@ public:
         connect(&timer,&QTimer::timeout,this,[this]{refresh();});timer.start(80);
     }
     void run() override {
-        if(explore->isChecked()){startFree();return;}
+        if(explore->isChecked()&&!entering){startFree();return;}
         if(worker.valid()){
             invalidate();generateButton->setEnabled(false);
             status->setText("Cancelada · Sin resultados vigentes.");return;
         }
-        invalidate();
+        if(!entering)invalidate();
         if(scene.space.supports.empty()){
             status->setText("No hay apoyos. Dibujá una superficie o abrí el ejemplo.");return;
         }
         auto effective=resolvePrecise({Settings{side->value(),ox->value(),oz->value(),angle->value(),
                                      Policy(policy->currentIndex()),minimum->value()/100}},Declaration::inherited());
-        if(!effective.context){status->setText("Configuración no evaluable.");return;}
+        if(!effective.context){if(entering)keepFree("Configuración no evaluable.");else status->setText("Configuración no evaluable.");return;}
         snapshot=std::make_shared<Scene>(scene);projectId=project;
         refreshLinks();
         stop=std::make_shared<std::atomic_bool>(false);
@@ -826,7 +909,10 @@ public:
                 }
                 return Preview{frame,std::move(input),std::move(result),std::move(access),std::move(network)};
             });
-        }catch(const std::exception&){invalidate();applyProfile->setEnabled(true);generateButton->setText("Generar");status->setText("No se pudo iniciar el cálculo.");}
+        }catch(const std::exception&){
+            if(entering)keepFree("No se pudo iniciar el cálculo.");else invalidate();
+            applyProfile->setEnabled(true);generateButton->setText("Generar");status->setText("No se pudo iniciar el cálculo.");
+        }
     }
     void draw(QPainter& p) override {
         if(isVisible()&&roaming&&current()){drawWalk(p);return;}

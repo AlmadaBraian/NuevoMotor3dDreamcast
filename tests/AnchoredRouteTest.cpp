@@ -163,7 +163,10 @@ static void exercise(double shift,bool split,bool figures=false){
     click(shift==.5?-1:-1.5,.5);travel("Y = 0 m");
     if(figures){
         w.activateWindow();
-        w.findChild<QCheckBox*>("freeMode")->click();
+        auto change=w.findChild<QPushButton*>("switchMode");
+        CHECK(change&&change->isVisible());
+        change->click();
+        CHECK(guide->text().contains("X -1.500"));
         CHECK(QTest::qWaitFor([&]{return v->hasFocus();},4000));
         for(auto key:{Qt::Key_D,Qt::Key_A}){
             QTest::keyPress(v,key);
@@ -172,6 +175,10 @@ static void exercise(double shift,bool split,bool figures=false){
                 guide->text().contains("Rectángulo");},6000));
             QTest::keyRelease(v,key);
             std::cout<<"Free: "<<guide->text().toStdString()<<std::endl;
+            change->click();
+            CHECK(QTest::qWaitFor([&]{return guide->text().contains("destinos");},10000));
+            change->click();
+            CHECK(guide->text().contains(key==Qt::Key_D?"X 2.500":"X -0.500"));
         }
     }
 }

@@ -24,7 +24,7 @@ int main(int argc, char** argv)
                               "El viewport requiere OpenGL 3.3 o superior. Revisá el controlador de video.");
         return 1;
     }
-    const bool freeDemo=app.arguments().contains("--demo-libre");
+    const bool freeDemo=app.arguments().contains("--demo-libre")||app.arguments().contains("--demo-integrada");
     const bool demo=freeDemo||app.arguments().contains("--demo-tactica");
     auto scene = demo?en::tacticalDemo():en::sample::makeScene();
     en::MainWindow window(scene);

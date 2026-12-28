@@ -237,7 +237,7 @@ struct Exploration::State {
     std::string why;
     explicit State(const Walker& w):profile(w),radius2(R(w.radius)*R(w.radius)){}
     bool reject(std::string reason){why=std::move(reason);return false;}
-    bool sweep(const Uuid& id,Line path,bool placing=false){
+    bool sweep(const Uuid& id,Line path,bool placing=false,bool preview=false){
         auto& f=floors.at(id);
         if(f.grade.state!=SlopeState::Within)return reject(f.grade.state==SlopeState::Exceeds?
             "Pendiente superior al máximo.":"Pendiente sin certificar.");
@@ -295,6 +295,7 @@ struct Exploration::State {
                g.bottom>high+profile.height||g.top<low)continue;
             return reject("Espacio vertical sin certificar.");
         }
+        if(preview)return next==id;
         owner=next;pos=path.b;why.clear();return true;
     }
 };
@@ -322,6 +323,40 @@ bool Exploration::move(double dx,double dz){
     if(state->owner.empty()||!std::isfinite(dx)||!std::isfinite(dz))return state->reject("Elegí un inicio.");
     auto p=state->pos;
     return state->sweep(state->owner,{p,{p.x+R(dx),p.y+R(dz)}});
+}
+bool Exploration::resume(const Address& id,const Network& net){
+    auto it=net.places.find(id);
+    if(it==net.places.end()||!state->floors.count(id.first))
+        return state->reject("Centro sin apoyo certificado.");
+    const auto& c=it->second.center;
+    V p{R(c.x.value),R(c.z.value)};
+    if(state->floors.at(id.first).height(p)!=R(c.y.value))
+        return state->reject("La altura del centro no coincide con el apoyo.");
+    return state->sweep(id.first,{p,p},true);
+}
+std::optional<Address> Exploration::entry(const Network& net)const{
+    state->why.clear();
+    if(state->owner.empty()||!net.unavailable.empty())return {};
+    // Rank in 3D using the exact center, never the rounded viewport point.
+    auto& f=state->floors.at(state->owner);
+    auto from=state->pos;
+    auto height=f.height(from);
+    std::vector<std::pair<R,Address>> options;
+    for(auto& [id,place]:net.places)if(id.first==state->owner){
+        const auto& c=place.center;
+        V p{R(c.x.value),R(c.z.value)};
+        R y(c.y.value);
+        if(f.height(p)!=y)continue;
+        auto d=p-from;
+        options.emplace_back(dot(d,d)+(y-height)*(y-height),id);
+    }
+    std::sort(options.begin(),options.end());
+    for(auto& option:options){
+        const auto& c=net.places.at(option.second).center;
+        V to{R(c.x.value),R(c.z.value)};
+        if(state->sweep(state->owner,{from,to},false,true))return option.second;
+    }
+    return {};
 }
 Point Exploration::position()const{
     return displayPoint(state->pos,state->floors.at(state->owner).height(state->pos));
@@ -372,7 +407,7 @@ Network buildNetwork(const std::vector<Prepared>& input,const Generation& result
             auto issue=obstruction(floors,f,{a.p,a.p},r2);
             if(!issue.empty()){net.refused[id]=issue;continue;}
             if(overhead(floors,a,a,w)){net.refused[id]="Espacio vertical sin certificar";continue;}
-            net.places.emplace(id,Place{displayPoint(a.p,a.y),{}});
+            net.places.emplace(id,Place{displayPoint(a.p,a.y),{},*center});
             sites.emplace(id,a);at[id.second].push_back(id);
         }
     }

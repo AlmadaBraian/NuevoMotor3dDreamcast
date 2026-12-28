@@ -9,6 +9,7 @@ struct Walker {
     std::set<Uuid> isolated;
 };
 // Continuous motion owns a prepared snapshot, never a tactical cell or graph.
+struct Network;
 class Exploration {
     struct State;
     std::unique_ptr<State> state;
@@ -16,6 +17,8 @@ public:
     Exploration(const std::vector<Prepared>&,const Walker&);
     ~Exploration();
     bool place(const Uuid&,double x,double z);
+    bool resume(const Address&,const Network&);
+    std::optional<Address> entry(const Network&)const;
     bool move(double dx,double dz);
     Point position()const;
     Uuid surface()const;
@@ -26,7 +29,7 @@ struct Step {
     double cost;
     std::optional<Point> seam;
 };
-struct Place { Point position; std::vector<Step> edges; };
+struct Place { Point position; std::vector<Step> edges; Center3 center; };
 enum class SlopeState { Within, Exceeds, Uncertified };
 struct SlopeCheck {
     SlopeState state=SlopeState::Uncertified;

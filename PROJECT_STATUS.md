@@ -31,6 +31,7 @@ Actualizado el 28/12/2026. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraia
 | Visualización adelantada de 7D.4 | Primera cuadrícula temporal aceptada tras ocho comprobaciones manuales y publicada en `5784177`. Ejemplo con `--demo-tactica` |
 | Restricciones y consultas en memoria | Aceptadas tras nueve comprobaciones y publicadas en `4c85b55`. Pendientes persistencia y autoría segura de exclusiones superpuestas |
 | Movimiento táctico de prueba | Demostración local con `--demo-tactica`. Patio, rampa y pasarela independientes. Perfil temporal, conexiones dirigidas, destinos, ruta A* y recorrido confirmado. Aceptados el movimiento, el anclaje, las rampas manuales y por borde, los diagnósticos y las figuras rectangulares |
+| Primer hito funcional | Finalizado y aceptado tras 14 comprobaciones manuales de la demo integrada (`--demo-integrada`). Exploración libre y movimiento táctico comparten ficha, perfil y escenario. La entrada requiere un trayecto directo certificado al centro de una casilla del mismo apoyo. Sin centro accesible se conserva la exploración. |
 
 **Pendientes técnicos.** Boost.Geometry 1.93.0 con `cpp_rational` es el backend inicial condicionado aprobado para Windows en IV. Solo se habilitan operaciones verificadas. CB02 cuenta con evidencia complementaria en II. P-162 y P-164 siguen abiertos. También siguen abiertos P-45, P-163, P-171, P-173, P-174 y H13. El timeout de `import_model` permanece en 45 s.
 

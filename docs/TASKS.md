@@ -16,6 +16,7 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | [7D.3c-V.3](../INFORME_ETAPA7D3C_V3.md) | Cerrada | [Aceptación e integración de CV3-01 a CV3-05](AUTHORISATIONS.md#cierre-de-7d3c-v3). Se mantienen AC03, 31 incisos parciales y dos diferidos. 7D.3c y A-146 siguen abiertas |
 | [7D.3c-V.4](../INFORME_ETAPA7D3C_V4.md) | Integrada localmente | Base aceptada. Se conservan los pendientes de la [matriz](../MATRIZ_TRAZABILIDAD_7D3C_V4.md) |
 | Cuadrícula táctica en el editor | Cuadrícula y restricciones aceptadas y publicadas | Movimiento D1–D5, rampas, anclaje, diagnósticos, rectángulos y cuadrados aceptados. Sin persistencia adicional |
+| Primer hito funcional de movimiento | Finalizado y aceptado | Exploración libre, movimiento táctico y cambio de modo. Se mantienen la configuración temporal, el límite de 12.000 candidatos, la validación conservadora de altura libre y los pendientes de 7D.3c y A-146. |
 
 ## Significado de los estados
 

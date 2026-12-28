@@ -96,6 +96,27 @@ static void contracts(){
     CHECK(known(edge.coverage) && known(edge.coverage)->value=="1");
     CHECK(known(edge.full) && !*known(edge.full) && edge.existence==Existence::Discarded);
     s.space.supports[0].cuts.clear();
+    s.space.supports[0].points={{0,0,-2},{2,0,-2},{2,0,2},{0,0,2}};
+    auto cut=prepareCertified(s,"p",{1,2});
+    for(double t:{std::nextafter(.5,0.),.5,std::nextafter(.5,1.),.75}){
+        auto context=*resolvePrecise({Settings{1,0,0,45,Policy::Minimum,t}},Declaration::inherited()).context;
+        auto v=inspect(context,cut.front(),{0,0},stop);
+        CHECK(known(v.coverage) && known(v.coverage)->value=="1/2");
+        CHECK(known(v.components) && known(v.components)->owners.size()==1);
+        CHECK(known(v.components)->areas.at(0).value=="1/2");
+        CHECK(v.existence==(t<=.5?Existence::Exists:Existence::Discarded));
+    }
+    auto hole=a;
+    for(auto& p:hole.points){p[0]*=2;p[2]*=2;}
+    hole.cuts={{"h",true,s.space.supports.front().points}};
+    s.space.supports={hole};
+    auto excluded=prepareCertified(s,"p",{1,2});
+    auto half=inspect(frame(45,0,0,1),excluded.front(),{0,0},stop);
+    CHECK(known(half.center) && *known(half.center)==SupportClass::HoleBoundary);
+    CHECK(known(half.coverage) && known(half.coverage)->value=="1/2");
+    CHECK(known(half.components) && known(half.components)->owners.empty());
+    CHECK(half.existence==Existence::Discarded);
+    s.space.supports={a};
     auto exact=generate(frame(0,0,0),input,stop);
     CHECK(exact.status.ready() && !exact.layers[0].cells[0].bounds);
     Limits l;l.candidates=1;
@@ -110,6 +131,14 @@ static void contracts(){
     s.space.supports={a};
     validate(s);
     CHECK(prepareCertified(s,"p",{1,2})[0].ready());
+    for(int axis:{0,2})for(int sign:{-1,1}){
+        auto ramp=a;
+        for(auto& p:ramp.points)p[1]=sign*p[axis];
+        s.space.supports={ramp};
+        validate(s);
+        CHECK(prepareCertified(s,"p",{1,2})[0].ready());
+    }
+    s.space.supports={a};
     auto rejects=[](const Support& b){
         try{validateShape(b,true);return false;}catch(const std::invalid_argument&){return true;}
     };

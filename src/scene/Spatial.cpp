@@ -96,9 +96,9 @@ static void validateContours(const Support& s,bool world,bool grid){
                     if(h==k&&(i==j||(i+1)%r.size()==j||(j+1)%r.size()==i))continue;
                     // Strict separation of closed coordinate intervals is
                     // sufficient even when the distance rounds below contact.
-                    // Only within one horizontal outline, never between cuts.
+                    // Only within one certified graph over XZ, never between cuts.
                     if(!hit(a,b,q[j],q[(j+1)%q.size()],n))continue;
-                    if(grid && !k && n[0]==0 && n[2]==0 &&
+                    if(grid && !k && std::abs(n[1])>slope &&
                        (corridor(r,i,j,0,n[1])||corridor(r,i,j,2,n[1])))continue;
                     require(false,"Cruce o contacto de contornos");
                 }
@@ -114,7 +114,13 @@ void validateShape(const Support& s,bool world){ validateGridShape(s,world); }
 void validateGridShape(const Support& s,bool world){
     bool horizontal=!s.points.empty() && std::all_of(s.points.begin(),s.points.end(),
         [&](const Point& p){ return p[1]==s.points.front()[1]; });
-    validateContours(s,world,horizontal);
+    // Exact graph identity in binary input. Projection to XZ is injective
+    // and preserves the opposing walls and their strict separation.
+    bool graph=horizontal;
+    for(int axis:{0,2})for(int sign:{-1,1})
+        graph=graph || std::all_of(s.points.begin(),s.points.end(),
+            [&](const Point& p){return p[1]==sign*p[axis];});
+    validateContours(s,world,graph);
 }
 const Support& resolve(const Scene& s,const Uuid& project,const SupportRef& ref){
     if(project==ref.project&&s.id()==ref.scene)

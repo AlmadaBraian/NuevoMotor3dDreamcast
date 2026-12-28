@@ -13,6 +13,12 @@ Range finite(Range x){
     return x;
 }
 bool strict(Range r){return r.lo>0 || r.hi<0;}
+// Ratio sin/cos on the four diagonals, zero outside this exact family.
+int diagonalRatio(double degrees){
+    if(degrees==45 || degrees==-135)return 1;
+    if(degrees==-45 || degrees==135)return -1;
+    return 0;
+}
 Range diff(Range a,Range b){return a+(-b);}
 Range cross(V a,V b,V p){
     return diff(diff(b.x,a.x)*diff(p.z,a.z),diff(b.z,a.z)*diff(p.x,a.x));
@@ -104,11 +110,17 @@ Oblique::Oblique(const Context& c,const Prepared& p,Guard& g,const Limits& l):so
     auto d=radians(c.signedDegrees());
     cs=series(d,false); sn=series(d,true);
     if(c.signedDegrees()==0){cs=exact(1);sn=exact(0);}
+    const auto angle=std::abs(c.signedDegrees());
+    const bool halfSin=angle==30 || angle==150;
+    const bool halfCos=angle==60 || angle==120;
+    if(halfSin)sn=exact(c.signedDegrees()>0?.5L:-.5L);
+    if(halfCos)cs=exact(angle==60?.5L:-.5L);
     R co=mid(cs),si=mid(sn),side=c.side();
-    if(std::abs(c.signedDegrees())==45){
-        auto pos=c.signedDegrees()>0?sn:-sn;
+    const int ratio=diagonalRatio(c.signedDegrees());
+    if(ratio){
+        auto pos=ratio>0?sn:-sn;
         co=mid({std::max(pos.lo,cs.lo),std::min(pos.hi,cs.hi)});
-        si=c.signedDegrees()>0?co:-co;
+        si=ratio>0?co:-co;
     }
     nominal=side*side; g.check(nominal);
     Real minX=HUGE_VALL,maxX=-HUGE_VALL,minZ=minX,maxZ=maxX;
@@ -134,15 +146,25 @@ Oblique::Oblique(const Context& c,const Prepared& p,Guard& g,const Limits& l):so
             auto [z,t]=world(2,c.origin().z);
             V a{finite(quotient(cs*x+sn*z,c.side())),finite(quotient(diff(cs*z,sn*x),c.side()))};
             XY b{(co*u+si*t)/side,(co*t-si*u)/side};
+            // An axis vertex may lose the irrational term entirely. Keep a
+            // singleton only if the rational result round-trips exactly.
+            if(s.anchor.empty() && (halfSin || halfCos)){
+                auto singleton=[](Range& bound,const R& q){
+                    auto value=q.convert_to<Real>();
+                    if(std::isfinite(value) && R(value)==q)bound=exact(value);
+                };
+                if((halfSin && u==0)||(halfCos && t==0))singleton(a.x,b.x);
+                if((halfSin && t==0)||(halfCos && u==0))singleton(a.z,b.y);
+            }
             // The image of the local origin is independent of the linear part.
             if(v==Point{} && m.origin.lower==m.origin.upper){
                 if(u==0 && t==0)a={exact(0),exact(0)};
                 else if(c.signedDegrees()==0 && t==0)a.z=exact(0);
             }
             // Exact cancellations at unanchored diagonal orientations.
-            if(s.anchor.empty() && std::abs(c.signedDegrees())==45){
-                if(b.x==0 && u==(c.signedDegrees()>0?-t:t))a.x=exact(0);
-                if(b.y==0 && t==(c.signedDegrees()>0?u:-u))a.z=exact(0);
+            if(s.anchor.empty() && ratio){
+                if(b.x==0 && u==(ratio>0?-t:t))a.x=exact(0);
+                if(b.y==0 && t==(ratio>0?u:-u))a.z=exact(0);
             }
             auto check=[&](Range val,const R& q){
                 g.check(q);
@@ -217,16 +239,16 @@ void Oblique::evaluate(CellEvidence& r,Guard& g,const Limits& l) const {
             if(*h){r.center=SupportClass::Hole;in=false;break;}
         }
     }
-    // At +/-45 degrees, equal half-index terms cancel exactly on one
+    // On diagonal orientations, equal half-index terms cancel on one
     // world axis. Prove boundary incidence on an axis-aligned input edge.
-    if(!in && source.anchor.empty() && std::abs(c.signedDegrees())==45){
+    const int sign=diagonalRatio(c.signedDegrees());
+    if(!in && source.anchor.empty() && sign){
         auto on=[&](const Ring& ring){
             auto a=ring.back();
             for(auto b:ring){
                 auto spans=[](double p,double q,Range t){
                     return std::min(p,q)<t.lo && std::max(p,q)>t.hi;
                 };
-                int sign=c.signedDegrees()>0?1:-1;
                 if(i+.5L==sign*(j+.5L) && a[0]==c.origin().x && b[0]==a[0] && spans(a[2],b[2],z))
                     return true;
                 if(j+.5L==-sign*(i+.5L) && a[2]==c.origin().z && b[2]==a[2] && spans(a[0],b[0],x))
@@ -244,10 +266,35 @@ void Oblique::evaluate(CellEvidence& r,Guard& g,const Limits& l) const {
     start=Clock::now();
     V corners[]={{{i,i},{j,j}},{{i+1,i+1},{j,j}},{{i,i},{j+1,j+1}},{{i+1,i+1},{j+1,j+1}}};
     bool boundary=false,stable=true;
+    // On diagonals without an anchor the witness differs only by a positive
+    // uniform scale about (0,0). Lines through that point are invariant.
+    const bool diagonal=source.anchor.empty() && sign;
+    size_t pathIndex=0, candidates=0;
+    bool bisector=false;
     for(auto& path:rings){
+        auto& loop=pathIndex?holes[pathIndex-1]:shell.front();
+        ++pathIndex;
+        size_t index=0;
         auto a=path.back();
         for(auto b:path){
+            auto& A=index?loop[index-1]:loop.back();
+            auto& B=loop[index++];
             if(!outside(a.x,b.x,i,i+1) && !outside(a.z,b.z,j,j+1)){
+                bool radial=false;
+                // For other angles only the origin itself stays fixed.
+                const bool atOrigin=(i==0 || i==-1) && (j==0 || j==-1);
+                if(diagonal || (source.anchor.empty() && atOrigin)){
+                    g.spend();
+                    R determinant=A.x*B.y-A.y*B.x;
+                    g.check(determinant);
+                    radial=determinant==0;
+                }
+                auto incident=[&](V point){
+                    if(!radial || (!diagonal && (point.x.lo!=0 || point.z.lo!=0)))return false;
+                    R value=(B.x-A.x)*R(point.z.lo)-(B.y-A.y)*R(point.x.lo);
+                    g.check(value);
+                    return value==0;
+                };
                 int signs=0;
                 bool corner=false;
                 for(auto p:corners){
@@ -263,10 +310,12 @@ void Oblique::evaluate(CellEvidence& r,Guard& g,const Limits& l) const {
                                    v.z.lo==p.z.lo && v.z.hi==p.z.lo &&
                                    strict(diff(other.x,p.x)) && strict(diff(other.z,p.z));
                         };
-                        if(!fixed(a,b)&&!fixed(b,a))corner=true;
+                        if(!incident(p)&&!fixed(a,b)&&!fixed(b,a))corner=true;
                     }
                 }
                 if(std::abs(signs)!=4){
+                    ++candidates;
+                    bisector=incident(center);
                     boundary=true;
                     if(corner)stable=false;
                 }
@@ -321,6 +370,25 @@ void Oblique::evaluate(CellEvidence& r,Guard& g,const Limits& l) const {
             r.full=false;
             if(c.policy()==Policy::Full)r.existence=Existence::Discarded;
         }
+        return;
+    }
+    // A single boundary chord through the center divides the square
+    // into congruent halves by central reflection. Check the witness too.
+    if(candidates==1 && bisector && in && proof.area==R(1)/2){
+        R area=nominal/2;
+        g.check(area);
+        r.area=Fraction{area.str()};
+        r.coverage=Fraction{"1/2"};
+        r.full=false;
+        bool live=c.policy()==Policy::Center?*in:
+            c.policy()==Policy::Minimum && R(*c.threshold())<=proof.area;
+        r.existence=live?Existence::Exists:Existence::Discarded;
+        if(proof.limited)throw Budget{};
+        if(proof.parts.size()!=1 || proof.parts.front()!=proof.area)throw Mismatch{};
+        ComponentsEvidence part;
+        part.areas.push_back({area.str()});
+        if(*in){part.owners.push_back(0);part.uniqueArea=part.areas.front();}
+        r.components=std::move(part);
         return;
     }
     auto range=[&](const R& a,const R& scale){

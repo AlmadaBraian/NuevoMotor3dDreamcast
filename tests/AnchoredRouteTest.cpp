@@ -1,4 +1,7 @@
 #include "editor/MainWindow.h"
+#include "editor/Tactical.h"
+#include "import/Gltf.h"
+#include "scene/SampleScene.h"
 #include "editor/Viewport.h"
 #include "editor/Style.h"
 #include "grid/Motion.h"
@@ -135,6 +138,14 @@ static void exercise(double shift,bool split,bool figures=false){
     auto status=w.findChild<QLabel*>("tacticalStatus"),guide=w.findChild<QLabel*>("motionGuide");
     w.findChild<QPushButton*>("tacticalRun")->click();
     CHECK(QTest::qWaitFor([&]{return status->text().contains("casillas");},12000));
+    Uuid actorId;
+    if(figures){
+        auto model=std::make_shared<StaticModel>(readGltf(QCoreApplication::applicationDirPath()+"/Vigia.glb",sample::catalog));
+        v->registerModel("Vigía",model);
+        w.findChild<QComboBox*>("characterModel")->setCurrentIndex(1);
+        CHECK(v->tactical->character());
+        actorId=v->tactical->character()->id;
+    }
     w.findChild<QPushButton*>("motionSelect")->click();
     click(3.5,.5);
     std::cout<<status->text().toStdString()<<" "<<guide->text().toStdString()<<std::endl;
@@ -174,6 +185,10 @@ static void exercise(double shift,bool split,bool figures=false){
             CHECK(QTest::qWaitFor([&]{return guide->text().contains(key==Qt::Key_D?"Y 2.000":"Y 0.000")&&
                 guide->text().contains("Rectángulo");},6000));
             QTest::keyRelease(v,key);
+            auto actor=v->tactical->character();
+            CHECK(actor&&actor->id==actorId);
+            CHECK(actor->local.rotationDegrees[1]==(key==Qt::Key_D?90:-90));
+            CHECK(actor->local.position[1]==(key==Qt::Key_D?2:0));
             std::cout<<"Free: "<<guide->text().toStdString()<<std::endl;
             change->click();
             CHECK(QTest::qWaitFor([&]{return guide->text().contains("destinos");},10000));

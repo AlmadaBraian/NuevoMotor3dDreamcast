@@ -48,7 +48,7 @@ struct Geometry {
     Range mesh(const MeshRef& ref) const;
     Uuid pick(const Scene& scene, const QMatrix4x4& vp, QPointF ndc,
               const std::unordered_set<Uuid>& hidden = {}, QVector3D* point = nullptr,
-              bool includeMarkers = false) const;
+              bool includeMarkers = false, const Entity* preview = nullptr) const;
 };
 
 } // namespace en

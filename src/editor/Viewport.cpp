@@ -173,6 +173,12 @@ void Viewport::drawSection(const ModelGeometry& model, const Section& section, c
     program_->setUniformValue("cutoff",0.f);
 }
 
+bool Viewport::hitsCharacter(const Entity& actor,QPointF point)const
+{
+    const QPointF ndc(2*point.x()/width()-1,1-2*point.y()/height());
+    return geometry_.pick(scene_,viewProjection(),ndc,hidden_,nullptr,false,&actor)==actor.id;
+}
+
 void Viewport::paintGL()
 {
     const QVector3D background = rgb(QColor("#191f2b"));
@@ -235,6 +241,15 @@ void Viewport::paintGL()
         float depth;
     };
     std::vector<Batch> transparent, selected;
+    auto submit=[&](const ModelGeometry& imported,const QMatrix4x4& model,bool highlight){
+        for(const auto& part:imported.sections){
+            Batch batch{&imported,&part,model,(camera_.view()*model).map(part.center).z()};
+            if(highlight)selected.push_back(batch);
+            if(imported.source->materials[part.material].alpha==Alpha::Blend)
+                transparent.push_back(batch);
+            else drawSection(imported,part,model);
+        }
+    };
     for (const auto& item : scene_.entities()) {
         if (hidden_.count(item.id)) continue;
         auto mesh = geometry_.mesh(item.mesh);
@@ -246,13 +261,7 @@ void Viewport::paintGL()
                            item.mesh == sample::sphere ? "#b69bf7" : "#61d5c7");
         QMatrix4x4 model(scene_.modelMatrix(item.id).data());
         if (auto* imported = geometry_.find(item.mesh)) {
-            for (const auto& part : imported->sections) {
-                Batch batch{imported,&part,model,(camera_.view()*model).map(part.center).z()};
-                if (selection_.count(item.id)) selected.push_back(batch);
-                if (imported->source->materials[part.material].alpha==Alpha::Blend)
-                    transparent.push_back(batch);
-                else drawSection(*imported,part,model);
-            }
+            submit(*imported,model,selection_.count(item.id));
             continue;
         }
         program_->setUniformValue("mvp", vp * model);
@@ -268,6 +277,38 @@ void Viewport::paintGL()
             draw(mesh, GL_TRIANGLES, QColor("#ffcb73"));
             glCullFace(GL_BACK);
         }
+    }
+    auto drawSurfaces=[&](QPainter& painter){
+        auto overlay=[&](const Support& v,bool preview){
+            auto world=evaluated(scene_,v);
+            auto shape=[&](const Ring& r,QColor c){
+                auto poly=screenRing(r);
+                if(poly.isEmpty())return;
+                painter.setPen(QPen(c,preview?3:2));
+                c.setAlpha(preview?90:48);painter.setBrush(c);painter.drawPolygon(poly);
+            };
+            shape(world.points,preview?QColor("#ffee45"):QColor("#35e3cb"));
+            for(auto& cut:world.cuts)shape(cut.points,cut.hole?QColor("#ff5682"):QColor("#ffab36"));
+        };
+        painter.save();
+        for(auto& v:scene_.space.supports)
+            if(filterLevel.empty()||filterLevel==v.level)overlay(v,false);
+        if(draft)overlay(*draft,true);
+        painter.restore();
+        if(tactical)tactical->draw(painter);
+    };
+    // Draw the movement guides under the actor, retaining the opaque scene's
+    // depth buffer. Transparent sections still share the same sorted pass.
+    auto actor=tactical?tactical->character():nullptr;
+    if(actor){
+        glDisable(GL_CULL_FACE);glDisable(GL_DEPTH_TEST);
+        program_->release();vao_.release();
+        {QPainter painter(this);drawSurfaces(painter);}
+        vao_.bind();program_->bind();
+        glDisable(GL_BLEND);glEnable(GL_CULL_FACE);glEnable(GL_DEPTH_TEST);
+        glDepthMask(GL_TRUE);glDepthFunc(GL_LEQUAL);
+        if(auto model=geometry_.find(actor->mesh))
+            submit(*model,QMatrix4x4(rootModelMatrix(*actor).data()),false);
     }
     glDepthMask(GL_FALSE);
     if (!transparent.empty()) {
@@ -318,23 +359,7 @@ void Viewport::paintGL()
     program_->release();
     vao_.release();
     QPainter painter(this);
-    auto overlay=[&](const Support& v,bool preview){
-        auto world=evaluated(scene_,v);
-        auto shape=[&](const Ring& r,QColor c){
-            auto poly=screenRing(r);
-            if(poly.isEmpty())return;
-            painter.setPen(QPen(c,preview?3:2));
-            c.setAlpha(preview?90:48);painter.setBrush(c);painter.drawPolygon(poly);
-        };
-        shape(world.points,preview?QColor("#ffee45"):QColor("#35e3cb"));
-        for(auto& cut:world.cuts)shape(cut.points,cut.hole?QColor("#ff5682"):QColor("#ffab36"));
-    };
-    painter.save();
-    for(auto& v:scene_.space.supports)
-        if(filterLevel.empty()||filterLevel==v.level)overlay(v,false);
-    if(draft)overlay(*draft,true);
-    painter.restore();
-    if(tactical)tactical->draw(painter);
+    if(!actor)drawSurfaces(painter);
     if (axes_) {
         painter.save();
         drawCompass(painter, camera_.view());

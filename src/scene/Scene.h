@@ -42,6 +42,9 @@ struct Entity {
     ImportedHierarchyInstance instance{};
 };
 
+// For transient root entities without a parent in the authored scene.
+Matrix rootModelMatrix(const Entity&);
+
 using Point = std::array<double,3>;
 using Ring = std::vector<Point>;
 struct Cut { Uuid id; bool hole; Ring points; };

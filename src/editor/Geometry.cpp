@@ -180,7 +180,7 @@ Range Geometry::mesh(const MeshRef& ref) const
 }
 
 Uuid Geometry::pick(const Scene& scene, const QMatrix4x4& vp, QPointF ndc,
-              const std::unordered_set<Uuid>& hidden, QVector3D* point, bool includeMarkers) const
+              const std::unordered_set<Uuid>& hidden, QVector3D* point, bool includeMarkers,const Entity* preview) const
 {
     // Segmento entre los planos de recorte. Su parámetro se conserva al
     // llevarlo a cada espacio local, incluso con escalas distintas.
@@ -189,12 +189,16 @@ Uuid Geometry::pick(const Scene& scene, const QMatrix4x4& vp, QPointF ndc,
     const auto farPoint = inverse.map(QVector3D(ndc.x(), ndc.y(), 1));
     float closest = 1;
     Uuid hit;
-    for (const auto& entity : scene.entities()) {
+    const auto& entities=scene.entities();
+    for(size_t index=0;index<entities.size()+(preview?1u:0u);++index){
+        const bool transient=index==entities.size();
+        const auto& entity=transient?*preview:entities[index];
         if (hidden.count(entity.id)) continue;
         auto range = mesh(entity.mesh);
         if(!range.count && !entity.mesh.resource.empty() && includeMarkers && !point)range=cube;
         bool ok;
-        const auto local = QMatrix4x4(scene.modelMatrix(entity.id).data()).inverted(&ok);
+        const auto world=transient?rootModelMatrix(entity):scene.modelMatrix(entity.id);
+        const auto local = QMatrix4x4(world.data()).inverted(&ok);
         if (!ok || !range.count)
             continue;
         const auto origin = local.map(nearPoint);

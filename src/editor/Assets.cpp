@@ -119,7 +119,7 @@ void Viewport::resetModels(){
     if(context()){makeCurrent();textures_.clear();doneCurrent();}
     geometry_=Geometry();
     catalog_={assets().begin(),assets().end()};
-    icons.clear();dirty_=true;update();
+    icons.clear();dirty_=true;emit modelsChanged();update();
 }
 
 QPixmap Viewport::registerModel(QString name, std::shared_ptr<const StaticModel> model)
@@ -164,6 +164,7 @@ QPixmap Viewport::registerModel(QString name, std::shared_ptr<const StaticModel>
     dirty_ = true;
     update();
     icons[catalog_.back().key()]=icon;
+    emit modelsChanged();
     return icon;
 }
 

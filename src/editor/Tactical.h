@@ -6,6 +6,7 @@ namespace en {
 class Viewport;
 class TacticalPanel : public QScrollArea {
 public:
+    virtual const Entity* character()=0;
     virtual void draw(QPainter&)=0;
     virtual bool pick(QPointF)=0;
     virtual void run()=0;

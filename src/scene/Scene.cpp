@@ -40,7 +40,17 @@ Matrix localMatrix(const Transform& t)
     return result;
 }
 
+Matrix withInstance(Matrix world,const ImportedHierarchyInstance& instance)
+{
+    return instance.id.empty() ? world : multiply(world, localMatrix(instance.offset));
+}
 } // namespace
+
+Matrix rootModelMatrix(const Entity& item)
+{
+    if(!item.parent.empty())throw std::invalid_argument("Se requiere una entidad raíz");
+    return withInstance(localMatrix(item.local),item.instance);
+}
 
 Scene::Scene(Uuid id, std::vector<Entity> entities)
     : id_(std::move(id)), entities_(std::move(entities))
@@ -68,9 +78,7 @@ void Scene::setTransform(const Uuid& id, const Transform& local)
 
 Matrix Scene::modelMatrix(const Uuid& id) const
 {
-    auto world = worldMatrix(id);
-    const auto& instance = entity(id).instance;
-    return instance.id.empty() ? world : multiply(world, localMatrix(instance.offset));
+    return withInstance(worldMatrix(id),entity(id).instance);
 }
 
 Matrix Scene::worldMatrix(const Uuid& id) const

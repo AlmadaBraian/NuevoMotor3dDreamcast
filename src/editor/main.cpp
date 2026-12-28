@@ -1,4 +1,6 @@
 #include "MainWindow.h"
+#include "import/Gltf.h"
+#include <QComboBox>
 #include "Tactical.h"
 #include <QToolButton>
 #include <QCheckBox>
@@ -24,7 +26,8 @@ int main(int argc, char** argv)
                               "El viewport requiere OpenGL 3.3 o superior. Revisá el controlador de video.");
         return 1;
     }
-    const bool freeDemo=app.arguments().contains("--demo-libre")||app.arguments().contains("--demo-integrada");
+    const bool modelDemo=app.arguments().contains("--demo-3d");
+    const bool freeDemo=modelDemo||app.arguments().contains("--demo-libre")||app.arguments().contains("--demo-integrada");
     const bool demo=freeDemo||app.arguments().contains("--demo-tactica");
     auto scene = demo?en::tacticalDemo():en::sample::makeScene();
     en::MainWindow window(scene);
@@ -33,6 +36,17 @@ int main(int argc, char** argv)
         window.findChild<QToolButton*>("tacticalToggle")->click();
         window.findChild<QCheckBox*>(freeDemo?"freeMode":"motionPlay")->setChecked(true);
         auto view=window.findChild<en::Viewport*>();
+        if(modelDemo){
+            try{
+                auto file=QCoreApplication::applicationDirPath()+"/Vigia.glb";
+                auto model=std::make_shared<en::StaticModel>(en::readGltf(file,en::sample::catalog));
+                view->registerModel("Vigía",model);
+                auto list=window.findChild<QComboBox*>("characterModel");
+                list->setCurrentIndex(list->count()-1);
+            }catch(const std::exception& e){
+                QMessageBox::warning(&window,"Modelo de demostración",QString::fromUtf8(e.what()));
+            }
+        }
         en::frameTacticalDemo(*view);
         if(!freeDemo)view->tactical->run();
     }

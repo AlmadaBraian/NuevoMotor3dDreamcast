@@ -41,6 +41,8 @@ public:
     bool ready() const { return program_ && program_->isLinked() && vao_.isCreated(); }
 
     const std::deque<Asset>& catalog() const { return catalog_; }
+    bool imported(const MeshRef& mesh) const {return geometry_.find(mesh)!=nullptr;}
+    bool hitsCharacter(const Entity& actor,QPointF point)const;
     void resetModels();
     QMap<QByteArray,QPixmap> icons;
     QPixmap registerModel(QString name, std::shared_ptr<const StaticModel> model);
@@ -55,6 +57,7 @@ public:
     Ring candidate(const Entity&,bool approximate) const;
     QPolygonF screenRing(const Ring&) const;
 signals:
+    void modelsChanged();
     void brushChanged();
     void supportEdited(Support);
     void surfaceRequested(Uuid);

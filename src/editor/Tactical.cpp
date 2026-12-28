@@ -274,6 +274,79 @@ class Panel final: public TacticalPanel {
         view.setFocus();
         return true;
     }
+    Entity actor{QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString(),"Explorador",{}, {}, {}};
+    QComboBox* models=nullptr;
+    void selectionHint(){
+        guide->setText(actor.mesh.resource.empty()
+            ?"Seleccioná la ficha dorada o pulsá Seleccionar."
+            :"Seleccioná el personaje o pulsá Seleccionar.");
+    }
+    void updateModels(){
+        QSignalBlocker guard(models);
+        models->clear();models->addItem("Marcador provisional");
+        for(auto& asset:view.catalog())if(view.imported(asset.mesh)){
+            models->addItem(QIcon(view.icons.value(asset.key())),asset.name,asset.key());
+            models->setItemData(models->count()-1,QString::fromUtf8(asset.key()),Qt::ToolTipRole);
+            if(actor.mesh==asset.mesh)models->setCurrentIndex(models->count()-1);
+        }
+        if(!models->currentIndex()){actor.mesh={};actor.instance.id.clear();}
+        if(pawn&&!active&&play->isChecked())selectionHint();
+        view.update();
+    }
+    void characterControls(QVBoxLayout* box){
+        auto button=new QPushButton("Personaje 3D");
+        button->setObjectName("appearanceToggle");button->setCheckable(true);box->addWidget(button);
+        auto panel=new QWidget;box->addWidget(panel);panel->hide();
+        connect(button,&QPushButton::toggled,panel,&QWidget::setVisible);
+        auto form=new QFormLayout(panel);form->setContentsMargins(0,0,0,0);
+        models=new QComboBox;models->setObjectName("characterModel");
+        models->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
+        models->setIconSize({42,30});form->addRow(models);
+        auto note=new QLabel("Importá un glTF o GLB estático en la biblioteca (Ctrl+B). Ajustes visuales temporales · sin efecto sobre la huella.");
+        note->setWordWrap(true);form->addRow(note);
+        connect(&view,&Viewport::modelsChanged,this,[this]{updateModels();});
+        updateModels();
+        connect(models,&QComboBox::currentIndexChanged,this,[this](int index){
+            view.cancelPlacement();
+            actor.mesh={};actor.instance.id.clear();
+            if(index>0)for(auto& asset:view.catalog())if(asset.key()==models->currentData().toByteArray()){
+                actor.mesh=asset.mesh;
+                actor.instance.id=QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
+                break;
+            }
+            if(pawn&&!active&&play->isChecked())selectionHint();
+            view.update();
+        });
+        auto field=[&](QString label,QString key,double limit,double step,auto apply){
+            auto edit=new QDoubleSpinBox;
+            edit->setObjectName("character"+key);edit->setDecimals(4);
+            edit->setRange(key=="Scale" ? .0001 : -limit,limit);edit->setSingleStep(step);
+            edit->setValue(key=="Scale"?1:0);edit->setKeyboardTracking(false);
+            form->addRow(label,edit);
+            connect(edit,&QDoubleSpinBox::valueChanged,this,[this,apply](double value){
+                apply(float(value));view.update();
+            });
+        };
+        field("Escala","Scale",10000,.1,[this](float x){actor.instance.offset.scale={x,x,x};});
+        for(int i:{1,0,2}){
+            QString axis=QString("XYZ").mid(i,1);
+            field("Giro "+axis+" (°)","Rotation"+axis,360,5,[this,i](float x){actor.instance.offset.rotationDegrees[i]=x;});
+        }
+        for(int i=0;i<3;++i){
+            QString axis=QString("XYZ").mid(i,1);
+            field("Local "+axis+" (m)","Offset"+axis,10000,.05,[this,i](float x){actor.instance.offset.position[i]=x;});
+        }
+    }
+    void face(Point a,Point b){
+        auto dx=b[0]-a[0],dz=b[2]-a[2];
+        if(dx||dz)actor.local.rotationDegrees[1]=float(std::atan2(dx,dz)*180/std::acos(-1.));
+    }
+    const Entity* character()override{
+        if(!isVisible()||actor.mesh.resource.empty()||
+           !(roaming||(pawn&&play->isChecked()&&visible->isChecked()))||!current())return nullptr;
+        for(int i=0;i<3;++i)actor.local.position[i]=float(position[i]);
+        return &actor;
+    }
     void origins(){
         auto previous=origin->currentData();
         QSignalBlocker block(origin);
@@ -357,7 +430,7 @@ class Panel final: public TacticalPanel {
         double z=down(Qt::Key_S,Qt::Key_Down)-down(Qt::Key_W,Qt::Key_Up);
         if(!x&&!z)return;
         double length=speed->value()*dt/std::hypot(x,z);
-        roaming->move(x*length,z*length);
+        if(roaming->move(x*length,z*length))face(position,roaming->position());
         freeStatus();
     }
     void refreshLinks(){
@@ -417,7 +490,7 @@ class Panel final: public TacticalPanel {
         }
         if(!pawn)return;
         position=net.places.at(*pawn).position;
-        guide->setText("Seleccioná la ficha dorada o pulsá Seleccionar.");
+        selectionHint();
     }
     void selectPawn(){
         if(!current()||!pawn||moving)return;
@@ -442,12 +515,14 @@ class Panel final: public TacticalPanel {
             auto a=walk[k-1],b=walk[k];
             double d=std::hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
             if(left<d){
+                face(a,b);
                 for(int axis=0;axis<3;++axis)position[axis]=a[axis]+(b[axis]-a[axis])*left/d;
                 guide->setText("En movimiento · Y = "+QString::number(position[1],'f',2)+" m");
                 view.update();return;
             }
             left-=d;
         }
+        if(walk.size()>1)face(walk[walk.size()-2],walk.back());
         position=walk.back();moving=false;advance.stop();
         if(entering){finishEntry();return;}
         pawn=path.back();
@@ -674,7 +749,7 @@ public:
             if(!on){active=false;path.clear();walk.clear();moving=false;advance.stop();confirm->setEnabled(false);
                 if(pawn&&data)position=data->network.places.at(*pawn).position;
                 guide->setText("Inspección geométrica");}
-            else if(pawn)guide->setText("Seleccioná la ficha dorada.");
+            else if(pawn)selectionHint();
             view.update();
         });
         explore=new QCheckBox("Exploración libre",body);explore->setObjectName("freeMode");explore->hide();
@@ -703,6 +778,7 @@ public:
             }else if(!pawn){invalidate();guide->setText("Generá la cuadrícula para empezar.");}
             view.update();
         });
+        characterControls(box);
         auto options=new QPushButton("Perfil y reglas de paso");options->setCheckable(true);box->addWidget(options);
         diagnose=new QPushButton("Diagnóstico de conexiones");diagnose->setObjectName("motionDiagnostics");
         diagnose->setCheckable(true);box->addWidget(diagnose);
@@ -925,7 +1001,9 @@ public:
         if(isVisible()&&explore->isChecked()){view.setFocus();return true;}
         if(!isVisible()||!selection->isChecked()||!visible->isChecked()||!current()||!data)return false;
         if(moving)return true;
-        if(play->isChecked()&&pawn&&!active){
+        if(play->isChecked()&&pawn&&!active&&!actor.mesh.resource.empty()){
+            if(auto model=character();model&&view.hitsCharacter(*model,point)){selectPawn();return true;}
+        }else if(play->isChecked()&&pawn&&!active){
             auto tip=position;tip[1]+=heightField->value();
             auto segment=view.screenRing({position,tip});
             if(segment.size()==2){
@@ -983,6 +1061,7 @@ void Panel::drawWalk(QPainter& p){
         p.setPen(QPen(QColor("#ffe378"),4,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));p.drawPolyline(line);
         p.setBrush(Qt::NoBrush);p.drawEllipse(line.last(),10,10);
     }
+    if(!actor.mesh.resource.empty()){p.restore();return;}
     auto top=position;top[1]+=heightField->value();
     auto figure=view.screenRing({position,top});
     if(figure.size()==2){

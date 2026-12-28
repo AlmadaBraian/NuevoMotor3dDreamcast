@@ -33,6 +33,7 @@ Actualizado el 28/12/2026. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraia
 | Movimiento táctico de prueba | Demostración local con `--demo-tactica`. Patio, rampa y pasarela independientes. Perfil temporal, conexiones dirigidas, destinos, ruta A* y recorrido confirmado. Aceptados el movimiento, el anclaje, las rampas manuales y por borde, los diagnósticos y las figuras rectangulares |
 | Primer hito funcional | Finalizado y aceptado tras 14 comprobaciones manuales de la demo integrada (`--demo-integrada`). Exploración libre y movimiento táctico comparten ficha, perfil y escenario. La entrada requiere un trayecto directo certificado al centro de una casilla del mismo apoyo. Sin centro accesible se conserva la exploración. |
 | Playtest · segundo hito funcional | Aceptado por el autor tras 16 comprobaciones manuales. F5 ejecuta una copia temporal de la escena actual con personaje 3D y ambos modos de movimiento. |
+| Cámaras iniciales y contraste | Aceptadas tras 18 comprobaciones manuales | F5 con cámara fija, seguimiento u órbita por modo, referencias de movimiento configurables, paleta oscura y traducción. Configuración temporal. P-103 y P-137 continúan abiertos. |
 
 **Pendientes técnicos.** Boost.Geometry 1.93.0 con `cpp_rational` es el backend inicial condicionado aprobado para Windows en IV. Solo se habilitan operaciones verificadas. CB02 cuenta con evidencia complementaria en II. P-162 y P-164 siguen abiertos. También siguen abiertos P-45, P-163, P-171, P-173, P-174 y H13. El timeout de `import_model` permanece en 45 s.
 

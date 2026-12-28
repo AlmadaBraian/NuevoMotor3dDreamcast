@@ -10,8 +10,27 @@
 using namespace en;
 #define CHECK(x) do{if(!(x))throw std::runtime_error(#x);}while(false)
 int main(int argc,char** argv)try{
+    GameCamera rig;
+    rig.settings.frame=DirectionFrame::Camera;
+    rig.active().yaw=90;
+    CHECK(std::abs(rig.direction(0,-1,0).x()+1)<1e-6);
+    rig.settings.hold=true;
+    rig.active().yaw=0;
+    CHECK(std::abs(rig.direction(0,-1,0).x()+1)<1e-6);
+    rig.direction(0,0,0);
+    CHECK(rig.direction(0,-1,0).y()==-1);
+    rig.settings.frame=DirectionFrame::Character;
+    rig.basis.reset();
+    CHECK(std::abs(rig.direction(0,-1,90).x()-1)<1e-6);
+    CHECK(std::abs(rig.direction(0,-1,-90).x()-1)<1e-6);
+    rig.active().style=CameraStyle::Fixed;
+    auto fixed=rig.pose();
+    rig.player={5,2,3};rig.rotate({20,10});rig.zoom(2);
+    CHECK(rig.pose().values()==fixed.values());
+    rig.active().fov=70;
+    CHECK(rig.pose().projection(1)!=fixed.projection(1));
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
-    QApplication app(argc,argv);app.setStyleSheet(applicationStyle);
+    QApplication app(argc,argv);applyEditorTheme(app);
     QTemporaryDir temp;CHECK(temp.isValid());
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
     auto root=temp.path()+"/Proyecto";
@@ -73,6 +92,8 @@ int main(int argc,char** argv)try{
     }
     QTest::keyPress(view,Qt::Key_D);
     CHECK(QTest::qWaitFor([&]{return actor()->local.position[0]>.25;},4000));
+    CHECK(view->camera().values()[0]==actor()->local.position[0]);
+    CHECK(view->camera().values()[4]==28);
     button("pauseGame")->click();
     auto paused=actor()->local.position;
     QTest::qWait(180);CHECK(actor()->local.position==paused);
@@ -80,6 +101,11 @@ int main(int argc,char** argv)try{
     CHECK(editor->tactical->character()->local.position==saved.local.position);
     button("switchMode")->click();
     CHECK(QTest::qWaitFor([&]{return mode().contains("destinos");},15000));
+    CHECK(view->camera().values()[4]==62);
+    QTest::mousePress(view,Qt::RightButton,{},QPoint(120,100));
+    QTest::mouseMove(view,QPoint(180,140));
+    QTest::mouseRelease(view,Qt::RightButton,{},QPoint(180,140));
+    CHECK(view->camera().values()[3]!=0);
     auto point=view->screenRing({{-2.5,0,.5}}).front().toPoint();
     QTest::mouseClick(view,Qt::LeftButton,{},point);
     CHECK(button("motionConfirm")->isEnabled());button("motionConfirm")->click();
@@ -89,6 +115,7 @@ int main(int argc,char** argv)try{
     QTest::qWait(60);CHECK(std::abs(actor()->local.position[0]-paused[0])<.4);
     CHECK(QTest::qWaitFor([&]{return mode().contains("Llegaste");},6000));
     button("switchMode")->click();CHECK(actor()->local.position[0]==-2.5f);
+    CHECK(view->camera().values()[3]==0&&view->camera().values()[0]==-2.5f);
     QTest::keyClick(view,Qt::Key_Escape);
     CHECK(game->findChild<QLabel*>("gameState")->text().contains("PAUSA"));
     button("restartGame")->click();
@@ -100,10 +127,19 @@ int main(int argc,char** argv)try{
     CHECK(w.windowTitle().contains(" *")&&files()==disk);
     w.activateWindow();editor->setFocus();
     CHECK(QTest::qWaitFor([&]{return w.isActiveWindow();},4000));
+    QTimer::singleShot(0,&w,[&]{
+        auto dialog=qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        if(!dialog)return;
+        dialog->findChild<QComboBox*>("freeStyle")->setCurrentIndex(0);
+        dialog->accept();
+    });
+    w.findChild<QPushButton*>("gameSettings")->click();
+    CHECK(editor->gameSettings.modes[0].style==CameraStyle::Fixed);
     QTest::keyClick(editor,Qt::Key_F5);
     CHECK(QTest::qWaitFor([&]{return w.findChild<QDialog*>("playtest")!=nullptr;},3000));
     auto second=w.findChild<QDialog*>("playtest");CHECK(second);
     CHECK(second->findChild<Viewport*>()->tactical->character()->local.position==saved.local.position);
+    CHECK(second->findChild<Viewport*>()->gameCamera->active().style==CameraStyle::Fixed);
     second->findChild<QPushButton*>("switchMode")->click();
     second->findChild<QPushButton*>("restartGame")->click();
     CHECK(second->findChild<Viewport*>()->tactical->character()->local.position==saved.local.position);

@@ -5,9 +5,7 @@
 #include <cmath>
 
 namespace en {
-namespace {
-constexpr float fov = 42;
-}
+
 
 QMatrix4x4 EditorCamera::view() const
 {

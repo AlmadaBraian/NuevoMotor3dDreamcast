@@ -12,5 +12,6 @@ struct PlaySetup {
     Uuid start;
     std::shared_ptr<const grid::Exploration> initial;
 };
+void configureGameCamera(QWidget*,Viewport&);
 void openPlaytest(QWidget*,Viewport&,const Scene&,const Uuid&);
 }

@@ -18,7 +18,7 @@ int main(int argc, char** argv)
     QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QSurfaceFormat::setDefaultFormat(en::Viewport::surfaceFormat());
     QApplication app(argc, argv);
-    app.setStyleSheet(applicationStyle);
+    en::applyEditorTheme(app);
     app.setApplicationName("Enlace Nocturno Editor");
     QOpenGLContext probe;
     if (!probe.create() || probe.format().version() < qMakePair(3, 3)) {

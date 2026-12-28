@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Assets.h"
-#include "EditorCamera.h"
+#include "GameCamera.h"
 #include "Geometry.h"
 #include "Manipulator.h"
 #include "scene/Scene.h"
@@ -29,6 +29,8 @@ public:
     void select(const Uuid& id, const std::unordered_set<Uuid>& selection,
                 const std::unordered_set<Uuid>& hidden);
     void frameSelection();
+    GameSettings gameSettings;
+    std::optional<GameCamera> gameCamera;
     void resetCamera();
     EditorCamera camera() const { return camera_; }
     void restoreCamera(EditorCamera value){ camera_=value; setView(camera_.mode()); }

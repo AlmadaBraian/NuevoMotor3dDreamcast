@@ -170,3 +170,5 @@ Tras nueve comprobaciones, el autor aceptó y autorizó publicar las restriccion
 Tras las doce comprobaciones manuales de figuras, el autor aceptó el movimiento táctico, rampas manuales y por borde, anclaje, conexiones, diagnóstico de pendientes y conexiones, rectángulos y cuadrados. Autorizó publicar únicamente este conjunto en Interfaz_grafica tras verificar Sketch.cpp y superar la regresión completa.
 
 El autor aceptó exploración libre tras 13 comprobaciones y autorizó su publicación (`497f4c9`). Tras 14 comprobaciones de la demo integrada aceptó el primer hito funcional y autorizó publicar el cambio de modo en Interfaz_grafica condicionado a la regresión completa. Se conservan los pendientes técnicos. Esta autorización no incluye incrementos posteriores.
+
+El autor acepta las cámaras iniciales y los ajustes de contraste tras 18 comprobaciones manuales. Autoriza su cierre y publicación en Interfaz_grafica previa regresión Release con y sin editor. La autorización de publicación excluye CAM-1 y la ampliación posterior.

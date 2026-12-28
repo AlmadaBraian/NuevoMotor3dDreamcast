@@ -78,9 +78,9 @@ QTreeWidget { padding: 6px 0; outline: none; }
 QTreeWidget::item { height: 32px; padding-left: 3px; }
 QTreeWidget::item:hover { background: #2b3548; }
 QTreeWidget::item:selected { background: #345783; color: white; }
-QLineEdit#search, QDoubleSpinBox { background: #161c27; border: 1px solid #394458;
+QLineEdit#search { background: #161c27; border: 1px solid #394458;
                  border-radius: 4px; padding: 5px 2px; selection-background-color: #365f96; }
-QDoubleSpinBox:focus { border-color: #76adff; }
+
 QToolTip { color: white; background: #303d53; border: 1px solid #53617b; padding: 4px; }
 )";
 
@@ -241,6 +241,10 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     auto editMode=new QLabel("EDICIÓN");
     editMode->setStyleSheet("color:#92afcb;font-size:11px;font-weight:bold;padding-right:5px;");
     headerLayout->addWidget(editMode);
+    auto cameras=new QPushButton("Cámara y controles");
+    cameras->setObjectName("gameSettings");
+    headerLayout->addWidget(cameras);
+    connect(cameras,&QPushButton::clicked,this,[this]{configureGameCamera(this,*viewport_);});
     headerLayout->addWidget(runGame);
     headerLayout->addWidget(toggle);
     connect(runGame,&QPushButton::clicked,this,[this]{

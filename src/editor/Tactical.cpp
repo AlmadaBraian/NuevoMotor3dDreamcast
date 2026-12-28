@@ -361,6 +361,7 @@ class Panel final: public TacticalPanel {
     void suspend(bool on) override {
         if(paused==on)return;
         pressed.clear();paused=on;
+        if(view.gameCamera){view.gameCamera->basis.reset();view.gameCamera->drag.reset();}
         if(on){
             if(moving)beforePause+=elapsed.elapsed();
             pulse.stop();advance.stop();timer.stop();
@@ -411,7 +412,7 @@ class Panel final: public TacticalPanel {
         if(origin->findData(previous)>=0)origin->setCurrentIndex(origin->findData(previous));
     }
     void freeStatus(){
-        position=roaming->position();
+        position=roaming->position();trackCamera();
         auto id=roaming->surface();
         QString name;
         for(auto& s:scene.space.supports)if(s.id==id)name=text(s.name);
@@ -456,7 +457,47 @@ class Panel final: public TacticalPanel {
             view.setFocus();clock.start();pulse.start(16);freeStatus();
         }catch(const std::exception& e){roaming.reset();guide->setText(QString::fromUtf8(e.what()));}
     }
+    void trackCamera(){
+        if(!view.gameCamera)return;
+        auto& rig=*view.gameCamera;
+        rig.player={float(position[0]),float(position[1]),float(position[2])};
+        view.restoreCamera(rig.pose());
+    }
     bool eventFilter(QObject* target,QEvent* event)override{
+        if(target==&view&&view.gameCamera){
+            auto& rig=*view.gameCamera;
+            switch(event->type()){
+            case QEvent::FocusOut:
+                rig.drag.reset();rig.basis.reset();break;
+            case QEvent::Wheel:
+                if(!paused){
+                    rig.zoom(static_cast<QWheelEvent*>(event)->angleDelta().y()/120.);
+                    trackCamera();
+                }
+                return true;
+            case QEvent::MouseButtonPress:{
+                auto mouse=static_cast<QMouseEvent*>(event);
+                if(mouse->button()==Qt::LeftButton&&!mouse->modifiers())break;
+                if(!paused&&mouse->button()==Qt::RightButton){
+                    view.setFocus();rig.drag=mouse->position();
+                }
+                return true;
+            }
+            case QEvent::MouseMove:{
+                auto mouse=static_cast<QMouseEvent*>(event);
+                if(!paused&&rig.drag&&(mouse->buttons()&Qt::RightButton)){
+                    rig.rotate(mouse->position()-*rig.drag);
+                    rig.drag=mouse->position();trackCamera();
+                }
+                return true;
+            }
+            case QEvent::MouseButtonRelease:
+                if(static_cast<QMouseEvent*>(event)->button()==Qt::RightButton)rig.drag.reset();
+                return true;
+            case QEvent::MouseButtonDblClick:return true;
+            default:break;
+            }
+        }
         if(target==&view&&inGame&&event->type()==QEvent::MouseButtonPress){
             auto mouse=static_cast<QMouseEvent*>(event);
             if(mouse->button()==Qt::LeftButton&&!(mouse->modifiers()&Qt::AltModifier)){
@@ -476,6 +517,7 @@ class Panel final: public TacticalPanel {
                     if(!k->isAutoRepeat()){
                         if(event->type()==QEvent::KeyPress)pressed.insert(k->key());
                         else pressed.remove(k->key());
+                        if(pressed.empty()&&view.gameCamera)view.gameCamera->basis.reset();
                     }
                     return true;
                 }
@@ -491,6 +533,10 @@ class Panel final: public TacticalPanel {
         auto down=[&](int a,int b){return int(pressed.contains(a)||pressed.contains(b));};
         double x=down(Qt::Key_D,Qt::Key_Right)-down(Qt::Key_A,Qt::Key_Left);
         double z=down(Qt::Key_S,Qt::Key_Down)-down(Qt::Key_W,Qt::Key_Up);
+        if(view.gameCamera){
+            auto d=view.gameCamera->direction(x,z,actor.local.rotationDegrees[1]);
+            x=d.x();z=d.y();
+        }
         if(!x&&!z)return;
         double length=speed->value()*dt/std::hypot(x,z);
         if(roaming->move(x*length,z*length))face(position,roaming->position());
@@ -581,13 +627,14 @@ class Panel final: public TacticalPanel {
             if(left<d){
                 face(a,b);
                 for(int axis=0;axis<3;++axis)position[axis]=a[axis]+(b[axis]-a[axis])*left/d;
+                trackCamera();
                 guide->setText("En movimiento · Y = "+QString::number(position[1],'f',2)+" m");
                 view.update();return;
             }
             left-=d;
         }
         if(walk.size()>1)face(walk[walk.size()-2],walk.back());
-        position=walk.back();moving=false;advance.stop();
+        position=walk.back();trackCamera();moving=false;advance.stop();
         if(entering){finishEntry();return;}
         pawn=path.back();
         selectPawn();
@@ -830,6 +877,12 @@ public:
             bool resume=on&&pawn.has_value();
             if(resume&&!resumeCharacter()){
                 QSignalBlocker guard(explore);explore->setChecked(false);return;
+            }
+            if(view.gameCamera){
+                view.gameCamera->tactical=!on;
+                view.gameCamera->basis.reset();
+                view.gameCamera->drag.reset();
+                trackCamera();
             }
             switchMode->setText(on?"Pasar a modo táctico":"Pasar a exploración libre");
             if(on)play->setChecked(false);

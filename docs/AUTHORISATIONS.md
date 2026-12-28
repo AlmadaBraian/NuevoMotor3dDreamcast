@@ -162,3 +162,5 @@ Tras cerrar V.3, el autor autorizó la implementación, investigación complemen
 ## Primera cuadrícula táctica en el editor
 
 El autor aceptó V.4 como base de desarrollo y autorizó integrarla localmente en Interfaz_grafica. Se adelanta la visualización de 7D.4 con generación, selección, inspección y regeneración manual en memoria. Se mantienen A-143 y las decisiones aprobadas. Quedan pendientes la persistencia definitiva y las restricciones de transitabilidad. Sin cierre formal, commit ni publicación de la nueva implementación.
+
+Después de ocho comprobaciones manuales satisfactorias, el autor autorizó publicar exclusivamente la primera cuadrícula con V.4 (`5784177`). Autorizó continuar localmente con restricciones y conexiones dentro de los contratos vigentes. 7D-06.05 y 7D-12.20 limitan el resultado a evidencia espacial sin compatibilidad de personaje ni conexiones funcionales. El nuevo incremento requiere aceptación antes de su publicación.

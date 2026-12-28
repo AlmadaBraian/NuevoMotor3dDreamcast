@@ -1,6 +1,6 @@
 #include "Tactical.h"
 #include "Viewport.h"
-#include "grid/Generation.h"
+#include "grid/Access.h"
 #include <QtWidgets>
 #include <cmath>
 #include <future>
@@ -17,6 +17,11 @@ Scene tacticalDemo(){
         {"a9e2538d-088e-4872-b8fe-328ed6bc119e","","","Pasarela","manual",
          {{-1,2,1},{3,2,1},{3,2,2},{-1,2,2}},{}}
     };
+    auto& cuts=scene.space.supports.front().cuts;
+    cuts.push_back({"19f14099-b835-401c-a4a6-90c248698729",false,
+        {{-2.75,0,.25},{-2.25,0,.25},{-2.25,0,.75},{-2.75,0,.75}}});
+    cuts.push_back({"468ad681-2836-43ca-bf53-845fb27dba7e",false,
+        {{-.125,0,-1.75},{.125,0,-1.75},{.125,0,-1.25},{-.125,0,-1.25}}});
     return scene;
 }
 }
@@ -74,6 +79,7 @@ struct Preview {
     Context frame;
     std::vector<Prepared> input;
     Generation result;
+    AccessMap access;
 };
 struct Hit { const CellEvidence* cell; QString name; };
 bool pending(const CellEvidence& c){
@@ -95,11 +101,29 @@ class Panel final: public TacticalPanel {
     std::optional<CellKey> selected;
     quint64 serial=0;
     QDoubleSpinBox *side,*ox,*oz,*angle,*minimum;
-    QComboBox *policy,*surface,*state;
+    QComboBox *policy,*surface,*state,*traces;
+    bool include(Index a,Index b)const{
+        return traces->currentIndex()==2||(traces->currentIndex()==1&&(a.i==b.i||a.j==b.j));
+    }
     QCheckBox *visible,*selection;
     QPushButton *generateButton;
     QLabel *status,*info;
     QTimer timer;
+    const Access& accessFor(const CellEvidence& c)const{
+        static const Access unknown{};
+        auto it=data->access.cells.find({c.key.owner.surface,c.key.index});
+        return it==data->access.cells.end()?unknown:it->second;
+    }
+    bool matches(const CellEvidence& c)const{
+        auto stateAt=accessFor(c).center;
+        switch(state->currentIndex()){
+        case 1:return stateAt==CenterAccess::Clear;
+        case 2:return pieces(c)>1;
+        case 3:return stateAt==CenterAccess::Unknown||pending(c);
+        case 4:return stateAt==CenterAccess::Blocked;
+        default:return true;
+        }
+    }
     void clearSelection(){
         selected.reset();
         info->setText("Hacé clic en una casilla. Repetí el clic para alternar pisos.");
@@ -131,13 +155,14 @@ class Panel final: public TacticalPanel {
             auto result=worker.get();
             if(!snapshot||*stop)return;
             data.emplace(std::move(result));
-            int count=0,unknown=0;
+            int count=0,unknown=0,blocked=0;
             size_t discarded=0;
             QStringList errors;
             for(auto& layer:data->result.layers){
                 discarded+=layer.discarded;
                 for(auto& c:layer.cells){
-                    if(pending(c))++unknown;
+                    if(accessFor(c).center==CenterAccess::Blocked)++blocked;
+                    if(pending(c)||accessFor(c).center==CenterAccess::Unknown)++unknown;
                     else ++count;
                 }
                 for(auto& d:layer.status.diagnostics)errors<<text(d.consequence);
@@ -149,9 +174,9 @@ class Panel final: public TacticalPanel {
             errors.replaceInStrings("partial cell evidence","Hay propiedades sin certificar");
             errors.replaceInStrings("uncertified orientation","Orientación sin certificar");
             errors.replaceInStrings("uncertified surface transform","Transformación sin certificar");
-            status->setText(QString("%1 casillas · %2 descartadas\n%3 sin resolver%4")
+            status->setText(QString("%1 casillas · %2 descartadas\n%3 sin resolver · %5 bloqueadas%4")
                 .arg(count).arg(discarded).arg(unknown)
-                .arg(data->result.status.ready()?QString():" · PARCIAL\n"+errors.join(" · ")));
+                .arg(data->result.status.ready()?QString():" · PARCIAL\n"+errors.join(" · ")).arg(blocked));
             surface->clear();surface->addItem("Todas las superficies");
             for(auto& v:snapshot->space.supports)surface->addItem(text(v.name),text(v.id));
             visible->setChecked(true);
@@ -191,6 +216,23 @@ class Panel final: public TacticalPanel {
         for(auto& d:c.diagnostics)details+="\n"+text(d.consequence);
         info->setText(details);
         QString tip=text(c.key.owner.surface);
+        if(c.existence==Existence::Exists){
+            auto& a=accessFor(c);
+            QString reason=a.unsupported?"Bloqueada · Centro sin apoyo":
+                a.center==CenterAccess::Blocked?(a.boundary?"Bloqueada · Borde de exclusión":"Bloqueada · Exclusión central"):
+                a.center==CenterAccess::Clear?"Centro libre":"Indeterminada · Centro o exclusión sin certificar";
+            details=reason+"\n"+details+"\nÁrea restringida (m²)  "+
+                (a.restrictedArea?compact(*a.restrictedArea):"Indeterminada");
+            if(a.restrictedShare)details+="\nFracción restringida  "+compact(*a.restrictedShare);
+            for(auto& ref:a.affected){
+                details+="\nExclusión "+text(ref.exclusion).left(8);
+                tip+="\n"+text(ref.exclusion);
+            }
+            QStringList causes={"continuo","exclusión","hueco","fuera del apoyo","sin certificar","centro bloqueado"};
+            for(auto& s:a.segments)if(include(k,s.other))
+                details+=QString("\n→ (%1, %2)  %3").arg(s.other.i).arg(s.other.j).arg(causes[int(s.result)]);
+            info->setText(details);
+        }
         auto exact=[&](QString label,const Property<Fraction>& field,const std::optional<IntervalValue>& bounds){
             if(auto f=known(field))tip+="\n"+label+"  "+text(f->value);
             else if(bounds)tip+="\n"+label+"  ["+text(bounds->lower.value)+", "+text(bounds->upper.value)+"]";
@@ -263,13 +305,17 @@ public:
         connect(visible,&QCheckBox::toggled,this,[this]{view.update();});
         surface=new QComboBox;surface->setObjectName("tacticalSurface");surface->addItem("Todas las superficies");
         surface->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
-        state=new QComboBox;state->addItems({"Todos los estados","Apoyo geométrico","Fragmentadas","Sin resolver"});
+        state=new QComboBox;state->addItems({"Todos los estados","Centro libre","Fragmentadas","Sin resolver","Bloqueadas"});
         for(auto w:{surface,state}){
             box->addWidget(w);
             connect(w,&QComboBox::currentIndexChanged,this,[this]{clearSelection();});
         }
-        label("● Apoyo   ◇ Fragmentada   ? Parcial\n× Centro sin apoyo","color:#98dce8;font-size:12px");
-        label("Transitabilidad sin evaluar","color:#ffc979;font-weight:bold");
+        traces=new QComboBox;traces->setObjectName("tacticalTraces");
+        traces->addItems({"Ocultar segmentos","Segmentos ortogonales","Ortogonales y diagonales"});
+        traces->setCurrentIndex(1);box->addWidget(traces);
+        connect(traces,&QComboBox::currentIndexChanged,this,[this]{clearSelection();});
+        label("● Centro libre   × Bloqueada   ? Incierta\n◇ Fragmentada · Naranja = exclusión\nLíneas de continuidad en cada superficie","color:#98dce8;font-size:12px");
+        label("Compatibilidad de personaje sin evaluar","color:#ffc979;font-weight:bold");
         info=label("");info->setObjectName("tacticalInfo");
         info->setTextInteractionFlags(Qt::TextSelectableByMouse);
         clearSelection();
@@ -331,7 +377,8 @@ public:
                 auto input=prepareCertified(*copy,id.empty()?"temporary":id,{revision,revision});
                 Limits limits;limits.candidates=12000;
                 auto result=generate(frame,input,*flag,limits);
-                return Preview{frame,std::move(input),std::move(result)};
+                auto access=assess(input,result,*flag);
+                return Preview{frame,std::move(input),std::move(result),std::move(access)};
             });
         }catch(const std::exception&){invalidate();generateButton->setText("Generar");status->setText("No se pudo iniciar el cálculo.");}
     }
@@ -388,9 +435,9 @@ void Panel::render(QPainter* painter,QPointF click,std::vector<Hit>* hits){
         if(hits&&!mask.contains(click))continue;
         if(painter){painter->save();painter->setClipPath(mask,Qt::IntersectClip);}
         for(auto& c:layer.cells){
-            bool uncertain=pending(c),multi=pieces(c)>1;
-            int mode=state->currentIndex();
-            if((mode==1&&uncertain)||(mode==2&&!multi)||(mode==3&&!uncertain))continue;
+            if(!matches(c))continue;
+            auto& access=accessFor(c);
+            bool uncertain=access.center==CenterAccess::Unknown,multi=pieces(c)>1;
             auto pos=display(c.nominalCenter());if(!pos)continue;
             double x=pos->x,z=pos->z;
             auto poly=view.screenRing({point(x-a+b,z-a-b),point(x+a+b,z+b-a),
@@ -402,7 +449,8 @@ void Panel::render(QPainter* painter,QPointF click,std::vector<Hit>* hits){
             }
             bool chosen=selected && *selected==c.key;
             QColor color=chosen?QColor("#fff292"):uncertain?QColor("#ffaf54"):
-                         multi?QColor("#e3a2ff"):QColor("#68d8ff");
+                         access.center==CenterAccess::Blocked?QColor("#ff617b"):
+                         multi?QColor("#e3a2ff"):QColor("#57e2bf");
             QColor fill=color;fill.setAlpha(chosen?118:42);
             painter->setPen(QPen(color,chosen?3:1.5,uncertain?Qt::DashLine:Qt::SolidLine));
             painter->setBrush(QBrush(fill,uncertain?Qt::BDiagPattern:Qt::SolidPattern));
@@ -410,23 +458,40 @@ void Panel::render(QPainter* painter,QPointF click,std::vector<Hit>* hits){
         }
         if(painter){
             painter->restore();
+            if(traces->currentIndex()&&state->currentIndex()==0)for(auto& c:layer.cells){
+                auto k=c.key.index;
+                auto pos=display(c.nominalCenter());if(!pos)continue;
+                for(auto& s:accessFor(c).segments){
+                    if(!(k<s.other)||!include(k,s.other))continue;
+                    auto end=display(Nominal{frame,s.other});if(!end)continue;
+                    auto line=view.screenRing({point(pos->x,pos->z),point(end->x,end->z)});
+                    if(line.size()!=2)continue;
+                    bool focus=selected&&selected->owner.surface==it->id&&
+                        (selected->index==k||selected->index==s.other);
+                    bool clear=s.result==Trace::Clear;
+                    if(!clear&&!focus)continue;
+                    QColor color=clear?(focus?QColor("#fff292"):QColor("#81dfff")):
+                        s.result==Trace::Unknown?QColor("#ffbc62"):QColor("#ff547c");
+                    painter->setPen(QPen(color,focus?2.8:1.5,clear?Qt::SolidLine:Qt::DashLine));
+                    painter->drawLine(line[0],line[1]);
+                }
+            }
             for(auto& c:layer.cells){
-                int mode=state->currentIndex();
-                if((mode==1&&pending(c))||(mode==2&&pieces(c)<2)||(mode==3&&!pending(c)))continue;
+                if(!matches(c))continue;
                 auto pos=display(c.nominalCenter());if(!pos)continue;
                 auto pixel=view.screenRing({point(pos->x,pos->z)});
                 if(pixel.isEmpty()||!view.rect().contains(pixel[0].toPoint()))continue;
                 const auto p=pixel[0];
-                auto cls=known(c.center);
-                bool inside=cls&&(*cls==SupportClass::Interior||*cls==SupportClass::OuterBoundary);
+                auto center=accessFor(c).center;
+                bool inside=center==CenterAccess::Clear,unknown=center==CenterAccess::Unknown;
                 bool active=selected&&*selected==c.key;
                 painter->setPen(QPen(QColor("#101923"),1));
-                painter->setBrush(active?QColor("#fff292"):pending(c)?QColor("#ffaf54"):
-                                  inside?QColor("#bcecff"):QColor("#ff9dba"));
-                if(pending(c)||pieces(c)>1||!inside){
+                painter->setBrush(active?QColor("#fff292"):unknown?QColor("#ffaf54"):
+                                  inside?QColor("#9affdf"):QColor("#ff809b"));
+                if(unknown||pieces(c)>1||!inside){
                     painter->drawEllipse(p,7,7);
                     painter->drawText(QRectF(p-QPointF(7,7),QSizeF(14,14)),Qt::AlignCenter,
-                                      pending(c)?"?":pieces(c)>1?"◇":"×");
+                                      unknown?"?":!inside?"×":"◇");
                 }else painter->drawEllipse(p,active?5:3,active?5:3);
             }
         }

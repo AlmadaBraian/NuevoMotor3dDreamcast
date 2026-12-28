@@ -132,7 +132,7 @@ target_compile_features(en_grid PUBLIC cxx_std_17)
 
 include(cmake/PrepareGridBoost.cmake)
 target_include_directories(en_grid SYSTEM PRIVATE "${EN_GRID_BOOST_ROOT}")
-target_sources(en_grid PRIVATE src/grid/detail/Overlay.cpp src/grid/Generation.cpp
+target_sources(en_grid PRIVATE src/grid/detail/Overlay.cpp src/grid/Generation.cpp src/grid/Access.cpp
     src/grid/detail/Certificate.cpp src/grid/detail/Oblique.cpp)
 if(MINGW)
     set_source_files_properties(src/grid/detail/Overlay.cpp PROPERTIES COMPILE_OPTIONS "-O1;-fno-fast-math")

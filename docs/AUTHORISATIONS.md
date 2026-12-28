@@ -148,3 +148,9 @@ Se cierra exclusivamente V.2. Quedan pendientes los contactos oblicuos exactos y
 ## Ejecución local de 7D.3c-V.3
 
 Después del cierre de V.2 el autor autorizó exclusivamente la ejecución local de CV3-01 a CV3-05 en Interfaz_grafica sobre `33a219cf3dae7dcb680a1c650df32d4bcf4f4130`. Comprende contactos y cobertura, componentes, coordinación de autoría, verificación, recursos y evaluación de A-146. La [entrega local](../INFORME_ETAPA7D3C_V3.md) queda pendiente de revisión. Se mantienen AC03 y los contratos aprobados. No se autorizan commit, publicación, integración, cierre ni etapas posteriores.
+
+## Cierre de 7D.3c-V.3
+
+El autor autorizó por separado la publicación de la [entrega de V.3](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/ec0db941175bccc89c4c48e54a3279dd3347100f) en `revision/7D3c-V.3`. Tras aprobar el dictamen de auditoría independiente, aceptó la entrega y autorizó la integración, el cierre limitado a V.3 y la publicación de un único commit documental en desarrollo. Se integró mediante `git merge --ff-only` desde `33a219cf3dae7dcb680a1c650df32d4bcf4f4130` hasta `ec0db941175bccc89c4c48e54a3279dd3347100f` en `Interfaz_grafica`. Se conserva la rama de revisión.
+
+Se cierra exclusivamente V.3. La [matriz](../MATRIZ_TRAZABILIDAD_7D3C_V3.md) mantiene 51 incisos verificados en su dominio, 31 parciales y dos diferidos. Siguen pendientes las incidencias en jerarquías rotadas, las igualdades de umbral fuera de la bisección certificada, la pertenencia central simultánea a varios componentes oblicuos y la equivalencia completa con la validación de autoría de 7C.1. Se conservan AC03, CB02, O01–O06, L01–L05 y todos los pendientes vigentes. 7D.3c y A-146 siguen abiertas. No se autoriza iniciar V.4 ni etapas posteriores.

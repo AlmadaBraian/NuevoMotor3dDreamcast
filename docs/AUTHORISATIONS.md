@@ -228,3 +228,7 @@ El autor autoriza C19 y la consolidación de C18 en Windows, sin publicación ni
 ### CAM-8 · aceptación y publicación
 
 El autor acepta perfiles 6/6, encuadre 8/8, márgenes 6/6, edición 6/6, Playtest 7/7 y estabilidad 4/4. Autoriza publicar exclusivamente CAM-8 validado. La investigación de recenter y cualquier corrección posterior quedan locales. A-147 sigue abierta.
+
+### Cierre funcional de cámaras en Windows
+
+El autor acepta la investigación y autoriza publicar únicamente la corrección de RecenterTest.cpp y la documentación del cierre. Se mantienen el fallo aislado de J y los pendientes de A-147. Sin cambios productivos ni nuevo portable. La próxima prioridad es recuperar los conceptos de construcción visual del prototipo antes de las animaciones, sin implementar ni adoptar decisiones definitivas.

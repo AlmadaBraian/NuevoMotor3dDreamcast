@@ -1,4 +1,5 @@
 #include "editor/MainWindow.h"
+#include "editor/Playtest.h"
 #include "editor/Viewport.h"
 #include "editor/Tactical.h"
 #include "editor/Style.h"
@@ -81,10 +82,15 @@ int main(int argc,char** argv)try{
     CHECK(std::abs(v->camera().values()[0]-pos().x())<.001);
     std::cout<<"On movement: J then D restores focus and keeps zoom"<<std::endl;
     button("restartGame");QTest::qWait(150);
-    hold(Qt::Key_A,1800);auto wall=pos();
-    pan();hold(Qt::Key_A);CHECK(wall==pos()&&!centered());
-    hold(Qt::Key_D);CHECK(wall!=pos()&&QTest::qWaitFor(centered,1000));
-    std::cout<<"Blocked travel does not recenter"<<std::endl;
+    // Replay the two measured intervals against the original patio. A rejected
+    // sweep says nothing about a shorter one from exactly the same position.
+    auto setup=v->tactical->capture();CHECK(setup.initial&&setup.speed==2);
+    grid::Exploration probe(*setup.initial);
+    CHECK(probe.place(setup.initial->surface(),-1.994,.5));
+    auto startPoint=probe.position();
+    CHECK(!probe.move(-setup.speed*.018,0)&&probe.position()==startPoint);
+    CHECK(probe.move(-setup.speed*.001,0)&&probe.position()[0]<startPoint[0]);
+    std::cout<<"Rejected 36 mm sweep followed by valid 2 mm travel"<<std::endl;
     button("restartGame");QTest::qWait(150);
     button("switchMode");CHECK(QTest::qWaitFor([&]{return v->gameCamera->tactical;},18000));
     auto span=v->gameCamera->active().vertical;
@@ -121,5 +127,31 @@ int main(int argc,char** argv)try{
         dialog->accept();
     });
     button("activeControls");CHECK(active);
+    stop();
+
+    // Isolate the blocked input from the timed approach. The patio centroid
+    // is (-1, .5). Leave 1 mm beyond the 250 mm footprint. At 2 m/s the
+    // minimum positive integer-millisecond tick travels 2 mm.
+    auto blocked=cameraDemo();
+    auto& edge=blocked.space.supports.at(0).cuts.at(1).points;
+    edge.at(1)[0]=edge.at(2)[0]=-1.251;
+    Viewport source(blocked);source.gameSettings=editor->gameSettings;
+    openPlaytest(&w,source,blocked,{});
+    auto game=w.findChild<QDialog*>("playtest");CHECK(game&&QTest::qWaitForWindowExposed(game));
+    v=game->findChild<Viewport*>("gameViewport");CHECK(v);
+    game->activateWindow();v->setFocus();CHECK(QTest::qWaitFor([&]{return v->hasFocus();},4000));
+    auto wall=pos();CHECK(wall.x()==-1&&wall.z()==.5);
+    CHECK(v->gameCamera->settings.inputs[0].recovery==3);
+    auto fixture=v->tactical->capture();CHECK(fixture.initial&&fixture.speed==2&&fixture.profile.radius==.25);
+    grid::Exploration checkStep(*fixture.initial);
+    CHECK(!checkStep.move(-fixture.speed*.001,0));
+    auto guide=game->findChild<QLabel*>("motionGuide");CHECK(guide);
+    hold(Qt::Key_A,1800);CHECK(wall==pos()&&guide->text().contains("Exclusión"));
+    guide->clear(); // Require a fresh rejection on the second press.
+    pan();CHECK(!guide->text().contains("Exclusión"));
+    hold(Qt::Key_A);CHECK(guide->text().contains("Exclusión"));
+    CHECK(wall==pos()&&!centered());
+    hold(Qt::Key_D);CHECK(wall!=pos()&&QTest::qWaitFor(centered,1000));
+    std::cout<<"Blocked travel does not recenter"<<std::endl;
     stop();return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<std::endl;return 1;}

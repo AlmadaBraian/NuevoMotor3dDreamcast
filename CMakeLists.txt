@@ -39,6 +39,7 @@ if(EN_BUILD_EDITOR)
         src/editor/Controls.cpp
         src/editor/Tracking.cpp
         src/editor/Director.cpp
+        src/editor/Guard.cpp
         src/editor/Activation.cpp
         src/editor/Surfaces.cpp
         src/editor/Sketch.cpp
@@ -157,6 +158,10 @@ if(EN_BUILD_EDITOR)
         target_link_libraries(character_visual_test PRIVATE en_editor Qt6::Test)
         add_test(NAME character_visual COMMAND character_visual_test)
         set_tests_properties(character_visual PROPERTIES TIMEOUT 90)
+        add_executable(guard_test tests/GuardTest.cpp)
+        target_link_libraries(guard_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME guard COMMAND guard_test)
+        set_tests_properties(guard PROPERTIES TIMEOUT 90)
         add_executable(director_test tests/DirectorTest.cpp)
         target_link_libraries(director_test PRIVATE en_editor Qt6::Test)
         add_test(NAME director COMMAND director_test)

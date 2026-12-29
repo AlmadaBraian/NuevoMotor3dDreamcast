@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CameraFlow.h"
+#include "ViewRules.h"
 #include <array>
 #include <optional>
 #include <string>
@@ -56,6 +57,7 @@ struct Tracking {
     std::vector<Interest> group;
 };
 struct CameraComponent {
+    std::optional<CameraLimits> limits{};
     std::optional<CameraPolicy> policy{};
     std::optional<Tracking> tracking;
     CameraStyle style=CameraStyle::Fixed;

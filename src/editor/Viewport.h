@@ -2,6 +2,7 @@
 
 #include "Assets.h"
 #include "GameCamera.h"
+#include "Guard.h"
 #include "Geometry.h"
 #include "Manipulator.h"
 #include "scene/Scene.h"
@@ -31,9 +32,14 @@ public:
     void frameSelection();
     GameSettings gameSettings;
     std::optional<GameCamera> gameCamera;
+    Guard guard;
+    Uuid previewSubject;
+    EditorCamera constrain(const ViewRules& p,EditorCamera desired,QVector3D player,double heading,double dt){
+        return guard.solve(scene_,geometry_,p,desired,player,heading,dt);
+    }
     void resetCamera();
     EditorCamera camera() const { return camera_; }
-    void restoreCamera(EditorCamera value){ camera_=value; setView(camera_.mode()); }
+    void restoreCamera(EditorCamera value);
     void showGrid(bool visible);
     void showAxes(bool visible);
     void setView(View mode);

@@ -156,7 +156,7 @@ class Navigation final:public QObject {
         if(recover&&!pan&&(r==1||(r==2&&idle>=cfg().delay)||pendingCenter[mode])){
             resetPan();changed=true;
         }
-        if(rig.advance(scene,dt,double(view.width())/std::max(1,view.height()))||changed)paint();
+        if(rig.advance(scene,dt,double(view.width())/std::max(1,view.height()))||changed||view.guard.clock.isValid())paint();
     }
     bool eventFilter(QObject*,QEvent* ev)override{
         sync();

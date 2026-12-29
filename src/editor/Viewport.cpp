@@ -45,6 +45,8 @@ uniform bool mapped;
 uniform bool outline;
 uniform float opacity;
 uniform float cutoff;
+uniform float visibility;
+uniform vec3 aperture;
 in vec3 n;
 in vec2 ground;
 uniform vec3 color;
@@ -53,6 +55,7 @@ uniform bool lit;
 uniform bool grid;
 out vec4 pixel;
 void main() {
+    if(aperture.z>0.0 && distance(gl_FragCoord.xy,aperture.xy)<aperture.z)discard;
     vec4 texel = mapped ? texture(baseMap, texcoord) : vec4(1.0);
     float alpha = texel.a * opacity;
     if (alpha < cutoff || (cutoff < 0.0 && alpha <= 0.0)) discard;
@@ -64,7 +67,7 @@ void main() {
     }
     if (grid)
         rgb = mix(rgb, background, smoothstep(4.0, 28.0, length(ground)));
-    pixel = outline ? vec4(1.0,.79,.45,1.0) : vec4(rgb, cutoff<0.0 ? alpha : 1.0);
+    pixel = outline ? vec4(1.0,.79,.45,1.0) : vec4(rgb, visibility*(cutoff<0.0 ? alpha : 1.0));
 }
 )";
 
@@ -133,6 +136,25 @@ void Viewport::initializeGL()
     program_->enableAttributeArray(2);
     program_->setAttributeBuffer(2, GL_FLOAT, offsetof(Vertex, uv), 2, sizeof(Vertex));
     vertices_.release();
+}
+
+void Viewport::restoreCamera(EditorCamera value){
+    if(gameCamera){
+        auto& r=*gameCamera;
+        auto& id=r.active().identity;
+        const CameraLimits* limits=nullptr;
+        for(auto& e:scene_.entities())if(e.id==id&&e.camera&&e.camera->limits)limits=&*e.camera->limits;
+        if(limits){
+            auto dt=guard.clock.isValid()?std::min(.1,guard.clock.nsecsElapsed()/1e9):0.;
+            guard.clock.start();
+            value=constrain((*limits)[r.tactical],value,r.player,r.heading,dt);
+            if(!guard.invalid)r.director.last=value;
+        }else{
+            guard.clock.invalidate();guard.previous=value;guard.invalid=guard.show=guard.silhouette=false;
+            guard.changes.clear();guard.status="Cámara sin restricciones";guard.desired=guard.effective=value.view().inverted().map(QVector3D());
+        }
+    }
+    camera_=value;setView(camera_.mode());
 }
 
 QMatrix4x4 Viewport::viewProjection() const
@@ -204,6 +226,17 @@ void Viewport::paintGL()
     }
     vao_.bind();
     program_->bind();
+    auto treatment=[&](VisualChange effect){
+        program_->setUniformValue("visibility",effect.opacity);
+        QVector3D aperture;
+        if(effect.clip){
+            auto point=vp*QVector4D(guard.favored,1);
+            if(point.w()>0)aperture=QVector3D((1+point.x()/point.w())*width()*.5,
+                (1+point.y()/point.w())*height()*.5,guard.cut)*devicePixelRatioF();
+        }
+        program_->setUniformValue("aperture",aperture);
+    };
+    treatment({});
     auto draw = [&](Range range, GLenum mode, QColor color) {
         program_->setUniformValue("color", rgb(color));
         glDrawArrays(mode, range.first, range.count);
@@ -240,19 +273,28 @@ void Viewport::paintGL()
         const Section* section;
         QMatrix4x4 world;
         float depth;
+        VisualChange effect{};
+        Range primitive{};
+        QColor color{};
+
     };
     std::vector<Batch> transparent, selected;
-    auto submit=[&](const ModelGeometry& imported,const QMatrix4x4& model,bool highlight){
+    auto submit=[&](const ModelGeometry& imported,const QMatrix4x4& model,bool highlight,VisualChange effect=VisualChange{}){
         for(const auto& part:imported.sections){
             Batch batch{&imported,&part,model,(camera_.view()*model).map(part.center).z()};
+            batch.effect=effect;
             if(highlight)selected.push_back(batch);
-            if(imported.source->materials[part.material].alpha==Alpha::Blend)
+            if(effect.opacity<1||imported.source->materials[part.material].alpha==Alpha::Blend)
                 transparent.push_back(batch);
             else drawSection(imported,part,model);
         }
     };
     for (const auto& item : scene_.entities()) {
-        if (hidden_.count(item.id)) continue;
+        if (hidden_.count(item.id)||guard.absent.count(item.id)) continue;
+        VisualChange effect;
+        if(auto change=guard.changes.find(item.id);change!=guard.changes.end())effect=change->second;
+        if(effect.opacity<=0)continue;
+        treatment(effect);
         auto mesh = geometry_.mesh(item.mesh);
         const bool missing=!mesh.count && !item.mesh.resource.empty();
         if(missing)mesh=geometry_.mesh(sample::cube);
@@ -262,7 +304,11 @@ void Viewport::paintGL()
                            item.mesh == sample::sphere ? "#b69bf7" : "#61d5c7");
         QMatrix4x4 model(scene_.modelMatrix(item.id).data());
         if (auto* imported = geometry_.find(item.mesh)) {
-            submit(*imported,model,selection_.count(item.id));
+            submit(*imported,model,selection_.count(item.id),effect);
+            continue;
+        }
+        if(effect.opacity<1){
+            transparent.push_back({nullptr,nullptr,model,(camera_.view()*model).map(QVector3D{}).z(),effect,mesh,color});
             continue;
         }
         program_->setUniformValue("mvp", vp * model);
@@ -279,6 +325,7 @@ void Viewport::paintGL()
             glCullFace(GL_BACK);
         }
     }
+    treatment({});
     auto drawSurfaces=[&](QPainter& painter){
         auto overlay=[&](const Support& v,bool preview){
             auto world=evaluated(scene_,v);
@@ -316,8 +363,40 @@ void Viewport::paintGL()
         std::sort(transparent.begin(),transparent.end(),[](auto& a,auto& b){ return a.depth<b.depth; });
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
-        for (auto& batch : transparent) drawSection(*batch.model,*batch.section,batch.world);
+        for(auto& batch:transparent){
+            treatment(batch.effect);
+            if(batch.model)drawSection(*batch.model,*batch.section,batch.world);
+            else{
+                program_->setUniformValue("mvp",vp*batch.world);
+                program_->setUniformValue("normals",batch.world.normalMatrix());
+                program_->setUniformValue("lit",true);
+                draw(batch.primitive,GL_TRIANGLES,batch.color);
+            }
+        }
+        treatment({});
         glDisable(GL_BLEND);
+    }
+    if(guard.silhouette){
+        const Entity* subject=actor;
+        auto id=guard.target.empty()?previewSubject:guard.target;
+        if(!id.empty()){
+            subject=nullptr;
+            for(auto& e:scene_.entities())if(e.id==id&&!hidden_.count(id)&&!guard.absent.count(id)&&
+                (!guard.changes.count(id)||guard.changes.at(id).opacity>0))subject=&e;
+        }
+        if(subject){
+            auto matrix=QMatrix4x4((subject==actor?rootModelMatrix(*actor):scene_.modelMatrix(subject->id)).data());
+            glDepthFunc(GL_GREATER);
+            program_->setUniformValue("outline",true);
+            if(auto imported=geometry_.find(subject->mesh)){
+                for(auto& section:imported->sections)drawSection(*imported,section,matrix);
+            }else{
+                program_->setUniformValue("mvp",vp*matrix);
+                draw(geometry_.mesh(subject->mesh),GL_TRIANGLES,Qt::white);
+            }
+            program_->setUniformValue("outline",false);
+            glDepthFunc(GL_LEQUAL);
+        }
     }
     if (!selected.empty()) {
         // Silueta en pantalla, independiente del origen del modelo y de sus nodos.
@@ -373,6 +452,10 @@ void Viewport::paintGL()
             if(d.running)label+=QString(" · %1 %").arg(int(d.elapsed*100/d.blend.seconds));
             painter.drawText(22,31,label);
         }
+    }
+    if(gameCamera){
+        if(guard.invalid)painter.fillRect(rect(),QColor("#111924"));
+        guard.draw(painter,vp,size());
     }
     if (axes_) {
         painter.save();

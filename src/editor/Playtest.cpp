@@ -36,6 +36,7 @@ class GameWindow final : public QDialog {
             delete old;
             delete footer;
         }
+        view->guard=Guard{};
         view->gameCamera.emplace();
         view->gameCamera->settings=settings;
         view->restoreCamera(view->gameCamera->pose());
@@ -84,6 +85,14 @@ public:
             bool resume=!paused;
             if(resume)setPaused(true);
             simulation(this,*view->gameCamera);
+            if(resume)setPaused(false);
+        });
+        auto guards=button("Límites","guardPanel");
+        connect(guards,&QPushButton::clicked,this,[this]{
+            bool resume=!paused;
+            if(resume)setPaused(true);
+            guardPanel(this,*view,scene);
+            view->restoreCamera(view->gameCamera->pose());
             if(resume)setPaused(false);
         });
         auto requests=button("Solicitudes","directorPanel");

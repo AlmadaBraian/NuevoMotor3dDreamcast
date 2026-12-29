@@ -194,3 +194,7 @@ A-147 se mantiene íntegra. TrackingTest y la validación manual cubren C11 por 
 El autor acepta CAM-4 sin observaciones con 38/38 comprobaciones. Activación 6/6, creación y edición de zonas 9/9, prioridades 8/8, transiciones 9/9 y persistencia 6/6. Autoriza publicar exclusivamente CAM-4 tras Release completa, superada con editor 39/39 y sin editor 10/10. CAM-5 solo en local.
 
 DirectorTest y las pruebas de cámara y Playtest verifican el alcance Windows de A-147 C02, C09 y C10. La pertenencia a zonas se muestrea sin barrido continuo. Quedan pendientes eventos C02.07–08, C09.10/13 y C10.15, integración de restricciones C10.12–13, disolución cruzada y validación de destino C10.18. No se certifica Dreamcast.
+
+### CAM-5 · aceptación y publicación
+
+El autor acepta colisiones 10/10, visibilidad 10/10, límites 11/11, edición 6/6 e integración 7/7 y autoriza publicar exclusivamente CAM-5 en Interfaz_grafica. Release 40/40 con editor y 10/10 sin editor. Se conserva el antecedente de timeout inicial de guard. CAM-OBS-02 queda abierta por la dispersión de propiedades.

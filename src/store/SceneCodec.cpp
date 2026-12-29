@@ -1,5 +1,6 @@
 #include "SceneCodec.h"
 #include "FlowCodec.h"
+#include "LimitsCodec.h"
 #include "scene/TrackingFields.h"
 #include "input/Actions.h"
 #include "scene/Spatial.h"
@@ -142,6 +143,7 @@ QByteArray serialize(const SceneDocument& d){
         if(e.camera){
             check(d.version==3,"Las cámaras requieren escena v3");
             auto& p=*e.camera;
+            if(p.limits)components["cameraLimits"]=flow::encodeLimits(*p.limits);
             if(p.policy)components["cameraPolicy"]=flow::encode(*p.policy);
             if(p.tracking)components["tracking"]=encodeTracking(*p.tracking);
             if(p.access[0]!=-1||p.access[1]!=-1)components["cameraAccess"]=Arr{p.access[0],p.access[1]};
@@ -200,6 +202,7 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
             };
             auto flag=[&](QString key){check(a[key].isBool());return a[key].toBool();};
             auto& p=e.camera.emplace();
+            if(c.contains("cameraLimits"))p.limits=flow::readLimits(c["cameraLimits"].toArray());
             if(c.contains("cameraPolicy"))p.policy=flow::readCameraPolicy(c["cameraPolicy"].toObject());
             if(c.contains("tracking"))p.tracking=decodeTracking(c["tracking"].toObject());
             int style=a["style"].toInt(-1);check(style>=0&&style<=2);

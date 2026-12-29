@@ -378,4 +378,6 @@ El autor aprobó expresamente la división en ocho incrementos funcionales. Las 
 
 C17 y C18 son transversales. Persistencia, autoría visual, diagnóstico y pruebas se incorporan progresivamente. Las funcionalidades que dependan de sistemas aún no implementados (habilidades, animaciones o eventos avanzados) pueden utilizar mecanismos temporales de demostración sin crear sistemas paralelos definitivos.
 
-Véanse el [texto aprobado](../DECISIONES_SISTEMA_CAMARAS.md#3-hoja-de-ruta-de-implementación-aprobada) y el [índice A-147](TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras). CAM-1 a CAM-4 aceptados. CAM-5 autorizado solo en local. Animaciones postergadas.
+Véanse el [texto aprobado](../DECISIONES_SISTEMA_CAMARAS.md#3-hoja-de-ruta-de-implementación-aprobada) y el [índice A-147](TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras). CAM-1 a CAM-5 aceptados.
+
+**Prioridad posterior a CAM-8.** El autor prioriza la construcción visual de escenarios y posterga las animaciones. Los objetivos generales son aplicar materiales y texturas a figuras, dibujar y construir pisos, rampas, paredes, puertas y ventanas, recuperar y evaluar las herramientas equivalentes de `Motor_rpg_3d` e integrarlas con la composición modular, los assets importados y las superficies transitables existentes. Esta prioridad no aprueba una especificación detallada ni autoriza iniciar la investigación o implementación.

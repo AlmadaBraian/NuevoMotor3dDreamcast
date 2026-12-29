@@ -26,6 +26,10 @@ public:
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
         drawZone(painter,settings,size(),span);
+        auto view=static_cast<Viewport*>(parentWidget());
+        auto camera=view->camera();
+        if(view->guard.invalid)painter.fillRect(rect(),QColor("#111924"));
+        view->guard.draw(painter,camera.projection(float(width())/std::max(1,height()))*camera.view(),size());
     }
 };
 QString text(const Uuid& id){return QString::fromStdString(id);}
@@ -289,6 +293,10 @@ void MainWindow::cameraInspector(){
     auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
     right->addWidget(buttons);
     auto overlay=new RegionOverlay(preview);
+    CameraLimits limits=c.limits.value_or(CameraLimits{});
+    bool useLimits=bool(c.limits);
+    int limitMode=0;
+    preview->previewSubject=previewActor;
     Tracking config=c.tracking.value_or(Tracking{});
     auto enabled=new QCheckBox("Activar seguimiento avanzado · seguimiento u órbita");
     enabled->setChecked(c.tracking.has_value());
@@ -303,9 +311,17 @@ void MainWindow::cameraInspector(){
         auto& s=rig.tracks[0];
         overlay->settings=config;
         overlay->span=s.span;
-        overlay->setVisible(s.ready&&config.shape);
+        if(!s.ready)overlay->settings.shape=0;
+        overlay->setVisible(useLimits||(s.ready&&config.shape));
         overlay->update();
-        preview->restoreCamera(rig.pose());
+        auto pose=rig.pose();
+        if(useLimits){
+            preview->guard.debug=true;
+            auto settings=limits[limitMode];
+            if(!previewActor.empty())settings.objects.push_back({previewActor,{},0,2,1,0});
+            pose=preview->constrain(settings,pose,rig.player,rig.heading,dt?dt:30.);
+        }else preview->guard=Guard{};
+        preview->restoreCamera(pose);
     };
     auto refresh=[&]{
         if(enabled->isChecked())c.tracking=config;else c.tracking.reset();
@@ -333,6 +349,7 @@ void MainWindow::cameraInspector(){
             "Posición del pivote más altura en Y. En seguimiento u órbita, elegí una malla haciendo clic en la vista previa.");
         if(s.ready)info->setText("Turquesa · suave. Naranja · rígida. "+s.status);
         else if(enabled->isChecked())info->setText("Elegí Seguimiento u Orbital para activar los ajustes.");
+        if(useLimits)info->setText(preview->guard.status);
     };
     auto movePreview=[&](QVector3D point){
         rig.player=point;
@@ -354,6 +371,9 @@ void MainWindow::cameraInspector(){
         info->setText("Recorrido sintético · solo vista previa. "+rig.tracks[0].status);
     });
     trackingPage(tabs,config,enabled,items,e.id,refresh);
+    limitPage(tabs,limits,useLimits,scene_,e.id,[&](int mode){
+        limitMode=mode;preview->guard=Guard{};refresh();
+    });
     policyPage(tabs,c,items,e.id,viewport_->gameSettings.inputs.director);
     for(auto spin:page->findChildren<QDoubleSpinBox*>())connect(spin,&QDoubleSpinBox::valueChanged,&dialog,refresh);
     for(auto combo:{target,style,projection})connect(combo,&QComboBox::currentIndexChanged,&dialog,refresh);
@@ -388,6 +408,7 @@ void MainWindow::cameraInspector(){
     connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
     refresh();dialog.resize(930,580);
     if(dialog.exec()!=QDialog::Accepted)return;
+    if(useLimits)c.limits=limits;else c.limits.reset();
     for(int i=0;i<2;++i){
         if(use[i]->isChecked())for(auto& other:items)if(other.camera)other.camera->assigned[i]=false;
         c.assigned[i]=use[i]->isChecked();

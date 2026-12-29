@@ -1,6 +1,7 @@
 #pragma once
 #include "EditorCamera.h"
 #include "Director.h"
+#include "Playback.h"
 #include "input/Actions.h"
 #include "scene/Scene.h"
 #include <array>
@@ -27,7 +28,7 @@ struct CameraPreset {
 };
 inline int styleMask(CameraStyle style){
     using namespace input;
-    if(style==CameraStyle::Fixed)return (1<<NextCamera)|(1<<Projection);
+    if(style==CameraStyle::Fixed)return (1<<NextCamera)|(1<<Projection)|(1<<PathAdvance)|(1<<PathBack)|(1<<PathPause);
     return style==CameraStyle::Follow?all&~(1<<Orbit):all;
 }
 inline int effective(const CameraPreset& p){return p.access<0?styleMask(p.style):p.access;}
@@ -81,10 +82,12 @@ struct TrackState {
 };
 struct GameCamera {
     Director director;
+    Playback playback;
+    std::map<Uuid,CameraPreset> priorViews;
     CameraPreset defaults[2];
     Uuid support;
-    bool characterAllowed()const{return !director.running||director.blend.character;}
-    bool inputAllowed()const{return !director.running||director.blend.camera;}
+    bool characterAllowed()const{return playback.controls<2&&(!director.running||director.blend.character);}
+    bool inputAllowed()const{return !playback.controls&&(!director.running||director.blend.camera);}
     TrackState tracks[2];
     double heading=0;
     bool advance(const Scene&,double,double);
@@ -113,7 +116,7 @@ struct GameCamera {
         result.setFov(float(p.fov));
         result.optics(p.nearPlane,p.farPlane,zoom&&p.vertical?s.zoom:p.vertical,p.roll);
         if(director.initialized&&director.mode!=tactical)return director.last;
-        return director.render(result);
+        return playback.effectsOn(director.render(playback.frame(result)));
     }
     void rotate(QPointF delta){
         auto& p=active();

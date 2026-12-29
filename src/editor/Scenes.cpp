@@ -122,7 +122,7 @@ bool MainWindow::saveActive(){
     if(name.isEmpty())return false;
     try{
         int version=sceneName_.isEmpty()?2:store_.document(scene_.id()).version;
-        bool hasCamera=std::any_of(scene_.entities().begin(),scene_.entities().end(),[](auto& e){return bool(e.camera)||bool(e.zone);});
+        bool hasCamera=!scene_.shows.empty()||std::any_of(scene_.entities().begin(),scene_.entities().end(),[](auto& e){return bool(e.camera)||bool(e.zone);});
         int required=hasCamera?3:(!scene_.space.empty()?2:1);
         bool upgrade=version<required&&!sceneName_.isEmpty();
         if(upgrade&&QMessageBox::question(this,required==3?"Actualizar a v3":"Actualizar a v2",

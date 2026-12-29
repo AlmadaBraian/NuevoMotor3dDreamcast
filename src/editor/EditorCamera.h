@@ -30,6 +30,7 @@ public:
 
 private:
     friend class GameCamera;
+    friend struct Playback;
     friend struct Guard;
     friend EditorCamera mixPose(EditorCamera,EditorCamera,const struct Blend&,double,float&);
     float fov=42,nearClip=0,farClip=0,vertical=0,roll=0;

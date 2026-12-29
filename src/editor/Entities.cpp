@@ -120,6 +120,7 @@ void MainWindow::instantiate(const QString& name, const MeshRef& mesh, Vec3 posi
     auto space=std::move(next.scene.space);
     next.scene = Scene(scene_.id(), std::move(items));
     next.scene.space=std::move(space);
+    next.scene.shows=scene_.shows;
     next.selection = {id};
     push(std::move(next));
 }
@@ -253,6 +254,7 @@ void MainWindow::manage(const QString& op)
     auto space=std::move(next.scene.space);
     next.scene = Scene(scene_.id(), std::move(items));
     next.scene.space=std::move(space);
+    next.scene.shows=scene_.shows;
     push(std::move(next));
 }
 

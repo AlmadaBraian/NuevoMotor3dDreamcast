@@ -1,4 +1,5 @@
 #include "Playtest.h"
+#include "PresentationUi.h"
 #include "CameraManager.h"
 #include "Tracking.h"
 #include "Activation.h"
@@ -81,6 +82,15 @@ public:
             auto b=new QPushButton(title);b->setObjectName(key);b->setAutoDefault(false);
             b->setFocusPolicy(Qt::NoFocus);bar->addWidget(b);return b;
         };
+        if(!scene.shows.empty()){
+            auto show=button("Presentación","showPanel");
+            connect(show,&QPushButton::clicked,this,[this]{
+                bool resume=!paused;
+                if(resume)setPaused(true);
+                simulationPanel(this,*view->gameCamera,scene);
+                if(resume)setPaused(false);
+            });
+        }
         auto simulate=button("Objetivos","simulateTargets");
         connect(simulate,&QPushButton::clicked,this,[this]{
             bool resume=!paused;

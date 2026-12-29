@@ -36,6 +36,7 @@ struct CameraZone {
 template<class Map,class E> void remapFlow(E& e,const Map& ids){
     auto fix=[&](auto& id){if(ids.count(id))id=ids.at(id);};
     if(e.zone){fix(e.zone->camera);fix(e.zone->alternative);fix(e.zone->surface);}
+    if(e.camera&&ids.count(e.camera->travel.entity))e.camera->travel.entity=ids.at(e.camera->travel.entity);
     if(e.camera&&e.camera->limits)remapLimits(*e.camera->limits,ids);
     if(e.camera&&e.camera->policy){
         auto& p=*e.camera->policy;

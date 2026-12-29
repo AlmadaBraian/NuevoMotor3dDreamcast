@@ -267,7 +267,7 @@ void MainWindow::zoneInspector(bool create){
     dialog.resize(790,560);
     if(dialog.exec()!=QDialog::Accepted)return;
     it->name=title->text().trimmed().toStdString();z.surface=support->currentData().toString().toStdString();
-    Scene changed(scene_.id(),std::move(items));changed.space=scene_.space;
+    Scene changed(scene_.id(),std::move(items));changed.space=scene_.space;changed.shows=scene_.shows;
     next.scene=std::move(changed);push(std::move(next));
 }
 
@@ -337,7 +337,7 @@ Scene zoneDemo(){
     items.back().zone->height=1;
     zone("Pasarela · táctica",fixed,0,{4,2,0},2,6,2);
     items.back().zone->surface=base.space.supports[2].id;
-    Scene demo(base.id(),std::move(items));demo.space=base.space;return demo;
+    Scene demo(base.id(),std::move(items));demo.space=base.space;demo.shows=base.shows;return demo;
 }
 Uuid drawZones(const Scene& scene,QMatrix4x4 vp,QSize size,QPainter* painter,QPointF click,
                const std::unordered_set<Uuid>& hidden,const std::unordered_set<Uuid>& selected,bool debug){

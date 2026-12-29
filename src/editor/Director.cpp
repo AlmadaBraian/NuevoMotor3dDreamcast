@@ -101,6 +101,10 @@ bool Director::resolve(GameCamera& r,const Scene& scene,double dt){
         list.push_back({key,id,score,order,stamp,distance,lock,force,name});
     };
     request(mode?"mode1":"mode0",base[mode],c.mode,mode?"Táctica":"Exploración");
+    auto& show=r.playback;
+    for(auto& [key,run]:show.requests)
+        request("context"+key,run.shot().camera,run.sequence.priority,"Contexto · "+text(run.sequence.name));
+    if(!show.returnTo.empty())request("recovery6",show.returnTo,show.returnPriority,"Retorno contextual");
     if(!manual[mode].empty())request("manual"+manual[mode],manual[mode],c.manual,"Manual");
     if(!forced.empty()&&c.allowForce)request("forced",forced,0,"Forzada",0,-1,false,true);
     if(!locked.empty())request("locked",locked,0,"Bloqueo explícito");
@@ -186,6 +190,7 @@ bool Director::resolve(GameCamera& r,const Scene& scene,double dt){
         log<<QString("%1 → %2 · %3 · %4").arg(a.label,e?text(e->name):"Temporal").arg(a.score)
             .arg(a.key==discarded?"Descartada":next!=list.end()&&a.key==next->key?"Preferida":"Menor precedencia");
     }
+    chosen=next==list.end()?Uuid{}:next->key;
     if(next==list.end())return repaint;
     auto& n=*next;
     static const QStringList ties={"Actual","Reciente","Antigua","Orden","Proximidad"};
@@ -217,6 +222,9 @@ bool Director::resolve(GameCamera& r,const Scene& scene,double dt){
     if(p.identity!=n.id){
         p=dest?authoredCamera(scene,*dest,mode):r.defaults[mode];
         track={};
+    }
+    if(n.key=="recovery6"&&r.priorViews.count(n.id)){
+        p=r.priorViews.at(n.id);r.priorViews.erase(n.id);
     }
     lastChange=now;lastPriority=n.score;current=n.id;
     return true;

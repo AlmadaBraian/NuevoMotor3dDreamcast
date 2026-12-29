@@ -204,3 +204,11 @@ El autor acepta colisiones 10/10, visibilidad 10/10, límites 11/11, edición 6/
 El autor autoriza resolver CAM-OBS-02 localmente antes de CAM-6. Se mantienen A-147, los alcances de edición y la persistencia de CAM-1 a CAM-5. Publicación pendiente de validación y autorización expresa.
 
 El autor acepta CAM-5.1 y autoriza su publicación en Interfaz_grafica. Organización 5/5, buscador 5/5, edición 5/5 y usabilidad 4/4. CAM-OBS-02 resuelta. El cierre inesperado al indexar pestañas anidadas se corrigió. Release inicial 40/41, con fallo intermitente de recenter al verificar la inmovilidad frente a la pared. Tres repeticiones aisladas y la regresión final 41/41 pasaron, sin determinar la causa ni dar por resuelta la incidencia. Sin editor 10/10. El índice excluye diálogos secundarios y simulación F5. Se conservan las limitaciones de CAM-5.
+
+### CAM-6 · ejecución local
+
+El autor habilita recorridos, presentaciones contextuales y efectos con simulación en F5. Sin autorización para publicar, iniciar CAM-7 o CAM-8 ni desarrollar animaciones, construcción, combate o sistemas completos de eventos. Se mantiene la prioridad de construcción visual posterior a CAM-8.
+
+### CAM-6 · aceptación y publicación
+
+El autor acepta 43/43 comprobaciones (recorridos 10, contextos 9, efectos 11, administrador y persistencia 8, integración 5) y autoriza publicar exclusivamente CAM-6. Release 42/42 y 10/10 sin editor. Se corrigió la conversión de precisión en el extremo de recorridos cerrados. En curvas la velocidad es nominal. La parametrización por longitud de arco es solo una alternativa futura sin aprobar ni implementar. Continúa abierto el antecedente intermitente de recenter sin causa confirmada. Contextos simulados, integración pendiente con sistemas generales del juego y Dreamcast sin verificar.

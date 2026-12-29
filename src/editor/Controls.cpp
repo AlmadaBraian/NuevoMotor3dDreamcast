@@ -80,6 +80,28 @@ class Navigation final:public QObject {
             p().focus+=axis*float(c.pan*amount);
             displaced[mode]=true;idle=0;break;
         }
+        case PathAdvance:case PathBack:case PathPause:{
+            auto& run=rig.playback;
+            for(auto& e:scene.entities())if(e.id==p().identity&&e.camera){
+                auto& binding=e.camera->travel;
+                if(!binding.manual)break;
+                if(!run.rail){
+                    for(auto& path:scene.shows.paths)if(path.id==binding.path){
+                        run.owner=e.id;run.start(path,binding,rig.player);break;
+                    }
+                    if(a==PathPause)break;
+                }
+                if(!run.rail)break;
+                auto& rail=*run.rail;
+                if(a==PathPause)rail.paused=!rail.paused;
+                else{
+                    rail.time=std::clamp(rail.time+(a==PathAdvance?.05:-.05)*rail.total,0.,rail.total);
+                    rail.paused=true;
+                }
+                break;
+            }
+            break;
+        }
         case Center:resetPan();break;
         case Projection:p().vertical=p().vertical?0:p().orthoSize;break;
         case NextCamera:{
@@ -126,6 +148,7 @@ class Navigation final:public QObject {
         if(!view.isEnabled()||!view.hasFocus()||!view.isActiveWindow()){clear();return;}
         auto old=p().identity;
         bool changed=rig.director.resolve(rig,scene,dt),pan=false;
+        changed=rig.playback.tick(rig,scene,dt)||changed;
         if(old!=p().identity){
             bases[mode]=p();displaced[mode]=false;pendingCenter[mode]=false;clear();
         }
@@ -235,7 +258,8 @@ QString recoveryInfo(const Context& c,bool permitted){
 }
 const QStringList names={"Girar izquierda","Girar derecha","Inclinar arriba","Inclinar abajo",
     "Paso izquierdo","Paso derecho","Acercar","Alejar","Mover izquierda","Mover derecha",
-    "Mover arriba","Mover abajo","Órbita con ratón","Recentrar","Cambiar proyección","Cámara siguiente","Objetivo siguiente"};
+    "Mover arriba","Mover abajo","Órbita con ratón","Recentrar","Cambiar proyección","Cámara siguiente","Objetivo siguiente",
+    "Avanzar recorrido","Retroceder recorrido","Iniciar / pausar recorrido"};
 QString title(int key){
     if(key<0)return QStringList{"Rueda ↑","Rueda ↓","Botón derecho","Botón central","Ratón atrás","Ratón adelante"}.at(-key-1);
     switch(key){
@@ -289,6 +313,14 @@ void showActiveControls(Viewport& view,const Scene& scene){
         auto keys=bindings(c,Action(i));
         if(c.edges&&i>=PanLeft&&i<=PanDown)keys=(keys=="Sin asignar"?"":keys+" · ")+"Borde";
         bool available=!(i==NextTarget&&p.style==CameraStyle::Fixed);
+        if(i>=PathAdvance){
+            available=false;
+            for(auto& e:scene.entities())if(e.id==p.identity&&e.camera){
+                available=rig.playback.rail.has_value()||!e.camera->travel.path.empty();
+                permission=permission&&e.camera->travel.manual;
+            }
+        }
+        permission=permission&&rig.inputAllowed();
         auto state=!permission?"Bloqueada":!available?"No aplicable":keys=="Sin asignar"?"Sin entrada":"Activa";
         auto item=new QTreeWidgetItem(table,{names[i],keys,state});item->setToolTip(1,keys);
     }

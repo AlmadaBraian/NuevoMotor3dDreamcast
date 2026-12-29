@@ -9,6 +9,15 @@ QString plain(QString s){
 QString explain(QString title,QWidget* w){
     QString key=plain(title), note=w->toolTip();
     static const QList<QPair<QString,QString>> notes={
+        {"trayectoria","Une los puntos en orden mediante segmentos o una curva. El cierre agrega el regreso al primero."},
+        {"recorrido asignado","Este vínculo pertenece a la cámara. Editar los puntos afecta a todas las cámaras vinculadas."},
+        {"inicio simulado","En F5 elegí la señal correspondiente para solicitar esta secuencia."},
+        {"avance","Distribuye el tiempo de desplazamiento de cada tramo. Las pausas se suman a la duración."},
+        {"interrupcion","Decide cómo responde la presentación cuando pierde la prioridad."},
+        {"intensidad","La amplitud efectiva respeta el máximo individual, el global y la reducción de F5."},
+        {"envolvente","Forma de entrada y recuperación de la intensidad del efecto."},
+        {"frecuencia","Número de ciclos por segundo. El impulso utiliza la envolvente."},
+        {"recuperacion s","Tiempo de desaparición gradual al terminar o detener el efecto."},
         {"recentrado","Elegí cuándo vuelve la cámara tras desplazarla. Al mover requiere desplazamiento efectivo y permiso."},
         {"opacidad","0 es transparente y 1 es opaco. Se usa con el tratamiento Transparencia."},
         {"oclusion","Cambia el dibujo de obstáculos frente al objetivo. No modifica el movimiento."},
@@ -123,6 +132,8 @@ void cameraManager(QDialog& dialog,QTabWidget* tabs,QVBoxLayout* outer,QDialogBu
         auto page=tabs->widget(i);
         QString name=tabs->tabText(i);
         QString owner=local?"Cámara":project?"Proyecto":"Sesión F5";
+        if(name=="Recorridos")owner="Escena · vínculo por cámara";
+        if(name=="Cámaras contextuales"||name=="Efectos")owner="Escena";
         if(name=="Asignación F5")owner="Escena · por modo";
         if(name=="Permisos"||name=="Restricciones"||name=="Entradas")owner+=" · por modo";
         if(name=="Exploración libre"||name=="Movimiento táctico")
@@ -130,7 +141,10 @@ void cameraManager(QDialog& dialog,QTabWidget* tabs,QVBoxLayout* outer,QDialogBu
         auto add=[=](QString title,int section=-1,bool advanced=false,QString extra={}){
             entries->append({title,owner,plain(title+" "+extra),{},page,section,advanced});
         };
-        if(name=="Encuadre")add("Encuadre y proyección",-1,false,"zoom óptica cámara");
+        if(name=="Recorridos")add(name,-1,false,"ruta trayectoria curva puntos velocidad camino");
+        else if(name=="Cámaras contextuales")add(name,-1,false,"secuencia diálogo habilidad interacción planos");
+        else if(name=="Efectos")add(name,-1,false,"temblor sacudida impulso pulso balanceo");
+        else if(name=="Encuadre")add("Encuadre y proyección",-1,false,"zoom óptica cámara");
         else if(name=="Asignación F5")add("General · asignación F5");
         else if(name=="Permisos")add("Controles y permisos");
         else if(name=="Entradas")add("Controles · entradas",-1,false,"teclas asignaciones");

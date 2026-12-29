@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 #include "CameraManager.h"
+#include "PresentationUi.h"
 #include "Controls.h"
 #include "Tracking.h"
 #include "Activation.h"
@@ -36,7 +37,7 @@ public:
 QString text(const Uuid& id){return QString::fromStdString(id);}
 Scene replaced(const Scene& source,std::vector<Entity> items){
     Scene result(source.id(),std::move(items));
-    result.space=source.space;
+    result.space=source.space;result.shows=source.shows;
     return result;
 }
 QVector3D playerPoint(const Viewport& v){
@@ -419,6 +420,51 @@ void MainWindow::cameraInspector(){
             nearClip->setValue(std::max(.001,p.distance*.005));farClip->setValue(p.distance+250);
             refresh();
         });
+        QTimer playbackTimer;
+        GameCamera demo;
+        QElapsedTimer playbackClock;
+        auto endPreview=[&]{
+            playbackTimer.stop();demo=GameCamera{};preview->guard=Guard{};refresh();
+        };
+        connect(&playbackTimer,&QTimer::timeout,&dialog,[&]{
+            double dt=std::min(.1,playbackClock.restart()/1000.);
+            demo.director.resolve(demo,snapshot,dt);
+            demo.playback.tick(demo,snapshot,dt,true);
+            demo.advance(snapshot,dt,double(preview->width())/std::max(1,preview->height()));
+            auto pose=demo.pose();
+            const auto& id=demo.active().identity;
+            const CameraLimits* rules=id==e.id?(useLimits?&limits:nullptr):nullptr;
+            if(!id.empty()&&id!=e.id){
+                auto& other=snapshot.entity(id);
+                if(other.camera&&other.camera->limits)rules=&*other.camera->limits;
+            }
+            if(rules){
+                auto constraints=(*rules)[limitMode];
+                if(!previewActor.empty())constraints.objects.push_back({previewActor,{},0,2,1,0});
+                pose=preview->constrain(constraints,pose,demo.player,demo.heading,dt);
+                demo.playback.blocked(preview->guard.invalid||preview->guard.blocked);
+            }else preview->guard=Guard{};
+            overlay->setVisible(preview->guard.invalid);
+            preview->restoreCamera(pose);
+            info->setText("Simulación · "+demo.playback.status+" · "+demo.director.reason+" "+preview->guard.status);
+        });
+        presentationPages(tabs,snapshot,e,[&](int kind,int index,bool on){
+            if(!on){endPreview();return;}
+            simulate->setChecked(false);
+            if(kind!=2||!playbackTimer.isActive()){
+                endPreview();demo.player=origin;demo.settings=settings;
+                demo.active()=authoredCamera(snapshot,e);
+                demo.director.resolve(demo,snapshot,0);
+                demo.playback.owner=e.id;
+            }
+            if(kind==0)demo.playback.start(snapshot.shows.paths.at(index),c.travel,origin);
+            if(kind==1)demo.playback.launch(snapshot.shows.contexts.at(index),demo);
+            if(kind==2)demo.playback.play(snapshot.shows.effects.at(index),e.id,snapshot.shows.mix);
+            playbackClock.start();playbackTimer.start(25);
+        });
+        connect(tabs,&QTabWidget::currentChanged,&dialog,[&](int i){
+            if(playbackTimer.isActive()&&tabs->tabText(i)!="Efectos")endPreview();
+        });
         const int localCount=tabs->count();
         gamePages(tabs,settings,scene_,store_);
         if(global){
@@ -470,7 +516,7 @@ void MainWindow::cameraInspector(){
             if(use[i]->isChecked())for(auto& other:items)if(other.camera)other.camera->assigned[i]=false;
             c.assigned[i]=use[i]->isChecked();
         }
-        auto next=state();next.scene=replaced(scene_,std::move(items));push(std::move(next));
+        auto next=state();next.scene=replaced(scene_,std::move(items));next.scene.shows=snapshot.shows;push(std::move(next));
         return;
     }
 }

@@ -1,4 +1,5 @@
 #include "SceneCodec.h"
+#include "PresentationCodec.h"
 #include "FlowCodec.h"
 #include "LimitsCodec.h"
 #include "scene/TrackingFields.h"
@@ -143,6 +144,7 @@ QByteArray serialize(const SceneDocument& d){
         if(e.camera){
             check(d.version==3,"Las cámaras requieren escena v3");
             auto& p=*e.camera;
+            if(show::encode(p.travel)!=show::encode(PathBinding{}))components["travel"]=show::encode(p.travel);
             if(p.limits)components["cameraLimits"]=flow::encodeLimits(*p.limits);
             if(p.policy)components["cameraPolicy"]=flow::encode(*p.policy);
             if(p.tracking)components["tracking"]=encodeTracking(*p.tracking);
@@ -165,6 +167,7 @@ QByteArray serialize(const SceneDocument& d){
     }
     Obj out{{"type",d.type},{"version",d.version},{"project",str(d.project)},
         {"id",str(d.scene.id())},{"name",str(d.name)},{"entities",entities}};
+    if(!d.scene.shows.empty()){check(d.version==3);out["presentations"]=show::save(d.scene.shows);}
     if(d.version==3)out["gridMode"]="inherited";
     if(d.version==2||d.version==3)out["space"]=encodeSpace(d.scene.space);
     else check(d.version==1&&d.scene.space.empty(),"Se requiere escena v2");
@@ -202,6 +205,7 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
             };
             auto flag=[&](QString key){check(a[key].isBool());return a[key].toBool();};
             auto& p=e.camera.emplace();
+            if(c.contains("travel"))p.travel=show::decode<PathBinding>(c["travel"]);
             if(c.contains("cameraLimits"))p.limits=flow::readLimits(c["cameraLimits"].toArray());
             if(c.contains("cameraPolicy"))p.policy=flow::readCameraPolicy(c["cameraPolicy"].toObject());
             if(c.contains("tracking"))p.tracking=decodeTracking(c["tracking"].toObject());
@@ -245,6 +249,7 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         items.push_back(std::move(e));
     }
     Scene scene(expected,std::move(items));
+    if(o.contains("presentations")){check(o["version"]==3);scene.shows=show::load(o["presentations"]);}
     for(auto& e:scene.entities()){
         if(e.camera&&!e.camera->target.empty()){
             auto& t=e.camera->target;
@@ -327,10 +332,20 @@ SceneDocument Store::duplicate(const Uuid& key,QString title) const{
             for(auto& g:t->group)if(ids.count(g.id))g.id=ids.at(g.id);
         }
     }
+    for(auto& path:src.scene.shows.paths)ids[path.id]=fresh();
+    for(auto& e:items)if(e.camera&&ids.count(e.camera->travel.path))e.camera->travel.path=ids.at(e.camera->travel.path);
     for(auto& s:src.scene.space.supports)ids[s.id]=fresh();
     for(auto& e:items)remapFlow(e,ids);
     Scene copy(fresh(),std::move(items));
-    copy.space=src.scene.space;
+    copy.space=src.scene.space;copy.shows=src.scene.shows;
+    auto remap=[&](auto& id){if(ids.count(id))id=ids.at(id);};
+    for(auto& path:copy.shows.paths)remap(path.id);
+    for(auto& effect:copy.shows.effects)effect.id=fresh();
+    for(auto& c:copy.shows.contexts){
+        c.id=fresh();
+        remap(c.recovery);
+        for(auto& s:c.shots){remap(s.camera);remap(s.entity);remap(s.path);}
+    }
     std::map<Uuid,Uuid> levels;
     for(auto& f:copy.space.floors){
         auto next=fresh();levels[f.id]=next;f.id=next;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CameraFlow.h"
+#include "Presentation.h"
 #include "ViewRules.h"
 #include <array>
 #include <optional>
@@ -57,6 +58,7 @@ struct Tracking {
     std::vector<Interest> group;
 };
 struct CameraComponent {
+    PathBinding travel{};
     std::optional<CameraLimits> limits{};
     std::optional<CameraPolicy> policy{};
     std::optional<Tracking> tracking;
@@ -106,6 +108,7 @@ struct Space {
 class Scene {
 public:
     Space space;
+    Presentations shows;
     // Cada padre precede a sus hijos.
     Scene(Uuid id, std::vector<Entity> entities);
     const Uuid& id() const { return id_; }

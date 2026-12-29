@@ -1,4 +1,5 @@
 #include "Guard.h"
+#include "PresentationUi.h"
 #include "Viewport.h"
 #include "Activation.h"
 #include "scene/SampleScene.h"
@@ -430,6 +431,6 @@ Scene interiorDemo(){
             for(auto& r:p.objects)if(r.category==1)r.collision=2;
         }
     }
-    Scene scene(base.id(),std::move(items));scene.space=base.space;return scene;
+    Scene scene(base.id(),std::move(items));scene.space=base.space;scene.shows=base.shows;addPresentationDemo(scene);return scene;
 }
 }

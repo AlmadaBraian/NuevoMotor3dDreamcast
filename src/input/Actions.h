@@ -13,7 +13,7 @@ namespace en::input {
 // Windows keyboard and pointer adapter. Negative codes are pointer inputs.
 constexpr int wheelUp=-1,wheelDown=-2,right=-3,middle=-4,back=-5,forward=-6;
 enum Action { Left,Right,Up,Down,StepLeft,StepRight,Closer,Farther,
-    PanLeft,PanRight,PanUp,PanDown,Orbit,Center,Projection,NextCamera,NextTarget,Count,
+    PanLeft,PanRight,PanUp,PanDown,Orbit,Center,Projection,NextCamera,NextTarget,PathAdvance,PathBack,PathPause,Count,
     WalkLeft,WalkRight,WalkUp,WalkDown };
 constexpr int all=(1<<Count)-1;
 template<class Logical> struct ActionMap {

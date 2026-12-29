@@ -148,7 +148,8 @@ void Viewport::restoreCamera(EditorCamera value){
             auto dt=guard.clock.isValid()?std::min(.1,guard.clock.nsecsElapsed()/1e9):0.;
             guard.clock.start();
             value=constrain((*limits)[r.tactical],value,r.player,r.heading,dt);
-            if(!guard.invalid)r.director.last=value;
+            r.playback.blocked(guard.invalid||guard.blocked);
+            if(!guard.invalid&&r.playback.pulses.empty())r.director.last=value;
         }else{
             guard.clock.invalidate();guard.previous=value;guard.invalid=guard.show=guard.silhouette=false;
             guard.changes.clear();guard.status="Cámara sin restricciones";guard.desired=guard.effective=value.view().inverted().map(QVector3D());
@@ -443,6 +444,14 @@ void Viewport::paintGL()
     if(!gameCamera&&!previewCamera)cameraGuides(&painter);
     if(gameCamera){
         auto& d=gameCamera->director;
+        auto& play=gameCamera->playback;
+        if(play.rail||!play.requests.empty()||!play.pulses.empty()){
+            QString message=QString("Presentación · %1 contextos · %2 efectos").arg(play.requests.size()).arg(play.pulses.size());
+            if(auto& a=play.rail)message+=QString(" · %1 % · %2").arg(int(100*a->time/a->total)).arg(a->paused?"Pausa":"Avance");
+            message+=" · "+play.status;
+            painter.fillRect(QRect(10,45,width()-20,28),QColor("#101426"));
+            painter.setPen(Qt::white);painter.drawText(20,64,painter.fontMetrics().elidedText(message,Qt::ElideRight,width()-44));
+        }
         if(d.opacity>0)painter.fillRect(rect(),QColor(0,0,0,int(d.opacity*255)));
         if(d.debug){
             drawZones(scene_,vp,size(),&painter,{},hidden_,selection_,true);

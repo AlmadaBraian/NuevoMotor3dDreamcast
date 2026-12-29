@@ -18,6 +18,7 @@ struct Director {
     Uuid released,recovering[2];
     double returned[2]{};
     bool restore[2]{};
+    Uuid chosen;
     Uuid current,locked,lockOwner,forced,discarded;
     std::map<Uuid,ZoneState> states;
     std::map<Uuid,double> entered;

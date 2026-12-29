@@ -198,3 +198,9 @@ DirectorTest y las pruebas de cámara y Playtest verifican el alcance Windows de
 ### CAM-5 · aceptación y publicación
 
 El autor acepta colisiones 10/10, visibilidad 10/10, límites 11/11, edición 6/6 e integración 7/7 y autoriza publicar exclusivamente CAM-5 en Interfaz_grafica. Release 40/40 con editor y 10/10 sin editor. Se conserva el antecedente de timeout inicial de guard. CAM-OBS-02 queda abierta por la dispersión de propiedades.
+
+### CAM-5.1 · administrador de cámaras
+
+El autor autoriza resolver CAM-OBS-02 localmente antes de CAM-6. Se mantienen A-147, los alcances de edición y la persistencia de CAM-1 a CAM-5. Publicación pendiente de validación y autorización expresa.
+
+El autor acepta CAM-5.1 y autoriza su publicación en Interfaz_grafica. Organización 5/5, buscador 5/5, edición 5/5 y usabilidad 4/4. CAM-OBS-02 resuelta. El cierre inesperado al indexar pestañas anidadas se corrigió. Release inicial 40/41, con fallo intermitente de recenter al verificar la inmovilidad frente a la pared. Tres repeticiones aisladas y la regresión final 41/41 pasaron, sin determinar la causa ni dar por resuelta la incidencia. Sin editor 10/10. El índice excluye diálogos secundarios y simulación F5. Se conservan las limitaciones de CAM-5.

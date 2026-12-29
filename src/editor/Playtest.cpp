@@ -1,4 +1,5 @@
 #include "Playtest.h"
+#include "CameraManager.h"
 #include "Tracking.h"
 #include "Activation.h"
 #include "Controls.h"
@@ -132,13 +133,7 @@ public:
     }
 };
 }
-void configureGameCamera(QWidget* owner,Viewport& editor,const Scene& scene,Store& store){
-    auto config=editor.gameSettings;
-    QDialog dialog(owner);
-    dialog.setWindowTitle("Cámara y controles · F5");
-    auto layout=new QVBoxLayout(&dialog);
-    auto tabs=new QTabWidget;
-    layout->addWidget(tabs);
+void gamePages(QTabWidget* tabs,GameSettings& config,const Scene& scene,Store& store){
     for(int i=0;i<2;++i){
         auto& p=config.modes[i];
         auto page=new QWidget;
@@ -199,9 +194,8 @@ void configureGameCamera(QWidget* owner,Viewport& editor,const Scene& scene,Stor
     }
     controlPage(tabs,config,scene,store.project.readable);
     projectPage(tabs,config.inputs.director);
-    layout->addWidget(new QLabel("La óptica temporal se usa si el modo no tiene cámara asignada. Las entradas se aplican en ambos casos."));
-    auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
-    layout->addWidget(buttons);
+}
+void bindGameSettings(QDialog& dialog,QDialogButtonBox* buttons,GameSettings& config,Viewport& editor,Store& store){
     QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,[&]{
         try{
             config.inputs.frame=int(config.frame);config.inputs.hold=config.hold;
@@ -214,6 +208,16 @@ void configureGameCamera(QWidget* owner,Viewport& editor,const Scene& scene,Stor
         }
     });
     QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+}
+void configureGameCamera(QWidget* owner,Viewport& editor,const Scene& scene,Store& store){
+    auto config=editor.gameSettings;
+    QDialog dialog(owner);
+    auto layout=new QVBoxLayout(&dialog);
+    auto tabs=new QTabWidget(&dialog);
+    gamePages(tabs,config,scene,store);
+    auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
+    bindGameSettings(dialog,buttons,config,editor,store);
+    cameraManager(dialog,tabs,layout,buttons,{},0,store.project.readable);
     if(dialog.exec()==QDialog::Accepted)editor.gameSettings=config;
 }
 void openPlaytest(QWidget* owner,Viewport& view,const Scene& scene,const Uuid& project){

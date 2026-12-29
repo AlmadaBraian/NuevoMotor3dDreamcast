@@ -250,7 +250,13 @@ void Guard::draw(QPainter& painter,QMatrix4x4 vp,QSize size)const{
     painter.fillRect(QRect(4,size.height()-57,size.width()-8,53),QColor(12,20,32,235));
     auto label=[](V v){return QString("(%1, %2, %3)").arg(v.x(),0,'f',2).arg(v.y(),0,'f',2).arg(v.z(),0,'f',2);};
     painter.setPen(invalid?QColor("#ffbab4"):Qt::white);
-    painter.drawText(12,size.height()-37,"Deseada "+label(desired)+" · Efectiva "+(invalid?"—":label(effective)));
+    QString coords="Deseada "+label(desired)+" · Efectiva "+(invalid?"—":label(effective));
+    if(painter.fontMetrics().horizontalAdvance(coords)>size.width()-24){
+        painter.fillRect(QRect(4,size.height()-76,size.width()-8,19),QColor(12,20,32,235));
+        painter.drawText(12,size.height()-57,"Deseada "+label(desired));
+        coords="Efectiva "+(invalid?QString("—"):label(effective));
+    }
+    painter.drawText(12,size.height()-37,coords);
     painter.drawText(12,size.height()-15,painter.fontMetrics().elidedText(status,Qt::ElideRight,size.width()-25));
     painter.restore();
 }

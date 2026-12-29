@@ -36,6 +36,7 @@ if(EN_BUILD_EDITOR)
         src/editor/Tactical.cpp
         src/editor/Playtest.cpp
         src/editor/Cameras.cpp
+        src/editor/CameraManager.cpp
         src/editor/Controls.cpp
         src/editor/Tracking.cpp
         src/editor/Director.cpp
@@ -158,6 +159,10 @@ if(EN_BUILD_EDITOR)
         target_link_libraries(character_visual_test PRIVATE en_editor Qt6::Test)
         add_test(NAME character_visual COMMAND character_visual_test)
         set_tests_properties(character_visual PROPERTIES TIMEOUT 90)
+        add_executable(camera_manager_test tests/CameraManagerTest.cpp)
+        target_link_libraries(camera_manager_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME camera_manager COMMAND camera_manager_test)
+        set_tests_properties(camera_manager PROPERTIES TIMEOUT 90)
         add_executable(guard_test tests/GuardTest.cpp)
         target_link_libraries(guard_test PRIVATE en_editor Qt6::Test)
         add_test(NAME guard COMMAND guard_test)

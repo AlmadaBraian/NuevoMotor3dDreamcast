@@ -241,10 +241,10 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     auto editMode=new QLabel("EDICIÓN");
     editMode->setStyleSheet("color:#92afcb;font-size:11px;font-weight:bold;padding-right:5px;");
     headerLayout->addWidget(editMode);
-    auto cameras=new QPushButton("Cámara y controles");
+    auto cameras=new QPushButton("Cámaras y controles");
     cameras->setObjectName("gameSettings");
     headerLayout->addWidget(cameras);
-    connect(cameras,&QPushButton::clicked,this,[this]{configureGameCamera(this,*viewport_,scene_,store_);});
+    connect(cameras,&QPushButton::clicked,this,&MainWindow::cameraInspector);
     headerLayout->addWidget(runGame);
     headerLayout->addWidget(toggle);
     connect(runGame,&QPushButton::clicked,this,[this]{
@@ -561,7 +561,7 @@ QWidget* MainWindow::createInspector()
     auto spatial=new QToolButton;
     spatial->setObjectName("spatial");
     spatial->setText("Superficies y niveles…");
-    auto optics=new QPushButton("Cámara · Propiedades y vista previa");
+    auto optics=new QPushButton("Administrar cámara");
     cameraTools_=optics;optics->setObjectName("cameraInspector");optics->hide();
     layout->addWidget(optics);
     connect(optics,&QPushButton::clicked,this,&MainWindow::cameraInspector);
@@ -592,7 +592,7 @@ void MainWindow::sync()
     selected_ = selection_.size() == 1 ? *selection_.begin() : Uuid{};
     const auto id = selected_;
     bool zone=!id.empty()&&scene_.entity(id).zone.has_value();
-    static_cast<QPushButton*>(cameraTools_)->setText(zone?"Zona · Condiciones y cámara":"Cámara · Propiedades y vista previa");
+    static_cast<QPushButton*>(cameraTools_)->setText(zone?"Zona · Condiciones y cámara":"Administrar cámara");
     cameraTools_->setVisible(zone||(!id.empty()&&scene_.entity(id).camera.has_value()));
     cameraTools_->setEnabled(editable());
     viewport_->select(editable() && !hidden_.count(id) ? id : Uuid{}, selection_, hidden_);

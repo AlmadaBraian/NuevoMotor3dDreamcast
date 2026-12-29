@@ -378,4 +378,4 @@ El autor aprobó expresamente la división en ocho incrementos funcionales. Las 
 
 C17 y C18 son transversales. Persistencia, autoría visual, diagnóstico y pruebas se incorporan progresivamente. Las funcionalidades que dependan de sistemas aún no implementados (habilidades, animaciones o eventos avanzados) pueden utilizar mecanismos temporales de demostración sin crear sistemas paralelos definitivos.
 
-Véanse el [texto aprobado](../DECISIONES_SISTEMA_CAMARAS.md#3-hoja-de-ruta-de-implementación-aprobada) y el [índice A-147](TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras). CAM-1 fue aceptado. CAM-2 está autorizado solo para desarrollo local. CAM-3 y animaciones siguen pendientes.
+Véanse el [texto aprobado](../DECISIONES_SISTEMA_CAMARAS.md#3-hoja-de-ruta-de-implementación-aprobada) y el [índice A-147](TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras). CAM-1 y CAM-2 aceptados. CAM-3 autorizado solo para desarrollo local. Animaciones pendientes.

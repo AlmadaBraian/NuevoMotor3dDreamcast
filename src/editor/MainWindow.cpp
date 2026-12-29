@@ -244,7 +244,7 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     auto cameras=new QPushButton("Cámara y controles");
     cameras->setObjectName("gameSettings");
     headerLayout->addWidget(cameras);
-    connect(cameras,&QPushButton::clicked,this,[this]{configureGameCamera(this,*viewport_);});
+    connect(cameras,&QPushButton::clicked,this,[this]{configureGameCamera(this,*viewport_,scene_,store_);});
     headerLayout->addWidget(runGame);
     headerLayout->addWidget(toggle);
     connect(runGame,&QPushButton::clicked,this,[this]{

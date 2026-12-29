@@ -1,4 +1,5 @@
 #include "SceneCodec.h"
+#include "input/Actions.h"
 #include "scene/Spatial.h"
 #include <QDir>
 #include <QJsonDocument>
@@ -95,6 +96,7 @@ QByteArray serialize(const SceneDocument& d){
         if(e.camera){
             check(d.version==3,"Las cámaras requieren escena v3");
             auto& p=*e.camera;
+            if(p.access[0]!=-1||p.access[1]!=-1)components["cameraAccess"]=Arr{p.access[0],p.access[1]};
             components["camera"]=Obj{{"style",int(p.style)},{"ortho",p.ortho},{"volume",p.volume},
                 {"distance",p.distance},{"height",p.height},{"fov",p.fov},{"size",p.size},
                 {"near",p.nearPlane},{"far",p.farPlane},{"target",str(p.target)},
@@ -155,6 +157,15 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
             check(a["target"].isString());
             if(!a["target"].toString().isEmpty())p.target=uuid(a["target"]);
             p.assigned={flag("free"),flag("tactical")};
+            if(c.contains("cameraAccess")){
+                auto masks=c["cameraAccess"].toArray();
+                check(masks.size()==2,"Permisos de cámara incompletos");
+                for(int i=0;i<2;++i){
+                    int mask=masks.at(i).toInt(-2);
+                    check(mask>=-1&&mask<=input::all,"Permisos de cámara inválidos");
+                    p.access[i]=mask;
+                }
+            }
             for(int i=0;i<2;++i)if(p.assigned[i]){
                 check(!assigned[i],"Dos cámaras asignadas al mismo modo");assigned[i]=true;
             }

@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "Controls.h"
 #include "Viewport.h"
 #include "Tactical.h"
 #include "Playtest.h"
@@ -205,6 +206,7 @@ void MainWindow::cameraInspector(){
     }
     auto help=new QLabel("Activá un modo para reemplazar su asignación por esta cámara. Al quitarla se usa la configuración temporal de Cámara y controles.");
     help->setWordWrap(true);assignments->addWidget(help);assignments->addStretch();
+    permissionPage(tabs,c,viewport_->gameSettings);
     auto right=new QVBoxLayout;row->addLayout(right,1);
     right->addWidget(new QLabel("VISTA PREVIA   ·   Cámara de juego"));
     auto presets=new QComboBox;

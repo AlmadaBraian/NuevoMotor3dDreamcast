@@ -19,6 +19,7 @@ struct Store {
     void open(QString root,bool reader=false);
     void link(QString root, Uuid expected={});
     void save(QString name);
+    void saveInputs(const QJsonObject&);
     const SceneDocument& document(const Uuid&) const;
     void saveScene(const SceneDocument&,bool authorizeUpgrade=false);
     void removeScene(const Uuid&);

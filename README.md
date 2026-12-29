@@ -130,3 +130,6 @@ El modelo neutral conserva la jerarquía completa de nodos como fuente para eval
 
 ## Cámaras de juego
 La prueba F5 conserva una vista de edición independiente. La [ampliación aprobada en A-147](docs/TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras), con [las 21 decisiones originales](DECISIONES_SISTEMA_CAMARAS.md), se organiza en [ocho entregas](docs/ROADMAP.md#ampliación-de-cámaras). CAM-1 incorpora autoría y persistencia básica antes de ampliar controles o seguimiento.
+
+### CAM-2 · Controles y navegación
+En **Cámara y controles → Entradas** se editan las asignaciones por modo. En **Propiedades y vista previa → Permisos** se autorizan por cámara. El botón **Controles** de F5 consulta las entradas efectivas. La demo 3D utiliza Q/E para giro continuo, Z/X para pasos, IJKL para desplazar y C para recentrar. Las asignaciones son editables. El ejemplo incluye pasos de 45° en exploración y 90° suaves en táctica.

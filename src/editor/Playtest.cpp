@@ -1,4 +1,6 @@
 #include "Playtest.h"
+#include "Controls.h"
+#include "store/Store.h"
 #include "Tactical.h"
 #include "Viewport.h"
 #include <QtWidgets>
@@ -42,6 +44,7 @@ class GameWindow final : public QDialog {
         view->tactical->setParent(footer);
         view->tactical->hide();
         view->tactical->beginGame(setup?&*setup:nullptr,hud);
+        installNavigation(*view,scene);
         setPaused(false);
         view->update();
     }
@@ -51,7 +54,7 @@ public:
         // The temporary controls retain their last fixed focus when changing style.
         for(auto& p:settings.modes)if(p.style!=CameraStyle::Fixed)p.focus={};
         for(const auto& e:scene.entities())if(e.camera)
-            for(int i=0;i<2;++i)if(e.camera->assigned[i])settings.modes[i]=authoredCamera(scene,e);
+            for(int i=0;i<2;++i)if(e.camera->assigned[i])settings.modes[i]=authoredCamera(scene,e,i);
         if(editor.tactical)setup=editor.tactical->capture();
         setObjectName("playtest");setWindowTitle("Enlace Nocturno · Prueba de juego");
         setWindowFlag(Qt::WindowMaximizeButtonHint);
@@ -74,7 +77,14 @@ public:
             auto b=new QPushButton(title);b->setObjectName(key);b->setAutoDefault(false);
             b->setFocusPolicy(Qt::NoFocus);bar->addWidget(b);return b;
         };
+        auto controls=button("Controles","activeControls");
         pause=button("Pausar","pauseGame");
+        connect(controls,&QPushButton::clicked,this,[this]{
+            bool resume=!paused;
+            if(resume)setPaused(true);
+            showActiveControls(*view,scene);
+            if(resume)setPaused(false);
+        });
         auto reset=button("Reiniciar","restartGame");
         auto stop=button("Detener","stopGame");
         connect(pause,&QPushButton::clicked,this,[this]{setPaused(!paused);});
@@ -96,7 +106,7 @@ public:
     }
 };
 }
-void configureGameCamera(QWidget* owner,Viewport& editor){
+void configureGameCamera(QWidget* owner,Viewport& editor,const Scene& scene,Store& store){
     auto config=editor.gameSettings;
     QDialog dialog(owner);
     dialog.setWindowTitle("Cámara y controles · F5");
@@ -161,10 +171,21 @@ void configureGameCamera(QWidget* owner,Viewport& editor){
             QObject::connect(hold,&QCheckBox::toggled,page,[&](bool on){config.hold=on;});
         }else form->addRow(new QLabel("Seleccioná el destino con un clic sobre la casilla proyectada."));
     }
-    layout->addWidget(new QLabel("F5 usa estos ajustes en los modos sin cámara de escena asignada."));
+    controlPage(tabs,config,scene,store.project.readable);
+    layout->addWidget(new QLabel("La óptica temporal se usa si el modo no tiene cámara asignada. Las entradas se aplican en ambos casos."));
     auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
     layout->addWidget(buttons);
-    QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);
+    QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,[&]{
+        try{
+            config.inputs.frame=int(config.frame);config.inputs.hold=config.hold;
+            auto updated=input::encode(config.inputs);
+            if(store.project.readable&&updated!=input::encode(editor.gameSettings.inputs))
+                store.saveInputs(updated);
+            dialog.accept();
+        }catch(const std::exception& ex){
+            QMessageBox::warning(&dialog,"No se pudieron guardar las entradas",QString::fromUtf8(ex.what()));
+        }
+    });
     QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
     if(dialog.exec()==QDialog::Accepted)editor.gameSettings=config;
 }

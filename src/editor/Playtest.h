@@ -4,6 +4,7 @@
 class QWidget;
 namespace en {
 class Viewport;
+struct Store;
 struct PlaySetup {
     Entity actor;
     grid::Walker profile;
@@ -12,6 +13,6 @@ struct PlaySetup {
     Uuid start;
     std::shared_ptr<const grid::Exploration> initial;
 };
-void configureGameCamera(QWidget*,Viewport&);
+void configureGameCamera(QWidget*,Viewport&,const Scene&,Store&);
 void openPlaytest(QWidget*,Viewport&,const Scene&,const Uuid&);
 }

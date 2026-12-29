@@ -178,3 +178,7 @@ El cierre de cámaras iniciales y contraste se publicó en `e5a2fe08146be3c6e61c
 Tras 32/32 comprobaciones manuales el autor acepta CAM-1 y autoriza cerrar y publicar CAM-1 y A-147 en Interfaz_grafica previa regresión completa Release con y sin editor. Autoriza CAM-2 exclusivamente local. CAM-OBS-01 no bloquea el cierre y se reserva para CAM-3.
 
 CAM-1 y A-147 quedan cerrados en su alcance de entrega tras la regresión Release final (35/35 con editor y 10/10 sin editor). La aceptación no cierra los incrementos restantes ni los pendientes técnicos.
+
+### Cierre de CAM-2 · 28 de diciembre de 2026
+
+El autor confirma 38/38 comprobaciones y descarta la incidencia al verificar Cámara y controles → Entradas → Recentrado. Sin correcciones adicionales. Acepta y autoriza publicar exclusivamente CAM-2 en Interfaz_grafica. Regresión Release inicial 36/36 con editor y 10/10 sin editor. Repetición final incluyendo recenter 37/37 y 10/10. CAM-3 queda autorizado únicamente en local, sin publicación ni inicio de CAM-4 o animaciones.

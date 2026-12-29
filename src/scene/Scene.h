@@ -41,6 +41,7 @@ struct CameraComponent {
     double distance=8,height=0,fov=48,size=10,nearPlane=.05,farPlane=300;
     Uuid target; // Empty means the session player in tracking modes.
     std::array<bool,2> assigned{};
+    std::array<int,2> access{-1,-1}; // Inherit by style unless explicitly configured.
 };
 struct Entity {
     Uuid id;

@@ -36,6 +36,7 @@ if(EN_BUILD_EDITOR)
         src/editor/Tactical.cpp
         src/editor/Playtest.cpp
         src/editor/Cameras.cpp
+        src/editor/Controls.cpp
         src/editor/Surfaces.cpp
         src/editor/Sketch.cpp
         src/editor/RampInspector.cpp
@@ -153,6 +154,14 @@ if(EN_BUILD_EDITOR)
         target_link_libraries(character_visual_test PRIVATE en_editor Qt6::Test)
         add_test(NAME character_visual COMMAND character_visual_test)
         set_tests_properties(character_visual PROPERTIES TIMEOUT 90)
+        add_executable(recenter_test tests/RecenterTest.cpp)
+        target_link_libraries(recenter_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME recenter COMMAND recenter_test)
+        set_tests_properties(recenter PROPERTIES TIMEOUT 90)
+        add_executable(controls_test tests/ControlsTest.cpp)
+        target_link_libraries(controls_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME controls COMMAND controls_test)
+        set_tests_properties(controls PROPERTIES TIMEOUT 75)
         add_executable(camera_test tests/CameraTest.cpp)
         target_link_libraries(camera_test PRIVATE en_editor Qt6::Test)
         add_test(NAME camera COMMAND camera_test)

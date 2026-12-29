@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
+#include "input/Actions.h"
 #include <QJsonDocument>
 #include <io.h>
 #include <QUuid>
@@ -172,7 +173,12 @@ Store::File loadAuthority(QString root,QString type,Uuid expected,bool reader){
     check(a.version==1,"Versión no interpretable");
     a.readable=true;
     auto block=[&](std::string reason){a.writable=false;a.diagnostic=reason;};
-    if(o.size()!=(type=="project" && o.contains("scenes")?6:5) || encode(o)!=f.snapshot) block("Formato extendido o no canónico");
+    int fields=type=="project"&&o.contains("scenes")?6:5;
+    if(type=="project"&&o.contains("designerInputs")){
+        input::decode(o.value("designerInputs"));
+        ++fields;
+    }
+    if(o.size()!=fields || encode(o)!=f.snapshot) block("Formato extendido o no canónico");
     QSet<QString> seen;
     for(auto v:o[key].toArray()){
         auto x=v.toObject();
@@ -409,6 +415,12 @@ void Store::commit(File& f,Obj next,QString folder,const File* linked){
         }
         throw;
     }
+}
+void Store::saveInputs(const QJsonObject& controls){
+    input::decode(controls);
+    auto o=manifest.json;
+    o["designerInputs"]=controls;
+    commit(manifest,o);
 }
 void Store::save(QString name){
     check(!name.trimmed().isEmpty());

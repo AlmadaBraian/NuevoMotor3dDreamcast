@@ -20,6 +20,7 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | Playtest · segundo hito funcional | Aceptado · 16 comprobaciones manuales | Verificados ambos modos, pausa, reinicio y preservación de cambios sin guardar, archivos e historial. |
 | Cámaras iniciales y contraste | Aceptadas tras 18 comprobaciones manuales | F5 con cámara fija, seguimiento u órbita por modo, referencias de movimiento configurables, paleta oscura y traducción. Configuración temporal. P-103 y P-137 continúan abiertos. |
 | CAM-1 | Aceptado · 32/32 manuales (8 demo, 12 edición, 6 encuadres, 6 persistencia) | Entidades, proyecciones, previsualización, asignación por modo y guardado básico. Diseño consolidado en [A-147](TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras). |
+| CAM-2 | Aceptado · 38/38 manuales · Release 37/37 ON y 10/10 OFF | C15 y C21. Teclado y ratón Windows, navegación, permisos por cámara y modo, ajustes del diseñador y consulta en F5. CAM-OBS-01 continúa en CAM-3. |
 | CAM-OBS-01 | No bloqueante · revisar en CAM-3 | El encuadre de tercera persona queda lejos del personaje y resulta poco intuitivo situarlo cerca y detrás. Se conserva el comportamiento actual. |
 
 ## Significado de los estados

@@ -35,6 +35,9 @@ bool MainWindow::switchProject(QString root){
     rememberView();
     delete scenes_; scenes_=nullptr;
     store_=std::move(next);destination_.clear();
+    auto& game=viewport_->gameSettings;
+    game.inputs=input::decode(store_.manifest.json.value("designerInputs"));
+    game.frame=DirectionFrame(game.inputs.frame);game.hold=game.inputs.hold;
     reloadLibrary();
     auto& p=store_.project;
     Uuid last;

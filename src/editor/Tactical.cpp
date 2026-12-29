@@ -467,40 +467,6 @@ class Panel final: public TacticalPanel {
         view.restoreCamera(rig.pose());
     }
     bool eventFilter(QObject* target,QEvent* event)override{
-        if(target==&view&&view.gameCamera){
-            auto& rig=*view.gameCamera;
-            switch(event->type()){
-            case QEvent::FocusOut:
-                rig.drag.reset();rig.basis.reset();break;
-            case QEvent::Wheel:
-                if(!paused){
-                    rig.zoom(static_cast<QWheelEvent*>(event)->angleDelta().y()/120.);
-                    trackCamera();
-                }
-                return true;
-            case QEvent::MouseButtonPress:{
-                auto mouse=static_cast<QMouseEvent*>(event);
-                if(mouse->button()==Qt::LeftButton&&!mouse->modifiers())break;
-                if(!paused&&mouse->button()==Qt::RightButton){
-                    view.setFocus();rig.drag=mouse->position();
-                }
-                return true;
-            }
-            case QEvent::MouseMove:{
-                auto mouse=static_cast<QMouseEvent*>(event);
-                if(!paused&&rig.drag&&(mouse->buttons()&Qt::RightButton)){
-                    rig.rotate(mouse->position()-*rig.drag);
-                    rig.drag=mouse->position();trackCamera();
-                }
-                return true;
-            }
-            case QEvent::MouseButtonRelease:
-                if(static_cast<QMouseEvent*>(event)->button()==Qt::RightButton)rig.drag.reset();
-                return true;
-            case QEvent::MouseButtonDblClick:return true;
-            default:break;
-            }
-        }
         if(target==&view&&inGame&&event->type()==QEvent::MouseButtonPress){
             auto mouse=static_cast<QMouseEvent*>(event);
             if(mouse->button()==Qt::LeftButton&&!(mouse->modifiers()&Qt::AltModifier)){
@@ -514,9 +480,7 @@ class Panel final: public TacticalPanel {
                 auto k=static_cast<QKeyEvent*>(event);
                 if(entering)return true;
                 if(!inGame&&k->key()==Qt::Key_Escape){explore->setChecked(false);return true;}
-                switch(k->key()){
-                case Qt::Key_W: case Qt::Key_S: case Qt::Key_A: case Qt::Key_D:
-                case Qt::Key_Up: case Qt::Key_Down: case Qt::Key_Left: case Qt::Key_Right:
+                if(input::movement().resolve(k->key())){
                     if(!k->isAutoRepeat()){
                         if(event->type()==QEvent::KeyPress)pressed.insert(k->key());
                         else pressed.remove(k->key());
@@ -533,9 +497,9 @@ class Panel final: public TacticalPanel {
         double dt=std::min(.05,clock.restart()/1000.);
         if(!presenting()||!view.hasFocus()||!view.isActiveWindow()){pressed.clear();return;}
         if(pressed.empty()||!current()||!roaming)return;
-        auto down=[&](int a,int b){return int(pressed.contains(a)||pressed.contains(b));};
-        double x=down(Qt::Key_D,Qt::Key_Right)-down(Qt::Key_A,Qt::Key_Left);
-        double z=down(Qt::Key_S,Qt::Key_Down)-down(Qt::Key_W,Qt::Key_Up);
+        auto down=[&](input::Action a){return int(input::movement().held(a,pressed));};
+        double x=down(input::WalkRight)-down(input::WalkLeft);
+        double z=down(input::WalkDown)-down(input::WalkUp);
         if(view.gameCamera){
             auto d=view.gameCamera->direction(x,z,actor.local.rotationDegrees[1]);
             x=d.x();z=d.y();

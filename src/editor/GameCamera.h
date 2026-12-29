@@ -1,5 +1,6 @@
 #pragma once
 #include "EditorCamera.h"
+#include "input/Actions.h"
 #include "scene/Scene.h"
 #include <array>
 #include <algorithm>
@@ -15,12 +16,22 @@ struct CameraPreset {
     double distance=8, height=1, yaw=0, pitch=28, fov=48;
     QVector3D focus{};
     bool trackPlayer=true;
+    int access=-1;
+    Uuid identity{},targetId{};
+    QVector3D pivot{};
+    double orthoSize=10;
     double vertical=0,nearPlane=0,farPlane=0,roll=0;
 };
+inline int styleMask(CameraStyle style){
+    using namespace input;
+    if(style==CameraStyle::Fixed)return (1<<NextCamera)|(1<<Projection);
+    return style==CameraStyle::Follow?all&~(1<<Orbit):all;
+}
+inline int effective(const CameraPreset& p){return p.access<0?styleMask(p.style):p.access;}
 inline QVector3D scenePoint(const Scene& scene,const Uuid& id){
     return QMatrix4x4(scene.worldMatrix(id).data()).column(3).toVector3D();
 }
-inline CameraPreset authoredCamera(const Scene& scene,const Entity& entity){
+inline CameraPreset authoredCamera(const Scene& scene,const Entity& entity,int mode=0){
     auto& c=*entity.camera;
     CameraPreset p;
     p.style=c.style;p.distance=c.distance;p.height=c.height;p.fov=c.fov;
@@ -36,6 +47,8 @@ inline CameraPreset authoredCamera(const Scene& scene,const Entity& entity){
     right=inverse.mapVector(right);
     p.roll=qRadiansToDegrees(std::atan2(right.y(),right.x()));
     p.focus=world.column(3).toVector3D();
+    p.access=c.access[mode];p.identity=entity.id;p.targetId=c.target;
+    p.pivot=p.focus;p.orthoSize=c.size;
     p.trackPlayer=c.style!=CameraStyle::Fixed&&c.target.empty();
     if(c.style!=CameraStyle::Fixed&&!c.target.empty())p.focus+=scenePoint(scene,c.target);
     return p;
@@ -44,12 +57,14 @@ struct GameSettings {
     std::array<CameraPreset,2> modes{{{}, {CameraStyle::Orbit,14,0,0,62,48}}};
     DirectionFrame frame=DirectionFrame::World;
     bool hold=false;
+    input::Profiles inputs{};
 };
 
 // Session copy. Each mode keeps its own interactive zoom and orbit.
 struct GameCamera {
     GameSettings settings;
     bool tactical=false;
+    int restricted=0; // Session-only restrictions, independent of authored permissions.
     QVector3D player;
     std::optional<QPointF> drag;
     std::optional<double> basis;
@@ -71,9 +86,9 @@ struct GameCamera {
         p.yaw=std::fmod(p.yaw-delta.x()*.35,360.);
         p.pitch=std::clamp(p.pitch+delta.y()*.35,-89.,89.);
     }
-    void zoom(double steps){
+    void zoom(double steps,bool granted=false){
         auto& p=active();
-        if(p.style==CameraStyle::Fixed)return;
+        if(p.style==CameraStyle::Fixed&&!granted)return;
         if(p.vertical)p.vertical=std::clamp(p.vertical*std::pow(.85,steps),.1,2000.);
         else p.distance=std::clamp(p.distance*std::pow(.85,steps),.25,500.);
     }

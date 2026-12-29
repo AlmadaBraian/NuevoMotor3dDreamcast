@@ -37,6 +37,8 @@ int main(int argc, char** argv)
         window.findChild<QCheckBox*>(freeDemo?"freeMode":"motionPlay")->setChecked(true);
         auto view=window.findChild<en::Viewport*>();
         if(modelDemo){
+            view->gameSettings.inputs[1].step=90;
+            view->gameSettings.inputs[1].smooth=true;
             try{
                 auto file=QCoreApplication::applicationDirPath()+"/Vigia.glb";
                 auto model=std::make_shared<en::StaticModel>(en::readGltf(file,en::sample::catalog));

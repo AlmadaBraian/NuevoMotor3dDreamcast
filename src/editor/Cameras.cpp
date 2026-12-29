@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 #include "Controls.h"
 #include "Tracking.h"
+#include "Activation.h"
 #include "Viewport.h"
 #include "Tactical.h"
 #include "Playtest.h"
@@ -106,6 +107,8 @@ Uuid Viewport::cameraGuides(QPainter* painter,QPointF click)const{
         if(q.w()<=0||std::abs(q.z())>q.w())return {};
         return QPointF((1+q.x()/q.w())*width()/2,(1-q.y()/q.w())*height()/2);
     };
+    auto hit=drawZones(scene_,viewProjection(),size(),painter,click,hidden_,selection_,false);
+    if(!hit.empty())return hit;
     int index=0;
     for(auto& e:scene_.entities()){
         if(!e.camera||hidden_.count(e.id))continue;
@@ -183,6 +186,7 @@ void MainWindow::cameraInspector(){
     if(!editable()||viewport_->dragging()||selected_.empty())return;
     auto items=scene_.entities();
     auto found=std::find_if(items.begin(),items.end(),[&](auto& x){return x.id==selected_;});
+    if(found!=items.end()&&found->zone){zoneInspector(false);return;}
     if(found==items.end()||!found->camera)return;
     auto& e=*found;
     auto& c=*e.camera;
@@ -350,6 +354,7 @@ void MainWindow::cameraInspector(){
         info->setText("Recorrido sintético · solo vista previa. "+rig.tracks[0].status);
     });
     trackingPage(tabs,config,enabled,items,e.id,refresh);
+    policyPage(tabs,c,items,e.id,viewport_->gameSettings.inputs.director);
     for(auto spin:page->findChildren<QDoubleSpinBox*>())connect(spin,&QDoubleSpinBox::valueChanged,&dialog,refresh);
     for(auto combo:{target,style,projection})connect(combo,&QComboBox::currentIndexChanged,&dialog,refresh);
     connect(volume,&QCheckBox::toggled,&dialog,refresh);

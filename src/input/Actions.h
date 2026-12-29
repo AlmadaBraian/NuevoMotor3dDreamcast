@@ -1,4 +1,5 @@
 #pragma once
+#include "store/FlowCodec.h"
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QSet>
@@ -56,6 +57,7 @@ struct Context {
     }
 };
 struct Profiles {
+    DirectorSettings director{};
     std::array<Context,2> modes{};
     int frame=0;
     bool hold=false;
@@ -63,12 +65,15 @@ struct Profiles {
     const Context& operator[](size_t i)const{return modes.at(i);}
 };
 inline QJsonObject encode(const Profiles& p){
-    return {{"version",1},{"movementFrame",p.frame},{"hold",p.hold},{"windows",QJsonArray{p[0].encode(),p[1].encode()}}};
+    QJsonObject result{{"version",1},{"movementFrame",p.frame},{"hold",p.hold},{"windows",QJsonArray{p[0].encode(),p[1].encode()}}};
+    if(flow::encode(p.director)!=flow::encode(DirectorSettings{}))result["director"]=flow::encode(p.director);
+    return result;
 }
 inline Profiles decode(QJsonValue value){
     Profiles profiles;
     if(value.isUndefined())return profiles;
     auto require=[](bool ok){if(!ok)throw std::runtime_error("Controles de entrada incompatibles o en conflicto");};
+    if(value.toObject().contains("director"))profiles.director=flow::readDirectorSettings(value.toObject()["director"].toObject());
     auto modes=value.toObject()["windows"].toArray();
     profiles.frame=value.toObject()["movementFrame"].toInt(-1);
     profiles.hold=value.toObject()["hold"].toBool();

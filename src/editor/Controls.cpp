@@ -31,7 +31,7 @@ class Navigation final:public QObject {
     bool pendingCenter[2]{};
     Context& cfg(){return rig.settings.inputs[mode];}
     CameraPreset& p(){return rig.active();}
-    bool allowed(Action a){return (effective(p())&~rig.restricted&(1<<a))!=0;}
+    bool allowed(Action a){return rig.inputAllowed()&&(effective(p())&~rig.restricted&(1<<a))!=0;}
     void paint(){view.restoreCamera(rig.pose());}
     void clear(){
         down.clear();remaining=0;dragKey=0;elapsed.restart();
@@ -39,6 +39,9 @@ class Navigation final:public QObject {
     void sync(){
         if(mode!=rig.tactical){
             mode=rig.tactical;clear();previous=rig.player;idle=0;
+            if(bases[mode].identity!=p().identity){
+                bases[mode]=p();displaced[mode]=false;pendingCenter[mode]=false;
+            }
         }
     }
     void resetPan(){
@@ -85,13 +88,16 @@ class Navigation final:public QObject {
             if(cameras.empty())break;
             size_t index=0;
             for(size_t i=0;i<cameras.size();++i)if(cameras[i]->id==p().identity)index=(i+1)%cameras.size();
-            p()=authoredCamera(scene,*cameras[index],mode);
+            auto previousId=p().identity;
+            rig.director.manual[mode]=cameras[index]->id;
+            rig.director.resolve(rig,scene,0);
+            if(previousId==p().identity)break;
             rig.tracks[mode]={};bases[mode]=p();displaced[mode]=false;pendingCenter[mode]=false;clear();break;
         }
         case NextTarget:{
             if(p().style==CameraStyle::Fixed)break;
             std::vector<Uuid> targets{""};
-            for(auto& e:scene.entities())if(!e.camera)targets.push_back(e.id);
+            for(auto& e:scene.entities())if(!e.camera&&!e.zone)targets.push_back(e.id);
             size_t next=0;
             for(size_t i=0;i<targets.size();++i)if(targets[i]==p().targetId)next=(i+1)%targets.size();
             p().targetId=targets[next];p().trackPlayer=!next;
@@ -118,7 +124,11 @@ class Navigation final:public QObject {
         sync();
         double dt=std::min(.08,elapsed.restart()/1000.);
         if(!view.isEnabled()||!view.hasFocus()||!view.isActiveWindow()){clear();return;}
-        bool changed=false,pan=false;
+        auto old=p().identity;
+        bool changed=rig.director.resolve(rig,scene,dt),pan=false;
+        if(old!=p().identity){
+            bases[mode]=p();displaced[mode]=false;pendingCenter[mode]=false;clear();
+        }
         auto drive=[&](Action a){
             if(!allowed(a))return;
             apply(a,dt*((a==Closer||a==Farther)?5:1));
@@ -191,6 +201,7 @@ class Navigation final:public QObject {
     }
 public:
     Navigation(Viewport& v,const Scene& s):QObject(v.tactical),view(v),rig(*v.gameCamera),scene(s),mode(rig.tactical){
+        rig.director.resolve(rig,scene,0);
         previous=rig.player;
         bases[0]=rig.settings.modes[0];bases[1]=rig.settings.modes[1];
         // trackCamera publishes the new player position synchronously through

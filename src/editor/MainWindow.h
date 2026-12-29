@@ -71,6 +71,7 @@ private:
     void spatialEditor(Uuid id={},std::optional<Point> point={});
     QWidget* cameraTools_=nullptr;
     void cameraInspector();
+    void zoneInspector(bool create);
     void addCamera(bool demo);
     void createActions();
     void spatialTools();

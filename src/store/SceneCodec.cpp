@@ -1,4 +1,5 @@
 #include "SceneCodec.h"
+#include "FlowCodec.h"
 #include "scene/TrackingFields.h"
 #include "input/Actions.h"
 #include "scene/Spatial.h"
@@ -134,9 +135,14 @@ QByteArray serialize(const SceneDocument& d){
     Arr entities;
     for(const auto& e:d.scene.entities()){
         Obj components;
+        if(e.zone){
+            check(d.version==3);
+            components["cameraZone"]=flow::encode(*e.zone);
+        }
         if(e.camera){
             check(d.version==3,"Las cámaras requieren escena v3");
             auto& p=*e.camera;
+            if(p.policy)components["cameraPolicy"]=flow::encode(*p.policy);
             if(p.tracking)components["tracking"]=encodeTracking(*p.tracking);
             if(p.access[0]!=-1||p.access[1]!=-1)components["cameraAccess"]=Arr{p.access[0],p.access[1]};
             components["camera"]=Obj{{"style",int(p.style)},{"ortho",p.ortho},{"volume",p.volume},
@@ -181,6 +187,10 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         e.local=parseTransform(row["local"]);
         check(row["components"].isObject());
         auto c=row["components"].toObject();
+        if(c.contains("cameraZone")){
+            check(o["version"]==3&&!c.contains("camera")&&!c.contains("primitive")&&!c.contains("instance"));
+            e.zone=flow::readCameraZone(c["cameraZone"].toObject());
+        }
         if(c.contains("camera")){
             check(o["version"]==3&&!c.contains("primitive")&&!c.contains("instance"));
             auto a=c["camera"].toObject();
@@ -190,6 +200,7 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
             };
             auto flag=[&](QString key){check(a[key].isBool());return a[key].toBool();};
             auto& p=e.camera.emplace();
+            if(c.contains("cameraPolicy"))p.policy=flow::readCameraPolicy(c["cameraPolicy"].toObject());
             if(c.contains("tracking"))p.tracking=decodeTracking(c["tracking"].toObject());
             int style=a["style"].toInt(-1);check(style>=0&&style<=2);
             p.style=CameraStyle(style);p.ortho=flag("ortho");p.volume=flag("volume");
@@ -313,6 +324,8 @@ SceneDocument Store::duplicate(const Uuid& key,QString title) const{
             for(auto& g:t->group)if(ids.count(g.id))g.id=ids.at(g.id);
         }
     }
+    for(auto& s:src.scene.space.supports)ids[s.id]=fresh();
+    for(auto& e:items)remapFlow(e,ids);
     Scene copy(fresh(),std::move(items));
     copy.space=src.scene.space;
     std::map<Uuid,Uuid> levels;
@@ -321,7 +334,7 @@ SceneDocument Store::duplicate(const Uuid& key,QString title) const{
         for(auto& m:f.members)m=ids.at(m);
     }
     for(auto& s:copy.space.supports){
-        s.id=fresh();
+        s.id=ids.at(s.id);
         if(!s.anchor.empty())s.anchor=ids.at(s.anchor);
         if(!s.level.empty())s.level=levels.at(s.level);
         for(auto& c:s.cuts)c.id=fresh();

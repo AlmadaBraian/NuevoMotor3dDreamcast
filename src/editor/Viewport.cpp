@@ -10,6 +10,7 @@
 #include <cmath>
 #include <algorithm>
 #include <QPainter>
+#include "Activation.h"
 #include <QWheelEvent>
 #include <cstddef>
 #include <utility>
@@ -361,6 +362,18 @@ void Viewport::paintGL()
     QPainter painter(this);
     if(!actor)drawSurfaces(painter);
     if(!gameCamera&&!previewCamera)cameraGuides(&painter);
+    if(gameCamera){
+        auto& d=gameCamera->director;
+        if(d.opacity>0)painter.fillRect(rect(),QColor(0,0,0,int(d.opacity*255)));
+        if(d.debug){
+            drawZones(scene_,vp,size(),&painter,{},hidden_,selection_,true);
+            painter.fillRect(QRect(10,10,width()-20,31),QColor("#101426"));
+            painter.setPen(Qt::white);
+            QString label=d.reason;
+            if(d.running)label+=QString(" · %1 %").arg(int(d.elapsed*100/d.blend.seconds));
+            painter.drawText(22,31,label);
+        }
+    }
     if (axes_) {
         painter.save();
         drawCompass(painter, camera_.view());

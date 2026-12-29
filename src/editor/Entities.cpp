@@ -138,6 +138,7 @@ void MainWindow::entityActions(QMenu* file)
     };
     add(tr("Entidad vacía"), {});
     create->addAction("Cámara",this,[this]{addCamera(false);})->setObjectName("addCamera");
+    create->addAction("Zona de cámara",this,[this]{zoneInspector(true);})->setObjectName("addZone");
     create->addAction("Ejemplo de tres cámaras",this,[this]{addCamera(true);})->setObjectName("cameraSet");
     for (const auto& asset : assets()) add(asset.name, asset.mesh);
     entities_->addAction(tr("Buscar por nombre"), QKeySequence::Find, this, [this] {
@@ -202,7 +203,7 @@ void MainWindow::manage(const QString& op)
             if(copies.count(camera->target))camera->target=copies.at(camera->target);
         }
         for(auto v:scene_.space.supports)if(copies.count(v.anchor)){
-            v.id=freshId();v.anchor=copies.at(v.anchor);
+            auto sourceId=v.id;v.id=freshId();copies[sourceId]=v.id;v.anchor=copies.at(v.anchor);
             for(auto& c:v.cuts)c.id=freshId();
             next.scene.space.supports.push_back(v);
         }
@@ -210,6 +211,7 @@ void MainWindow::manage(const QString& op)
             auto members=f.members;
             for(auto& id:members)if(copies.count(id))f.members.push_back(copies.at(id));
         }
+        for(size_t i=scene_.entities().size();i<items.size();++i)remapFlow(items[i],copies);
         next.selection = {copies.at(selected_)};
     } else if (op == "delete") {
         for(auto& e:items)if(e.camera&&!branch.count(e.id)&&branch.count(e.camera->target)){

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CameraFlow.h"
 #include <array>
 #include <optional>
 #include <string>
@@ -55,6 +56,7 @@ struct Tracking {
     std::vector<Interest> group;
 };
 struct CameraComponent {
+    std::optional<CameraPolicy> policy{};
     std::optional<Tracking> tracking;
     CameraStyle style=CameraStyle::Fixed;
     bool ortho=false,volume=true;
@@ -71,6 +73,7 @@ struct Entity {
     Transform local;
     ImportedHierarchyInstance instance{};
     std::optional<CameraComponent> camera{};
+    std::optional<CameraZone> zone{};
 };
 
 // For transient root entities without a parent in the authored scene.

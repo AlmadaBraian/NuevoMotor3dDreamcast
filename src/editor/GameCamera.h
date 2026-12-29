@@ -1,5 +1,6 @@
 #pragma once
 #include "EditorCamera.h"
+#include "Director.h"
 #include "input/Actions.h"
 #include "scene/Scene.h"
 #include <array>
@@ -79,6 +80,11 @@ struct TrackState {
     QString status;
 };
 struct GameCamera {
+    Director director;
+    CameraPreset defaults[2];
+    Uuid support;
+    bool characterAllowed()const{return !director.running||director.blend.character;}
+    bool inputAllowed()const{return !director.running||director.blend.camera;}
     TrackState tracks[2];
     double heading=0;
     bool advance(const Scene&,double,double);
@@ -106,7 +112,8 @@ struct GameCamera {
                         float(follow?s.yaw:p.yaw),float(follow?s.pitch:p.pitch),float(zoom&&!p.vertical?s.zoom:p.distance)});
         result.setFov(float(p.fov));
         result.optics(p.nearPlane,p.farPlane,zoom&&p.vertical?s.zoom:p.vertical,p.roll);
-        return result;
+        if(director.initialized&&director.mode!=tactical)return director.last;
+        return director.render(result);
     }
     void rotate(QPointF delta){
         auto& p=active();
@@ -124,8 +131,8 @@ struct GameCamera {
         if(!x&&!z){basis.reset();return {};}
         // Freeze character heading during a gesture to avoid turn feedback.
         if(settings.frame==DirectionFrame::World)return {x,z};
-        if(!basis||(settings.frame==DirectionFrame::Camera&&!settings.hold))
-            basis=settings.frame==DirectionFrame::Camera?viewYaw():facing+180.;
+        if(!basis||(settings.frame==DirectionFrame::Camera&&!(director.running?director.blend.hold:settings.hold)))
+            basis=settings.frame==DirectionFrame::Camera?(director.running?director.last.values()[3]:viewYaw()):facing+180.;
         auto a=qDegreesToRadians(*basis);
         return {x*std::cos(a)+z*std::sin(a),z*std::cos(a)-x*std::sin(a)};
     }

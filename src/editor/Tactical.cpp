@@ -205,6 +205,7 @@ class Panel final: public TacticalPanel {
     std::set<Address> reach;
     std::vector<Address> path;
     std::vector<Point> walk;
+    std::vector<Uuid> walkSupports;
     Point position{};
     QElapsedTimer elapsed;
     QTimer advance;
@@ -460,18 +461,24 @@ class Panel final: public TacticalPanel {
             view.setFocus();clock.start();pulse.start(16);freeStatus();
         }catch(const std::exception& e){roaming.reset();guide->setText(QString::fromUtf8(e.what()));}
     }
-    void trackCamera(){
+    void trackCamera(Uuid support={}){
         if(!view.gameCamera)return;
         auto& rig=*view.gameCamera;
+        rig.support=!support.empty()?support:roaming?roaming->surface():pawn?pawn->first:Uuid{};
         rig.heading=actor.local.rotationDegrees[1];
         rig.player={float(position[0]),float(position[1]),float(position[2])};
+        // Resolve before publishing a mode switch, even before the next navigation tick.
+        if(rig.director.initialized&&rig.director.mode!=rig.tactical){
+            rig.director.resolve(rig,scene,0);
+            rig.advance(scene,0,double(view.width())/std::max(1,view.height()));
+        }
         view.restoreCamera(rig.pose());
     }
     bool eventFilter(QObject* target,QEvent* event)override{
         if(target==&view&&inGame&&event->type()==QEvent::MouseButtonPress){
             auto mouse=static_cast<QMouseEvent*>(event);
             if(mouse->button()==Qt::LeftButton&&!(mouse->modifiers()&Qt::AltModifier)){
-                if(!paused){view.setFocus();pick(mouse->position());}
+                if(!paused&&(!view.gameCamera||view.gameCamera->characterAllowed())){view.setFocus();pick(mouse->position());}
                 return true;
             }
         }
@@ -497,6 +504,7 @@ class Panel final: public TacticalPanel {
         if(paused)return;
         double dt=std::min(.05,clock.restart()/1000.);
         if(!presenting()||!view.hasFocus()||!view.isActiveWindow()){pressed.clear();return;}
+        if(view.gameCamera&&!view.gameCamera->characterAllowed())return;
         if(pressed.empty()||!current()||!roaming)return;
         auto down=[&](input::Action a){return int(input::movement().held(a,pressed));};
         double x=down(input::WalkRight)-down(input::WalkLeft);
@@ -581,6 +589,7 @@ class Panel final: public TacticalPanel {
         view.update();
     }
     void begin(){
+        if(view.gameCamera&&!view.gameCamera->characterAllowed())return;
         if(!current()||moving||path.size()<2||!play->isChecked()||!visible->isChecked())return;
         moving=true;beforePause=0;elapsed.start();advance.start(16);confirm->setEnabled(false);
         refreshReport();
@@ -595,14 +604,14 @@ class Panel final: public TacticalPanel {
             if(left<d){
                 face(a,b);
                 for(int axis=0;axis<3;++axis)position[axis]=a[axis]+(b[axis]-a[axis])*left/d;
-                trackCamera();
+                trackCamera(!entering&&k<=walkSupports.size()?walkSupports[k-1]:Uuid{});
                 guide->setText("En movimiento · Y = "+QString::number(position[1],'f',2)+" m");
                 view.update();return;
             }
             left-=d;
         }
         if(walk.size()>1)face(walk[walk.size()-2],walk.back());
-        position=walk.back();trackCamera();moving=false;advance.stop();
+        position=walk.back();trackCamera(!entering&&!path.empty()?path.back().first:Uuid{});moving=false;advance.stop();
         if(entering){finishEntry();return;}
         pawn=path.back();
         selectPawn();
@@ -621,11 +630,12 @@ class Panel final: public TacticalPanel {
             guide->setText(reason==net.refused.end()?"Sin ruta. Revisá el diagnóstico de conexiones.":text(reason->second));
             inspectFailure(id);return;
         }
-        double sum=0;walk.push_back(position);
+        double sum=0;walk.push_back(position);walkSupports.clear();
         for(size_t i=1;i<path.size();++i){
             auto e=net.edge(path[i-1],path[i]);
             sum+=e->cost;
-            if(e->seam)walk.push_back(*e->seam);
+            if(e->seam){walk.push_back(*e->seam);walkSupports.push_back(path[i-1].first);}
+            walkSupports.push_back(path[i].first);
             walk.push_back(net.places.at(path[i]).position);
         }
         guide->setText(QString("%1 pasos · Costo %2\nRepetí el clic o pulsá Confirmar.").arg(path.size()-1).arg(num(sum)));

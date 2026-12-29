@@ -1,5 +1,6 @@
 #include "Playtest.h"
 #include "Tracking.h"
+#include "Activation.h"
 #include "Controls.h"
 #include "store/Store.h"
 #include "Tactical.h"
@@ -83,6 +84,14 @@ public:
             bool resume=!paused;
             if(resume)setPaused(true);
             simulation(this,*view->gameCamera);
+            if(resume)setPaused(false);
+        });
+        auto requests=button("Solicitudes","directorPanel");
+        connect(requests,&QPushButton::clicked,this,[this]{
+            bool resume=!paused;
+            if(resume)setPaused(true);
+            inspectDirector(this,*view->gameCamera,scene);
+            view->restoreCamera(view->gameCamera->pose());
             if(resume)setPaused(false);
         });
         auto controls=button("Controles","activeControls");
@@ -180,6 +189,7 @@ void configureGameCamera(QWidget* owner,Viewport& editor,const Scene& scene,Stor
         }else form->addRow(new QLabel("Seleccioná el destino con un clic sobre la casilla proyectada."));
     }
     controlPage(tabs,config,scene,store.project.readable);
+    projectPage(tabs,config.inputs.director);
     layout->addWidget(new QLabel("La óptica temporal se usa si el modo no tiene cámara asignada. Las entradas se aplican en ambos casos."));
     auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
     layout->addWidget(buttons);

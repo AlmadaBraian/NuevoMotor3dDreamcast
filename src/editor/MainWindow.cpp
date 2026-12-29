@@ -591,7 +591,9 @@ void MainWindow::sync()
         selection_.insert(row->data(0, Qt::UserRole).toString().toStdString());
     selected_ = selection_.size() == 1 ? *selection_.begin() : Uuid{};
     const auto id = selected_;
-    cameraTools_->setVisible(!id.empty()&&scene_.entity(id).camera.has_value());
+    bool zone=!id.empty()&&scene_.entity(id).zone.has_value();
+    static_cast<QPushButton*>(cameraTools_)->setText(zone?"Zona · Condiciones y cámara":"Cámara · Propiedades y vista previa");
+    cameraTools_->setVisible(zone||(!id.empty()&&scene_.entity(id).camera.has_value()));
     cameraTools_->setEnabled(editable());
     viewport_->select(editable() && !hidden_.count(id) ? id : Uuid{}, selection_, hidden_);
     auto check = [&](QCheckBox* box, const Ids& flags, bool inverse) {
@@ -626,6 +628,7 @@ void MainWindow::sync()
         if (asset.mesh==entity.mesh) { type = asset.name; break; }
     const auto issue=problem(entity);
     mesh_->setText(issue.isEmpty()?tr("Malla   ·   %1").arg(type):"⚠ "+issue);
+    if(entity.zone)mesh_->setText("Zona de cámara · Centro local");
     if(entity.camera)mesh_->setText("Cámara · Posición del pivote");
     mesh_->setToolTip(QString::fromStdString(entity.mesh.catalog+"/"+entity.mesh.resource+"\n"+entity.instance.id));
 }

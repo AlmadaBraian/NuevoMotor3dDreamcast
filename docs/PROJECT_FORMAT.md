@@ -1777,3 +1777,9 @@ Cada entidad de cámara de escena v3 puede definir permisos en `cameraAccess` pa
 ## Seguimiento opcional de cámaras en CAM-3
 
 En escenas v3, el componente opcional `tracking` acompaña a `camera`. Su ausencia conserva el comportamiento anterior. Las opciones y rangos del editor Windows se definen en `TrackingFields.h`. El grupo ordenado contiene UUID de entidad con desplazamiento XYZ o UUID vacío con punto mundial, peso positivo, radio, prioridad y obligatoriedad. El sustituto se identifica por UUID. Las referencias adicionales sin resolver se diagnostican y no se reasignan por nombre. La duplicación remapea referencias internas. La simulación, posiciones recordadas, velocidades, muestras temporales y ajustes de sesión quedan fuera del archivo. El formato local no implica aprobación de una representación binaria de destino.
+
+## Activación y transiciones en CAM-4
+
+La escena v3 admite entidades con componente opcional `cameraZone`. Tienen identidad y transformación normales. La geometría local X/Z se filtra por altura Y y opcionalmente por UUID de apoyo. No se incorpora al modelo de navegación. La asociación principal y la alternativa apuntan a UUID de cámara. En cámaras, `cameraPolicy` guarda prioridad adicional, respaldo, entrada opcional y excepciones por UUID de origen. Al duplicar se remapean las referencias internas. Las referencias ausentes no se sustituyen por nombre.
+
+El manifiesto puede guardar los valores comunes en `designerInputs.director` con la transacción de controles. La ausencia conserva los valores iniciales, con corte predeterminado. Precedencia de transición en orden descendente — par dirigido, entrada del destino, proyecto. No se guardan las solicitudes, bloqueos activos, modificaciones temporales ni progreso de F5. Implementación Windows, sin formato binario de destino aprobado.

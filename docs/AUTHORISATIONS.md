@@ -188,3 +188,9 @@ El autor confirma 38/38 comprobaciones y descarta la incidencia al verificar Cá
 El autor acepta las 41 comprobaciones sin observaciones. CAM-2 4/4, seguimiento 8/8, zonas 7/7, grupo 6/6, recuperación 6/6, tercera persona 4/4 y persistencia e integración 6/6. Quedan resueltos CAM-OBS-01 y la comprobación de recentrado. Autoriza publicar exclusivamente CAM-3 tras regresión Release completa, superada con editor 38/38 y sin editor 10/10. CAM-4 queda autorizado solo en local.
 
 A-147 se mantiene íntegra. TrackingTest y la validación manual cubren C11 por eje y tiempo, C12 regiones y guías, C13 encuadre por radios configurados y C20 simulación y sustitución por identidad. El ensayo temporal de 30/60/120 Hz es localizado. Siguen pendientes restricciones y colisiones C11.13, C12.13 y C13.12, eventos C11.15, C12.12 y C20.18, cámaras alternativas y prioridades C20.09–10, transiciones C20.14 y recuperación de partidas C20.19. La simulación de disponibilidad no implementa un ciclo de vida de entidades ni certifica visibilidad efectiva o Dreamcast.
+
+### Cierre de CAM-4 · 29 de diciembre de 2026
+
+El autor acepta CAM-4 sin observaciones con 38/38 comprobaciones. Activación 6/6, creación y edición de zonas 9/9, prioridades 8/8, transiciones 9/9 y persistencia 6/6. Autoriza publicar exclusivamente CAM-4 tras Release completa, superada con editor 39/39 y sin editor 10/10. CAM-5 solo en local.
+
+DirectorTest y las pruebas de cámara y Playtest verifican el alcance Windows de A-147 C02, C09 y C10. La pertenencia a zonas se muestrea sin barrido continuo. Quedan pendientes eventos C02.07–08, C09.10/13 y C10.15, integración de restricciones C10.12–13, disolución cruzada y validación de destino C10.18. No se certifica Dreamcast.

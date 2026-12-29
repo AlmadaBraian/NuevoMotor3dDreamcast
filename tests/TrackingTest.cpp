@@ -159,7 +159,7 @@ int main(int argc,char** argv)try{
         auto preview=dialog->findChild<Viewport*>("cameraPreview");
         dialog->findChild<QComboBox*>("framingPreset")->setCurrentIndex(3);
         auto tab=dialog->findChild<QTabWidget*>();
-        tab->setCurrentIndex(tab->count()-1);
+        for(int i=0;i<tab->count();i++)if(tab->tabText(i)=="Seguimiento")tab->setCurrentIndex(i);
         dialog->findChild<QComboBox*>("tracking_shape")->setCurrentIndex(3);
         auto sections=tab->currentWidget()->findChild<QTabWidget*>();
         sections->setCurrentIndex(3);

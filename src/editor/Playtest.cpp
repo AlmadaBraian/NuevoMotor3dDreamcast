@@ -8,7 +8,7 @@ namespace {
 class GameWindow final : public QDialog {
     const Scene scene;
     const Uuid project;
-    const GameSettings settings;
+    GameSettings settings;
     std::optional<PlaySetup> setup;
     Viewport* view;
     QWidget* footer=nullptr;
@@ -48,6 +48,10 @@ class GameWindow final : public QDialog {
 public:
     GameWindow(QWidget* owner,Viewport& editor,const Scene& source,const Uuid& id)
         :QDialog(owner),scene(source),project(id),settings(editor.gameSettings){
+        // The temporary controls retain their last fixed focus when changing style.
+        for(auto& p:settings.modes)if(p.style!=CameraStyle::Fixed)p.focus={};
+        for(const auto& e:scene.entities())if(e.camera)
+            for(int i=0;i<2;++i)if(e.camera->assigned[i])settings.modes[i]=authoredCamera(scene,e);
         if(editor.tactical)setup=editor.tactical->capture();
         setObjectName("playtest");setWindowTitle("Enlace Nocturno · Prueba de juego");
         setWindowFlag(Qt::WindowMaximizeButtonHint);
@@ -157,7 +161,7 @@ void configureGameCamera(QWidget* owner,Viewport& editor){
             QObject::connect(hold,&QCheckBox::toggled,page,[&](bool on){config.hold=on;});
         }else form->addRow(new QLabel("Seleccioná el destino con un clic sobre la casilla proyectada."));
     }
-    layout->addWidget(new QLabel("Configuración temporal de esta ventana · Se aplica al iniciar F5."));
+    layout->addWidget(new QLabel("F5 usa estos ajustes en los modos sin cámara de escena asignada."));
     auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
     layout->addWidget(buttons);
     QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);

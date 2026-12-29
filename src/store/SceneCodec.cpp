@@ -92,6 +92,14 @@ QByteArray serialize(const SceneDocument& d){
     Arr entities;
     for(const auto& e:d.scene.entities()){
         Obj components;
+        if(e.camera){
+            check(d.version==3,"Las cámaras requieren escena v3");
+            auto& p=*e.camera;
+            components["camera"]=Obj{{"style",int(p.style)},{"ortho",p.ortho},{"volume",p.volume},
+                {"distance",p.distance},{"height",p.height},{"fov",p.fov},{"size",p.size},
+                {"near",p.nearPlane},{"far",p.farPlane},{"target",str(p.target)},
+                {"free",p.assigned[0]},{"tactical",p.assigned[1]}};
+        }
         if(!e.mesh.resource.empty() || !e.mesh.catalog.empty() || !e.instance.id.empty()){
             Obj ref{{"catalog",str(e.mesh.catalog)},{"resource",str(e.mesh.resource)}};
             if(e.instance.id.empty()) components["primitive"]=ref;
@@ -105,15 +113,18 @@ QByteArray serialize(const SceneDocument& d){
     }
     Obj out{{"type",d.type},{"version",d.version},{"project",str(d.project)},
         {"id",str(d.scene.id())},{"name",str(d.name)},{"entities",entities}};
-    if(d.version==2)out["space"]=encodeSpace(d.scene.space);
+    if(d.version==3)out["gridMode"]="inherited";
+    if(d.version==2||d.version==3)out["space"]=encodeSpace(d.scene.space);
     else check(d.version==1&&d.scene.space.empty(),"Se requiere escena v2");
     return QJsonDocument(out).toJson();
 }
 SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expected){
     auto o=decode(data);
-    check(o["type"]==SceneDocument::type && (o["version"]==1||o["version"]==2) &&
+    check(o["type"]==SceneDocument::type && (o["version"]==1||o["version"]==2||o["version"]==3) &&
         uuid(o["project"])==project && uuid(o["id"])==expected && o["entities"].isArray(),
         "Escena incompatible o de otro proyecto");
+    if(o["version"]==3)check(o["gridMode"]=="inherited","Declaración táctica v3 ausente o no compatible");
+    bool assigned[2]{};
     std::vector<Entity> items;
     std::unordered_set<Uuid> hidden,locked;
     for(auto v:o["entities"].toArray()){
@@ -126,6 +137,28 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         e.local=parseTransform(row["local"]);
         check(row["components"].isObject());
         auto c=row["components"].toObject();
+        if(c.contains("camera")){
+            check(o["version"]==3&&!c.contains("primitive")&&!c.contains("instance"));
+            auto a=c["camera"].toObject();
+            auto number=[&](QString key,double lo,double hi){
+                auto n=a[key].toDouble(NAN);
+                check(n>=lo&&n<=hi,"Óptica de cámara inválida");return n;
+            };
+            auto flag=[&](QString key){check(a[key].isBool());return a[key].toBool();};
+            auto& p=e.camera.emplace();
+            int style=a["style"].toInt(-1);check(style>=0&&style<=2);
+            p.style=CameraStyle(style);p.ortho=flag("ortho");p.volume=flag("volume");
+            p.distance=number("distance",.25,500);p.height=number("height",-500,500);
+            p.fov=number("fov",10,120);p.size=number("size",.1,2000);
+            p.nearPlane=number("near",.001,9999);p.farPlane=number("far",.002,10000);
+            check(p.nearPlane<p.farPlane,"Planos de cámara incompatibles");
+            check(a["target"].isString());
+            if(!a["target"].toString().isEmpty())p.target=uuid(a["target"]);
+            p.assigned={flag("free"),flag("tactical")};
+            for(int i=0;i<2;++i)if(p.assigned[i]){
+                check(!assigned[i],"Dos cámaras asignadas al mismo modo");assigned[i]=true;
+            }
+        }
         check(!(c.contains("primitive")&&c.contains("instance")));
         if(c.contains("instance")||c.contains("primitive")){
             QJsonValue ref=c["primitive"];
@@ -145,10 +178,15 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
     }
     Scene scene(expected,std::move(items));
     for(auto& e:scene.entities()){
+        if(e.camera&&!e.camera->target.empty()){
+            auto& t=e.camera->target;
+            check(t!=e.id&&std::any_of(scene.entities().begin(),scene.entities().end(),
+                  [&](auto& other){return other.id==t;}),"Objetivo de cámara inválido");
+        }
         for(float f:scene.worldMatrix(e.id)) check(std::isfinite(f),"Transformación global inválida");
         for(float f:scene.modelMatrix(e.id)) check(std::isfinite(f),"Transformación de instancia inválida");
     }
-    if(o["version"]==2)parseSpace(scene,o["space"]);
+    if(o["version"]!=1)parseSpace(scene,o["space"]);
     return {project,name(o["name"]),std::move(scene),std::move(hidden),std::move(locked),o["version"].toInt()};
 }
 void validateIds(const std::vector<SceneDocument>& docs){
@@ -214,6 +252,7 @@ SceneDocument Store::duplicate(const Uuid& key,QString title) const{
         if(!e.parent.empty())e.parent=ids.at(e.parent);
         if(!e.instance.id.empty())e.instance.id=fresh();
     }
+    for(auto& e:items)if(e.camera&&!e.camera->target.empty())e.camera->target=ids.at(e.camera->target);
     Scene copy(fresh(),std::move(items));
     copy.space=src.scene.space;
     std::map<Uuid,Uuid> levels;
@@ -227,11 +266,11 @@ SceneDocument Store::duplicate(const Uuid& key,QString title) const{
         if(!s.level.empty())s.level=levels.at(s.level);
         for(auto& c:s.cuts)c.id=fresh();
     }
-    return {project.id,name(title),std::move(copy),hidden,locked};
+    return {project.id,name(title),std::move(copy),hidden,locked,src.version==3?3:2};
 }
 void Store::saveScene(const SceneDocument& d,bool authorizeUpgrade){
     for(auto& old:project.scenes)if(old.scene.id()==d.scene.id()&&old.version!=d.version){
-        check(old.version==1&&d.version==2&&authorizeUpgrade,"Cambio de versión no autorizado");
+        check(old.version<d.version&&d.version<=3&&authorizeUpgrade,"Cambio de versión no autorizado");
         check(manifest.state.writable,"Proyecto de solo lectura");
         verifyScenes(str(project.root),manifest.json);
         // Las revisiones publicadas son inmutables. Conservar el índice que las identifica.

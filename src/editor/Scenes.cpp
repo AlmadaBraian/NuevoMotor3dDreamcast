@@ -122,11 +122,14 @@ bool MainWindow::saveActive(){
     if(name.isEmpty())return false;
     try{
         int version=sceneName_.isEmpty()?2:store_.document(scene_.id()).version;
-        bool upgrade=version==1&&!scene_.space.empty();
-        if(upgrade&&QMessageBox::question(this,"Actualizar a v2",
+        bool hasCamera=std::any_of(scene_.entities().begin(),scene_.entities().end(),[](auto& e){return bool(e.camera);});
+        int required=hasCamera?3:(!scene_.space.empty()?2:1);
+        bool upgrade=version<required&&!sceneName_.isEmpty();
+        if(upgrade&&QMessageBox::question(this,required==3?"Actualizar a v3":"Actualizar a v2",
+            required==3?"Las cámaras requieren v3. ¿Respaldar y actualizar solo esta escena manteniendo la herencia táctica?":
             "El contenido espacial requiere v2. ¿Respaldar y actualizar solo esta escena?",
             QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return false;
-        store_.saveScene({store_.project.id,name.toStdString(),scene_,hidden_,locked_,upgrade?2:version},upgrade);
+        store_.saveScene({store_.project.id,name.toStdString(),scene_,hidden_,locked_,std::max(required,version)},upgrade);
         sceneName_=name;
         history_.setClean();
         refreshSceneStatus();
@@ -238,7 +241,7 @@ void MainWindow::showScenes(){
             auto d=store_.document(key);
             bool active=key==scene_.id();
             if(op=="Actualizar a v2"){
-                if(d.version==2){QMessageBox::information(w,"Versión","La escena ya usa v2.");return;}
+                if(d.version>=2){QMessageBox::information(w,"Versión","La escena ya usa v2 o posterior.");return;}
                 if(QMessageBox::question(w,"Actualizar a v2","¿Respaldar y actualizar la revisión guardada? Los cambios en memoria seguirán pendientes.",
                     QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return;
                 d.version=2;

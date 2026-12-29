@@ -1,0 +1,287 @@
+#include "MainWindow.h"
+#include "Viewport.h"
+#include "Tactical.h"
+#include "Playtest.h"
+#include <QtWidgets>
+
+namespace en {
+namespace {
+QString text(const Uuid& id){return QString::fromStdString(id);}
+Scene replaced(const Scene& source,std::vector<Entity> items){
+    Scene result(source.id(),std::move(items));
+    result.space=source.space;
+    return result;
+}
+QVector3D playerPoint(const Viewport& v){
+    if(v.tactical){
+        auto a=v.tactical->cameraSubject();
+        return {float(a[0]),float(a[1]),float(a[2])};
+    }
+    return {};
+}
+void alignView(Entity& e,const EditorCamera& view){
+    auto v=view.values();
+    auto& c=*e.camera;
+    c.style=CameraStyle::Fixed;c.target.clear();
+    c.height=0;c.distance=std::clamp(double(v[5]),.25,500.);c.fov=42;
+    c.ortho=view.mode()!=View::Perspective;
+    c.size=std::clamp(2*v[5]*std::tan(qDegreesToRadians(21.)),.1,2000.);
+    e.local.position={v[0],v[1],v[2]};
+    e.local.rotationDegrees=c.ortho?Vec3{view.mode()==View::Top?-90.f:0.f,view.mode()==View::Side?90.f:0.f,0}:Vec3{-v[4],v[3],0};
+}
+}
+
+static Scene withCameras(const Scene& source,bool demo,const EditorCamera& view){
+    auto items=source.entities();
+    std::array<bool,2> used{};
+    for(auto& e:items)if(e.camera)for(int i=0;i<2;++i)used[i]|=e.camera->assigned[i];
+    for(int i=0;i<(demo?3:1);++i){
+        Entity e;
+        e.id=QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
+        e.name=demo?std::array<std::string,3>{"General · Fija","Exploración · Seguimiento","Táctica · Orbital"}[i]:"Cámara";
+        auto& c=e.camera.emplace();
+        alignView(e,view);
+        if(demo){
+            c.style=CameraStyle(i);c.ortho=i==2;c.distance=i==1?8:15;c.size=11;c.fov=48;
+            e.local.position=i?Vec3{}:Vec3{1,1,0};
+            e.local.rotationDegrees={i==2?-62.f:i?-28.f:-42.f,i==2?20.f:0.f,0};
+            c.height=i==1?1:0;
+            if(i)c.assigned[i-1]=!used[i-1];
+        }
+
+        items.push_back(e);
+    }
+    return replaced(source,std::move(items));
+}
+Scene cameraDemo(){return withCameras(tacticalDemo(),true,EditorCamera{});}
+void MainWindow::addCamera(bool demo){
+    if(viewport_->dragging())return;
+    auto next=state();
+    next.scene=withCameras(scene_,demo,viewport_->camera());
+    next.selection={next.scene.entities().at(scene_.entities().size()).id};
+    push(std::move(next));
+}
+
+Uuid Viewport::cameraGuides(QPainter* painter,QPointF click)const{
+    auto project=[&](QVector3D v)->std::optional<QPointF>{
+        auto q=viewProjection()*QVector4D(v,1);
+        if(q.w()<=0||std::abs(q.z())>q.w())return {};
+        return QPointF((1+q.x()/q.w())*width()/2,(1-q.y()/q.w())*height()/2);
+    };
+    int index=0;
+    for(auto& e:scene_.entities()){
+        if(!e.camera||hidden_.count(e.id))continue;
+        GameCamera rig;
+        auto& p=rig.active();p=authoredCamera(scene_,e);
+        if(p.trackPlayer)rig.player=playerPoint(*this);
+        auto pose=rig.pose();
+        auto inv=pose.view().inverted();
+        auto eye=inv.map(QVector3D());
+        auto pivot=scenePoint(scene_,e.id);
+        auto label=project(pivot);
+        auto lens=project(eye);
+        if(!label&&!lens)continue;
+        auto at=label?*label:*lens;
+        QRectF badge(at+QPointF(14,12+index++*23),QSizeF(116,21));
+        if(badge.bottom()>height())badge.moveBottom(height()-4);
+        if(badge.right()>width())badge.moveRight(width()-4);
+        if(!painter){
+            if(badge.contains(click)||(lens&&QLineF(*lens,click).length()<10))return e.id;
+            continue;
+        }
+        auto& g=*painter;g.save();g.setRenderHint(QPainter::Antialiasing);
+        bool selected=selection_.count(e.id);
+        QColor color(selected?"#ffcf61":"#72e2eb");
+        g.setPen(QPen(color,selected?2:1));
+        g.setBrush(QColor("#142434"));
+        g.drawLine(at,badge.topLeft());g.drawRoundedRect(badge,4,4);
+        g.drawText(badge,Qt::AlignCenter,g.fontMetrics().elidedText("◉ "+text(e.name),Qt::ElideRight,109));
+        if(lens)g.drawEllipse(*lens,6,6);
+        auto line=[&](QVector3D a,QVector3D b){
+            auto x=project(a),y=project(b);
+            if(x&&y)g.drawLine(*x,*y);
+        };
+        if(p.style!=CameraStyle::Fixed){
+            auto target=p.trackPlayer?rig.player:scenePoint(scene_,e.camera->target);
+            g.setPen(QPen(color,1.5,Qt::DashLine));
+            line(eye,target);
+            if(auto pt=project(target))g.drawEllipse(*pt,7,7);
+        }
+        if(selected&&e.camera->volume){
+            g.setPen(QPen(color,1.3));
+            auto plane=[&](double z){
+                double h=p.vertical?p.vertical/2:z*std::tan(qDegreesToRadians(p.fov/2));
+                double w=h*width()/std::max(1,height());
+                std::array<QVector3D,4> corners;
+                for(int k=0;k<4;++k)corners[k]=inv.map(QVector3D(k==0||k==3?-w:w,k<2?-h:h,-z));
+                return corners;
+            };
+            auto a=plane(p.nearPlane),b=plane(std::clamp(p.distance,p.nearPlane,p.farPlane));
+            for(int k=0;k<4;++k){
+                line(a[k],b[k]);line(a[k],a[(k+1)%4]);line(b[k],b[(k+1)%4]);
+            }
+        }
+        g.restore();
+    }
+    return {};
+}
+
+void MainWindow::cameraInspector(){
+    if(!editable()||viewport_->dragging()||selected_.empty())return;
+    auto items=scene_.entities();
+    auto found=std::find_if(items.begin(),items.end(),[&](auto& x){return x.id==selected_;});
+    if(found==items.end()||!found->camera)return;
+    auto& e=*found;
+    auto& c=*e.camera;
+    Scene snapshot=scene_;
+    Uuid previewActor;
+    if(viewport_->tactical)try{
+        auto setup=viewport_->tactical->capture();
+        if(setup.initial&&!setup.actor.mesh.resource.empty()){
+            auto visible=items;
+            auto position=setup.initial->position();
+            for(int i=0;i<3;++i)setup.actor.local.position[i]=float(position[i]);
+            previewActor=setup.actor.id;
+            visible.push_back(setup.actor);
+            snapshot=replaced(scene_,std::move(visible));
+        }
+    }catch(const std::exception& error){
+        statusBar()->showMessage(QString::fromUtf8(error.what()),5000);return;
+    }
+    QDialog dialog(this);
+    dialog.setObjectName("cameraDialog");dialog.setWindowTitle("Cámara de escena · "+text(e.name));
+    auto row=new QHBoxLayout(&dialog);
+    auto tabs=new QTabWidget;row->addWidget(tabs);
+    auto page=new QWidget;tabs->addTab(page,"Encuadre");
+    auto form=new QFormLayout(page);
+    auto style=new QComboBox;style->setObjectName("cameraStyle");
+    style->addItems({"Fija","Seguimiento","Orbital"});style->setCurrentIndex(int(c.style));
+    form->addRow("Comportamiento",style);
+    auto target=new QComboBox;target->setObjectName("cameraTarget");
+    target->setMaximumWidth(220);
+    target->addItem("Personaje de la sesión",QString(""));
+    for(auto& other:items)if(e.id!=other.id)
+        target->addItem(text(other.name)+" · "+text(other.id).left(6),text(other.id));
+    target->setCurrentIndex(target->findData(text(c.target)));
+    form->addRow("Objetivo",target);
+    auto projection=new QComboBox;projection->setObjectName("projection");
+    projection->addItems({"Perspectiva","Ortográfica"});projection->setCurrentIndex(c.ortho);
+    form->addRow("Proyección",projection);
+    auto field=[&](QString label,double v,double lo,double hi,bool angle=false){
+        auto spin=new QDoubleSpinBox;
+        spin->setDecimals(3);spin->setRange(lo,hi);spin->setValue(v);
+        spin->setSuffix(angle?"°":" m");spin->setSingleStep(angle?1:.1);
+        form->addRow(label,spin);
+        return spin;
+    };
+    auto distance=field("Distancia",c.distance,.25,500);
+    auto height=field("Altura relativa",c.height,-500,500);
+    auto yaw=field("Orientación Y",e.local.rotationDegrees[1],-9999,9999,true);
+    auto pitch=field("Inclinación hacia abajo",-e.local.rotationDegrees[0],-9999,9999,true);
+    auto fov=field("Campo vertical",c.fov,10,120,true);
+    auto span=field("Alto ortográfico",c.size,.1,2000);
+    auto nearClip=field("Recorte cercano",c.nearPlane,.001,9999);
+    auto farClip=field("Recorte lejano",c.farPlane,.002,10000);
+    nearClip->setObjectName("nearClip");farClip->setObjectName("farClip");
+    auto volume=new QCheckBox("Mostrar volumen hasta el foco al seleccionar");
+    volume->setChecked(c.volume);form->addRow(volume);
+    auto align=new QPushButton("Alinear con la vista del editor");
+    align->setObjectName("alignCamera");align->setEnabled(e.parent.empty());
+    align->setToolTip("Usa una cámara fija raíz y copia el encuadre de edición.");
+    form->addRow(align);
+    auto modes=new QWidget;tabs->addTab(modes,"Asignación F5");
+    auto assignments=new QVBoxLayout(modes);
+    QCheckBox* use[2];
+    for(int i=0;i<2;++i){
+        use[i]=new QCheckBox(i?"Movimiento táctico":"Exploración libre");
+        use[i]->setObjectName(i?"useTactical":"useFree");
+        use[i]->setChecked(c.assigned[i]);assignments->addWidget(use[i]);
+        QString current="Predeterminada de Cámara y controles";
+        for(auto& item:items)if(item.camera&&item.camera->assigned[i]){
+            current=text(item.name);
+            if(item.id!=e.id&&locked_.count(item.id)){use[i]->setDisabled(true);current+=" (bloqueada)";}
+        }
+        auto label=new QLabel("Actual · "+current);label->setWordWrap(true);assignments->addWidget(label);
+    }
+    auto help=new QLabel("Activá un modo para reemplazar su asignación por esta cámara. Al quitarla se usa la configuración temporal de Cámara y controles.");
+    help->setWordWrap(true);assignments->addWidget(help);assignments->addStretch();
+    auto right=new QVBoxLayout;row->addLayout(right,1);
+    right->addWidget(new QLabel("VISTA PREVIA   ·   Cámara de juego"));
+    auto presets=new QComboBox;
+    presets->setObjectName("framingPreset");
+    presets->setPlaceholderText("Aplicar encuadre inicial…");
+    presets->addItems({"Cenital","Isométrico","Lateral","Tercera persona"});
+    presets->setCurrentIndex(-1);
+    presets->setToolTip("Ajusta proyección y ángulos locales. Conserva el objetivo y el comportamiento.");
+    right->addWidget(presets);
+    auto preview=new Viewport(snapshot,&dialog);preview->previewCamera=true;
+    preview->setObjectName("cameraPreview");preview->setAcceptDrops(false);
+    preview->setFocusPolicy(Qt::NoFocus);preview->showAxes(false);preview->showGrid(false);
+    viewport_->copyModelsTo(*preview);right->addWidget(preview,1);
+    auto info=new QLabel;info->setWordWrap(true);right->addWidget(info);
+    connect(preview,&Viewport::selectionRequested,&dialog,[&](const Uuid& id){
+        if(!target->isEnabled())return;
+        if(!previewActor.empty()&&id==previewActor){
+            target->setCurrentIndex(0);return;
+        }
+        auto i=target->findData(text(id));
+        if(i>0)target->setCurrentIndex(i);
+        else info->setText("No hay una malla seleccionable aquí. Elegí una entidad en Objetivo.");
+    });
+    auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
+    right->addWidget(buttons);
+    auto refresh=[&]{
+        c.style=CameraStyle(style->currentIndex());c.ortho=projection->currentIndex()==1;
+        target->setEnabled(c.style!=CameraStyle::Fixed);
+        c.target=target->currentData().toString().toStdString();
+        c.distance=distance->value();c.height=height->value();
+        e.local.rotationDegrees[0]=-pitch->value();e.local.rotationDegrees[1]=yaw->value();
+        c.size=span->value();c.fov=fov->value();c.volume=volume->isChecked();
+        c.nearPlane=nearClip->value();c.farPlane=farClip->value();
+        span->setEnabled(c.ortho);fov->setEnabled(!c.ortho);
+        bool valid=c.nearPlane<c.farPlane&&target->currentIndex()>=0;
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(valid);
+        if(!valid){info->setText("Revisá el objetivo y los recortes. El cercano debe ser menor que el lejano.");return;}
+        snapshot.setTransform(e.id,e.local);
+        GameCamera rig;rig.active()=authoredCamera(snapshot,e);
+        rig.player=playerPoint(*viewport_);
+        preview->restoreCamera(rig.pose());
+        preview->setCursor(target->isEnabled()?Qt::CrossCursor:Qt::ArrowCursor);
+        info->setText(rig.active().trackPlayer?
+            "Foco en el apoyo actual o en el origen sin personaje. Hacé clic en una malla para asignarla como objetivo.":
+            "Posición del pivote más altura en Y. En seguimiento u órbita, elegí una malla haciendo clic en la vista previa.");
+    };
+    for(auto spin:page->findChildren<QDoubleSpinBox*>())connect(spin,&QDoubleSpinBox::valueChanged,&dialog,refresh);
+    for(auto combo:{target,style,projection})connect(combo,&QComboBox::currentIndexChanged,&dialog,refresh);
+    connect(volume,&QCheckBox::toggled,&dialog,refresh);
+    connect(presets,&QComboBox::currentIndexChanged,&dialog,[&](int index){
+        if(index<0)return;
+        // Editable starting angles in local space. Keep authored distances and clipping.
+        constexpr double angles[][2]={{0,90},{45,35.26438968},{90,0},{0,28}};
+        e.local.rotationDegrees[2]=0;
+        projection->setCurrentIndex(index==3?0:1);
+        yaw->setValue(angles[index][0]);
+        pitch->setValue(angles[index][1]);
+        presets->setCurrentIndex(-1);
+        refresh();
+    });
+    connect(align,&QPushButton::clicked,&dialog,[&]{
+        auto aligned=e;alignView(aligned,viewport_->camera());e.local=aligned.local;
+        auto p=*aligned.camera;
+        style->setCurrentIndex(0);target->setCurrentIndex(0);projection->setCurrentIndex(p.ortho);
+        yaw->setValue(aligned.local.rotationDegrees[1]);pitch->setValue(-aligned.local.rotationDegrees[0]);
+        distance->setValue(p.distance);height->setValue(0);span->setValue(p.size);fov->setValue(p.fov);
+        nearClip->setValue(std::max(.001,p.distance*.005));farClip->setValue(p.distance+250);
+        refresh();
+    });
+    connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);
+    connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+    refresh();dialog.resize(930,580);
+    if(dialog.exec()!=QDialog::Accepted)return;
+    for(int i=0;i<2;++i){
+        if(use[i]->isChecked())for(auto& other:items)if(other.camera)other.camera->assigned[i]=false;
+        c.assigned[i]=use[i]->isChecked();
+    }
+    auto next=state();next.scene=replaced(scene_,std::move(items));push(std::move(next));
+}
+} // namespace en

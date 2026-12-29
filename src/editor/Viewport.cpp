@@ -360,6 +360,7 @@ void Viewport::paintGL()
     vao_.release();
     QPainter painter(this);
     if(!actor)drawSurfaces(painter);
+    if(!gameCamera&&!previewCamera)cameraGuides(&painter);
     if (axes_) {
         painter.save();
         drawCompass(painter, camera_.view());
@@ -575,6 +576,14 @@ void Viewport::dropEvent(QDropEvent* e)
 
 void Viewport::mousePressEvent(QMouseEvent* event)
 {
+    if(previewCamera){
+        if(event->button()==Qt::LeftButton){
+            auto p=event->position();
+            emit selectionRequested(geometry_.pick(scene_,viewProjection(),
+                {2*p.x()/width()-1,1-2*p.y()/height()},hidden_));
+        }
+        return;
+    }
     if (gesture_ != Gesture::Idle)
         return;
     if(moving_)return;
@@ -627,7 +636,8 @@ void Viewport::mousePressEvent(QMouseEvent* event)
         } else {
             gesture_ = Gesture::Select;
             const QPointF ndc(2*lastMouse_.x()/width() - 1, 1 - 2*lastMouse_.y()/height());
-            emit selectionRequested(geometry_.pick(scene_, vp, ndc, hidden_, nullptr, true));
+            auto cameraId=cameraGuides(nullptr,lastMouse_);
+            emit selectionRequested(cameraId.empty()?geometry_.pick(scene_,vp,ndc,hidden_,nullptr,true):cameraId);
         }
     }
 }
@@ -717,6 +727,7 @@ void Viewport::leaveEvent(QEvent* event)
 
 void Viewport::wheelEvent(QWheelEvent* event)
 {
+    if(previewCamera)return;
     if (gesture_ != Gesture::Idle) {
         event->accept();
         return;

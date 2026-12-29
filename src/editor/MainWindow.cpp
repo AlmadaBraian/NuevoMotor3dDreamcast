@@ -482,7 +482,7 @@ void MainWindow::rebuild()
         row->setToolTip(0, id);
         if (hidden_.count(entity.id)) row->setForeground(0, QColor("#8994a7"));
         if (locked_.count(entity.id)) row->setText(0, row->text(0) + "  🔒");
-        row->setIcon(0, icon(entity.mesh.resource.empty() ? Icon::Axes :
+        row->setIcon(0, icon(entity.camera ? Icon::Frame : entity.mesh.resource.empty() ? Icon::Axes :
                              entity.mesh == sample::plane ? Icon::Grid : entity.mesh == sample::cube ? Icon::Cube :
                              entity.mesh == sample::sphere ? Icon::Sphere : entity.mesh == sample::cylinder ? Icon::Cylinder : Icon::Frame));
         const auto issue=problem(entity);
@@ -561,6 +561,10 @@ QWidget* MainWindow::createInspector()
     auto spatial=new QToolButton;
     spatial->setObjectName("spatial");
     spatial->setText("Superficies y niveles…");
+    auto optics=new QPushButton("Cámara · Propiedades y vista previa");
+    cameraTools_=optics;optics->setObjectName("cameraInspector");optics->hide();
+    layout->addWidget(optics);
+    connect(optics,&QPushButton::clicked,this,&MainWindow::cameraInspector);
     layout->addWidget(spatial);
     connect(spatial,&QToolButton::clicked,this,[this]{spatialEditor(viewport_->brush_==Viewport::Brush::Select?viewport_->support_:Uuid{});});
     connect(viewport_,&Viewport::surfaceRequested,this,[this](Uuid id){spatialEditor(id);});
@@ -587,6 +591,8 @@ void MainWindow::sync()
         selection_.insert(row->data(0, Qt::UserRole).toString().toStdString());
     selected_ = selection_.size() == 1 ? *selection_.begin() : Uuid{};
     const auto id = selected_;
+    cameraTools_->setVisible(!id.empty()&&scene_.entity(id).camera.has_value());
+    cameraTools_->setEnabled(editable());
     viewport_->select(editable() && !hidden_.count(id) ? id : Uuid{}, selection_, hidden_);
     auto check = [&](QCheckBox* box, const Ids& flags, bool inverse) {
         size_t n = 0;
@@ -620,6 +626,7 @@ void MainWindow::sync()
         if (asset.mesh==entity.mesh) { type = asset.name; break; }
     const auto issue=problem(entity);
     mesh_->setText(issue.isEmpty()?tr("Malla   ·   %1").arg(type):"⚠ "+issue);
+    if(entity.camera)mesh_->setText("Cámara · Posición del pivote");
     mesh_->setToolTip(QString::fromStdString(entity.mesh.catalog+"/"+entity.mesh.resource+"\n"+entity.instance.id));
 }
 

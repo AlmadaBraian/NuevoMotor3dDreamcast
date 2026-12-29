@@ -127,3 +127,6 @@ Windows es el entorno previsto para el editor y la previsualización; Dreamcast 
 
 El modelo neutral conserva la jerarquía completa de nodos como fuente para evaluar transformaciones y distingue entidad, instancia explícita de jerarquía importada, definición de nodo y nodo resuelto por instancia. Las contribuciones de transformación de entidad y raíz se conservan; clips resuelven targets persistentes dentro de cada instancia, sujetos a compatibilidad verificable; los joints son roles contextuales de una definición de skin. Los detalles pendientes están en [Decisiones técnicas](docs/TECHNICAL_DECISIONS.md) y [Modelo de escenas](docs/SCENE_MODEL.md). La aprobación de estos contratos no implica que el pipeline o el runtime Dreamcast estén implementados.
 
+
+## Cámaras de juego
+La prueba F5 conserva una vista de edición independiente. La [ampliación aprobada en A-147](docs/TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras), con [las 21 decisiones originales](DECISIONES_SISTEMA_CAMARAS.md), se organiza en [ocho entregas](docs/ROADMAP.md#ampliación-de-cámaras). CAM-1 incorpora autoría y persistencia básica antes de ampliar controles o seguimiento.

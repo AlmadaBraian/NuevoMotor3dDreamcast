@@ -12,6 +12,7 @@ QMatrix4x4 EditorCamera::view() const
     QMatrix4x4 matrix;
     matrix.translate(0, 0, -distance_);
     if (mode_ == View::Perspective) {
+        matrix.rotate(-roll,0,0,1);
         matrix.rotate(pitch_, 1, 0, 0);
         matrix.rotate(-yaw_, 0, 1, 0);
     } else if (mode_ == View::Top) {
@@ -27,7 +28,9 @@ QMatrix4x4 EditorCamera::projection(float aspect) const
 {
     QMatrix4x4 matrix;
     if (mode_ == View::Perspective) {
-        matrix.perspective(fov, aspect, distance_ * 0.005f, distance_ + 250);
+        if(vertical>0)
+            matrix.ortho(-aspect*vertical/2,aspect*vertical/2,-vertical/2,vertical/2,nearClip,farClip);
+        else matrix.perspective(fov,aspect,nearClip?nearClip:distance_*.005f,farClip?farClip:distance_+250);
     } else {
         const float half = distance_ * std::tan(qDegreesToRadians(fov / 2));
         matrix.ortho(-aspect * half, aspect * half, -half, half,

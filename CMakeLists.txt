@@ -35,6 +35,7 @@ if(EN_BUILD_EDITOR)
         src/editor/MainWindow.cpp
         src/editor/Tactical.cpp
         src/editor/Playtest.cpp
+        src/editor/Cameras.cpp
         src/editor/Surfaces.cpp
         src/editor/Sketch.cpp
         src/editor/RampInspector.cpp
@@ -152,6 +153,10 @@ if(EN_BUILD_EDITOR)
         target_link_libraries(character_visual_test PRIVATE en_editor Qt6::Test)
         add_test(NAME character_visual COMMAND character_visual_test)
         set_tests_properties(character_visual PROPERTIES TIMEOUT 90)
+        add_executable(camera_test tests/CameraTest.cpp)
+        target_link_libraries(camera_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME camera COMMAND camera_test)
+        set_tests_properties(camera PROPERTIES TIMEOUT 90)
         add_executable(theme_test tests/ThemeTest.cpp)
         target_link_libraries(theme_test PRIVATE en_editor Qt6::Test)
         add_test(NAME theme COMMAND theme_test)

@@ -137,6 +137,8 @@ void MainWindow::entityActions(QMenu* file)
         });
     };
     add(tr("Entidad vacía"), {});
+    create->addAction("Cámara",this,[this]{addCamera(false);})->setObjectName("addCamera");
+    create->addAction("Ejemplo de tres cámaras",this,[this]{addCamera(true);})->setObjectName("cameraSet");
     for (const auto& asset : assets()) add(asset.name, asset.mesh);
     entities_->addAction(tr("Buscar por nombre"), QKeySequence::Find, this, [this] {
         search_->setFocus();
@@ -191,6 +193,10 @@ void MainWindow::manage(const QString& op)
             if(!e.instance.id.empty())e.instance.id=freshId();
             items.push_back(std::move(e));
         }
+        for(size_t i=scene_.entities().size();i<items.size();++i)if(auto& camera=items[i].camera){
+            camera->assigned={};
+            if(copies.count(camera->target))camera->target=copies.at(camera->target);
+        }
         for(auto v:scene_.space.supports)if(copies.count(v.anchor)){
             v.id=freshId();v.anchor=copies.at(v.anchor);
             for(auto& c:v.cuts)c.id=freshId();
@@ -202,6 +208,9 @@ void MainWindow::manage(const QString& op)
         }
         next.selection = {copies.at(selected_)};
     } else if (op == "delete") {
+        for(auto& e:items)if(e.camera&&!branch.count(e.id)&&branch.count(e.camera->target)){
+            statusBar()->showMessage("Reasigná primero el objetivo de "+QString::fromStdString(e.name),7000);return;
+        }
         for (const auto& id : branch)
             if (locked_.count(id)) {
                 statusBar()->showMessage(tr("Desbloqueá los descendientes antes de eliminar."), 5000);

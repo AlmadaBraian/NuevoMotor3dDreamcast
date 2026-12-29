@@ -171,6 +171,7 @@ La evidencia experimental y sus límites se documentan por separado en los infor
 | A-144 | Investigación geométrica de 7D.3a. | [G01–G05 y CF01–CF04](#a-144--investigación-geométrica-de-7d3a) aprobadas. Investigación cerrada. Backend abierto. |
 | A-145 | Fundamentos neutrales de 7D.3b. | [108 decisiones por bloques y R01–R06](#a-145--fundamentos-neutrales-de-7d3b) aprobadas. [Cierre formal por CB01–CB04](#cierre-formal-de-7d3b). |
 | A-146 | Generación geométrica de la cuadrícula táctica multinivel. | [Diseño aprobado y puertas I–V](#a-146--diseño-de-la-generación-geométrica-de-la-cuadrícula-táctica-multinivel-7d3c). I aceptada. [II en revisión](../INFORME_ETAPA7D3C_II.md). III–V sin autorización. |
+| A-147 | Ampliación del sistema de cámaras. | [Diseño funcional aprobado](#a-147--ampliación-del-sistema-de-cámaras). Ejecución incremental según la hoja de ruta. |
 
 ### Restricciones de alcance de A-134
 
@@ -779,6 +780,40 @@ Además, aplicar los diagnósticos A-77–A-84 (G02) a todas las operaciones: co
 No invadir 7D.3d, 7D.3e, 7D.3f, 7D.4 ni 7D.5. La capacidad de demostrar alcance completo de una generación en memoria no autoriza publicación productiva: la vigencia y publicación efectivas son de 7D.3e. No introducir persistencia ni reescribir Transform global, no seleccionar formato binario Dreamcast ni efectuar commits/push.
 
 P-45, P-162, P-163, P-164, P-171, P-173, P-174 y H13 permanecen abiertos. Véase el [informe del incremento I](../INFORME_ETAPA7D3C_I.md).
+
+### A-147 — Ampliación del sistema de cámaras
+
+El [documento original del autor](../DECISIONES_SISTEMA_CAMARAS.md) se incorpora por referencia íntegra. Sus formulaciones, contextos, refinamientos y [aprobaciones](../DECISIONES_SISTEMA_CAMARAS.md#4-registro-de-aprobación) rigen el diseño. Los identificadores locales C01–C21 de cámaras son independientes de C01–C06 de A-146. C01 se aprobó como **alternativa D**, sin subnumeración. Las otras veinte decisiones conservan sus 346 reglas sin modificaciones. Orden de aprobación del autor — C01, C21, C02–C20 y luego los ocho incrementos.
+
+| Decisión original | Tema | Identificadores aprobados |
+|---|---|---|
+| [C01](../DECISIONES_SISTEMA_CAMARAS.md#c01--cámaras-como-entidades-del-escenario) | Cámaras como entidades del escenario | Alternativa D |
+| [C02](../DECISIONES_SISTEMA_CAMARAS.md#c02--zonas-de-activación-de-cámaras) | Zonas de activación de cámaras | C02.01–C02.12 |
+| [C03](../DECISIONES_SISTEMA_CAMARAS.md#c03--tipos-de-proyección-de-cámara) | Tipos de proyección de cámara | C03.01–C03.10 |
+| [C04](../DECISIONES_SISTEMA_CAMARAS.md#c04--colisiones-de-cámara) | Colisiones de cámara | C04.01–C04.14 |
+| [C05](../DECISIONES_SISTEMA_CAMARAS.md#c05--gestión-de-oclusiones) | Gestión de oclusiones | C05.01–C05.15 |
+| [C06](../DECISIONES_SISTEMA_CAMARAS.md#c06--límites-espaciales-de-cámara) | Límites espaciales de cámara | C06.01–C06.14 |
+| [C07](../DECISIONES_SISTEMA_CAMARAS.md#c07--cámaras-sobre-recorridos) | Cámaras sobre recorridos | C07.01–C07.15 |
+| [C08](../DECISIONES_SISTEMA_CAMARAS.md#c08--cámaras-contextuales) | Cámaras contextuales | C08.01–C08.16 |
+| [C09](../DECISIONES_SISTEMA_CAMARAS.md#c09--prioridades-y-resolución-de-conflictos-entre-cámaras) | Prioridades y resolución de conflictos entre cámaras | C09.01–C09.17 |
+| [C10](../DECISIONES_SISTEMA_CAMARAS.md#c10--transiciones-entre-cámaras) | Transiciones entre cámaras | C10.01–C10.18 |
+| [C11](../DECISIONES_SISTEMA_CAMARAS.md#c11--suavizado-y-comportamiento-del-seguimiento) | Suavizado y comportamiento del seguimiento | C11.01–C11.17 |
+| [C12](../DECISIONES_SISTEMA_CAMARAS.md#c12--zonas-muertas-de-seguimiento) | Zonas muertas de seguimiento | C12.01–C12.17 |
+| [C13](../DECISIONES_SISTEMA_CAMARAS.md#c13--enfoque-simultáneo-sobre-múltiples-objetivos) | Enfoque simultáneo sobre múltiples objetivos | C13.01–C13.18 |
+| [C14](../DECISIONES_SISTEMA_CAMARAS.md#c14--sacudidas-y-efectos-de-cámara) | Sacudidas y efectos de cámara | C14.01–C14.19 |
+| [C15](../DECISIONES_SISTEMA_CAMARAS.md#c15--permisos-de-control-de-cámara-por-parte-del-jugador) | Permisos de control de cámara por parte del jugador | C15.01–C15.19 |
+| [C16](../DECISIONES_SISTEMA_CAMARAS.md#c16--plantillas-reutilizables-de-cámaras) | Plantillas reutilizables de cámaras | C16.01–C16.21 |
+| [C17](../DECISIONES_SISTEMA_CAMARAS.md#c17--persistencia-del-sistema-de-cámaras) | Persistencia del sistema de cámaras | C17.01–C17.21 |
+| [C18](../DECISIONES_SISTEMA_CAMARAS.md#c18--edición-visual-y-previsualización-de-cámaras) | Edición visual y previsualización de cámaras | C18.01–C18.24 |
+| [C19](../DECISIONES_SISTEMA_CAMARAS.md#c19--relación-de-aspecto-resolución-y-encuadre-multiplataforma) | Relación de aspecto, resolución y encuadre multiplataforma | C19.01–C19.25 |
+| [C20](../DECISIONES_SISTEMA_CAMARAS.md#c20--desaparición-pérdida-y-recuperación-de-objetivos) | Desaparición, pérdida y recuperación de objetivos | C20.01–C20.24 |
+| [C21](../DECISIONES_SISTEMA_CAMARAS.md#c21--controles-de-cámara-configurables) | Controles de cámara configurables | C21.01–C21.10 |
+
+La aprobación funcional complementa D-24–D-26 e IN-09 y conserva P-103 y P-137. Siguen pendientes los detalles técnicos de prioridades, entrada, serialización, recuperación y verificación por plataforma. No se seleccionan algoritmos, dependencias, formatos binarios ni optimizaciones. Los ejemplos no fijan valores universales.
+
+El [alcance de CAM-1](../DECISIONES_SISTEMA_CAMARAS.md#31-alcance-inmediato-de-cam-1-según-la-instrucción-ya-aprobada) delimita esta entrega. La aprobación del diseño no implica ejecución de los ocho incrementos, publicación ni compatibilidad demostrada con Dreamcast.
+
+SHA-256 del original — `d56f4f417a3d37059031abe06f362b4ca6577ad3677a9147c488abdb6ae77b48`.
 
 ## Aspectos pendientes
 

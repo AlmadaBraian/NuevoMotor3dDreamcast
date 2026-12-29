@@ -34,7 +34,10 @@ Actualizado el 28/12/2026. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraia
 | Primer hito funcional | Finalizado y aceptado tras 14 comprobaciones manuales de la demo integrada (`--demo-integrada`). Exploración libre y movimiento táctico comparten ficha, perfil y escenario. La entrada requiere un trayecto directo certificado al centro de una casilla del mismo apoyo. Sin centro accesible se conserva la exploración. |
 | Playtest · segundo hito funcional | Aceptado por el autor tras 16 comprobaciones manuales. F5 ejecuta una copia temporal de la escena actual con personaje 3D y ambos modos de movimiento. |
 | Cámaras iniciales y contraste | Aceptadas tras 18 comprobaciones manuales | F5 con cámara fija, seguimiento u órbita por modo, referencias de movimiento configurables, paleta oscura y traducción. Configuración temporal. P-103 y P-137 continúan abiertos. |
+| CAM-1 | Aceptado · 32/32 manuales (8 demo, 12 edición, 6 encuadres, 6 persistencia) | Entidades, proyecciones, previsualización, asignación por modo y guardado básico. Diseño consolidado en [A-147](docs/TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras). |
 
 **Pendientes técnicos.** Boost.Geometry 1.93.0 con `cpp_rational` es el backend inicial condicionado aprobado para Windows en IV. Solo se habilitan operaciones verificadas. CB02 cuenta con evidencia complementaria en II. P-162 y P-164 siguen abiertos. También siguen abiertos P-45, P-163, P-171, P-173, P-174 y H13. El timeout de `import_model` permanece en 45 s.
 
 [Decisiones y pendientes](docs/TECHNICAL_DECISIONS.md) · [Hoja de ruta](docs/ROADMAP.md) · [Autorizaciones](docs/AUTHORISATIONS.md) · [Tareas](docs/TASKS.md) · [Metodología](docs/WORKFLOW.md)
+
+**Límites de CAM-1.** Vista previa estática, alineación de cámaras raíz, v3 con herencia táctica y respaldo al actualizar. La posición corresponde al pivote. El modelo del personaje es temporal. CAM-OBS-01 queda para CAM-3.

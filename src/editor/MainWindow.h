@@ -69,6 +69,9 @@ private:
     void openLibrary();
     void instantiate(const QString& name, const MeshRef& mesh, Vec3 position);
     void spatialEditor(Uuid id={},std::optional<Point> point={});
+    QWidget* cameraTools_=nullptr;
+    void cameraInspector();
+    void addCamera(bool demo);
     void createActions();
     void spatialTools();
     QWidget* createHierarchy();

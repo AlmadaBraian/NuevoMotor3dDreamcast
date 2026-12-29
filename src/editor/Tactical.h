@@ -8,6 +8,7 @@ struct PlaySetup;
 class Viewport;
 class TacticalPanel : public QScrollArea {
 public:
+    virtual Point cameraSubject() const=0;
     virtual const Entity* character()=0;
     virtual void draw(QPainter&)=0;
     virtual bool pick(QPointF)=0;
@@ -17,6 +18,7 @@ public:
     virtual void suspend(bool)=0;
 };
 TacticalPanel* makeTactical(Viewport&,const Scene&,const Uuid&);
+Scene cameraDemo();
 Scene tacticalDemo(bool connected=true);
 void frameTacticalDemo(Viewport&);
 }

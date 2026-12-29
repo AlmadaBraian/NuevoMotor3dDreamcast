@@ -342,6 +342,9 @@ class Panel final: public TacticalPanel {
         auto dx=b[0]-a[0],dz=b[2]-a[2];
         if(dx||dz)actor.local.rotationDegrees[1]=float(std::atan2(dx,dz)*180/std::acos(-1.));
     }
+    Point cameraSubject()const override{
+        return snapshot&&(roaming||pawn)?position:Point{};
+    }
     const Entity* character()override{
         if(!presenting()||actor.mesh.resource.empty()||
            !(roaming||(pawn&&play->isChecked()&&visible->isChecked()))||!current())return nullptr;

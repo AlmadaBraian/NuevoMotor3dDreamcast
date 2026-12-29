@@ -29,7 +29,7 @@ int main(int argc, char** argv)
     const bool modelDemo=app.arguments().contains("--demo-3d");
     const bool freeDemo=modelDemo||app.arguments().contains("--demo-libre")||app.arguments().contains("--demo-integrada");
     const bool demo=freeDemo||app.arguments().contains("--demo-tactica");
-    auto scene = demo?en::tacticalDemo():en::sample::makeScene();
+    auto scene = modelDemo?en::cameraDemo():demo?en::tacticalDemo():en::sample::makeScene();
     en::MainWindow window(scene);
     window.show();
     if(demo){

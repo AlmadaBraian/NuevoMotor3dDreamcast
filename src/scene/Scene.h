@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -33,6 +34,14 @@ struct ImportedHierarchyInstance {
     Transform offset;
 };
 
+enum class CameraStyle { Fixed, Follow, Orbit };
+struct CameraComponent {
+    CameraStyle style=CameraStyle::Fixed;
+    bool ortho=false,volume=true;
+    double distance=8,height=0,fov=48,size=10,nearPlane=.05,farPlane=300;
+    Uuid target; // Empty means the session player in tracking modes.
+    std::array<bool,2> assigned{};
+};
 struct Entity {
     Uuid id;
     std::string name;
@@ -40,6 +49,7 @@ struct Entity {
     MeshRef mesh; // Ambos UUID vacíos indican ausencia de malla.
     Transform local;
     ImportedHierarchyInstance instance{};
+    std::optional<CameraComponent> camera{};
 };
 
 // For transient root entities without a parent in the authored scene.

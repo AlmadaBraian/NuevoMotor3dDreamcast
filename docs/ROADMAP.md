@@ -360,3 +360,22 @@ Las decisiones semánticas A-41–A-55 están aprobadas. La cobertura experiment
 - A-133 aprueba comportamiento funcional. Quedan pendientes los contratos y las mediciones de P-95 a P-107. Ni la revisión del prototipo ni una previsualización en Windows demuestran que el subconjunto previsto funcione en Dreamcast.
 - La [traza de Flycast](ARCHITECTURE.md#ejecución-parcial-en-flycast) permite comparar estados lógicos. Las reservas de canales o lectores y los bytes entregados no establecen polifonía, continuidad ni sincronía audible. La decisión de transporte y los presupuestos de audio dependen de las mediciones de la etapa 6.
 
+
+## Ampliación de cámaras
+
+El autor aprobó expresamente la división en ocho incrementos funcionales. Las decisiones C01–C21 constituyen el alcance global; cada incremento implementa solamente su alcance autorizado y las dependencias imprescindibles. No se exige terminar todas las funciones de diseño en una sola entrega.
+
+| Incremento | Alcance aprobado | Decisiones principales |
+|---|---|---|
+| CAM-1 | Cámaras como entidades, creación, selección, manipulación visual, proyecciones y persistencia básica de escena. | C01, C03, C17, C18 |
+| CAM-2 | Controles configurables, navegación, asignaciones Q/E opcionales, rotación incremental, desplazamiento independiente, zoom y permisos. | C15, C21 |
+| CAM-3 | Seguimiento avanzado, suavizado, anticipación, zonas muertas, múltiples objetivos y recuperación. | C11, C12, C13, C20 |
+| CAM-4 | Zonas de activación, prioridades, cambios automáticos y transiciones. | C02, C09, C10 |
+| CAM-5 | Colisiones, límites espaciales y tratamiento de oclusiones. | C04, C05, C06 |
+| CAM-6 | Recorridos editables, cámaras contextuales, sacudidas y efectos reutilizables. | C07, C08, C14 |
+| CAM-7 | Plantillas, herencia, versiones, actualización de instancias y persistencia avanzada. | C16, C17 |
+| CAM-8 | Perfiles de visualización, áreas seguras, previsualización comparativa e integración final con Playtest. | C18, C19 |
+
+C17 y C18 son transversales. Persistencia, autoría visual, diagnóstico y pruebas se incorporan progresivamente. Las funcionalidades que dependan de sistemas aún no implementados (habilidades, animaciones o eventos avanzados) pueden utilizar mecanismos temporales de demostración sin crear sistemas paralelos definitivos.
+
+Véanse el [texto aprobado](../DECISIONES_SISTEMA_CAMARAS.md#3-hoja-de-ruta-de-implementación-aprobada) y el [índice A-147](TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras). CAM-1 fue aceptado. CAM-2 está autorizado solo para desarrollo local. CAM-3 y animaciones siguen pendientes.

@@ -172,3 +172,9 @@ Tras las doce comprobaciones manuales de figuras, el autor aceptó el movimiento
 El autor aceptó exploración libre tras 13 comprobaciones y autorizó su publicación (`497f4c9`). Tras 14 comprobaciones de la demo integrada aceptó el primer hito funcional y autorizó publicar el cambio de modo en Interfaz_grafica condicionado a la regresión completa. Se conservan los pendientes técnicos. Esta autorización no incluye incrementos posteriores.
 
 El autor acepta las cámaras iniciales y los ajustes de contraste tras 18 comprobaciones manuales. Autoriza su cierre y publicación en Interfaz_grafica previa regresión Release con y sin editor. La autorización de publicación excluye CAM-1 y la ampliación posterior.
+
+El cierre de cámaras iniciales y contraste se publicó en `e5a2fe08146be3c6e61cf6aeeb574ab5412441e2` tras 34/34 pruebas Release con editor y 10/10 sin editor. El autor aprobó el alcance C01–C21, los ocho incrementos y la ejecución local de CAM-1. El autor entregó posteriormente el [original aprobado](../DECISIONES_SISTEMA_CAMARAS.md), incorporado íntegramente por referencia en A-147. C01 conserva la alternativa D y C02–C21 las 346 reglas numeradas. No se autoriza publicar CAM-1, iniciar CAM-2 ni avanzar hacia animaciones.
+
+Tras 32/32 comprobaciones manuales el autor acepta CAM-1 y autoriza cerrar y publicar CAM-1 y A-147 en Interfaz_grafica previa regresión completa Release con y sin editor. Autoriza CAM-2 exclusivamente local. CAM-OBS-01 no bloquea el cierre y se reserva para CAM-3.
+
+CAM-1 y A-147 quedan cerrados en su alcance de entrega tras la regresión Release final (35/35 con editor y 10/10 sin editor). La aceptación no cierra los incrementos restantes ni los pendientes técnicos.

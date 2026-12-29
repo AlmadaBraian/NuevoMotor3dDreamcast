@@ -57,6 +57,8 @@ public:
     std::optional<Support> draft;
     Uuid filterLevel;
     TacticalPanel* tactical=nullptr;
+    bool previewCamera=false;
+    Uuid cameraGuides(QPainter*,QPointF={}) const;
     Ring candidate(const Entity&,bool approximate) const;
     QPolygonF screenRing(const Ring&) const;
 signals:

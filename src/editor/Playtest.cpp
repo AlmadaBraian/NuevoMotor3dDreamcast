@@ -1,4 +1,5 @@
 #include "Playtest.h"
+#include "CameraMemory.h"
 #include "PresentationUi.h"
 #include "CameraManager.h"
 #include "Tracking.h"
@@ -15,6 +16,7 @@ class GameWindow final : public QDialog {
     const Scene scene;
     const Uuid project;
     GameSettings settings;
+    CameraMemory memory;
     std::optional<PlaySetup> setup;
     Viewport* view;
     QWidget* footer=nullptr;
@@ -39,6 +41,7 @@ class GameWindow final : public QDialog {
             delete footer;
         }
         view->guard=Guard{};
+        memory=CameraMemory{};memory.defaults=settings;
         view->gameCamera.emplace();
         view->gameCamera->settings=settings;
         view->restoreCamera(view->gameCamera->pose());
@@ -91,6 +94,14 @@ public:
                 if(resume)setPaused(false);
             });
         }
+        auto memoryButton=button("Estado","memoryPanel");
+        connect(memoryButton,&QPushButton::clicked,this,[this]{
+            bool resume=!paused;
+            if(resume)setPaused(true);
+            memory.panel(this,scene,*view->gameCamera);
+            view->restoreCamera(view->gameCamera->pose());
+            if(resume)setPaused(false);
+        });
         auto simulate=button("Objetivos","simulateTargets");
         connect(simulate,&QPushButton::clicked,this,[this]{
             bool resume=!paused;
@@ -204,6 +215,7 @@ void gamePages(QTabWidget* tabs,GameSettings& config,const Scene& scene,Store& s
     }
     controlPage(tabs,config,scene,store.project.readable);
     projectPage(tabs,config.inputs.director);
+    memoryPage(tabs,config,store.project.readable);
 }
 void bindGameSettings(QDialog& dialog,QDialogButtonBox* buttons,GameSettings& config,Viewport& editor,Store& store){
     QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,[&]{

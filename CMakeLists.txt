@@ -37,6 +37,8 @@ if(EN_BUILD_EDITOR)
         src/editor/Playtest.cpp
         src/editor/Cameras.cpp
         src/editor/CameraManager.cpp
+        src/editor/CameraTemplates.cpp
+        src/editor/CameraMemory.cpp
         src/editor/Playback.cpp
         src/editor/PresentationUi.cpp
         src/editor/Controls.cpp
@@ -161,6 +163,10 @@ if(EN_BUILD_EDITOR)
         target_link_libraries(character_visual_test PRIVATE en_editor Qt6::Test)
         add_test(NAME character_visual COMMAND character_visual_test)
         set_tests_properties(character_visual PROPERTIES TIMEOUT 90)
+        add_executable(template_test tests/TemplateTest.cpp)
+        target_link_libraries(template_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME camera_templates COMMAND template_test)
+        set_tests_properties(camera_templates PROPERTIES TIMEOUT 90)
         add_executable(presentation_test tests/PresentationTest.cpp)
         target_link_libraries(presentation_test PRIVATE en_editor Qt6::Test)
         add_test(NAME presentation COMMAND presentation_test)

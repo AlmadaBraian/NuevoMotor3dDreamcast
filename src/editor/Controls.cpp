@@ -22,6 +22,7 @@ class Navigation final:public QObject {
     QTimer timer;
     QElapsedTimer elapsed;
     QSet<int> down;
+    unsigned serial=0;
     int mode,dragKey=0;
     QPointF cursor;
     double remaining=0,idle=0;
@@ -37,6 +38,14 @@ class Navigation final:public QObject {
         down.clear();remaining=0;dragKey=0;elapsed.restart();
     }
     void sync(){
+        if(serial!=rig.recoverySerial){
+            serial=rig.recoverySerial;clear();previous=rig.player;idle=0;
+            for(int i:{0,1}){
+                auto& p=rig.settings.modes[i];bases[i]=rig.defaults[i];
+                for(auto& e:scene.entities())if(e.id==p.identity&&e.camera)bases[i]=authoredCamera(scene,e,i);
+                displaced[i]=p.focus!=bases[i].focus;pendingCenter[i]=false;
+            }
+        }
         if(mode!=rig.tactical){
             mode=rig.tactical;clear();previous=rig.player;idle=0;
             if(bases[mode].identity!=p().identity){

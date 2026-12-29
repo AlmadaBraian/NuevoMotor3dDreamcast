@@ -10,7 +10,13 @@ inline const std::array<PrimitiveDefinition,4> basic{{
     {sample::cube,"cube"}, {sample::sphere,"sphere"},
     {sample::cylinder,"cylinder"}, {sample::plane,"plane"}
 }};
+struct TemplateVersion {
+    CameraLink link;
+    CameraComponent defaults;
+    std::optional<Path3D> path;
+};
 struct Resource {
+    std::shared_ptr<const TemplateVersion> blueprint{};
     MeshRef ref;
     std::string source, digest;
     std::map<std::string,std::string> originals;

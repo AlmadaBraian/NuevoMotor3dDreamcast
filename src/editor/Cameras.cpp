@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 #include "CameraManager.h"
+#include "CameraTemplates.h"
 #include "PresentationUi.h"
 #include "Controls.h"
 #include "Tracking.h"
@@ -188,9 +189,14 @@ Uuid Viewport::cameraGuides(QPainter* painter,QPointF click)const{
     return {};
 }
 
+void MainWindow::openTemplates(){
+    setProperty("openTemplates",true);cameraInspector();setProperty("openTemplates",false);
+}
 void MainWindow::cameraInspector(){
     if(viewport_->dragging())return;
-    bool global=sender()&&sender()->objectName()=="gameSettings";
+    QString preferred;
+    bool templates=property("openTemplates").toBool();
+    bool global=templates||(sender()&&sender()->objectName()=="gameSettings");
     Uuid current=selected_;
     if(!global){
         if(!editable()||current.empty())return;
@@ -201,7 +207,15 @@ void MainWindow::cameraInspector(){
         auto available=[&](auto& x){return x.camera&&!locked_.count(x.id);};
         auto found=std::find_if(items.begin(),items.end(),[&](auto& x){return x.id==current&&available(x);});
         if(found==items.end())found=std::find_if(items.begin(),items.end(),available);
-        if(found==items.end()){configureGameCamera(this,*viewport_,scene_,store_);return;}
+        if(found==items.end()){
+            if(templates){
+                if(QMessageBox::question(this,"Plantillas","¿Crear una cámara editable para configurar o vincular una plantilla?")==QMessageBox::Yes){
+                    addCamera(false);current=selected_;if(editable())continue;
+                }
+                return;
+            }
+            configureGameCamera(this,*viewport_,scene_,store_);return;
+        }
         auto& e=*found;
         auto& c=*e.camera;
         Scene snapshot=scene_;
@@ -465,12 +479,19 @@ void MainWindow::cameraInspector(){
         connect(tabs,&QTabWidget::currentChanged,&dialog,[&](int i){
             if(playbackTimer.isActive()&&tabs->tabText(i)!="Efectos")endPreview();
         });
+        TemplatePlan plan;
+        templatePage(tabs,store_,scene_,e.id,locked_,plan);
+        if(!preferred.isEmpty()){
+            auto versions=tabs->findChild<QComboBox*>("templateVersions");
+            if(versions&&versions->findData(preferred)>=0)versions->setCurrentIndex(versions->findData(preferred));
+        }
         const int localCount=tabs->count();
         gamePages(tabs,settings,scene_,store_);
         if(global){
             for(int i=localCount;i<tabs->count();++i)tabs->tabBar()->moveTab(i,i-localCount);
             tabs->setCurrentIndex(2);
         }
+        if(templates)for(int i=0;i<tabs->count();i++)if(tabs->tabText(i)=="Plantillas")tabs->setCurrentIndex(i);
         bindGameSettings(dialog,buttons,settings,*viewport_,store_);
         auto selector=new QComboBox;
         for(auto& item:items)if(available(item))
@@ -502,6 +523,17 @@ void MainWindow::cameraInspector(){
         refresh();
         dialog.setProperty("changed",false);
         int result=dialog.exec();
+        if(result==47){
+            preferred=dialog.property("published").toString();
+            try{
+                if(!plan.others.empty())store_.updateCameras(plan.others);
+                if(plan.scene){
+                    auto next=state();next.scene=std::move(*plan.scene);
+                    next.selection={plan.select};push(std::move(next));current=selected_;
+                }else current=e.id;
+                templates=true;global=false;continue;
+            }catch(const std::exception& ex){QMessageBox::warning(this,"Plantillas",QString::fromUtf8(ex.what()));return;}
+        }
         if(result==43){
             if(!zoneId.empty())select(zoneId);
             zoneInspector(zoneId.empty());return;

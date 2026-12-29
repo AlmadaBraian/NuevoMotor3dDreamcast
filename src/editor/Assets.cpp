@@ -222,6 +222,9 @@ void MainWindow::openLibrary()
     auto* importButton = new QPushButton(tr("Importar modelo…"));
     importButton->setObjectName("importModel");
     layout->addWidget(importButton);
+    auto templates=new QPushButton("Plantillas de cámara…");
+    templates->setObjectName("assetTemplates");layout->addWidget(templates);
+    connect(templates,&QPushButton::clicked,this,&MainWindow::openTemplates);
     for (const auto& asset : viewport_->catalog()) {
         if (category->findText(asset.category) < 0) category->addItem(asset.category);
         auto* item = new QListWidgetItem(viewport_->icons.contains(asset.key()) ? viewport_->icons[asset.key()] : thumbnail(asset.mesh), asset.name, tiles);

@@ -18,7 +18,7 @@ void MainWindow::reloadLibrary(){
     viewport_->cancelPlacement();
     delete library_;library_=nullptr;
     viewport_->resetModels();
-    for(auto& c:store_.project.catalogs) for(auto& r:c.resources)
+    for(auto& c:store_.project.catalogs) for(auto& r:c.resources)if(r.preview)
         attempt(this,[&]{viewport_->registerModel(QFileInfo(str(r.source)).completeBaseName(),r.preview);});
 }
 bool MainWindow::switchProject(QString root){

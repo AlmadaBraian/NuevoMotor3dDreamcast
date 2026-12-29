@@ -81,6 +81,7 @@ struct TrackState {
     QString status;
 };
 struct GameCamera {
+    unsigned recoverySerial=0;
     Director director;
     Playback playback;
     std::map<Uuid,CameraPreset> priorViews;

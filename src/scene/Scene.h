@@ -57,7 +57,12 @@ struct Tracking {
     Uuid substitute;
     std::vector<Interest> group;
 };
+struct CameraLink {
+    Uuid catalog,series,revision;
+    int version=0;
+};
 struct CameraComponent {
+    CameraLink link{};
     PathBinding travel{};
     std::optional<CameraLimits> limits{};
     std::optional<CameraPolicy> policy{};

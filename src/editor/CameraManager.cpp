@@ -132,6 +132,8 @@ void cameraManager(QDialog& dialog,QTabWidget* tabs,QVBoxLayout* outer,QDialogBu
         auto page=tabs->widget(i);
         QString name=tabs->tabText(i);
         QString owner=local?"Cámara":project?"Proyecto":"Sesión F5";
+        if(name=="Plantillas")owner="Catálogo · instancias de escena";
+        if(name=="Persistencia")owner=project?"Proyecto · políticas de F5":"Temporal · sin proyecto";
         if(name=="Recorridos")owner="Escena · vínculo por cámara";
         if(name=="Cámaras contextuales"||name=="Efectos")owner="Escena";
         if(name=="Asignación F5")owner="Escena · por modo";
@@ -141,7 +143,9 @@ void cameraManager(QDialog& dialog,QTabWidget* tabs,QVBoxLayout* outer,QDialogBu
         auto add=[=](QString title,int section=-1,bool advanced=false,QString extra={}){
             entries->append({title,owner,plain(title+" "+extra),{},page,section,advanced});
         };
-        if(name=="Recorridos")add(name,-1,false,"ruta trayectoria curva puntos velocidad camino");
+        if(name=="Plantillas")add(name,-1,false,"biblioteca recurso herencia versión historial actualizar personalización dependencia instancia vincular");
+        else if(name=="Persistencia")add(name,-1,false,"guardar recuperar estado partida preferencias jugador permisos sesión");
+        else if(name=="Recorridos")add(name,-1,false,"ruta trayectoria curva puntos velocidad camino");
         else if(name=="Cámaras contextuales")add(name,-1,false,"secuencia diálogo habilidad interacción planos");
         else if(name=="Efectos")add(name,-1,false,"temblor sacudida impulso pulso balanceo");
         else if(name=="Encuadre")add("Encuadre y proyección",-1,false,"zoom óptica cámara");
@@ -158,6 +162,7 @@ void cameraManager(QDialog& dialog,QTabWidget* tabs,QVBoxLayout* outer,QDialogBu
             if(local)add("Transiciones · cámara",-1,true,"fundido origen");
         }else if(name=="Transición")add("Transiciones",-1,false,"fundido");
         else add("General · "+name,-1,true);
+        if(name=="Plantillas")continue;
         for(auto w:page->findChildren<QWidget*>()){
             if(auto spin=qobject_cast<QDoubleSpinBox*>(w))QObject::connect(spin,&QDoubleSpinBox::valueChanged,page,[=]{changed(local);});
             if(auto spin=qobject_cast<QSpinBox*>(w))QObject::connect(spin,&QSpinBox::valueChanged,page,[=]{changed(local);});

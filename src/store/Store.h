@@ -25,10 +25,13 @@ struct Store {
     void removeScene(const Uuid&);
     SceneDocument duplicate(const Uuid&,QString name) const;
     QString issue(const Entity&) const;
+    CameraLink publishCamera(const Uuid& catalog,QString title,CameraComponent,const Presentations&,Uuid series={});
+    void updateCameras(const std::vector<SceneDocument>&);
     void publish(const StaticModel&,QString source,const QMap<QString,QByteArray>&);
     static std::shared_ptr<StaticModel> rebuild(QString root,const Resource&);
     Checkpoint checkpoint;
 private:
+    void appendResource(const MeshRef&,QJsonObject,const QMap<QString,QByteArray>&);
     void commit(File&,QJsonObject,QString folder={},const File* linked=nullptr);
     void resolve(bool reader);
     void changeScenes(const Uuid&,const SceneDocument*);

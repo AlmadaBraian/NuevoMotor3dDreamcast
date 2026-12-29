@@ -144,15 +144,9 @@ QByteArray serialize(const SceneDocument& d){
         if(e.camera){
             check(d.version==3,"Las cámaras requieren escena v3");
             auto& p=*e.camera;
-            if(show::encode(p.travel)!=show::encode(PathBinding{}))components["travel"]=show::encode(p.travel);
-            if(p.limits)components["cameraLimits"]=flow::encodeLimits(*p.limits);
-            if(p.policy)components["cameraPolicy"]=flow::encode(*p.policy);
-            if(p.tracking)components["tracking"]=encodeTracking(*p.tracking);
-            if(p.access[0]!=-1||p.access[1]!=-1)components["cameraAccess"]=Arr{p.access[0],p.access[1]};
-            components["camera"]=Obj{{"style",int(p.style)},{"ortho",p.ortho},{"volume",p.volume},
-                {"distance",p.distance},{"height",p.height},{"fov",p.fov},{"size",p.size},
-                {"near",p.nearPlane},{"far",p.farPlane},{"target",str(p.target)},
-                {"free",p.assigned[0]},{"tactical",p.assigned[1]}};
+            components=cameraData(p);
+            auto& l=p.link;
+            if(l.version)components["template"]=Obj{{"format",1},{"catalog",str(l.catalog)},{"series",str(l.series)},{"revision",str(l.revision)},{"version",l.version}};
         }
         if(!e.mesh.resource.empty() || !e.mesh.catalog.empty() || !e.instance.id.empty()){
             Obj ref{{"catalog",str(e.mesh.catalog)},{"resource",str(e.mesh.resource)}};
@@ -198,34 +192,11 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         }
         if(c.contains("camera")){
             check(o["version"]==3&&!c.contains("primitive")&&!c.contains("instance"));
-            auto a=c["camera"].toObject();
-            auto number=[&](QString key,double lo,double hi){
-                auto n=a[key].toDouble(NAN);
-                check(n>=lo&&n<=hi,"Óptica de cámara inválida");return n;
-            };
-            auto flag=[&](QString key){check(a[key].isBool());return a[key].toBool();};
-            auto& p=e.camera.emplace();
-            if(c.contains("travel"))p.travel=show::decode<PathBinding>(c["travel"]);
-            if(c.contains("cameraLimits"))p.limits=flow::readLimits(c["cameraLimits"].toArray());
-            if(c.contains("cameraPolicy"))p.policy=flow::readCameraPolicy(c["cameraPolicy"].toObject());
-            if(c.contains("tracking"))p.tracking=decodeTracking(c["tracking"].toObject());
-            int style=a["style"].toInt(-1);check(style>=0&&style<=2);
-            p.style=CameraStyle(style);p.ortho=flag("ortho");p.volume=flag("volume");
-            p.distance=number("distance",.25,500);p.height=number("height",-500,500);
-            p.fov=number("fov",10,120);p.size=number("size",.1,2000);
-            p.nearPlane=number("near",.001,9999);p.farPlane=number("far",.002,10000);
-            check(p.nearPlane<p.farPlane,"Planos de cámara incompatibles");
-            check(a["target"].isString());
-            if(!a["target"].toString().isEmpty())p.target=uuid(a["target"]);
-            p.assigned={flag("free"),flag("tactical")};
-            if(c.contains("cameraAccess")){
-                auto masks=c["cameraAccess"].toArray();
-                check(masks.size()==2,"Permisos de cámara incompletos");
-                for(int i=0;i<2;++i){
-                    int mask=masks.at(i).toInt(-2);
-                    check(mask>=-1&&mask<=input::all,"Permisos de cámara inválidos");
-                    p.access[i]=mask;
-                }
+            auto& p=e.camera.emplace(readCameraData(c));
+            if(c.contains("template")){
+                auto l=c["template"].toObject();
+                check(l["format"]==1&&l["version"].toInt()>0,"Vínculo de plantilla inválido");
+                p.link={uuid(l["catalog"]),uuid(l["series"]),uuid(l["revision"]),l["version"].toInt()};
             }
             for(int i=0;i<2;++i)if(p.assigned[i]){
                 check(!assigned[i],"Dos cámaras asignadas al mismo modo");assigned[i]=true;
@@ -284,6 +255,51 @@ QByteArray verified(QString root,const Obj& entry){
     check(hash(bytes)==entry["digest"].toString(),"Escena alterada externamente");
     return bytes;
 }
+}
+QJsonObject cameraData(const CameraComponent& p){
+    Obj components;
+    if(show::encode(p.travel)!=show::encode(PathBinding{}))components["travel"]=show::encode(p.travel);
+    if(p.limits)components["cameraLimits"]=flow::encodeLimits(*p.limits);
+    if(p.policy)components["cameraPolicy"]=flow::encode(*p.policy);
+    if(p.tracking)components["tracking"]=encodeTracking(*p.tracking);
+    if(p.access[0]!=-1||p.access[1]!=-1)components["cameraAccess"]=Arr{p.access[0],p.access[1]};
+    components["camera"]=Obj{{"style",int(p.style)},{"ortho",p.ortho},{"volume",p.volume},
+        {"distance",p.distance},{"height",p.height},{"fov",p.fov},{"size",p.size},
+        {"near",p.nearPlane},{"far",p.farPlane},{"target",str(p.target)},
+        {"free",p.assigned[0]},{"tactical",p.assigned[1]}};
+    return components;
+}
+CameraComponent readCameraData(QJsonObject c){
+    auto a=c["camera"].toObject();
+    auto number=[&](QString key,double lo,double hi){
+        auto n=a[key].toDouble(NAN);
+        check(n>=lo&&n<=hi,"Óptica de cámara inválida");return n;
+    };
+    auto flag=[&](QString key){check(a[key].isBool());return a[key].toBool();};
+    CameraComponent p;
+    if(c.contains("travel"))p.travel=show::decode<PathBinding>(c["travel"]);
+    if(c.contains("cameraLimits"))p.limits=flow::readLimits(c["cameraLimits"].toArray());
+    if(c.contains("cameraPolicy"))p.policy=flow::readCameraPolicy(c["cameraPolicy"].toObject());
+    if(c.contains("tracking"))p.tracking=decodeTracking(c["tracking"].toObject());
+    int style=a["style"].toInt(-1);check(style>=0&&style<=2);
+    p.style=CameraStyle(style);p.ortho=flag("ortho");p.volume=flag("volume");
+    p.distance=number("distance",.25,500);p.height=number("height",-500,500);
+    p.fov=number("fov",10,120);p.size=number("size",.1,2000);
+    p.nearPlane=number("near",.001,9999);p.farPlane=number("far",.002,10000);
+    check(p.nearPlane<p.farPlane,"Planos de cámara incompatibles");
+    check(a["target"].isString());
+    if(!a["target"].toString().isEmpty())p.target=uuid(a["target"]);
+    p.assigned={flag("free"),flag("tactical")};
+    if(c.contains("cameraAccess")){
+        auto masks=c["cameraAccess"].toArray();
+        check(masks.size()==2,"Permisos de cámara incompletos");
+        for(int i=0;i<2;++i){
+            int mask=masks.at(i).toInt(-2);
+            check(mask>=-1&&mask<=input::all,"Permisos de cámara inválidos");
+            p.access[i]=mask;
+        }
+    }
+    return p;
 }
 void verifyScenes(QString root,const Obj& manifest){
     for(auto v:manifest["scenes"].toArray())verified(root,v.toObject());
@@ -418,14 +434,55 @@ void Store::changeScenes(const Uuid& key,const SceneDocument* value){
     }
     project.scenes=std::move(docs);
 }
+// Immutable scene revisions become visible together through a single project manifest.
+void Store::updateCameras(const std::vector<SceneDocument>& changes){
+    if(changes.empty())return;
+    check(manifest.state.writable,"Proyecto no editable");
+    auto docs=project.scenes;
+    auto next=manifest.json;auto entries=next["scenes"].toArray();
+    QMap<QString,QByteArray> prepared;
+    for(auto& d:changes){
+        int i=0;while(i<entries.size()&&docs.at(i).scene.id()!=d.scene.id())++i;
+        check(i<entries.size()&&d.version==3&&docs[i].version==3,"No se migran escenas al actualizar plantillas");
+        auto bytes=serialize(d);
+        check(bytes.size()<=16*1024*1024);
+        auto checked=parse(bytes,project.id,d.scene.id());check(serialize(checked)==bytes);
+        auto revision=str(fresh());
+        prepared.insert(revision,bytes);
+        entries.replace(i,Obj{{"id",str(d.scene.id())},{"revision",revision},{"digest",hash(bytes)}});
+        docs[i]=std::move(checked);
+    }
+    validateIds(docs);next["scenes"]=entries;
+    auto previous=checkpoint;
+    checkpoint=[&](QString phase){
+        QDir root(str(project.root));
+        for(auto it=prepared.begin();it!=prepared.end();++it){
+            auto stage="stage-"+it.key();
+            if(phase=="prepared"){
+                check(root.mkdir(stage));auto path=root.filePath(stage+"/scene.json");
+                write(path,it.value());check(read(path)==it.value());
+            }
+            if(phase=="publish")check(root.rename(stage,it.key()));
+        }
+        if(previous)previous(phase);
+    };
+    try{commit(manifest,next);}catch(...){checkpoint=previous;throw;}
+    checkpoint=previous;project.scenes=std::move(docs);
+}
 QString Store::issue(const Entity& e) const{
+    if(e.camera&&e.camera->link.version){
+        auto& l=e.camera->link;
+        for(auto& c:project.catalogs)if(c.id==l.catalog)for(auto& r:c.resources)
+            if(r.ref.resource==l.revision&&r.blueprint&&r.blueprint->link.series==l.series&&r.blueprint->link.version==l.version)return {};
+        return "Plantilla o versión ausente · se conserva la configuración local";
+    }
     if(e.mesh.resource.empty())return {};
     for(const auto& c:project.catalogs)if(c.id==e.mesh.catalog){
         if(!c.readable)return c.diagnostic=="Identidad inesperada"?"UUID de catálogo incorrecto":"Catálogo no disponible";
         if(c.id==sample::catalog){
             for(auto& b:basic)if(b.ref==e.mesh)return {};
         }else{
-            for(auto& r:c.resources)if(r.ref==e.mesh)return {};
+            for(auto& r:c.resources)if(!r.blueprint&&r.ref==e.mesh)return {};
             auto error=c.unavailable.find(e.mesh.resource);
             if(error!=c.unavailable.end())
                 return error->second=="Recurso incompatible"?"Recurso incompatible":"Modelo no reconstruible";

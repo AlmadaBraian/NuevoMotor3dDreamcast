@@ -1,5 +1,6 @@
 #include "Store.h"
 #include "SceneCodec.h"
+#include "PresentationCodec.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -270,6 +271,20 @@ static Resource resource(QString root,Uuid catalog,Obj entry){
     auto bytes=read(root+"/resource.json");
     check(hash(bytes)==q(r.digest),"Documento de recurso alterado");
     auto o=decode(bytes);
+    if(o["type"]=="camera-template"){
+        check(o["version"]==1&&o["id"]==uuid&&o["catalog"]==q(catalog)&&encode(o)==bytes&&
+              o.size()==9&&!o["name"].toString().trimmed().isEmpty(),"Plantilla incompatible");
+        auto t=std::make_shared<TemplateVersion>();
+        t->link={catalog,id(o["series"]).toStdString(),r.ref.resource,o["revision"].toInt()};
+        check(t->link.version>0&&t->link.version<1000000,"Versión de plantilla inválida");
+        t->defaults=readCameraData(o["defaults"].toObject());
+        check(cameraData(t->defaults)==o["defaults"]&&!t->defaults.assigned[0]&&!t->defaults.assigned[1],"Configuración de plantilla incompatible");
+        auto deps=show::load(o["dependencies"]);
+        check(show::save(deps)==o["dependencies"]&&deps.paths.size()<=1&&deps.contexts.empty()&&deps.effects.empty());
+        if(!deps.paths.empty())t->path=deps.paths.front();
+        check(t->defaults.travel.path==(t->path?t->path->id:Uuid{}),"Recorrido de plantilla ausente");
+        r.source=o["name"].toString().toStdString();r.blueprint=t;return r;
+    }
     check(o["type"]=="static-gltf" && o["version"]==1 && o["id"]==uuid && o["catalog"]==q(catalog)
           && o["profile"]=="static-1" && o.size()==8 && encode(o)==bytes,"Recurso incompatible");
     r.source=o["name"].toString().toStdString();
@@ -448,14 +463,39 @@ void Store::link(QString root,Uuid expected){
     resolve(false);
 }
 void Store::publish(const StaticModel& model,QString source,const QMap<QString,QByteArray>& data){
-    auto& f=files.at(model.ref.catalog);
-    check(f.state.writable && read(mainPath(f.state))==f.snapshot,"Catálogo no editable o modificado");
     auto uuid=id(q(model.ref.resource));
-    QString root=q(f.state.root),stage=root+"/stage-"+uuid;
-    check(!QFileInfo::exists(root+"/"+uuid));
     Obj o=header("static-gltf",uuid,QFileInfo(source).fileName()), originals;
     for(auto k:data.keys()){relative(k); originals[k]=hash(data[k]);}
     o["catalog"]=q(model.ref.catalog);o["profile"]="static-1";o["originals"]=originals;o["parts"]=parts(model);
+    appendResource(model.ref,o,data);
+}
+CameraLink Store::publishCamera(const Uuid& catalog,QString title,CameraComponent camera,const Presentations& shows,Uuid series){
+    check(!title.trimmed().isEmpty(),"Indicá un nombre de plantilla");
+    int version=1;
+    if(series.empty())series=uid().toStdString();
+    else{
+        for(auto& cat:project.catalogs)if(cat.id==catalog)
+            for(auto& r:cat.resources)if(r.blueprint&&r.blueprint->link.series==series)
+                version=std::max(version,r.blueprint->link.version+1);
+        check(version>1,"Serie no disponible en este catálogo");
+    }
+    camera.assigned={};camera.link={};
+    Presentations deps;
+    for(auto& path:shows.paths)if(path.id==camera.travel.path)deps.paths.push_back(path);
+    check(camera.travel.path.empty()||deps.paths.size()==1,"Vínculo a recorrido inválido");
+    auto uuid=uid();auto o=header("camera-template",uuid,title.trimmed());
+    o["catalog"]=q(catalog);o["series"]=q(series);o["revision"]=version;
+    o["defaults"]=cameraData(camera);o["dependencies"]=show::save(deps);
+    check(cameraData(readCameraData(o["defaults"].toObject()))==o["defaults"]);
+    appendResource({catalog,uuid.toStdString()},o,{});
+    return {catalog,series,uuid.toStdString(),version};
+}
+void Store::appendResource(const MeshRef& ref,QJsonObject o,const QMap<QString,QByteArray>& data){
+    auto& f=files.at(ref.catalog);
+    check(f.state.writable && read(mainPath(f.state))==f.snapshot,"Catálogo no editable o modificado");
+    auto uuid=id(q(ref.resource));
+    QString root=q(f.state.root),stage=root+"/stage-"+uuid;
+    check(!QFileInfo::exists(root+"/"+uuid));
     Obj entry{{"id",uuid},{"digest",hash(encode(o))}};
     auto next=f.json;auto list=next["resources"].toArray();list.append(entry);next["resources"]=list;
     auto previous=checkpoint;
@@ -468,13 +508,13 @@ void Store::publish(const StaticModel& model,QString source,const QMap<QString,Q
                 safe(p);check(QDir().mkpath(QFileInfo(p).absolutePath()));write(p,data[k]);
             }
             write(stage+"/resource.json",encode(o));
-            r=resource(stage,model.ref.catalog,entry);
+            r=resource(stage,ref.catalog,entry);
         }
         if(previous) previous(phase);
-        if(phase=="replacing") resource(root+"/"+uuid,model.ref.catalog,entry);
+        if(phase=="replacing") resource(root+"/"+uuid,ref.catalog,entry);
     };
     try{commit(f,next,uuid);}catch(...){checkpoint=previous;throw;}
     checkpoint=previous;
-    for(auto& c:project.catalogs) if(c.id==model.ref.catalog)c.resources.push_back(r);
+    for(auto& c:project.catalogs) if(c.id==ref.catalog)c.resources.push_back(r);
 }
 }

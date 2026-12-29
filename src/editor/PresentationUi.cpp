@@ -280,10 +280,10 @@ void simulationPanel(QWidget* owner,GameCamera& rig,const Scene& scene){
     })->setEnabled(effect->count());
     action(fx,"Detener con recuperación",[&]{for(auto& p:pb.pulses)p.stop=p.time;});
     action(fx,"Cancelar todos",[&]{pb.pulses.clear();pb.dirty=true;});
-    auto level=new QSlider(Qt::Horizontal);level->setRange(0,100);level->setValue(int(pb.reduction*100));fx->addRow("Intensidad global · 0 a 100 %",level);
+    auto level=new QSlider(Qt::Horizontal);level->setEnabled(rig.settings.inputs.persistence.reduction);level->setRange(0,100);level->setValue(int(pb.reduction*100));fx->addRow("Intensidad global · 0 a 100 %",level);
     QObject::connect(level,&QSlider::valueChanged,&d,[&](int x){pb.reduction=x/100.;pb.dirty=true;});
     for(auto opt:{&pb.rotation,&pb.optical}){
-        auto b=new QCheckBox(opt==&pb.rotation?"Permitir rotación":"Permitir efectos ópticos");b->setChecked(*opt);fx->addRow(b);
+        auto b=new QCheckBox(opt==&pb.rotation?"Permitir rotación":"Permitir efectos ópticos");b->setEnabled(rig.settings.inputs.persistence.reduction);b->setChecked(*opt);fx->addRow(b);
         QObject::connect(b,&QCheckBox::toggled,&d,[opt](bool value){*opt=value;});
     }
     auto close=new QPushButton("Volver al juego");stack->addWidget(close);

@@ -212,3 +212,11 @@ El autor habilita recorridos, presentaciones contextuales y efectos con simulaci
 ### CAM-6 · aceptación y publicación
 
 El autor acepta 43/43 comprobaciones (recorridos 10, contextos 9, efectos 11, administrador y persistencia 8, integración 5) y autoriza publicar exclusivamente CAM-6. Release 42/42 y 10/10 sin editor. Se corrigió la conversión de precisión en el extremo de recorridos cerrados. En curvas la velocidad es nominal. La parametrización por longitud de arco es solo una alternativa futura sin aprobar ni implementar. Continúa abierto el antecedente intermitente de recenter sin causa confirmada. Contextos simulados, integración pendiente con sistemas generales del juego y Dreamcast sin verificar.
+
+### CAM-7 · ejecución local
+
+El autor autoriza plantillas y persistencia avanzada de cámara según A-147, C16 y C17, con simulación aislada bajo A-138. Quedan fuera el guardado general de partidas, VMU, CAM-8, construcción y animaciones. La construcción visual sigue priorizada después de CAM-8. La publicación de CAM-6 no incluye este incremento.
+
+### CAM-7 · aceptación y publicación
+
+El autor acepta 37/37 y autoriza publicar exclusivamente CAM-7. Release 43/43 con editor y 10/10 sin editor. La primera prueba de recuperación omitía cargar la cámara asignada. Se corrigió la preparación. El antecedente intermitente de recenter sigue sin causa confirmada. Se mantienen las limitaciones registradas en PROJECT_FORMAT.

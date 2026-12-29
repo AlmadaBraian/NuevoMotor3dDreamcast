@@ -2,6 +2,9 @@
 #include "Store.h"
 
 namespace en {
+QJsonObject cameraData(const CameraComponent&);
+CameraComponent readCameraData(QJsonObject);
+
 // Primitivas internas del almacén, compartidas con el formato de escena.
 QByteArray read(QString path,qint64 limit=16*1024*1024);
 void write(QString path,QByteArray data);

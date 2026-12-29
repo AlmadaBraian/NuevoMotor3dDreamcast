@@ -1,4 +1,5 @@
 #pragma once
+#include "CameraPolicy.h"
 #include "store/FlowCodec.h"
 #include <QJsonArray>
 #include <QJsonObject>
@@ -57,6 +58,7 @@ struct Context {
     }
 };
 struct Profiles {
+    CameraSave persistence;
     DirectorSettings director{};
     std::array<Context,2> modes{};
     int frame=0;
@@ -66,6 +68,7 @@ struct Profiles {
 };
 inline QJsonObject encode(const Profiles& p){
     QJsonObject result{{"version",1},{"movementFrame",p.frame},{"hold",p.hold},{"windows",QJsonArray{p[0].encode(),p[1].encode()}}};
+    if(p.persistence.encode()!=CameraSave{}.encode())result["cameraSave"]=p.persistence.encode();
     if(flow::encode(p.director)!=flow::encode(DirectorSettings{}))result["director"]=flow::encode(p.director);
     return result;
 }
@@ -73,6 +76,7 @@ inline Profiles decode(QJsonValue value){
     Profiles profiles;
     if(value.isUndefined())return profiles;
     auto require=[](bool ok){if(!ok)throw std::runtime_error("Controles de entrada incompatibles o en conflicto");};
+    if(value.toObject().contains("cameraSave"))profiles.persistence=CameraSave::read(value.toObject()["cameraSave"].toObject());
     if(value.toObject().contains("director"))profiles.director=flow::readDirectorSettings(value.toObject()["director"].toObject());
     auto modes=value.toObject()["windows"].toArray();
     profiles.frame=value.toObject()["movementFrame"].toInt(-1);

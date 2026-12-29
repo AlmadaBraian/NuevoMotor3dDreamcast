@@ -110,7 +110,7 @@ void cameraManager(QDialog& dialog,QTabWidget* tabs,QVBoxLayout* outer,QDialogBu
     auto panel=dialog.findChild<QWidget*>("managerPreview");
     auto fit=[=](int i){
         const bool local=localCount<0?i>=tabs->count()+localCount:i<localCount;
-        if(panel)panel->setVisible(local);
+        if(panel)panel->setVisible(local||tabs->tabText(i)=="Visualización");
         tabs->setMinimumSize(tabs->widget(i)->minimumSizeHint()+QSize(6,6));
         area->horizontalScrollBar()->setValue(0);
         area->verticalScrollBar()->setValue(0);
@@ -144,6 +144,7 @@ void cameraManager(QDialog& dialog,QTabWidget* tabs,QVBoxLayout* outer,QDialogBu
             entries->append({title,owner,plain(title+" "+extra),{},page,section,advanced});
         };
         if(name=="Plantillas")add(name,-1,false,"biblioteca recurso herencia versión historial actualizar personalización dependencia instancia vincular");
+        else if(name=="Visualización")add(name,-1,false,"pantalla perfil resolución píxel aspecto encuadre recorte bandas CRT plataforma margen zona segura comparar");
         else if(name=="Persistencia")add(name,-1,false,"guardar recuperar estado partida preferencias jugador permisos sesión");
         else if(name=="Recorridos")add(name,-1,false,"ruta trayectoria curva puntos velocidad camino");
         else if(name=="Cámaras contextuales")add(name,-1,false,"secuencia diálogo habilidad interacción planos");

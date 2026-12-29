@@ -38,6 +38,9 @@ public:
         return guard.solve(scene_,geometry_,p,desired,player,heading,dt);
     }
     void resetCamera();
+    double frameScale=1;
+    QMargins hudMargins;
+    QMatrix4x4 displayMatrix()const{return viewProjection();}
     EditorCamera camera() const { return camera_; }
     void restoreCamera(EditorCamera value);
     void showGrid(bool visible);

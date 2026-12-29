@@ -20,6 +20,7 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | Playtest · segundo hito funcional | Aceptado · 16 comprobaciones manuales | Verificados ambos modos, pausa, reinicio y preservación de cambios sin guardar, archivos e historial. |
 | Cámaras iniciales y contraste | Aceptadas tras 18 comprobaciones manuales | F5 con cámara fija, seguimiento u órbita por modo, referencias de movimiento configurables, paleta oscura y traducción. Configuración temporal. P-103 y P-137 continúan abiertos. |
 | CAM-1 | Aceptado · 32/32 manuales (8 demo, 12 edición, 6 encuadres, 6 persistencia) | Entidades, proyecciones, previsualización, asignación por modo y guardado básico. Diseño consolidado en [A-147](TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras). |
+| CAM-8 | Aceptado · 37/37 manuales · Release 44/44 ON y 10/10 OFF | A-147 C18 y C19 · perfiles, comparación y áreas seguras. A-147 sigue abierta. |
 | CAM-7 | Aceptado · 37/37 manuales · Release 43/43 ON y 10/10 OFF | A-147 C16 y C17 · plantillas y recuperación. Colecciones en bloque, capturas y preferencias temporales, regreso simulado. Pendientes partidas, eventos y verificación Dreamcast. |
 | CAM-6 | Aceptado · 43/43 manuales · Release 42/42 ON y 10/10 OFF | A-147 C07, C08 y C14 · recorridos, secuencias contextuales y efectos en el administrador y F5. |
 | CAM-5.1 | Aceptado · 19/19 manuales · Release 41/41 ON y 10/10 OFF | CAM-OBS-02 resuelta · administrador de cámaras, categorías, búsqueda y ayuda contextual. |

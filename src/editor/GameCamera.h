@@ -91,7 +91,7 @@ struct GameCamera {
     bool inputAllowed()const{return !playback.controls&&(!director.running||director.blend.camera);}
     TrackState tracks[2];
     double heading=0;
-    bool advance(const Scene&,double,double);
+    bool advance(const Scene&,double,double,double scale=1);
     double viewYaw(){
         auto& s=tracks[tactical];
         return s.ready?s.yaw:active().yaw;

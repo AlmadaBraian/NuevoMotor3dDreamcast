@@ -74,7 +74,7 @@ void approach(float& x,float& v,double goal,double dt,const Tracking& t){
     else x+=v*dt;
 }
 }
-bool GameCamera::advance(const Scene& scene,double dt,double aspect){
+bool GameCamera::advance(const Scene& scene,double dt,double aspect,double scale){
     auto& p=active();
     if(!p.tracking||p.style==CameraStyle::Fixed)return false;
     auto& t=*p.tracking;
@@ -126,7 +126,7 @@ bool GameCamera::advance(const Scene& scene,double dt,double aspect){
             else zoom=std::max(zoom,z+a.radius+p.nearPlane);
             for(int i:{0,1}){
                 double extent=std::abs(V::dotProduct(delta,i?up:right));
-                double k=(i?1:aspect)*(1-2*t.margin);
+                double k=scale*(i?1:aspect)*(1-2*t.margin);
                 zoom=std::max(zoom,ortho?2*(extent+a.radius)/k:
                     z+(extent+a.radius*std::hypot(1.,k*tangent))/(k*tangent));
             }
@@ -167,14 +167,14 @@ bool GameCamera::advance(const Scene& scene,double dt,double aspect){
     if(snap||s.ortho!=ortho||t.fit!=1||group.size()<2)s.zoom=zoom;
     else s.zoom+=(zoom-s.zoom)*(1-std::exp(-dt*t.speed));
     s.ortho=ortho;
-    s.span=ortho?s.zoom:2*s.zoom*tangent;
+    s.span=scale*(ortho?s.zoom:2*s.zoom*tangent);
     auto correct=[&](V anchor,double factor,bool center,bool rigid){
         V ref=rigid?reference:want;
         // Group and anticipation use the authored focus height. The primary
         // reference explicitly tracks the support point instead.
         V d=ref-anchor-p.pivot-V(t.offsetX,t.reference==1?p.height:0,t.offsetZ);
         double depth=V::dotProduct(back,d);
-        double h=ortho?s.zoom:2*(s.zoom-depth)*tangent;
+        double h=scale*(ortho?s.zoom:2*(s.zoom-depth)*tangent);
         if(h<=0){s.status+=" Referencia detrás de cámara.";return goal;}
         s.span=h;
         auto z=region(t,h*aspect,h);

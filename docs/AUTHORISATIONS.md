@@ -220,3 +220,11 @@ El autor autoriza plantillas y persistencia avanzada de cámara según A-147, C1
 ### CAM-7 · aceptación y publicación
 
 El autor acepta 37/37 y autoriza publicar exclusivamente CAM-7. Release 43/43 con editor y 10/10 sin editor. La primera prueba de recuperación omitía cargar la cámara asignada. Se corrigió la preparación. El antecedente intermitente de recenter sigue sin causa confirmada. Se mantienen las limitaciones registradas en PROJECT_FORMAT.
+
+### CAM-8 · ejecución local
+
+El autor autoriza C19 y la consolidación de C18 en Windows, sin publicación ni cierre de A-147. Se conserva la prioridad de construcción visual posterior, sin iniciarla. Ver [estado de A-147](ESTADO_A147.md).
+
+### CAM-8 · aceptación y publicación
+
+El autor acepta perfiles 6/6, encuadre 8/8, márgenes 6/6, edición 6/6, Playtest 7/7 y estabilidad 4/4. Autoriza publicar exclusivamente CAM-8 validado. La investigación de recenter y cualquier corrección posterior quedan locales. A-147 sigue abierta.

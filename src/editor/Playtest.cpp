@@ -8,6 +8,7 @@
 #include "store/Store.h"
 #include "Tactical.h"
 #include "Viewport.h"
+#include "DisplayUi.h"
 #include <QtWidgets>
 
 namespace en {
@@ -140,7 +141,7 @@ public:
         connect(stop,&QPushButton::clicked,this,&QDialog::reject);
         auto escape=new QShortcut(QKeySequence(Qt::Key_Escape),this);
         connect(escape,&QShortcut::activated,pause,&QPushButton::click);
-        view=new Viewport(scene,this);layout->addWidget(view,1);
+        view=new Viewport(scene,this);playDisplay(layout,view,settings.inputs.displays);
         view->setObjectName("gameViewport");
         view->setAcceptDrops(false);view->showAxes(false);view->showGrid(false);
         editor.copyModelsTo(*view);
@@ -221,6 +222,7 @@ void bindGameSettings(QDialog& dialog,QDialogButtonBox* buttons,GameSettings& co
     QObject::connect(buttons,&QDialogButtonBox::accepted,&dialog,[&]{
         try{
             config.inputs.frame=int(config.frame);config.inputs.hold=config.hold;
+            Displays::read(config.inputs.displays.encode());
             auto updated=input::encode(config.inputs);
             if(store.project.readable&&updated!=input::encode(editor.gameSettings.inputs))
                 store.saveInputs(updated);
@@ -237,6 +239,7 @@ void configureGameCamera(QWidget* owner,Viewport& editor,const Scene& scene,Stor
     auto layout=new QVBoxLayout(&dialog);
     auto tabs=new QTabWidget(&dialog);
     gamePages(tabs,config,scene,store);
+    displayPage(tabs,config.inputs.displays,scene);
     auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
     bindGameSettings(dialog,buttons,config,editor,store);
     cameraManager(dialog,tabs,layout,buttons,{},0,store.project.readable);

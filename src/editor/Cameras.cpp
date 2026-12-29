@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "DisplayUi.h"
 #include "CameraManager.h"
 #include "CameraTemplates.h"
 #include "PresentationUi.h"
@@ -30,9 +31,8 @@ public:
         painter.setRenderHint(QPainter::Antialiasing);
         drawZone(painter,settings,size(),span);
         auto view=static_cast<Viewport*>(parentWidget());
-        auto camera=view->camera();
         if(view->guard.invalid)painter.fillRect(rect(),QColor("#111924"));
-        view->guard.draw(painter,camera.projection(float(width())/std::max(1,height()))*camera.view(),size());
+        view->guard.draw(painter,view->displayMatrix(),size());
     }
 };
 QString text(const Uuid& id){return QString::fromStdString(id);}
@@ -309,7 +309,13 @@ void MainWindow::cameraInspector(){
         auto preview=new Viewport(snapshot,&dialog);preview->previewCamera=true;
         preview->setObjectName("cameraPreview");preview->setAcceptDrops(false);
         preview->setFocusPolicy(Qt::NoFocus);preview->showAxes(false);preview->showGrid(false);
-        viewport_->copyModelsTo(*preview);right->addWidget(preview,1);
+        viewport_->copyModelsTo(*preview);auto hostA=new ScreenHost(preview);right->addWidget(hostA,1);
+        auto comparison=new Viewport(snapshot,&dialog);comparison->previewCamera=true;
+        comparison->setObjectName("comparisonPreview");comparison->setAcceptDrops(false);comparison->setFocusPolicy(Qt::NoFocus);
+        comparison->showAxes(false);comparison->showGrid(false);viewport_->copyModelsTo(*comparison);
+        auto hostB=new ScreenHost(comparison);right->addWidget(hostB,1);hostB->hide();
+        int comparisonIndex=-1;
+        auto overlayB=new RegionOverlay(comparison);overlayB->hide();
         auto info=new QLabel;info->setWordWrap(true);right->addWidget(info);
         connect(preview,&Viewport::selectionRequested,&dialog,[&](const Uuid& id){
             if(!target->isEnabled())return;
@@ -326,7 +332,7 @@ void MainWindow::cameraInspector(){
         CameraLimits limits=c.limits.value_or(CameraLimits{});
         bool useLimits=bool(c.limits);
         int limitMode=0;
-        preview->previewSubject=previewActor;
+        preview->previewSubject=previewActor;comparison->previewSubject=previewActor;
         Tracking config=c.tracking.value_or(Tracking{});
         auto enabled=new QCheckBox("Activar seguimiento avanzado · seguimiento u órbita");
         enabled->setChecked(c.tracking.has_value());
@@ -337,7 +343,7 @@ void MainWindow::cameraInspector(){
         QElapsedTimer clock;
         auto origin=playerPoint(*viewport_);
         auto stepPreview=[&](double dt){
-            rig.advance(snapshot,dt,double(preview->width())/std::max(1,preview->height()));
+            rig.advance(snapshot,dt,double(preview->width())/std::max(1,preview->height()),preview->frameScale);
             auto& s=rig.tracks[0];
             overlay->settings=config;
             overlay->span=s.span;
@@ -352,6 +358,18 @@ void MainWindow::cameraInspector(){
                 pose=preview->constrain(settings,pose,rig.player,rig.heading,dt?dt:30.);
             }else preview->guard=Guard{};
             preview->restoreCamera(pose);
+            if(!hostB->isHidden()){
+                GameCamera alt;alt.player=rig.player;
+                alt.active()=comparisonIndex<0?rig.active():authoredCamera(snapshot,snapshot.entities().at(comparisonIndex));
+                alt.advance(snapshot,0,double(comparison->width())/std::max(1,comparison->height()),comparison->frameScale);
+                auto second=alt.pose();
+                auto rules=comparisonIndex<0?std::optional<CameraLimits>(limits):snapshot.entities()[comparisonIndex].camera->limits;
+                if(rules&&(comparisonIndex>=0||useLimits))second=comparison->constrain((*rules)[limitMode],second,alt.player,alt.heading,30.);
+                else comparison->guard=Guard{};
+                comparison->restoreCamera(second);
+                auto tr=comparisonIndex<0?c.tracking:snapshot.entities()[comparisonIndex].camera->tracking;
+                overlayB->settings=tr.value_or(Tracking{});overlayB->span=alt.tracks[0].span;overlayB->setVisible(tr.has_value());overlayB->update();
+            }
         };
         auto refresh=[&]{
             if(enabled->isChecked())c.tracking=config;else c.tracking.reset();
@@ -444,7 +462,7 @@ void MainWindow::cameraInspector(){
             double dt=std::min(.1,playbackClock.restart()/1000.);
             demo.director.resolve(demo,snapshot,dt);
             demo.playback.tick(demo,snapshot,dt,true);
-            demo.advance(snapshot,dt,double(preview->width())/std::max(1,preview->height()));
+            demo.advance(snapshot,dt,double(preview->width())/std::max(1,preview->height()),preview->frameScale);
             auto pose=demo.pose();
             const auto& id=demo.active().identity;
             const CameraLimits* rules=id==e.id?(useLimits?&limits:nullptr):nullptr;
@@ -487,6 +505,9 @@ void MainWindow::cameraInspector(){
         }
         const int localCount=tabs->count();
         gamePages(tabs,settings,scene_,store_);
+        displayPage(tabs,settings.inputs.displays,snapshot,hostA,hostB,[&](int index){
+            comparisonIndex=index;refresh();
+        });
         if(global){
             for(int i=localCount;i<tabs->count();++i)tabs->tabBar()->moveTab(i,i-localCount);
             tabs->setCurrentIndex(2);

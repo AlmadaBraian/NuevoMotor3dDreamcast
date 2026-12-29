@@ -1,5 +1,6 @@
 #pragma once
 #include "CameraPolicy.h"
+#include "Display.h"
 #include "store/FlowCodec.h"
 #include <QJsonArray>
 #include <QJsonObject>
@@ -58,6 +59,7 @@ struct Context {
     }
 };
 struct Profiles {
+    Displays displays;
     CameraSave persistence;
     DirectorSettings director{};
     std::array<Context,2> modes{};
@@ -68,6 +70,7 @@ struct Profiles {
 };
 inline QJsonObject encode(const Profiles& p){
     QJsonObject result{{"version",1},{"movementFrame",p.frame},{"hold",p.hold},{"windows",QJsonArray{p[0].encode(),p[1].encode()}}};
+    if(p.displays.encode()!=Displays{}.encode())result["displays"]=p.displays.encode();
     if(p.persistence.encode()!=CameraSave{}.encode())result["cameraSave"]=p.persistence.encode();
     if(flow::encode(p.director)!=flow::encode(DirectorSettings{}))result["director"]=flow::encode(p.director);
     return result;
@@ -76,6 +79,7 @@ inline Profiles decode(QJsonValue value){
     Profiles profiles;
     if(value.isUndefined())return profiles;
     auto require=[](bool ok){if(!ok)throw std::runtime_error("Controles de entrada incompatibles o en conflicto");};
+    if(value.toObject().contains("displays"))profiles.displays=Displays::read(value.toObject()["displays"].toObject());
     if(value.toObject().contains("cameraSave"))profiles.persistence=CameraSave::read(value.toObject()["cameraSave"].toObject());
     if(value.toObject().contains("director"))profiles.director=flow::readDirectorSettings(value.toObject()["director"].toObject());
     auto modes=value.toObject()["windows"].toArray();

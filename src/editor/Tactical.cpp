@@ -470,7 +470,7 @@ class Panel final: public TacticalPanel {
         // Resolve before publishing a mode switch, even before the next navigation tick.
         if(rig.director.initialized&&rig.director.mode!=rig.tactical){
             rig.director.resolve(rig,scene,0);
-            rig.advance(scene,0,double(view.width())/std::max(1,view.height()));
+            rig.advance(scene,0,double(view.width())/std::max(1,view.height()),view.frameScale);
         }
         view.restoreCamera(rig.pose());
     }

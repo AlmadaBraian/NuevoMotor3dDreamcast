@@ -160,7 +160,8 @@ void Viewport::restoreCamera(EditorCamera value){
 
 QMatrix4x4 Viewport::viewProjection() const
 {
-    return camera_.projection(float(width()) / height()) * camera_.view();
+    QMatrix4x4 fit;fit.scale(float(1/frameScale),float(1/frameScale),1);
+    return fit * camera_.projection(float(width()) / std::max(1,height())) * camera_.view();
 }
 
 void Viewport::drawSection(const ModelGeometry& model, const Section& section, const QMatrix4x4& world)
@@ -477,7 +478,7 @@ void Viewport::paintGL()
             label = asset_->name + QString("   X %1   Y %2   Z %3").arg(preview->x(),0,'f',2)
                 .arg(preview->y(),0,'f',2).arg(preview->z(),0,'f',2);
         else if (cursorPoint_) label = tr("Sin posición válida   ·   Esc para salir");
-        QRect badge(10,height()-40,painter.fontMetrics().horizontalAdvance(label)+24,30);
+        QRect badge(10+hudMargins.left(),height()-40-hudMargins.bottom(),painter.fontMetrics().horizontalAdvance(label)+24,30);
         painter.fillRect(badge, QColor("#101521"));
         painter.setPen(cursorPoint_ && !preview ? QColor("#ff9f99") : QColor("#83f5ca"));
         painter.drawText(badge, Qt::AlignCenter, label);

@@ -35,10 +35,11 @@ Actualizado el 28/12/2026. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraia
 | Playtest · segundo hito funcional | Aceptado por el autor tras 16 comprobaciones manuales. F5 ejecuta una copia temporal de la escena actual con personaje 3D y ambos modos de movimiento. |
 | Cámaras iniciales y contraste | Aceptadas tras 18 comprobaciones manuales | F5 con cámara fija, seguimiento u órbita por modo, referencias de movimiento configurables, paleta oscura y traducción. Configuración temporal. P-103 y P-137 continúan abiertos. |
 | CAM-1 | Aceptado · 32/32 manuales (8 demo, 12 edición, 6 encuadres, 6 persistencia) | Entidades, proyecciones, previsualización, asignación por modo y guardado básico. Diseño consolidado en [A-147](docs/TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras). |
-| CAM-2 | Aceptado · 38/38 manuales · Release 37/37 ON y 10/10 OFF | C15 y C21. Teclado y ratón Windows, navegación, permisos por cámara y modo, ajustes del diseñador y consulta en F5. CAM-OBS-01 continúa en CAM-3. |
+| CAM-3 | Aceptado · 41/41 manuales · Release 38/38 ON y 10/10 OFF | A-147 C11, C12, C13 y C20. Seguimiento por eje, zonas, grupo, diagnóstico y simulación en F5. Integraciones posteriores pendientes. |
+| CAM-2 | Aceptado · 38/38 manuales · Release 37/37 ON y 10/10 OFF | C15 y C21. Teclado y ratón Windows, navegación, permisos por cámara y modo, ajustes del diseñador y consulta en F5. Recentrado verificado manualmente y resuelto. |
 
 **Pendientes técnicos.** Boost.Geometry 1.93.0 con `cpp_rational` es el backend inicial condicionado aprobado para Windows en IV. Solo se habilitan operaciones verificadas. CB02 cuenta con evidencia complementaria en II. P-162 y P-164 siguen abiertos. También siguen abiertos P-45, P-163, P-171, P-173, P-174 y H13. El timeout de `import_model` permanece en 45 s.
 
 [Decisiones y pendientes](docs/TECHNICAL_DECISIONS.md) · [Hoja de ruta](docs/ROADMAP.md) · [Autorizaciones](docs/AUTHORISATIONS.md) · [Tareas](docs/TASKS.md) · [Metodología](docs/WORKFLOW.md)
 
-**Límites de CAM-1.** Vista previa estática, alineación de cámaras raíz, v3 con herencia táctica y respaldo al actualizar. La posición corresponde al pivote. El modelo del personaje es temporal. CAM-OBS-01 queda para CAM-3.
+**Límites de CAM-1.** Vista previa estática, alineación de cámaras raíz, v3 con herencia táctica y respaldo al actualizar. La posición corresponde al pivote. El modelo del personaje es temporal. CAM-OBS-01 resuelta en CAM-3.

@@ -195,6 +195,10 @@ void MainWindow::manage(const QString& op)
         }
         for(size_t i=scene_.entities().size();i<items.size();++i)if(auto& camera=items[i].camera){
             camera->assigned={};
+            if(auto& t=camera->tracking){
+                if(copies.count(t->substitute))t->substitute=copies.at(t->substitute);
+                for(auto& g:t->group)if(copies.count(g.id))g.id=copies.at(g.id);
+            }
             if(copies.count(camera->target))camera->target=copies.at(camera->target);
         }
         for(auto v:scene_.space.supports)if(copies.count(v.anchor)){

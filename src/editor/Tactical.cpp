@@ -463,6 +463,7 @@ class Panel final: public TacticalPanel {
     void trackCamera(){
         if(!view.gameCamera)return;
         auto& rig=*view.gameCamera;
+        rig.heading=actor.local.rotationDegrees[1];
         rig.player={float(position[0]),float(position[1]),float(position[2])};
         view.restoreCamera(rig.pose());
     }

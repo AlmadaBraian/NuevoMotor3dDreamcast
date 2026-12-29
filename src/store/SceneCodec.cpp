@@ -1,4 +1,5 @@
 #include "SceneCodec.h"
+#include "scene/TrackingFields.h"
 #include "input/Actions.h"
 #include "scene/Spatial.h"
 #include <QDir>
@@ -31,6 +32,46 @@ Vec3 vector3(QJsonValue value,bool scale=false){
         result[i]=float(n);
     }
     return result;
+}
+Obj encodeTracking(const Tracking& t){
+    Obj o;
+    for(auto& f:options)o[f.key]=t.*f.value;
+    for(auto& f:numbers)o[f.key]=t.*f.value;
+    o["substitute"]=str(t.substitute);
+    Arr a;
+    for(auto& g:t.group)a.append(Obj{{"id",str(g.id)},{"point",triple(g.point)},
+        {"weight",g.weight},{"radius",g.radius},{"priority",g.priority},{"required",g.required}});
+    o["group"]=a;
+    return o;
+}
+Tracking decodeTracking(Obj o){
+    Tracking t;
+    for(auto& f:options){
+        auto n=o[f.key].toInt(-1);
+        check(n>=0&&n<f.count);
+        t.*f.value=n;
+    }
+    for(auto& f:numbers){
+        auto n=o[f.key].toDouble(NAN);
+        check(n>=f.low&&n<=f.high);
+        t.*f.value=n;
+    }
+    check(o["substitute"].isString()&&o["group"].isArray());
+    if(!o["substitute"].toString().isEmpty())t.substitute=uuid(o["substitute"]);
+    for(auto v:o["group"].toArray()){
+        auto a=v.toObject();
+        Interest g;
+        check(a["id"].isString()&&a["required"].isBool());
+        if(!a["id"].toString().isEmpty())g.id=uuid(a["id"]);
+        g.point=vector3(a["point"]);
+        g.weight=a["weight"].toDouble(-1);
+        g.radius=a["radius"].toDouble(-1);
+        g.priority=a["priority"].toInt(-1);
+        g.required=a["required"].toBool();
+        check(g.weight>=.001&&g.weight<=10000&&g.radius>=0&&g.radius<=9999&&g.priority>=0&&g.priority<=10);
+        t.group.push_back(g);
+    }
+    return t;
 }
 Obj transform(const Transform& t){
     return {{"position",triple(t.position)},{"rotation",triple(t.rotationDegrees)},{"scale",triple(t.scale)}};
@@ -96,6 +137,7 @@ QByteArray serialize(const SceneDocument& d){
         if(e.camera){
             check(d.version==3,"Las cámaras requieren escena v3");
             auto& p=*e.camera;
+            if(p.tracking)components["tracking"]=encodeTracking(*p.tracking);
             if(p.access[0]!=-1||p.access[1]!=-1)components["cameraAccess"]=Arr{p.access[0],p.access[1]};
             components["camera"]=Obj{{"style",int(p.style)},{"ortho",p.ortho},{"volume",p.volume},
                 {"distance",p.distance},{"height",p.height},{"fov",p.fov},{"size",p.size},
@@ -148,6 +190,7 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
             };
             auto flag=[&](QString key){check(a[key].isBool());return a[key].toBool();};
             auto& p=e.camera.emplace();
+            if(c.contains("tracking"))p.tracking=decodeTracking(c["tracking"].toObject());
             int style=a["style"].toInt(-1);check(style>=0&&style<=2);
             p.style=CameraStyle(style);p.ortho=flag("ortho");p.volume=flag("volume");
             p.distance=number("distance",.25,500);p.height=number("height",-500,500);
@@ -263,7 +306,13 @@ SceneDocument Store::duplicate(const Uuid& key,QString title) const{
         if(!e.parent.empty())e.parent=ids.at(e.parent);
         if(!e.instance.id.empty())e.instance.id=fresh();
     }
-    for(auto& e:items)if(e.camera&&!e.camera->target.empty())e.camera->target=ids.at(e.camera->target);
+    for(auto& e:items)if(e.camera){
+        if(!e.camera->target.empty())e.camera->target=ids.at(e.camera->target);
+        if(auto& t=e.camera->tracking){
+            if(ids.count(t->substitute))t->substitute=ids.at(t->substitute);
+            for(auto& g:t->group)if(ids.count(g.id))g.id=ids.at(g.id);
+        }
+    }
     Scene copy(fresh(),std::move(items));
     copy.space=src.scene.space;
     std::map<Uuid,Uuid> levels;

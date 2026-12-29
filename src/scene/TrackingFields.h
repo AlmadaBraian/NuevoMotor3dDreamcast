@@ -1,0 +1,56 @@
+#pragma once
+#include "Scene.h"
+namespace en {
+struct TrackingOption {const char *key,*label,*choices;int Tracking::*value;int count;};
+struct TrackingNumber {const char *key,*label;double Tracking::*value;double low,high;};
+inline constexpr TrackingOption options[]={
+    {"x","Eje X","Inmediato/Suave/Bloqueado",&Tracking::x,3},
+    {"y","Altura Y","Inmediato/Suave/Bloqueado",&Tracking::y,3},
+    {"z","Eje Z","Inmediato/Suave/Bloqueado",&Tracking::z,3},
+    {"turn","Orientación","Inmediata/Suave/Bloqueada",&Tracking::turn,3},
+    {"behind","Orientación relativa","Mundo/Detrás del rumbo",&Tracking::behind,2},
+    {"leadMode","Referencia","Velocidad/Rumbo/Desplazamiento",&Tracking::leadMode,3},
+    {"stop","Al detenerse","Retirar anticipo/Conservar anticipo",&Tracking::stop,2},
+    {"reverse","Al invertir","Actualizar/Frenar primero",&Tracking::reverse,2},
+    {"jump","Al saltar","Ajustar/Seguir suavemente",&Tracking::jump,2},
+    {"shape","Zona","Desactivada/Rectangular/Circular/Elíptica/Asimétrica",&Tracking::shape,5},
+    {"units","Unidades","Fracción de pantalla/Metros en plano de vista",&Tracking::units,2},
+    {"soft","Región suave","No/Sí",&Tracking::soft,2},
+    {"hard","Región rígida","No/Sí",&Tracking::hard,2},
+    {"correction","Corrección","Hasta el borde/Al centro/Al centro al parar",&Tracking::correction,3},
+    {"reference","Referencia","Foco del grupo/Apoyo principal/Con anticipación",&Tracking::reference,3},
+    {"priority","Prioridad principal","0/1/2/3/4/5/6/7/8/9/10",&Tracking::priority,11},
+    {"required","Principal obligatorio","No/Sí",&Tracking::required,2},
+    {"fit","Zoom grupal","Manual/Automático suave/Automático inmediato",&Tracking::fit,3},
+    {"aim","Orientar al prioritario","No/Sí",&Tracking::aim,2},
+    {"fallback","Sin espacio","Retirar secundarios/Priorizar el primero",&Tracking::fallback,2},
+    {"loss","Ante pérdida","Última posición/Esperar y continuar/Continuar con restantes/Esperar y sustituir",&Tracking::loss,4},
+    {"recover","Al volver","Inmediato/Tras estabilidad/Mantener alternativa",&Tracking::recover,3},
+};
+inline constexpr TrackingNumber numbers[]={
+    {"offsetX","Desplazamiento X",&Tracking::offsetX,-500,500},
+    {"offsetZ","Desplazamiento Z",&Tracking::offsetZ,-500,500},
+    {"speed","Velocidad m/s",&Tracking::speed,.01,1000},
+    {"accel","Aceleración m/s²",&Tracking::accel,.01,10000},
+    {"brake","Frenado m/s²",&Tracking::brake,.01,10000},
+    {"angular","Giro °/s",&Tracking::angular,.01,1440},
+    {"delay","Retardo s",&Tracking::delay,0,10},
+    {"lead","Anticipación s o m",&Tracking::lead,0,20},
+    {"gap","Separación máxima m (0 libre)",&Tracking::gap,0,9999},
+    {"warp","Salto desde m (0 desactiva)",&Tracking::warp,0,9999},
+    {"width","Semiancho o radio",&Tracking::width,.001,9999},
+    {"height","Semialto",&Tracking::height,.001,9999},
+    {"left","Izquierda",&Tracking::left,.001,9999},
+    {"right","Derecha",&Tracking::right,.001,9999},
+    {"up","Arriba",&Tracking::up,.001,9999},
+    {"down","Abajo",&Tracking::down,.001,9999},
+    {"cx","Centro horizontal",&Tracking::cx,-9999,9999},
+    {"cy","Centro vertical ↑",&Tracking::cy,-9999,9999},
+    {"outer","Factor rígido exterior",&Tracking::outer,1,100},
+    {"weight","Peso principal",&Tracking::weight,.001,10000},
+    {"margin","Margen por lado",&Tracking::margin,0,.49},
+    {"limit","Distancia o alto máximo",&Tracking::limit,.25,2000},
+    {"wait","Espera s",&Tracking::wait,0,120},
+    {"stable","Estabilidad s",&Tracking::stable,0,30},
+};
+}

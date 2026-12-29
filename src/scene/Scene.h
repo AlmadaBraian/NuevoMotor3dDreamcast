@@ -35,7 +35,27 @@ struct ImportedHierarchyInstance {
 };
 
 enum class CameraStyle { Fixed, Follow, Orbit };
+struct Interest {
+    Uuid id; // Empty for a world point
+    Vec3 point{};
+    double weight=1, radius=.25;
+    int priority=0;
+    bool required=false;
+};
+struct Tracking {
+    int x=1,y=1,z=1,turn=0,leadMode=0,stop=0,reverse=0,jump=0;
+    double speed=8,accel=24,brake=24,angular=150,delay=0,lead=0,gap=5,warp=6;
+    double offsetX=0,offsetZ=0;
+    int behind=0,shape=0,units=0,soft=1,hard=1,correction=0,reference=0;
+    double width=.18,height=.15,left=.15,right=.2,up=.15,down=.15,cx=0,cy=0,outer=1.6;
+    int fit=1,aim=0,fallback=0,loss=0,recover=0;
+    double margin=.1,limit=100,wait=1,stable=.25,weight=1,radius=.25;
+    int priority=10,required=1;
+    Uuid substitute;
+    std::vector<Interest> group;
+};
 struct CameraComponent {
+    std::optional<Tracking> tracking;
     CameraStyle style=CameraStyle::Fixed;
     bool ortho=false,volume=true;
     double distance=8,height=0,fov=48,size=10,nearPlane=.05,farPlane=300;

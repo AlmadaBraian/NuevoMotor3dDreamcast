@@ -7,6 +7,7 @@
 #include <cmath>
 #include <optional>
 #include <QtMath>
+#include <deque>
 
 namespace en {
 
@@ -18,7 +19,8 @@ struct CameraPreset {
     bool trackPlayer=true;
     int access=-1;
     Uuid identity{},targetId{};
-    QVector3D pivot{};
+    QVector3D pivot{},original{};
+    std::optional<Tracking> tracking{};
     double orthoSize=10;
     double vertical=0,nearPlane=0,farPlane=0,roll=0;
 };
@@ -51,6 +53,7 @@ inline CameraPreset authoredCamera(const Scene& scene,const Entity& entity,int m
     p.pivot=p.focus;p.orthoSize=c.size;
     p.trackPlayer=c.style!=CameraStyle::Fixed&&c.target.empty();
     if(c.style!=CameraStyle::Fixed&&!c.target.empty())p.focus+=scenePoint(scene,c.target);
+    p.original=p.focus;p.tracking=c.tracking;
     return p;
 }
 struct GameSettings {
@@ -61,7 +64,28 @@ struct GameSettings {
 };
 
 // Session copy. Each mode keeps its own interactive zoom and orbit.
+struct TrackState {
+    struct Memory {
+        std::optional<QVector3D> last;
+        double missing=0,returned=0;
+        int simulation=0; // normal, unavailable, invisible, removed, invalid
+        bool lost=false;
+    };
+    std::vector<Memory> targets;
+    std::deque<std::pair<double,QVector3D>> history;
+    QVector3D focus,velocity,last,anticipation;
+    double time=0,yaw=0,pitch=0,zoom=0,span=0;
+    bool ready=false,ortho=false;
+    QString status;
+};
 struct GameCamera {
+    TrackState tracks[2];
+    double heading=0;
+    bool advance(const Scene&,double,double);
+    double viewYaw(){
+        auto& s=tracks[tactical];
+        return s.ready?s.yaw:active().yaw;
+    }
     GameSettings settings;
     bool tactical=false;
     int restricted=0; // Session-only restrictions, independent of authored permissions.
@@ -73,11 +97,15 @@ struct GameCamera {
         auto& p=active();
         auto target=p.focus;
         if(p.style!=CameraStyle::Fixed&&p.trackPlayer)target+=player;
+        auto& s=tracks[tactical];
+        bool follow=p.tracking&&s.ready&&p.style!=CameraStyle::Fixed;
+        if(follow)target=s.focus+p.pivot+(p.focus-p.original)+QVector3D(p.tracking->offsetX,0,p.tracking->offsetZ);
+        bool zoom=follow&&s.zoom>0&&s.ortho==bool(p.vertical);
         EditorCamera result;
         result.restore({target.x(),target.y()+float(p.height),target.z(),
-                        float(p.yaw),float(p.pitch),float(p.distance)});
+                        float(follow?s.yaw:p.yaw),float(follow?s.pitch:p.pitch),float(zoom&&!p.vertical?s.zoom:p.distance)});
         result.setFov(float(p.fov));
-        result.optics(p.nearPlane,p.farPlane,p.vertical,p.roll);
+        result.optics(p.nearPlane,p.farPlane,zoom&&p.vertical?s.zoom:p.vertical,p.roll);
         return result;
     }
     void rotate(QPointF delta){
@@ -97,7 +125,7 @@ struct GameCamera {
         // Freeze character heading during a gesture to avoid turn feedback.
         if(settings.frame==DirectionFrame::World)return {x,z};
         if(!basis||(settings.frame==DirectionFrame::Camera&&!settings.hold))
-            basis=settings.frame==DirectionFrame::Camera?active().yaw:facing+180.;
+            basis=settings.frame==DirectionFrame::Camera?viewYaw():facing+180.;
         auto a=qDegreesToRadians(*basis);
         return {x*std::cos(a)+z*std::sin(a),z*std::cos(a)-x*std::sin(a)};
     }

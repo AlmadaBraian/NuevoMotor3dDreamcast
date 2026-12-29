@@ -42,6 +42,12 @@ class Navigation final:public QObject {
         }
     }
     void resetPan(){
+        auto& state=rig.tracks[mode];
+        if(state.ready){
+            state.focus=state.last;
+            state.velocity={};
+            state.history.clear();
+        }
         p().focus=bases[mode].focus;displaced[mode]=false;pendingCenter[mode]=false;
         if(!cfg().keepZoom){
             p().distance=bases[mode].distance;
@@ -80,7 +86,7 @@ class Navigation final:public QObject {
             size_t index=0;
             for(size_t i=0;i<cameras.size();++i)if(cameras[i]->id==p().identity)index=(i+1)%cameras.size();
             p()=authoredCamera(scene,*cameras[index],mode);
-            bases[mode]=p();displaced[mode]=false;pendingCenter[mode]=false;clear();break;
+            rig.tracks[mode]={};bases[mode]=p();displaced[mode]=false;pendingCenter[mode]=false;clear();break;
         }
         case NextTarget:{
             if(p().style==CameraStyle::Fixed)break;
@@ -90,7 +96,7 @@ class Navigation final:public QObject {
             for(size_t i=0;i<targets.size();++i)if(targets[i]==p().targetId)next=(i+1)%targets.size();
             p().targetId=targets[next];p().trackPlayer=!next;
             p().focus=p().pivot+(next?scenePoint(scene,p().targetId):QVector3D{});
-            bases[mode].focus=p().focus;displaced[mode]=false;pendingCenter[mode]=false;break;
+            rig.tracks[mode]={};p().original=p().focus;bases[mode].focus=p().focus;displaced[mode]=false;pendingCenter[mode]=false;break;
         }
         default:break;
         }
@@ -140,7 +146,7 @@ class Navigation final:public QObject {
         if(recover&&!pan&&(r==1||(r==2&&idle>=cfg().delay)||pendingCenter[mode])){
             resetPan();changed=true;
         }
-        if(changed)paint();
+        if(rig.advance(scene,dt,double(view.width())/std::max(1,view.height()))||changed)paint();
     }
     bool eventFilter(QObject*,QEvent* ev)override{
         sync();

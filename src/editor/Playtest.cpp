@@ -1,4 +1,5 @@
 #include "Playtest.h"
+#include "Tracking.h"
 #include "Controls.h"
 #include "store/Store.h"
 #include "Tactical.h"
@@ -77,6 +78,13 @@ public:
             auto b=new QPushButton(title);b->setObjectName(key);b->setAutoDefault(false);
             b->setFocusPolicy(Qt::NoFocus);bar->addWidget(b);return b;
         };
+        auto simulate=button("Objetivos","simulateTargets");
+        connect(simulate,&QPushButton::clicked,this,[this]{
+            bool resume=!paused;
+            if(resume)setPaused(true);
+            simulation(this,*view->gameCamera);
+            if(resume)setPaused(false);
+        });
         auto controls=button("Controles","activeControls");
         pause=button("Pausar","pauseGame");
         connect(controls,&QPushButton::clicked,this,[this]{

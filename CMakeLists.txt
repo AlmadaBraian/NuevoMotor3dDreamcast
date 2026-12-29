@@ -37,6 +37,7 @@ if(EN_BUILD_EDITOR)
         src/editor/Playtest.cpp
         src/editor/Cameras.cpp
         src/editor/Controls.cpp
+        src/editor/Tracking.cpp
         src/editor/Surfaces.cpp
         src/editor/Sketch.cpp
         src/editor/RampInspector.cpp
@@ -154,6 +155,10 @@ if(EN_BUILD_EDITOR)
         target_link_libraries(character_visual_test PRIVATE en_editor Qt6::Test)
         add_test(NAME character_visual COMMAND character_visual_test)
         set_tests_properties(character_visual PROPERTIES TIMEOUT 90)
+        add_executable(tracking_test tests/TrackingTest.cpp)
+        target_link_libraries(tracking_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME tracking COMMAND tracking_test)
+        set_tests_properties(tracking PROPERTIES TIMEOUT 90)
         add_executable(recenter_test tests/RecenterTest.cpp)
         target_link_libraries(recenter_test PRIVATE en_editor Qt6::Test)
         add_test(NAME recenter COMMAND recenter_test)

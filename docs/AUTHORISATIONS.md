@@ -182,3 +182,9 @@ CAM-1 y A-147 quedan cerrados en su alcance de entrega tras la regresión Releas
 ### Cierre de CAM-2 · 28 de diciembre de 2026
 
 El autor confirma 38/38 comprobaciones y descarta la incidencia al verificar Cámara y controles → Entradas → Recentrado. Sin correcciones adicionales. Acepta y autoriza publicar exclusivamente CAM-2 en Interfaz_grafica. Regresión Release inicial 36/36 con editor y 10/10 sin editor. Repetición final incluyendo recenter 37/37 y 10/10. CAM-3 queda autorizado únicamente en local, sin publicación ni inicio de CAM-4 o animaciones.
+
+### Cierre de CAM-3 · 29 de diciembre de 2026
+
+El autor acepta las 41 comprobaciones sin observaciones. CAM-2 4/4, seguimiento 8/8, zonas 7/7, grupo 6/6, recuperación 6/6, tercera persona 4/4 y persistencia e integración 6/6. Quedan resueltos CAM-OBS-01 y la comprobación de recentrado. Autoriza publicar exclusivamente CAM-3 tras regresión Release completa, superada con editor 38/38 y sin editor 10/10. CAM-4 queda autorizado solo en local.
+
+A-147 se mantiene íntegra. TrackingTest y la validación manual cubren C11 por eje y tiempo, C12 regiones y guías, C13 encuadre por radios configurados y C20 simulación y sustitución por identidad. El ensayo temporal de 30/60/120 Hz es localizado. Siguen pendientes restricciones y colisiones C11.13, C12.13 y C13.12, eventos C11.15, C12.12 y C20.18, cámaras alternativas y prioridades C20.09–10, transiciones C20.14 y recuperación de partidas C20.19. La simulación de disponibilidad no implementa un ciclo de vida de entidades ni certifica visibilidad efectiva o Dreamcast.

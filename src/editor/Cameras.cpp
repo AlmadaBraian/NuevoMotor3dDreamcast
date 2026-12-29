@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 #include "Controls.h"
+#include "Tracking.h"
 #include "Viewport.h"
 #include "Tactical.h"
 #include "Playtest.h"
@@ -7,6 +8,25 @@
 
 namespace en {
 namespace {
+class RegionOverlay final : public QWidget {
+public:
+    Tracking settings;
+    double span=0;
+    explicit RegionOverlay(QWidget* parent):QWidget(parent){
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setAutoFillBackground(false);
+        parent->installEventFilter(this);
+    }
+    bool eventFilter(QObject* object,QEvent* event)override{
+        if(object==parentWidget()&&event->type()==QEvent::Resize)setGeometry(parentWidget()->rect());
+        return false;
+    }
+    void paintEvent(QPaintEvent*)override{
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        drawZone(painter,settings,size(),span);
+    }
+};
 QString text(const Uuid& id){return QString::fromStdString(id);}
 Scene replaced(const Scene& source,std::vector<Entity> items){
     Scene result(source.id(),std::move(items));
@@ -54,6 +74,23 @@ static Scene withCameras(const Scene& source,bool demo,const EditorCamera& view)
     }
     return replaced(source,std::move(items));
 }
+Scene advancedCameraDemo(){
+    auto base=cameraDemo();
+    auto items=base.entities();
+    for(auto& e:items)if(e.camera&&e.camera->style!=CameraStyle::Fixed){
+        auto& c=*e.camera;
+        auto& t=c.tracking.emplace();
+        if(c.style==CameraStyle::Follow){
+            c.distance=3.6;c.height=.85;e.local.rotationDegrees[0]=-17;
+            t.behind=1;t.turn=1;t.lead=.12;t.shape=1;t.width=.09;t.height=.13;
+            t.reference=2;t.correction=2;
+        }else{
+            t.group.push_back({"",{3,1,3},.6,.5,3,false});
+            t.loss=1;t.recover=1;
+        }
+    }
+    return replaced(base,std::move(items));
+}
 Scene cameraDemo(){return withCameras(tacticalDemo(),true,EditorCamera{});}
 void MainWindow::addCamera(bool demo){
     if(viewport_->dragging())return;
@@ -75,7 +112,12 @@ Uuid Viewport::cameraGuides(QPainter* painter,QPointF click)const{
         GameCamera rig;
         auto& p=rig.active();p=authoredCamera(scene_,e);
         if(p.trackPlayer)rig.player=playerPoint(*this);
+        rig.advance(scene_,0,double(width())/std::max(1,height()));
         auto pose=rig.pose();
+        if(rig.tracks[0].ready){
+            if(p.vertical)p.vertical=rig.tracks[0].zoom;
+            else p.distance=rig.tracks[0].zoom;
+        }
         auto inv=pose.view().inverted();
         auto eye=inv.map(QVector3D());
         auto pivot=scenePoint(scene_,e.id);
@@ -106,6 +148,16 @@ Uuid Viewport::cameraGuides(QPainter* painter,QPointF click)const{
             auto target=p.trackPlayer?rig.player:scenePoint(scene_,e.camera->target);
             g.setPen(QPen(color,1.5,Qt::DashLine));
             line(eye,target);
+            if(selected&&p.tracking)for(auto& interest:p.tracking->group){
+                QVector3D point(interest.point[0],interest.point[1],interest.point[2]);
+                if(!interest.id.empty()){
+                    auto& entities=scene_.entities();
+                    if(std::none_of(entities.begin(),entities.end(),[&](auto& x){return x.id==interest.id;}))continue;
+                    point+=scenePoint(scene_,interest.id);
+                }
+                line(eye,point);
+                if(auto pt=project(point))g.drawEllipse(*pt,5,5);
+            }
             if(auto pt=project(target))g.drawEllipse(*pt,7,7);
         }
         if(selected&&e.camera->volume){
@@ -214,7 +266,7 @@ void MainWindow::cameraInspector(){
     presets->setPlaceholderText("Aplicar encuadre inicial…");
     presets->addItems({"Cenital","Isométrico","Lateral","Tercera persona"});
     presets->setCurrentIndex(-1);
-    presets->setToolTip("Ajusta proyección y ángulos locales. Conserva el objetivo y el comportamiento.");
+    presets->setToolTip("Tercera persona acerca el foco y sigue el rumbo del personaje. Ajustá X y Z en Seguimiento.");
     right->addWidget(presets);
     auto preview=new Viewport(snapshot,&dialog);preview->previewCamera=true;
     preview->setObjectName("cameraPreview");preview->setAcceptDrops(false);
@@ -232,7 +284,27 @@ void MainWindow::cameraInspector(){
     });
     auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
     right->addWidget(buttons);
+    auto overlay=new RegionOverlay(preview);
+    Tracking config=c.tracking.value_or(Tracking{});
+    auto enabled=new QCheckBox("Activar seguimiento avanzado · seguimiento u órbita");
+    enabled->setChecked(c.tracking.has_value());
+    GameCamera rig;
+    auto simulate=new QCheckBox("Simular recorrido del personaje en la vista previa");
+    right->insertWidget(3,simulate);
+    QTimer timer;
+    QElapsedTimer clock;
+    auto origin=playerPoint(*viewport_);
+    auto stepPreview=[&](double dt){
+        rig.advance(snapshot,dt,double(preview->width())/std::max(1,preview->height()));
+        auto& s=rig.tracks[0];
+        overlay->settings=config;
+        overlay->span=s.span;
+        overlay->setVisible(s.ready&&config.shape);
+        overlay->update();
+        preview->restoreCamera(rig.pose());
+    };
     auto refresh=[&]{
+        if(enabled->isChecked())c.tracking=config;else c.tracking.reset();
         c.style=CameraStyle(style->currentIndex());c.ortho=projection->currentIndex()==1;
         target->setEnabled(c.style!=CameraStyle::Fixed);
         c.target=target->currentData().toString().toStdString();
@@ -245,20 +317,51 @@ void MainWindow::cameraInspector(){
         buttons->button(QDialogButtonBox::Ok)->setEnabled(valid);
         if(!valid){info->setText("Revisá el objetivo y los recortes. El cercano debe ser menor que el lejano.");return;}
         snapshot.setTransform(e.id,e.local);
-        GameCamera rig;rig.active()=authoredCamera(snapshot,e);
-        rig.player=playerPoint(*viewport_);
-        preview->restoreCamera(rig.pose());
+        rig=GameCamera{};rig.active()=authoredCamera(snapshot,e);
+        rig.player=origin;
+        simulate->setEnabled(rig.active().trackPlayer&&enabled->isChecked());
+        if(!simulate->isEnabled())simulate->setChecked(false);
+        stepPreview(0);
+        auto& s=rig.tracks[0];
         preview->setCursor(target->isEnabled()?Qt::CrossCursor:Qt::ArrowCursor);
         info->setText(rig.active().trackPlayer?
             "Foco en el apoyo actual o en el origen sin personaje. Hacé clic en una malla para asignarla como objetivo.":
             "Posición del pivote más altura en Y. En seguimiento u órbita, elegí una malla haciendo clic en la vista previa.");
+        if(s.ready)info->setText("Turquesa · suave. Naranja · rígida. "+s.status);
+        else if(enabled->isChecked())info->setText("Elegí Seguimiento u Orbital para activar los ajustes.");
     };
+    auto movePreview=[&](QVector3D point){
+        rig.player=point;
+        if(previewActor.empty())return;
+        auto local=snapshot.entity(previewActor).local;
+        local.position={point.x(),point.y(),point.z()};
+        snapshot.setTransform(previewActor,local);
+    };
+    connect(simulate,&QCheckBox::toggled,&dialog,[&](bool on){
+        if(on){clock.start();timer.start(25);}
+        else{timer.stop();movePreview(origin);refresh();}
+    });
+    double phase=0;
+    connect(&timer,&QTimer::timeout,&dialog,[&]{
+        double dt=clock.restart()/1000.;
+        phase+=dt;
+        movePreview(origin+QVector3D(2*std::sin(phase),.5*(1-std::cos(phase)),0));
+        stepPreview(dt);
+        info->setText("Recorrido sintético · solo vista previa. "+rig.tracks[0].status);
+    });
+    trackingPage(tabs,config,enabled,items,e.id,refresh);
     for(auto spin:page->findChildren<QDoubleSpinBox*>())connect(spin,&QDoubleSpinBox::valueChanged,&dialog,refresh);
     for(auto combo:{target,style,projection})connect(combo,&QComboBox::currentIndexChanged,&dialog,refresh);
     connect(volume,&QCheckBox::toggled,&dialog,refresh);
     connect(presets,&QComboBox::currentIndexChanged,&dialog,[&](int index){
         if(index<0)return;
-        // Editable starting angles in local space. Keep authored distances and clipping.
+        if(index==3){
+            if(target->currentIndex()==0&&e.parent.empty())e.local.position={};
+            distance->setValue(3.6);height->setValue(.85);
+            if(style->currentIndex()==0)style->setCurrentIndex(1);
+            enabled->setChecked(true);
+            tabs->findChild<QComboBox*>("tracking_behind")->setCurrentIndex(1);
+        }
         constexpr double angles[][2]={{0,90},{45,35.26438968},{90,0},{0,28}};
         e.local.rotationDegrees[2]=0;
         projection->setCurrentIndex(index==3?0:1);

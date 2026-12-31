@@ -1080,3 +1080,13 @@ P-161 a P-163 siguen abiertos para dependencias futuras, precisión y evolución
 Se propone evaluar manipuladores de posición, rotación y escala, edición numérica de la superficie completa, selección múltiple, duplicación, ajuste a cuadrícula y transformación coherente de huecos, exclusiones y otros elementos dependientes. Estas opciones siguen pendientes de definición y aprobación. El cierre no autoriza su implementación.
 
 Cualquier propuesta deberá preservar las identidades al editar, las asociaciones y referencias, las validaciones geométricas y el historial de deshacer y rehacer. Si se define la duplicación, se aplicarán las reglas vigentes de creación de UUID y remapeo de referencias internas.
+
+## A-148 · Construcción visual
+
+El autor aprobó los 54 bloques A01–F06 y la secuencia CON-1–CON-10 según la [consolidación por intervalos](DECISIONES_SISTEMA_CONSTRUCCION.md). No se cotejaron incisos originales ausentes. C05 y C06 simplificadas sustituyen las versiones extensas para CON-4. Se cerraron CON-1 y CON-1.1 con [implementación parcial de A-148](CIERRE_CON1.md). A-147 y A-148 siguen abiertas.
+
+Decisiones provisionales de CON-1 en Windows. Eje central de pared, trazo horizontal y dimensiones de 0,01 a 100 m por dimensión, dos grupos de caras opacas, repetición uniforme dividida por escala y giro alrededor del centro. La biblioteca ofrece copias de imágenes de catálogo y de la escena. No se edita el original compartido. No se fija formato de Dreamcast.
+
+## A-149 · Posiciones construidas por figura
+
+El autor aprueba la alternativa A de [Fix6](PROPUESTA_CON1_FIX6.md) para CON-1. La escena v4 admite una posición construida opcional con pivote local. Cada figura guarda valores independientes. El anclaje copia la construcción geométrica del punto de destino y conserva las transformaciones propias. No genera padres ni relaciones vivas. Se preservan las jerarquías anteriores, incluso los pivotes de procedencia incierta. Se mantienen las advertencias de pérdida de contactos de Fix5. Rigen el contrato de [formato](PROJECT_FORMAT.md), A-143 y A-148. A-149 implementada en Fix6 y validada en el [cierre posterior](CIERRE_CON1.md).

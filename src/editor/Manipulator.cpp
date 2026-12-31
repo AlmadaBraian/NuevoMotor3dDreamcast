@@ -201,9 +201,11 @@ Transform Manipulator::drag(QPointF point, float snap)
         if (snap > 0)
             distance = std::round((pivot_[axis_] + distance)/snap)*snap - pivot_[axis_];
         const auto direction = parentInverse_.mapVector(unit(axis_));
+        auto desired=result.position;
         for (int i = 0; i < 3; ++i)
-            result.position[i] = std::clamp(float(initial_.position[i] + distance*direction[i]),
+            desired[i] = std::clamp(float(initial_.position[i] + distance*direction[i]),
                                             -9999.f, 9999.f);
+        try{translateTo(result,desired);}catch(const std::invalid_argument&){return initial_;}
     } else if (tool_ == Tool::Scale) {
         result.scale[axis_] = std::clamp(float(initial_.scale[axis_]*(1 + delta/length)), .01f, 100.f);
     } else {
@@ -222,6 +224,7 @@ Transform Manipulator::drag(QPointF point, float snap)
         result.rotationDegrees[axis_] = std::clamp(float(initial_.rotationDegrees[axis_] + angle_),
                                                     -9999.f, 9999.f);
     }
+    try{refreshPosition(result);}catch(const std::invalid_argument&){return initial_;}
     return result;
 }
 

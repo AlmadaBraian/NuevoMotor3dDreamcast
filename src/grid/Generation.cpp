@@ -52,6 +52,9 @@ struct FrameMap {
     }
     XY project(const std::array<long double,2>& p,Guard& g) const {
         R dx=number(p[0],g)-x,dz=number(p[1],g)-z;
+        return projectDelta(dx,dz,g);
+    }
+    XY projectDelta(const R& dx,const R& dz,Guard& g) const {
         XY v{(c*dx+s*dz)/side,(c*dz-s*dx)/side};
         g.check(v.x); g.check(v.y);
         return v;
@@ -105,7 +108,19 @@ Domain convert(const Footprint& shape,const FrameMap& f,Guard& g,const Limits& l
         }
         return rings;
     };
-    return {map(shape.fragments),map(shape.holes),shape.plane};
+    Domain result{map(shape.fragments),map(shape.holes),shape.plane};
+    for(auto& ring:shape.exactHoles){
+        if(!ring||ring->points.size()<3||result.support.empty())throw std::invalid_argument("invalid exact ring");
+        count+=ring->points.size();
+        preflight(count,limits);
+        g.spend(ring->points.size());
+        auto& loop=result.holes.emplace_back();
+        for(auto& p:ring->points){
+            g.check(p[0]);g.check(p[2]);
+            loop.push_back(f.projectDelta(p[0]-f.x,p[2]-f.z,g));
+        }
+    }
+    return result;
 }
 R coefficient(const Plane& plane,int axis,Guard& g){
     if(!plane.exactNormal)return number(plane.normal[axis],g);
@@ -286,6 +301,24 @@ std::size_t bytes(const CellEvidence& r) {
 }
 } // namespace
 
+std::optional<Center3> cardinalInterior(const CellEvidence& cell){
+    auto height=known(cell.height);
+    if(auto xy=cardinalXZ(cell);xy&&height)return Center3{xy->first,*height,xy->second};
+    return {};
+}
+std::optional<std::pair<Fraction,Fraction>> cardinalXZ(const CellEvidence& cell){
+    auto cls=known(cell.center);
+    if(!cls||*cls!=SupportClass::Interior||cell.existence!=Existence::Exists||
+       !cell.diagnostics.empty()||std::remainder(cell.key.context.signedDegrees(),90.))return {};
+    std::atomic_bool stop{false};
+    Limits l;
+    Guard guard{stop,l.work,l.bits};
+    try{
+        auto xy=FrameMap(cell.key.context,guard).center(cell.key.index);
+        return std::make_pair(value(xy.x,guard),value(xy.y,guard));
+    }catch(const Budget&){return {};}
+    catch(const Unsupported&){return {};}
+}
 CellEvidence evaluateCell(const CellKey& k,const Footprint& p,const std::atomic_bool& stop,Limits l) {
     CellEvidence r{k};
     Guard g{stop,l.work,l.bits};

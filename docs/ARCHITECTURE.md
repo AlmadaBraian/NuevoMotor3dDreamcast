@@ -684,3 +684,43 @@ Tras la calificación de III y III.1, el autor aprobó para Windows el uso inici
 La separación de autoría y ejecución, la reutilización de recursos y el arbitraje se rigen por [C01](../DECISIONES_SISTEMA_CAMARAS.md#c01--cámaras-como-entidades-del-escenario), [C09](../DECISIONES_SISTEMA_CAMARAS.md#c09--prioridades-y-resolución-de-conflictos-entre-cámaras), [C16](../DECISIONES_SISTEMA_CAMARAS.md#c16--plantillas-reutilizables-de-cámaras), [C17](../DECISIONES_SISTEMA_CAMARAS.md#c17--persistencia-del-sistema-de-cámaras), [C18](../DECISIONES_SISTEMA_CAMARAS.md#c18--edición-visual-y-previsualización-de-cámaras). Los controles se coordinan con [C15](../DECISIONES_SISTEMA_CAMARAS.md#c15--permisos-de-control-de-cámara-por-parte-del-jugador), [C21](../DECISIONES_SISTEMA_CAMARAS.md#c21--controles-de-cámara-configurables).
 
 D-24 mantiene la vista de autoría independiente. La previsualización lee una configuración de escena sin sustituir la vista del editor. F5 resuelve por modo una copia temporal y comparte personaje y navegación. La proyección no determina el comportamiento. El controlador común futuro arbitrará solicitudes, restricciones y recuperación sin cambiar la lógica ni los materiales originales. IN-09 sigue rigiendo la referencia del movimiento. P-103 y P-137 conservan los detalles técnicos pendientes. La viabilidad de efectos y exportación se verifica por destino.
+
+## CON-1 · Construcción visual
+
+Sketch aporta los puntos y el anclaje. Construction prepara una entidad y una vista OpenGL aislada. El historial valida la escena y recalcula el contorno de exclusión en el marco del apoyo. Viewport comparte el cubo, la iluminación y el tratamiento de cámara con F5. El tinte y la proyección son locales a cada aplicación.
+
+Fix1 conserva la huella racional de las exclusiones cuando la transformación horizontal cardinal de raíz permite certificarla. La generación, el acceso y el movimiento comparten ese contorno. En rectángulos horizontales girados sin recortes, el movimiento puede demostrar por intervalos que todo el disco barrido queda dentro del apoyo. Esta prueba interior no certifica uniones. Anclar propone traslaciones sobre X o Z para bordes rectangulares alineados con los ejes y verifica la igualdad después de almacenar la posición en la precisión de la entidad. La conectividad sigue dependiendo del perfil y del contacto geométrico.
+
+Fix2 reutiliza Anclar para dibujo y traslación. El radio en píxeles solo interviene en la selección de candidatos. En Mover, X y Z buscan bordes y extremos de apoyos rectangulares horizontales alineados con los ejes. Y compara cotas con proyecciones en contacto. Se vuelven a preparar los apoyos con la transformación representable antes de indicar contacto. Si queda un residuo sobre el eje de arrastre y puede compensarse trasladando la otra raíz, el editor solicita confirmación y registra ambas posiciones como una operación del historial. El diagnóstico táctico sigue evaluando el paso por separado. No hay vínculo persistente entre las figuras.
+
+Fix3 compara extremos horizontales de apoyos con proyección rectangular alineada con X/Z. La previsualización utiliza evaluated sobre la transformación almacenada y verifica igualdad de coordenada longitudinal y cota, además del intervalo común. El eje del manipulador guía el movimiento libre. Al captar un extremo, el radio también limita el desnivel fuera del plano de pantalla y se muestra XYZ. La compensación requiere confirmación. Un giro no cardinal puede coincidir en la matriz de escena sin certificar el plano en prepareCertified. En ese caso se informa la limitación. Las aristas visuales aproximadas no se transfieren a la red ni a la exploración.
+
+## CON-1 Fix4 · Seguridad local
+
+Una generación parcial por incertidumbre numérica o geometría no soportada puede entregar posiciones independientes. Se comprueban estado, superficie, revisión y evidencia de celda. La cancelación y los fallos globales siguen bloqueando. Los apoyos sin plano resuelto conservan la envolvente afín de todos sus vértices como posible obstáculo para el volumen barrido. La falta de cotas impide aislarlos. La selección automática busca un origen válido y respeta una elección explícita.
+
+En rectángulos locales horizontales asociados y sin recortes, la red y la exploración reutilizan FloorShape. Los cuatro semiplanos transformados con redondeo exterior deben contener estrictamente el disco en ambos extremos del segmento. La convexidad cubre el barrido. Se acota la pendiente por la normal y se reserva toda la banda vertical para comprobar interferencias. El plano medio da una altura representativa para dibujar y ordenar. No demuestra coincidencia de bordes. Se conservan los diagnósticos de preparación y generación. Solo las uniones con prueba geométrica independiente pueden habilitar paso. El radio del imán nunca entra en esta prueba.
+
+## CON-1 Fix5 · Bordes certificados
+
+La preparación de cuadriláteros conserva la evidencia exacta de cada vértice por separado. La cadena local puede cancelar la traslación del extremo antes de un giro no cardinal. edgeContact comprueba colinealidad, longitud común positiva, lados opuestos y altura afín. Las cotas disjuntas permiten rechazar. Que los intervalos se toquen no prueba igualdad.
+
+En un rectángulo inclinado asociado sin recortes, FloorShape usa un extremo horizontal demostrado y alineado con X o Z. El borde finito se comprueba con el mismo mecanismo de uniones que las rampas dibujadas. Las otras tres desigualdades deben contener la cápsula. Siguen vigentes pendientes, esquinas, exclusiones, altura libre y controles de perfil. El cálculo oblicuo puede probar la cobertura completa de una casilla cardinal por convexidad y coincidencia exacta sobre un borde. La evidencia interior de Fix4 continúa disponible cuando no hay unión.
+
+Un caso de dos pendientes en marcos independientes comparte dos bordes distintos de un piso. Para unir simultáneamente ambos extremos de una sola pendiente arbitraria a plataformas independientes, la traslación del extremo opuesto puede contener un término trigonométrico no representable directamente en las posiciones actuales. El certificado no convierte dicha expresión en un valor redondeado. Se requiere decisión adicional para persistir expresiones de colocación.
+
+### A-149 · Autoría y ejecución
+
+Las expresiones acotadas de escena v4 pertenecen a la autoría. La evaluación visual deriva del mismo origen que la preparación geométrica. La identidad de una expresión de borde compartido permite demostrar contacto sin tolerancia de tránsito. La huella, perfil, obstáculos y cobertura táctica conservan sus propios controles. La futura exportación a Dreamcast deberá convertir los puntos comunes de forma coherente, certificar de nuevo los contactos, recorridos y espacios libres tras cuantizar e informar cualquier pérdida. No se fija un formato de ejecución.
+
+### CON-1.1 · Configuración y RUN GAME
+
+Preferences integra las preferencias del usuario, la copia de valores iniciales por proyecto y el diálogo Configuración. Reutiliza el editor de atajos, el almacén de catálogos, la cámara existente y las señales de la barra de herramientas. La persistencia de usuario se ubica fuera de la distribución portable y del proyecto.
+
+Visualización en F5 filtra únicamente el dibujo. Las capas de geometría, superficies, restricciones y cuadrícula son independientes de Límites, la simulación de objetivos y la resolución de cámara. La exploración solicita la cuadrícula de diagnóstico en segundo plano con una copia de la escena y los límites del generador existente. En modo táctico se reutilizan los resultados de la sesión. Destinos, selección y ruta permanecen activos con la capa de diagnóstico apagada.
+
+### CON-1.1 Fix1 · Propuesta de origen
+
+La carga de proyecto precede a la restauración de la vista de escena. El panel táctico recupera su cuadrícula después de cargar el proyecto. F5 recibe los mismos parámetros mediante la captura de sesión o al crear su propio panel.
+
+En una cuadrícula sin giro con cobertura mínima, el diagnóstico de un borde sin centros vecinos considera los bordes paralelos de uniones a igual altura conectadas por pasos o alineables. Calcula las coordenadas perpendiculares módulo el lado de celda y propone centrar el arco más corto que las contiene. El valor se redondea a la precisión del control del editor. Es una propuesta de traslación de la cuadrícula, no una prueba de transitabilidad. Solo se aplica por indicación del usuario y la regeneración ejecuta las comprobaciones normales de centros, perfil, huella, restricciones y pasos. Para una sola unión, otras políticas o cuadrículas giradas, se conserva la propuesta individual previa. Ver CON1_1_FIX1.md.

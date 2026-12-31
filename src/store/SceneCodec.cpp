@@ -6,6 +6,9 @@
 #include "input/Actions.h"
 #include "scene/Spatial.h"
 #include <QDir>
+#include <QTemporaryDir>
+#include <QImage>
+#include "scene/SampleScene.h"
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QUuid>
@@ -76,10 +79,55 @@ Tracking decodeTracking(Obj o){
     }
     return t;
 }
-Obj transform(const Transform& t){
-    return {{"position",triple(t.position)},{"rotation",triple(t.rotationDegrees)},{"scale",triple(t.scale)}};
+Arr exactVector(Point v){
+    return {str(exactDecimal(v[0])),str(exactDecimal(v[1])),str(exactDecimal(v[2]))};
 }
-Transform parseTransform(QJsonValue v){
+Obj transform(const Transform& t){
+    Obj o{{"rotation",triple(t.rotationDegrees)},{"scale",triple(t.scale)}};
+    if(!t.constructed){o["position"]=triple(t.position);return o;}
+    auto& p=*t.constructed;
+    Arr terms;
+    for(auto& term:p.terms){
+        Arr turns;
+        for(auto a:term.turns)turns.append(Obj{{"axis",QString("XYZ").mid(a.axis,1)},{"degrees",str(exactDecimal(a.degrees))}});
+        terms.append(Obj{{"turns",turns},{"vector",exactVector(term.vector)}});
+    }
+    o["constructedPosition"]=Obj{{"format",1},{"base",exactVector(p.base)},{"terms",terms},{"pivotLocal",exactVector(p.pivot)}};
+    return o;
+}
+double exactScalar(QJsonValue v){
+    auto s=v.toString();
+    check(!s.isEmpty()&&s.size()<=256,"Escalar construido inválido");
+    bool ok=false;double d=s.toDouble(&ok);
+    check(ok&&str(exactDecimal(d))==s,"Escalar no representable exactamente");
+    return d;
+}
+Point exactVectorRead(QJsonValue v){
+    auto a=v.toArray();check(a.size()==3);
+    return {exactScalar(a[0]),exactScalar(a[1]),exactScalar(a[2])};
+}
+Transform parseTransform(QJsonValue v,bool allow=false){
+    if(v.toObject().contains("constructedPosition")){
+        auto o=v["constructedPosition"].toObject();
+        check(allow&&!v.toObject().contains("position")&&o.size()==4&&o["format"]==1&&
+              o["terms"].isArray()&&o["terms"].toArray().size()<=64,"Posición construida incompatible");
+        Transform t{{},vector3(v["rotation"]),vector3(v["scale"],true)};
+        auto& p=t.constructed.emplace();
+        p.base=exactVectorRead(o["base"]);p.pivot=exactVectorRead(o["pivotLocal"]);
+        for(QJsonValue term:o["terms"].toArray()){
+            auto turns=term["turns"].toArray();
+            check(term.toObject().size()==2&&!turns.empty()&&turns.size()<=8);
+            Term row{{},exactVectorRead(term["vector"])};
+            for(QJsonValue turn:turns){
+                auto name=turn["axis"].toString();
+                int axis=int(QString("XYZ").indexOf(name));
+                check(name.size()==1&&axis>=0&&turn.toObject().size()==2);
+                row.turns.push_back({axis,exactScalar(turn["degrees"])});
+            }
+            p.terms.push_back(row);
+        }
+        refreshPosition(t);return t;
+    }
     return {vector3(v["position"]),vector3(v["rotation"]),vector3(v["scale"],true)};
 }
 Arr points(const Ring& ring){
@@ -134,15 +182,25 @@ void parseSpace(Scene& scene,QJsonValue data){
     validate(scene);
 }
 QByteArray serialize(const SceneDocument& d){
+    check(d.version>=1&&d.version<=4&&(!constructedScene(d.scene)||d.version==4),"Se requiere escena v4 para la posición construida");
     Arr entities;
     for(const auto& e:d.scene.entities()){
         Obj components;
+        if(e.building){
+            check(d.version>=3);
+            auto& b=*e.building;
+            Arr faces;
+            for(auto& m:b.faces)faces.append(Obj{{"tint",str(m.tint)},{"label",str(m.label)},
+                {"png",str(m.png)},{"repeat",m.repeat},{"scale",m.scale},{"degrees",m.degrees}});
+            components["construction"]=Obj{{"format",1},{"wall",b.wall},
+                {"exclusion",str(b.exclusion)},{"faces",faces}};
+        }
         if(e.zone){
-            check(d.version==3);
+            check(d.version>=3);
             components["cameraZone"]=flow::encode(*e.zone);
         }
         if(e.camera){
-            check(d.version==3,"Las cámaras requieren escena v3");
+            check(d.version>=3,"Las cámaras requieren escena v3");
             auto& p=*e.camera;
             components=cameraData(p);
             auto& l=p.link;
@@ -161,18 +219,18 @@ QByteArray serialize(const SceneDocument& d){
     }
     Obj out{{"type",d.type},{"version",d.version},{"project",str(d.project)},
         {"id",str(d.scene.id())},{"name",str(d.name)},{"entities",entities}};
-    if(!d.scene.shows.empty()){check(d.version==3);out["presentations"]=show::save(d.scene.shows);}
-    if(d.version==3)out["gridMode"]="inherited";
-    if(d.version==2||d.version==3)out["space"]=encodeSpace(d.scene.space);
+    if(!d.scene.shows.empty()){check(d.version>=3);out["presentations"]=show::save(d.scene.shows);}
+    if(d.version>=3)out["gridMode"]="inherited";
+    if(d.version==2||d.version>=3)out["space"]=encodeSpace(d.scene.space);
     else check(d.version==1&&d.scene.space.empty(),"Se requiere escena v2");
     return QJsonDocument(out).toJson();
 }
 SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expected){
     auto o=decode(data);
-    check(o["type"]==SceneDocument::type && (o["version"]==1||o["version"]==2||o["version"]==3) &&
+    check(o["type"]==SceneDocument::type && (o["version"]==1||o["version"]==2||(o["version"]==3||o["version"]==4)) &&
         uuid(o["project"])==project && uuid(o["id"])==expected && o["entities"].isArray(),
         "Escena incompatible o de otro proyecto");
-    if(o["version"]==3)check(o["gridMode"]=="inherited","Declaración táctica v3 ausente o no compatible");
+    if((o["version"]==3||o["version"]==4))check(o["gridMode"]=="inherited","Declaración táctica v3 ausente o no compatible");
     bool assigned[2]{};
     std::vector<Entity> items;
     std::unordered_set<Uuid> hidden,locked;
@@ -183,15 +241,38 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         e.name=name(row["name"]);
         check(row.contains("parent"),"Falta el campo parent de la entidad");
         if(!row["parent"].isNull())e.parent=uuid(row["parent"]);
-        e.local=parseTransform(row["local"]);
+        e.local=parseTransform(row["local"],o["version"]==4);
         check(row["components"].isObject());
         auto c=row["components"].toObject();
+        if(c.contains("construction")){
+            auto v=c["construction"].toObject();
+            check((o["version"]==3||o["version"]==4)&&v["format"]==1&&v["wall"].isBool()&&c.size()==2&&
+                c["primitive"].toObject()["catalog"]==str(sample::cube.catalog)&&
+                c["primitive"].toObject()["resource"]==str(sample::cube.resource));
+            auto& b=e.building.emplace();
+            b.wall=v["wall"].toBool();
+            if(v["exclusion"]!=""){check(b.wall);b.exclusion=uuid(v["exclusion"]);}
+            auto a=v["faces"].toArray();
+            check(a.size()==2);
+            for(int i=0;i<2;++i){
+                auto m=a.at(i);
+                auto& face=b.faces[i];
+                face={name(m["tint"]),m["label"].toString().toStdString(),m["png"].toString().toStdString(),
+                      m["repeat"].toDouble(),m["scale"].toDouble(),m["degrees"].toDouble(NAN)};
+                check(QColor(str(face.tint)).isValid()&&face.repeat>=.01&&face.repeat<=100&&
+                    face.scale>=.01&&face.scale<=100&&std::abs(face.degrees)<=360);
+                if(!face.png.empty()){
+                    auto im=QImage::fromData(QByteArray::fromBase64(str(face.png).toLatin1()),"PNG");
+                    check(!im.isNull()&&im.width()<=2048&&im.height()<=2048,"Textura incompatible");
+                }
+            }
+        }
         if(c.contains("cameraZone")){
-            check(o["version"]==3&&!c.contains("camera")&&!c.contains("primitive")&&!c.contains("instance"));
+            check((o["version"]==3||o["version"]==4)&&!c.contains("camera")&&!c.contains("primitive")&&!c.contains("instance"));
             e.zone=flow::readCameraZone(c["cameraZone"].toObject());
         }
         if(c.contains("camera")){
-            check(o["version"]==3&&!c.contains("primitive")&&!c.contains("instance"));
+            check((o["version"]==3||o["version"]==4)&&!c.contains("primitive")&&!c.contains("instance"));
             auto& p=e.camera.emplace(readCameraData(c));
             if(c.contains("template")){
                 auto l=c["template"].toObject();
@@ -220,7 +301,7 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         items.push_back(std::move(e));
     }
     Scene scene(expected,std::move(items));
-    if(o.contains("presentations")){check(o["version"]==3);scene.shows=show::load(o["presentations"]);}
+    if(o.contains("presentations")){check((o["version"]==3||o["version"]==4));scene.shows=show::load(o["presentations"]);}
     for(auto& e:scene.entities()){
         if(e.camera&&!e.camera->target.empty()){
             auto& t=e.camera->target;
@@ -231,6 +312,13 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         for(float f:scene.modelMatrix(e.id)) check(std::isfinite(f),"Transformación de instancia inválida");
     }
     if(o["version"]!=1)parseSpace(scene,o["space"]);
+    std::unordered_set<Uuid> linked;
+    for(auto& e:scene.entities())if(e.building&&!e.building->exclusion.empty()){
+        auto& key=e.building->exclusion;
+        bool found=false;
+        for(auto& s:scene.space.supports)for(auto& c:s.cuts)if(!c.hole&&c.id==key)found=true;
+        check(found&&linked.insert(key).second,"Vínculo de pared inválido");
+    }
     return {project,name(o["name"]),std::move(scene),std::move(hidden),std::move(locked),o["version"].toInt()};
 }
 void validateIds(const std::vector<SceneDocument>& docs){
@@ -352,6 +440,10 @@ SceneDocument Store::duplicate(const Uuid& key,QString title) const{
     for(auto& e:items)if(e.camera&&ids.count(e.camera->travel.path))e.camera->travel.path=ids.at(e.camera->travel.path);
     for(auto& s:src.scene.space.supports)ids[s.id]=fresh();
     for(auto& e:items)remapFlow(e,ids);
+    std::map<Uuid,Uuid> exclusions;
+    for(auto& s:src.scene.space.supports)for(auto& c:s.cuts)if(!c.hole)exclusions[c.id]=fresh();
+    for(auto& e:items)if(e.building&&!e.building->exclusion.empty())
+        e.building->exclusion=exclusions.at(e.building->exclusion);
     Scene copy(fresh(),std::move(items));
     copy.space=src.scene.space;copy.shows=src.scene.shows;
     auto remap=[&](auto& id){if(ids.count(id))id=ids.at(id);};
@@ -371,13 +463,73 @@ SceneDocument Store::duplicate(const Uuid& key,QString title) const{
         s.id=ids.at(s.id);
         if(!s.anchor.empty())s.anchor=ids.at(s.anchor);
         if(!s.level.empty())s.level=levels.at(s.level);
-        for(auto& c:s.cuts)c.id=fresh();
+        for(auto& c:s.cuts)c.id=c.hole?fresh():exclusions.at(c.id);
     }
-    return {project.id,name(title),std::move(copy),hidden,locked,src.version==3?3:2};
+    return {project.id,name(title),std::move(copy),hidden,locked,std::max(src.version,2)};
+}
+Store Store::copyV4(const SceneDocument& document){
+    check(document.version==4&&manifest.state.writable&&document.project==project.id,"Proyecto no disponible para copia v4");
+    auto root=str(project.root);
+    verifyScenes(root,manifest.json);
+    check(read(root+"/project.json")==manifest.snapshot,"El proyecto cambió en disco");
+    QTemporaryDir target(root+"-v4-XXXXXX");
+    check(target.isValid(),"No se pudo crear la copia v4 junto al proyecto");
+    auto copy=[&](QString source){
+        auto path=QFileInfo(source).canonicalFilePath();
+        check(path.startsWith(root+"/")&&QFileInfo(path).isFile(),"Ruta de copia inválida");
+        auto dest=target.path()+path.mid(root.size());
+        check(QDir().mkpath(QFileInfo(dest).absolutePath())&&QFile::copy(path,dest),"No se pudo copiar el recurso");
+    };
+    for(QJsonValue row:manifest.json["scenes"].toArray())copy(root+"/"+id(row["revision"])+"/scene.json");
+    for(auto& c:project.catalogs)if(c.id!=sample::catalog){
+        auto folder=str(c.root);
+        check(c.readable&&!folder.isEmpty(),"Resolvé el catálogo antes de copiar");
+        if(!folder.startsWith(root+"/"))continue;
+        copy(folder+"/catalog.json");
+        write(target.path()+folder.mid(root.size())+"/writer",{});
+        for(auto& resource:c.resources){
+            auto base=folder+"/"+str(resource.ref.resource);
+            copy(base+"/resource.json");
+            for(auto& entry:resource.originals)copy(base+"/original/"+str(entry.first));
+        }
+    }
+    if(QFileInfo::exists(root+"/configuracion-con1.json"))copy(root+"/configuracion-con1.json");
+    write(target.path()+"/writer",{});
+    write(target.path()+"/project.json",manifest.snapshot);
+    // The clone preserves UUIDs. Validate it before relinquishing the sole
+    // writer and keep the editor's pending document separate from both stores.
+    {
+        Store checkCopy;checkCopy.open(target.path(),true);
+        for(auto& c:checkCopy.project.catalogs)check(c.readable,"La copia no pudo resolver un catálogo");
+    }
+    check(read(root+"/project.json")==manifest.snapshot,"El proyecto cambió al copiar");
+    manifest.lease.reset();
+    manifest.state.writable=project.writable=false;
+    for(auto& [key,file]:files){file.lease.reset();file.state.writable=false;}
+    for(auto& c:project.catalogs)c.writable=false;
+    try{
+        Store next;next.open(target.path());
+        check(next.manifest.state.writable&&next.manifest.snapshot==manifest.snapshot,
+              "No se obtuvo escritura exclusiva para la copia v4");
+        for(auto& c:next.project.catalogs)check(c.readable,"Catálogo de copia no disponible");
+        next.checkpoint=checkpoint;
+        next.saveScene(document,true);
+        verifyScenes(target.path(),next.manifest.json);
+        check(next.document(document.scene.id()).version==4&&next.manifest.state.writable);
+        target.setAutoRemove(false);
+        return next;
+    }catch(...){
+        Store restored;restored.open(root);
+        check(restored.manifest.state.writable&&restored.manifest.snapshot==manifest.snapshot,
+              "No se pudo recuperar la escritura del original. Cambios pendientes en memoria.");
+        restored.checkpoint=checkpoint;
+        *this=std::move(restored);
+        throw;
+    }
 }
 void Store::saveScene(const SceneDocument& d,bool authorizeUpgrade){
     for(auto& old:project.scenes)if(old.scene.id()==d.scene.id()&&old.version!=d.version){
-        check(old.version<d.version&&d.version<=3&&authorizeUpgrade,"Cambio de versión no autorizado");
+        check(old.version<d.version&&d.version<=4&&authorizeUpgrade,"Cambio de versión no autorizado");
         check(manifest.state.writable,"Proyecto de solo lectura");
         verifyScenes(str(project.root),manifest.json);
         // Las revisiones publicadas son inmutables. Conservar el índice que las identifica.
@@ -443,7 +595,7 @@ void Store::updateCameras(const std::vector<SceneDocument>& changes){
     QMap<QString,QByteArray> prepared;
     for(auto& d:changes){
         int i=0;while(i<entries.size()&&docs.at(i).scene.id()!=d.scene.id())++i;
-        check(i<entries.size()&&d.version==3&&docs[i].version==3,"No se migran escenas al actualizar plantillas");
+        check(i<entries.size()&&d.version>=3&&docs[i].version==d.version,"No se migran escenas al actualizar plantillas");
         auto bytes=serialize(d);
         check(bytes.size()<=16*1024*1024);
         auto checked=parse(bytes,project.id,d.scene.id());check(serialize(checked)==bytes);

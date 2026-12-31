@@ -8,6 +8,7 @@ struct Uncertified {};
 struct Oblique {
     struct Vertex { Range x,z; };
     Rings shell,holes;
+    std::array<std::optional<XY>,4> exactCorners;
     std::vector<std::vector<Vertex>> rings;
     Index first{},last{};
     Range cs,sn;

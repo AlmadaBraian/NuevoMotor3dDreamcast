@@ -1,7 +1,11 @@
+#include "Preferences.h"
 #include "MainWindow.h"
 #include "Tactical.h"
 #include "Playtest.h"
 #include <QPushButton>
+#include <QMessageBox>
+#include <QSpinBox>
+#include <QStatusBar>
 #include <QProcess>
 #include "RampInspector.h"
 #include "scene/Spatial.h"
@@ -55,7 +59,7 @@ class TransformField final : public QDoubleSpinBox {
 
 constexpr auto editorStyle = R"(
 QMainWindow, QWidget#panels { background: #0d1119; }
-QWidget#panel, QTreeWidget { background: #202633; border: none; }
+QWidget#panel, QWidget#hierarchyPanel, QWidget#propertyPanel, QTreeWidget { background: #202633; border: none; }
 QMenuBar, QMenu, QStatusBar { background: #171c27; }
 QMenuBar::item { padding: 5px 10px; }
 QMenu::item { padding: 6px 32px 6px 12px; }
@@ -201,12 +205,13 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     setStyleSheet(editorStyle);
     createActions();
     spatialTools();
+    constructionTools();
     auto* panels = new QWidget;
     panels->setObjectName("panels");
     auto* layout = new QHBoxLayout(panels);
     layout->setContentsMargins(0,1,0,1);
     layout->setSpacing(1);
-    layout->addWidget(createHierarchy());
+    auto hierarchy=createHierarchy();hierarchy->setObjectName("hierarchyPanel");layout->addWidget(hierarchy);
     auto* center = new QWidget;
     auto* centerLayout = new QVBoxLayout(center);
     centerLayout->setContentsMargins(0,0,0,0);
@@ -228,7 +233,7 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     centerLayout->addWidget(viewport_, 1);
     layout->addWidget(center, 1);
     auto* inspector=createInspector();
-    layout->addWidget(inspector);
+    inspector->setObjectName("propertyPanel");layout->addWidget(inspector);
     auto* toggle=new QToolButton;
     toggle->setObjectName("tacticalToggle");
     toggle->setText(tr("Cuadrícula táctica"));
@@ -253,7 +258,7 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     });
     connect(toggle,&QToolButton::toggled,this,[=](bool on){
         if(on)viewport_->setBrush(Viewport::Brush::Entity);
-        inspector->setVisible(!on);
+        inspector->setVisible(!on&&!inspector->property("prefHidden").toBool());
         if(on && !viewport_->tactical){
             viewport_->tactical=makeTactical(*viewport_,scene_,store_.project.id);
             layout->addWidget(viewport_->tactical);
@@ -272,7 +277,7 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
             panel->setVisible(edge);
             if(edge)panel->begin();
         }
-        inspector->setVisible(!edge&&!toggle->isChecked());
+        inspector->setVisible(!edge&&!toggle->isChecked()&&!inspector->property("prefHidden").toBool());
     });
     setCentralWidget(panels);
     statusBar()->showMessage(tr("Clic para seleccionar    ·    Alt + izquierdo para girar    ·    Derecho o central para desplazar    ·    Rueda para zoom"));
@@ -280,11 +285,47 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     statusBar()->addPermanentWidget(count_);
     rebuild();
     connect(viewport_, &Viewport::selectionRequested, this, &MainWindow::select);
-    connect(viewport_, &Viewport::transformPreview, this, &MainWindow::apply);
-    connect(viewport_, &Viewport::transformFinished, this, &MainWindow::commit);
+    connect(viewport_, &Viewport::transformPreview, this, [this](const Uuid& id,const Transform& local){
+        if(viewport_->attachEdges_)statusBar()->showMessage(viewport_->attachedTo_);
+        apply(id,local);
+    });
+    connect(viewport_, &Viewport::transformFinished, this, [this](Uuid id,Transform before,Transform after){
+        auto correction=viewport_->precisionMove_;
+        auto message=viewport_->attachedTo_;
+        bool aligned=viewport_->aligned_;
+        if(aligned&&!viewport_->contactWarning_.isEmpty()){
+            apply(id,before);
+            auto prompt=QString("Se perderá el contacto certificado entre estos bordes y puede interrumpirse el recorrido.\n%1\n%2\n¿Continuar con el ajuste?")
+                .arg(viewport_->contactWarning_,message);
+            if(QMessageBox::question(this,"Revisar contactos",prompt,QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes)return;
+            if(!correction)apply(id,after);
+        }
+        if(correction){
+            statusBar()->clearMessage();
+            apply(id,before);
+            const auto& [target,adjusted]=*correction;
+            auto& other=scene_.entity(target);
+            if(locked_.count(target)){
+                statusBar()->showMessage("No se puede compensar la precisión · La otra figura está bloqueada",6000);
+                return;
+            }
+            auto delta=adjusted.position;
+            for(int i=0;i<3;++i)delta[i]-=other.local.position[i];
+            auto prompt=QString("Para alinear en la escena hay que mover también %1 (X %2, Y %3, Z %4 m). Esto puede separar otros bordes. Ambas figuras se deshacen juntas.\n%5\n¿Aplicar?")
+                .arg(QString::fromStdString(other.name)).arg(delta[0],0,'g',9).arg(delta[1],0,'g',9).arg(delta[2],0,'g',9).arg(message);
+            if(QMessageBox::question(this,"Compensar precisión",prompt,QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes)return;
+            auto next=state();
+            next.scene.setTransform(id,after);next.scene.setTransform(target,adjusted);
+            push(std::move(next));
+            if(scene_.entity(target).local.position!=adjusted.position)return;
+        }else commit(id,before,after);
+        if(!message.isEmpty()&&scene_.entity(id).local.position==after.position)
+            statusBar()->showMessage(aligned?message.remove(" · Confirmar compensación")+" · Revisá Diagnóstico de conexiones":message,6000);
+    });
     select(scene.entities().empty() ? Uuid{} : scene.entities().front().id);
     viewport_->setFocus();
     resize(QSize(1320, 800).boundedTo(screen()->availableGeometry().size() * 0.9));
+    prefs::install(*this,*viewport_,store_);
 }
 
 void MainWindow::createActions()
@@ -397,6 +438,23 @@ void MainWindow::createActions()
     interval->setSuffix(tr(" m"));
     interval->setKeyboardTracking(false);
     bar->addWidget(interval);
+    bar->addSeparator();
+    auto attach=bar->addAction(icon(Icon::Snap),"Anclar");
+    attach->setCheckable(true);attach->setObjectName("attachEdges");
+    attach->setToolTip("Anclaje magnético · Mover en X/Z acerca bordes y vértices. Y iguala cotas. En rampas, acercá el extremo con X/Z o Y y revisá XYZ antes de soltar. Al dibujar toma vértices, medios y bordes. Tiene prioridad sobre Ajuste.");
+    auto radius=new QSpinBox;
+    radius->setObjectName("magnetRadius");
+    radius->setRange(1,80);radius->setValue(viewport_->attractionPixels_);
+    radius->setSuffix(" px");radius->setPrefix("Radio ");
+    radius->setAccessibleName("Radio de atracción magnética en píxeles");
+    radius->setToolTip("Distancia de atracción en pantalla. No modifica las reglas de movimiento.");
+    bar->addWidget(radius);
+    connect(radius,&QSpinBox::valueChanged,this,[this](int value){viewport_->attractionPixels_=value;});
+    connect(attach,&QAction::toggled,this,[this](bool on){
+        auto v=viewport_;
+        v->attachEdges_=on;v->attachedTo_.clear();v->cursor3_.reset();v->update();
+        statusBar()->showMessage(on?"Anclaje magnético activo · Arrastrá una flecha de Mover":"Anclaje magnético desactivado",3500);
+    });
     bar->addSeparator();
     bar->addAction(library);
     auto updateSnap = [this, snap, interval] {
@@ -663,11 +721,20 @@ void MainWindow::edit(int group, int axis, double value)
 {
     if (!editable() || viewport_->dragging() || value < (group == 2 ? .01 : -9999))
         return;
+    auto adjust=[&](Transform& local){
+        if(group==0){
+            auto desired=local.position;desired[axis]=float(value);translateTo(local,desired);
+        }else{
+            (local.*properties[group])[axis]=float(value);
+            refreshPosition(local);
+        }
+    };
+    try{
     if (selection_.size() > 1) {
         auto next = state();
         for (const auto& id : selection_) {
             auto local = scene_.entity(id).local;
-            (local.*properties[group])[axis] = float(value);
+            adjust(local);
             next.scene.setTransform(id, local);
         }
         push(std::move(next));
@@ -675,8 +742,9 @@ void MainWindow::edit(int group, int axis, double value)
     }
     const auto& before = scene_.entity(selected_).local;
     auto local = before;
-    (local.*properties[group])[axis] = float(value);
+    adjust(local);
     commit(selected_, before, local);
+    }catch(const std::exception& ex){statusBar()->showMessage(ex.what());refreshFields();}
 }
 
 void MainWindow::apply(const Uuid& id, const Transform& local)
@@ -690,8 +758,15 @@ void MainWindow::apply(const Uuid& id, const Transform& local)
 void MainWindow::commit(const Uuid& id, const Transform& before, const Transform& after)
 {
     if (before.position == after.position && before.rotationDegrees == after.rotationDegrees &&
-        before.scale == after.scale)
+        before.scale == after.scale && before.constructed==after.constructed)
         return;
+    for(auto& e:scene_.entities())if(e.building&&!e.building->exclusion.empty()){
+        auto next=state();
+        next.scene.setTransform(id,after);
+        apply(id,before);
+        push(std::move(next));
+        return;
+    }
     if(!scene_.space.empty())try{
         Scene candidate=scene_;candidate.setTransform(id,after);validate(candidate);
     }catch(const std::exception& e){apply(id,before);statusBar()->showMessage(e.what());return;}

@@ -2,6 +2,7 @@
 #include "Viewport.h"
 #include "RampInspector.h"
 #include "scene/Spatial.h"
+#include "grid/Motion.h"
 #include <QtWidgets>
 #include <cmath>
 
@@ -25,7 +26,8 @@ double widthAt(Point a,Point b,Point p){
     if(d[2]==0&&d[0]!=0)return 2*std::abs(r[2]);
     return 2*std::abs(d[0]*r[2]-d[2]*r[0])/std::hypot(d[0],d[2]);
 }
-Ring ramp(Point a,Point b,double width,bool* constructed=nullptr){
+}
+Ring RampInspector::ramp(Point a,Point b,double width,bool* constructed){
     auto d=diff(b,a);
     double len=std::hypot(d[0],d[2]);
     if(!(len>0&&width>0&&a[1]!=b[1]))throw std::invalid_argument("Revisá distancia, desnivel y ancho");
@@ -52,7 +54,6 @@ Ring ramp(Point a,Point b,double width,bool* constructed=nullptr){
     return {{a[0]+x,a[1],a[2]+z},{b[0]+x,b[1],b[2]+z},
             {b[0]-x,b[1],b[2]-z},{a[0]-x,a[1],a[2]-z}};
 }
-}
 const Support* Viewport::findSupport(const Uuid& id)const{
     for(auto& s:scene_.space.supports)if(s.id==id)return &s;
     return nullptr;
@@ -68,6 +69,285 @@ void Viewport::setBrush(Brush mode){
     if(mode==Brush::Entity||mode==Brush::Select)unsetCursor();
     else setCursor(Qt::CrossCursor);
     emit brushChanged();
+}
+
+// Copy a value, not the identity of the destination. Re-anchoring
+// replaces the placement instead of wrapping it in another entity.
+static bool placeEdge(Scene& scene,const Support& source,int i,const Support& dest,int j,int axis){
+    if(source.anchor.empty()||source.anchor==dest.anchor||i<0||j<0)return false;
+    const auto& e=scene.entity(source.anchor);
+    if(!e.parent.empty()||!e.instance.id.empty()||e.camera||e.zone)return false;
+    for(auto& child:scene.entities())if(child.parent==e.id)return false;
+    auto t=e.local;
+    int along=2-axis;
+    if(t.rotationDegrees[axis]!=0||t.rotationDegrees[1]!=0)return false;
+    auto a=source.points[i],b=source.points[(i+1)%4];
+    if(a[axis]!=b[axis]||a[1]!=b[1])return false;
+    Transform target;
+    if(!dest.anchor.empty()){
+        const auto& other=scene.entity(dest.anchor);
+        if(!other.parent.empty())return false;
+        target=other.local;
+    }
+    auto goal=positionOf(target,dest.points[j]);
+    for(auto& term:goal.terms)if(term.turns.size()!=1||term.turns[0].axis!=along)return false;
+    goal.base[along]=t.position[along];
+    a[along]=0;goal.pivot=a;
+    t.constructed=goal;refreshPosition(t);
+    scene.setTransform(source.anchor,t);
+    validate(scene);
+    return true;
+}
+
+// Compare by support UUID and original edge index. A new contact elsewhere
+// cannot replace a lost one in the review shown to the author.
+static QString lostContacts(const std::vector<grid::Prepared>& before,
+                            const std::vector<grid::Prepared>& after){
+    QStringList lost;
+    for(size_t a=0;a<before.size();a++)for(size_t b=a+1;b<before.size();b++){
+        auto& x=before[a];auto& y=before[b];
+        if(x.vertices==after[a].vertices&&y.vertices==after[b].vertices&&x.expressions==after[a].expressions&&y.expressions==after[b].expressions)continue;
+        for(size_t i=0;i<x.vertices.size();i++)for(size_t j=0;j<y.vertices.size();j++){
+            if(grid::edgeContact(x,i,y,j)!=grid::Contact::Certified||
+               grid::edgeContact(after[a],i,after[b],j)==grid::Contact::Certified)continue;
+            auto name=[](const Support& s,size_t i){
+                return QString::fromStdString(s.name+" ["+s.id.substr(0,8)+"]")+" · borde "+QString::number(i+1);
+            };
+            lost<<name(x.definition,i)+" ↔ "+name(y.definition,j);
+        }
+    }
+    return lost.join("\n");
+}
+
+static std::vector<grid::Prepared> reviewGeometry(const Scene& s){
+    auto all=grid::prepareCertified(s,"preview",{1,1});
+    for(auto& p:all)if(p.ready()&&p.vertices.empty()){
+        for(auto point:p.outline)p.vertices.push_back(point);
+        p.bounds.resize(p.vertices.size());
+    }
+    return all;
+}
+
+Transform Viewport::dragTransform(QPointF point){
+    auto fallback=drag_->drag(point,snap_);
+    attachedTo_.clear();magneticGuide_.clear();precisionMove_.reset();contactWarning_.clear();aligned_=false;
+    if(!attachEdges_||tool_!=Tool::Move)return fallback;
+    auto proposed=drag_->drag(point,0);
+    if(proposed.position==drag_->initial().position)return fallback;
+    if(!scene_.entity(selected_).parent.empty()){
+        attachedTo_="Anclar requiere una figura raíz";
+        return fallback;
+    }
+    const int handle=drag_->axis();
+    auto result=fallback;
+    auto original=scene_;
+    original.setTransform(selected_,drag_->initial());
+    std::optional<std::vector<grid::Prepared>> previous;
+    auto candidate=scene_;
+    candidate.setTransform(selected_,proposed);
+    // Use the actual scene frame for editing. Keep grid certificates separate:
+    // agreement in the rendered matrix does not certify a trigonometric transform.
+    struct Patch {
+        Ring ring;
+        Point low{},high{};
+        bool valid=false;
+        bool ramp()const{return low[1]!=high[1];}
+        double edge(int k,bool upper)const{return upper?high[k]:low[k];}
+        std::optional<double> height(int k,bool upper)const{
+            std::optional<double> y;
+            for(auto p:ring)if(p[k]==edge(k,upper)){
+                if(y&&*y!=p[1])return {};
+                y=p[1];
+            }
+            return y;
+        }
+    };
+    auto patch=[](const Scene& scene,const Support& support){
+        Patch p;
+        p.ring=evaluated(scene,support).points;
+        if(p.ring.size()!=4)return p;
+        p.low=p.high=p.ring.front();
+        for(int i=0;i<4;i++){
+            auto a=p.ring[i],b=p.ring[(i+1)%4];
+            if((a[0]==b[0])==(a[2]==b[2]))return p;
+            for(int k=0;k<3;k++){
+                p.low[k]=std::min(p.low[k],a[k]);p.high[k]=std::max(p.high[k],a[k]);
+            }
+        }
+        p.valid=p.low[0]<p.high[0]&&p.low[2]<p.high[2];
+        return p;
+    };
+    auto pixels=[&](Point p,Point q,bool spatial){
+        auto line=screenRing({p,q});
+        if(line.size()!=2)return std::numeric_limits<double>::infinity();
+        double size=QLineF(line[0],line[1]).length();
+        // A top view hides vertical gaps. Bound the full 3D displacement
+        // using the local screen scale so distant levels cannot attract.
+        if(spatial){
+            double length=std::hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);
+            for(int k=0;k<3;k++){
+                auto unit=p;unit[k]+=1;
+                auto basis=screenRing({p,unit});
+                if(basis.size()==2)size=std::max(size,length*QLineF(basis[0],basis[1]).length());
+            }
+        }
+        return size;
+    };
+    double best=attractionPixels_;
+    bool near=false;
+    attachedTo_="Sin apoyo compatible · Se requieren extremos horizontales paralelos a X o Z";
+    const auto& items=candidate.space.supports;
+    for(const auto& source:items)if(source.anchor==selected_||
+        (!source.anchor.empty()&&candidate.entity(source.anchor).parent==selected_&&
+         candidate.entity(selected_).mesh.resource.empty())){
+        auto a=patch(candidate,source);
+        if(!a.valid||(!filterLevel.empty()&&source.level!=filterLevel))continue;
+        if(!near)attachedTo_="Sin candidato · Acercá los extremos en 3D o aumentá Radio";
+        for(const auto& dest:items){
+            const auto& target=dest.anchor;
+            if(hidden_.count(target)||(!filterLevel.empty()&&filterLevel!=dest.level))continue;
+            bool related=false;
+            for(auto id=target;!id.empty();id=candidate.entity(id).parent)
+                if(id==selected_){related=true;break;}
+            if(related)continue;
+            auto b=patch(candidate,dest);
+            if(!b.valid)continue;
+            bool spatial=a.ramp()||b.ramp();
+            // The handle controls free displacement. Only a compatible edge
+            // can supply the remaining components during the magnetic preview.
+            for(int axis:{0,1,2}){
+                if(spatial?(axis==1||(handle!=1&&axis!=handle)):axis!=handle)continue;
+                int along=axis==1?0:2-axis;
+                double u=a.low[along],v=a.high[along],s=b.low[along],t=b.high[along];
+                double lo=std::max(u,s),hi=std::min(v,t);
+                if(axis==1&&(lo>hi||a.high[2]<b.low[2]||b.high[2]<a.low[2]))continue;
+                for(bool positive:{false,true}){
+                    if(axis==1&&positive)continue;
+                    auto ay=a.height(axis,positive),by=b.height(axis,!positive);
+                    if(!ay||!by)continue;
+                    Point p{};p[along]=(lo+hi)/2;p[1]=*ay;p[axis]=a.edge(axis,positive);
+                    if(axis==1)p[2]=std::max(a.low[2],b.low[2]);
+                    auto q=p;q[axis]=b.edge(axis,!positive);q[1]=*by;
+                    double distance=pixels(p,q,spatial);
+                    if(distance>attractionPixels_||(distance>best&&contactWarning_.isEmpty()))continue;
+                    if(!spatial&&axis!=1&&*ay!=*by){
+                        if(!near)attachedTo_="Distinta altura · Igualá las cotas con el eje Y";
+                        continue;
+                    }
+                    bool upper=std::abs(v-t)<std::abs(u-s),targetUpper=upper;
+                    if(hi<=lo){upper=v<=s;targetUpper=!upper;}
+                    for(bool corner:{true,false}){
+                        if(corner&&axis==1)continue;
+                        if(!corner&&axis!=1&&lo>=hi)continue;
+                        auto start=p,end=q;
+                        if(corner){
+                            start[along]=upper?v:u;end[along]=targetUpper?t:s;
+                            if(pixels(start,end,spatial)>attractionPixels_)continue;
+                        }
+                        near=true;
+                        if(!aligned_)attachedTo_="Contacto 3D no representable · Probá mover la otra figura";
+                        auto snapped=proposed;
+                        auto desired=proposed.position;
+                        for(int k=0;k<3;k++)desired[k]=float(proposed.position[k]+(end[k]-start[k]));
+                        try{translateTo(snapped,desired);}catch(const std::invalid_argument& ex){
+                            if(!aligned_)attachedTo_=ex.what();
+                            continue;
+                        }
+                        auto inRange=[](const Transform& t){
+                            return std::all_of(t.position.begin(),t.position.end(),[](float x){return std::abs(x)<=9999;});
+                        };
+                        if(!inRange(snapped))continue;
+                        auto trial=candidate;
+                        trial.setTransform(selected_,snapped);
+                        auto moved=patch(trial,source),fixed=b;
+                        auto edgeIndex=[&](const Patch& patch,bool upper){
+                            for(int i=0;i<4;i++)if(patch.ring[i][axis]==patch.edge(axis,upper)&&
+                                patch.ring[(i+1)%4][axis]==patch.edge(axis,upper))return i;
+                            return -1;
+                        };
+                        int ia=edgeIndex(a,positive),ib=edgeIndex(b,!positive);
+                        auto exact=[&](const Scene& s){
+                            auto proof=grid::prepareCertified(s,"preview",{1,1});
+                            return grid::edgeContact(proof.at(&source-items.data()),ia,
+                                proof.at(&dest-items.data()),ib)==grid::Contact::Certified;
+                        };
+                        bool pivoted=false;
+                        bool useExpression=spatial||snapped.constructed||
+                            (!target.empty()&&candidate.entity(target).local.constructed);
+                        if(useExpression&&axis!=1&&ia>=0&&ib>=0&&hi>lo&&!exact(trial)&&source.anchor==selected_){
+                            auto next=trial;
+                            try{
+                                if(placeEdge(next,source,ia,dest,ib,axis)&&exact(next)){
+                                    auto m=patch(next,source);
+                                    if(m.valid){
+                                        moved=m;trial=std::move(next);pivoted=true;
+                                        snapped=trial.entity(selected_).local;
+                                    }
+                                }
+                            }catch(const std::invalid_argument& ex){
+                                if(!aligned_)attachedTo_=ex.what();
+                                continue;
+                            }
+                        }
+                        auto residual=[&]()->std::optional<Point>{
+                            if(!moved.valid||!fixed.valid)return {};
+                            auto y=moved.height(axis,positive),other=fixed.height(axis,!positive);
+                            if(!y||!other)return {};
+                            Point delta{};
+                            delta[axis]=moved.edge(axis,positive)-fixed.edge(axis,!positive);
+                            delta[1]=*y-*other;
+                            if(corner)delta[along]=moved.edge(along,upper)-fixed.edge(along,targetUpper);
+                            return delta;
+                        };
+                        auto gap=residual();
+                        if(!gap||(!pivoted&&corner&&(*gap)[along]!=0))continue;
+                        std::optional<std::pair<Uuid,Transform>> correction;
+                        if(!pivoted&&*gap!=Point{}){
+                            if(target.empty()||!candidate.entity(target).parent.empty()||candidate.entity(target).local.constructed)continue;
+                            auto other=candidate.entity(target).local;
+                            for(int k=0;k<3;k++)other.position[k]=float(other.position[k]+(*gap)[k]);
+                            if(!inRange(other))continue;
+                            trial.setTransform(target,other);
+                            fixed=patch(trial,dest);
+                            if(residual()!=Point{})continue;
+                            correction=std::make_pair(target,other);
+                        }
+                        double left=std::max(moved.low[along],fixed.low[along]);
+                        double right=std::min(moved.high[along],fixed.high[along]);
+                        if(left>right)continue;
+                        auto check=reviewGeometry(trial);
+                        auto& first=check.at(&source-items.data());
+                        auto& second=check.at(&dest-items.data());
+                        bool certified=useExpression?exact(trial):first.ready()&&second.ready();
+                        if(!certified&&!spatial)continue;
+                        if(!previous)previous=reviewGeometry(original);
+                        auto warning=lostContacts(*previous,check);
+                        if(!warning.isEmpty()&&aligned_&&(contactWarning_.isEmpty()||distance>best))continue;
+                        contactWarning_=warning;
+
+                        best=distance;result=snapped;aligned_=true;precisionMove_=correction;
+                        q[axis]=moved.edge(axis,positive);q[1]=*moved.height(axis,positive);
+                        q[along]=left;auto r=q;r[along]=right;
+                        magneticGuide_={q,r};
+                        QString kind=axis==1?"Cota":left==right?"Vértice sin paso":corner?"Vértice y borde":"Borde";
+                        if(spatial){
+                            const auto& ramp=moved.ramp()?moved:fixed;
+                            kind=q[1]==ramp.high[1]?"Extremo superior":"Extremo inferior";
+                            kind+=QString(" · XYZ (%1, %2, %3)").arg(result.position[0],0,'g',7)
+                                .arg(result.position[1],0,'g',7).arg(result.position[2],0,'g',7);
+                        }
+                        attachedTo_=(warning.isEmpty()?QString():QString("Se perderá un contacto · "))+kind+" · "+QString::fromStdString(dest.name)+
+                            (pivoted?" · Posición construida":correction?" · Confirmar compensación":"")+
+                            (certified?" · Contacto geométrico":" · Coincide en escena · Exactitud 3D sin certificar");
+                        // If corner alignment would break another contact, try
+                        // the same edge without the optional lateral correction.
+                        if(warning.isEmpty())break;
+                    }
+                }
+            }
+        }
+    }
+    return result;
 }
 
 void MainWindow::spatialTools(){
@@ -104,14 +384,11 @@ void MainWindow::spatialTools(){
     tool("Cuadrado",B::Square,shapes);
     tool("Rampa por borde",B::EdgeRamp);
     tool("Dibujar rampa",B::Ramp);
+    auto editRamp=bar->addAction("Editar rampa…");
+    editRamp->setObjectName("editExistingRamp");
+    connect(editRamp,&QAction::triggered,this,[v]{RampInspector::editExisting(*v);});
     tool("Dibujar hueco",B::Hole);
     tool("Dibujar exclusión",B::Exclusion);
-    auto attach=bar->addAction("Anclar");
-    attach->setCheckable(true);attach->setObjectName("attachEdges");
-    attach->setToolTip("Al dibujar, tomar vértices, medios y bordes a la misma cota. Con Ajuste, tienen prioridad sobre la guía.");
-    connect(attach,&QAction::toggled,v,[v](bool on){
-        v->attachEdges_=on;v->attachedTo_.clear();v->cursor3_.reset();v->update();
-    });
     bar->addSeparator();
     for(bool last:{false,true}){
         auto button=new QToolButton;
@@ -210,7 +487,7 @@ Point Viewport::projectPoint(QPointF px){
     if(attachEdges_&&(drawingFigure()||brush_==Brush::Ramp||brush_==Brush::Surface||brush_==Brush::EdgeRamp)&&n[0]==0&&n[2]==0){
         // This radius is only for pointer picking. Never bridge a gap at
         // generation time or change the elevation selected by the author.
-        constexpr double pixels=10;
+        const double pixels=attractionPixels_;
         Point best=p;
         int priority=0;
         double distance=pixels;
@@ -221,7 +498,7 @@ Point Viewport::projectPoint(QPointF px){
             if(delta>pixels||(rank==priority&&delta>=distance))return;
             best=candidate;distance=delta;priority=rank;attachedTo_=name;
         };
-        if((brush_==Brush::Ramp||brush_==Brush::EdgeRamp)&&path_.size()==1){
+        if((brush_==Brush::Wall||brush_==Brush::Ramp||brush_==Brush::EdgeRamp)&&path_.size()==1){
             offer({path_[0][0],p[1],p[2]},1,"Eje Z");
             offer({p[0],p[1],path_[0][2]},1,"Eje X");
         }
@@ -274,6 +551,17 @@ void Viewport::sketchPress(QPointF px){
     }
     sketchMove(px);
     if(!cursor3_)return;
+    if((brush_==Brush::Slab||brush_==Brush::Wall)&&!path_.empty()){
+        auto a=path_.front(),b=*cursor3_;
+        bool wall=brush_==Brush::Wall;
+        double x=b[0]-a[0],z=b[2]-a[2];
+        if(a[1]!=b[1]||(wall?std::hypot(x,z):std::min(std::abs(x),std::abs(z)))<.01){
+            conflict_="Usá dos puntos horizontales con dimensiones de al menos 0,01 m";update();return;
+        }
+        setBrush(Brush::Entity);
+        emit buildRequested(wall,a,b);
+        return;
+    }
     if(drawingFigure()&&!path_.empty()){confirmFigure(*cursor3_);return;}
     if(brush_==Brush::EdgeRamp){rampInspector_->click(*cursor3_);return;}
     if(brush_==Brush::Ramp&&path_.size()==2){
@@ -503,7 +791,7 @@ void Viewport::confirmRamp(double width){
         try{
             bool constructed=false;
             auto start=parse(from),end=parse(to);
-            Support s{fresh(),{},{},"Rampa","manual",ramp(start,end,span->text().toDouble(),&constructed),{}};
+            Support s{fresh(),{},{},"Rampa","manual",RampInspector::ramp(start,end,span->text().toDouble(),&constructed),{}};
             validateShape(s,true);draft=s;
             auto length=std::hypot(end[0]-start[0],end[2]-start[2]);
             auto rise=std::abs(end[1]-start[1]);
@@ -560,8 +848,15 @@ void Viewport::drawSketch(QPainter& painter){
     else{
         auto r=path_;
         if(cursor3_)r.push_back(*cursor3_);
-        if(drawingFigure()){
-            hint=brush_==Brush::Square?"Cuadrado · ":"Rectángulo · ";
+        if(brush_==Brush::Wall){
+            hint="Pared · "+QString(path_.empty()?"Inicio":"Extremo · Esc para cancelar");
+            if(r.size()==2){
+                hint+=QString(" · %1 m").arg(std::hypot(r[1][0]-r[0][0],r[1][2]-r[0][2]),0,'f',2);
+                r.push_back(r[1]);r.push_back(r[0]);r[2][1]+=2.5;r[3][1]+=2.5;
+                line(r,true);
+            }
+        }else if(drawingFigure()){
+            hint=brush_==Brush::Square?"Cuadrado · ":brush_==Brush::Slab?"Piso · ":"Rectángulo · ";
             hint+=path_.empty()?"Primera esquina":"Esquina opuesta · Esc para cancelar";
             if(r.size()==2){
                 try{
@@ -585,7 +880,7 @@ void Viewport::drawSketch(QPainter& painter){
             if(r.size()==3){
                 auto w=widthAt(r[0],r[1],r[2]);
                 hint+=QString(" · %1 m").arg(w,0,'f',3);
-                try{line(ramp(r[0],r[1],w),true);}
+                try{line(RampInspector::ramp(r[0],r[1],w),true);}
                 catch(const std::exception& e){hint=QString::fromUtf8(e.what());}
                 r.pop_back();
             }

@@ -1,5 +1,6 @@
 #include "Preparation.h"
 #include "Enclosure.h"
+#include "detail/Rational.h"
 #include <cmath>
 #include <map>
 #include <boost/multiprecision/cpp_int.hpp>
@@ -70,6 +71,7 @@ struct Arithmetic {
     WidePoint apply(const Chain& c,Point source) {
         WidePoint p{source[0],source[1],source[2]};
         for (const auto& t:c.steps) {
+            if(t.constructed)for(int i=0;i<3;i++)p[i]=add(p[i],-t.constructed->pivot[i]);
             for (int i=0;i<3;++i) p[i]=mul(p[i],t.scale[i]);
             for (int axis=0;axis<3;++axis) {
                 int i=(axis+1)%3,j=(axis+2)%3;
@@ -87,7 +89,10 @@ struct Arithmetic {
                 }
             }
             for (int i=0;i<3;++i) {
-                p[i]=add(p[i],t.position[i]);
+                if(t.constructed){
+                    if(!t.constructed->terms.empty())issue=Issue::Uncertain;
+                    p[i]=add(p[i],estimate(*t.constructed)[i]);
+                }else p[i]=add(p[i],t.position[i]);
                 if (!std::isfinite(p[i])) { issue=Issue::Unrepresentable; return p; }
             }
         }
@@ -130,6 +135,7 @@ std::optional<PlaneBounds> enclose(const Ring& r,const Chain& c) {
     }
     for (const auto& t:c.steps) {
         for (int i=0;i<3;++i) {
+            if(t.constructed)point[i]=point[i]+exact(-t.constructed->pivot[i]);
             point[i]=point[i]*exact(t.scale[i]);
             normal[i]=normal[i]*exact(t.scale[(i+1)%3])*exact(t.scale[(i+2)%3]);
         }
@@ -145,7 +151,21 @@ std::optional<PlaneBounds> enclose(const Ring& r,const Chain& c) {
                 (*v)[j]=x*b+y*a;
             }
         }
-        for (int i=0;i<3;++i) point[i]=point[i]+exact(t.position[i]);
+        if(t.constructed){
+            auto& placement=*t.constructed;
+            for(int i=0;i<3;i++)point[i]=point[i]+exact(placement.base[i]);
+            for(auto& term:placement.terms){
+                Box v{};
+                for(int i=0;i<3;i++)v[i]=exact(term.vector[i]);
+                for(auto turn:term.turns){
+                    int i=(turn.axis+1)%3,j=(turn.axis+2)%3;
+                    auto angle=radians(turn.degrees);
+                    Range a=series(angle,false),b=series(angle,true),x=v[i],y=v[j];
+                    v[i]=x*a+(-(y*b));v[j]=x*b+y*a;
+                }
+                for(int i=0;i<3;i++)point[i]=point[i]+v[i];
+            }
+        }else for (int i=0;i<3;++i) point[i]=point[i]+exact(t.position[i]);
     }
     PlaneBounds result{};
     for (int i=0;i<3;++i) {
@@ -214,6 +234,28 @@ void retryExact(Prepared& r,const Support& world,bool grid) {
     Real a=area.convert_to<Real>();
     if(std::isfinite(a) && Q(a)==area) r.projectedArea=a;
 }
+// Positive scales and quarter turns are injective on a horizontal support.
+// Re-evaluate the stored local exclusion, never a rounded world estimate.
+ExactCut exactExclusion(const Support& s,const Cut& cut,const Chain& chain){
+    if(chain.steps.size()!=1)return {};
+    const auto& t=chain.steps.front();
+    const auto yaw=std::remainder(t.rotationDegrees[1],360.);
+    if(t.rotationDegrees[0]||t.rotationDegrees[2]||std::remainder(yaw,90.))return {};
+    const double y=s.points.front()[1];
+    for(auto& p:s.points)if(p[1]!=y)return {};
+    auto ring=std::make_shared<detail::ExactRing>();
+    using detail::R;
+    for(auto& p:cut.points){
+        if(p[1]!=y)return {};
+        R x=R(p[0])*t.scale[0],z=R(p[2])*t.scale[2];
+        if(yaw==90){std::swap(x,z);z=-z;}
+        else if(yaw==-90){std::swap(x,z);x=-x;}
+        else if(yaw){x=-x;z=-z;}
+        ring->points.push_back({x+t.position[0],R(y)*t.scale[1]+t.position[1],z+t.position[2]});
+    }
+    return ring;
+}
+
 void build(Prepared& r,const Scene& scene,bool grid) {
     const auto& s=r.definition;
     auto c=chain(scene,{s.anchor.empty()?Frame::Scene:Frame::Entity,s.anchor});
@@ -223,9 +265,22 @@ void build(Prepared& r,const Scene& scene,bool grid) {
     catch (const std::invalid_argument& e) { return stop(r,Issue::InvalidInput,e.what()); }
 
     r.enclosure=enclose(s.points,c);
+    if(grid&&s.points.size()==4){
+        for(auto point:s.points){
+            Arithmetic a;
+            auto value=a.apply(c,point);
+            if(c.steps.size()==1){
+                try{r.expressions[r.vertices.size()]=positionOf(c.steps.front(),point);}
+                catch(const std::invalid_argument&){/* retain interval evidence */}
+            }
+            r.vertices.emplace_back();
+            if(a.issue==Issue::None)r.vertices.back()=value;
+            r.bounds.push_back(boundPoint(scene,{s.anchor.empty()?Frame::Scene:Frame::Entity,s.anchor},point));
+        }
+    }
     if(grid && r.enclosure){
         auto linear=c;
-        for(auto& t:linear.steps)t.position={0,0,0};
+        for(auto& t:linear.steps){t.constructed.reset();t.position={0,0,0};}
         auto translation=enclose(Ring{Point{}},c);
         if(translation){
             Prepared::AffineBounds m{};
@@ -285,7 +340,22 @@ void build(Prepared& r,const Scene& scene,bool grid) {
         return points;
     };
     r.outline=mapRing(world.points,s.id,true);
-    for (auto& cut:world.cuts) r.cuts.push_back(mapRing(cut.points,cut.id,cut.hole));
+    for (size_t i=0;i<world.cuts.size();++i){
+        auto& cut=world.cuts[i];
+        bool eligible=grid&&!cut.hole&&!narrow&&transform.issue==Issue::None;
+        r.cuts.push_back(mapRing(cut.points,cut.id,cut.hole));
+        if(eligible&&(narrow||transform.issue==Issue::CalculationLoss)&&
+           (transform.issue==Issue::None||transform.issue==Issue::CalculationLoss)){
+            if(std::none_of(c.steps.begin(),c.steps.end(),[](auto& t){return bool(t.constructed);}))if(auto exact=exactExclusion(s,s.cuts[i],c)){
+                r.exactCuts.resize(s.cuts.size());
+                r.exactCuts[i]=std::move(exact);
+                // Only this ring needed recovery. The world validation gate below
+                // still rejects collapsed contours, crossings and contacts.
+                narrow=false;
+                transform.issue=Issue::None;
+            }
+        }
+    }
     if (transform.issue!=Issue::None)
         return stop(r,transform.issue,"World estimates only; transform not certified");
     if (narrow){

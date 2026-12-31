@@ -1,3 +1,4 @@
+#include "Preferences.h"
 #include "Playtest.h"
 #include "CameraMemory.h"
 #include "PresentationUi.h"
@@ -110,6 +111,7 @@ public:
             simulation(this,*view->gameCamera);
             if(resume)setPaused(false);
         });
+        auto layers=button("Visualización","gameLayers");
         auto guards=button("Límites","guardPanel");
         connect(guards,&QPushButton::clicked,this,[this]{
             bool resume=!paused;
@@ -144,6 +146,7 @@ public:
         view=new Viewport(scene,this);playDisplay(layout,view,settings.inputs.displays);
         view->setObjectName("gameViewport");
         view->setAcceptDrops(false);view->showAxes(false);view->showGrid(false);
+        prefs::layers(layers,view);
         editor.copyModelsTo(*view);
         resize(owner->size().boundedTo(owner->screen()->availableGeometry().size()*.93));
         restart();

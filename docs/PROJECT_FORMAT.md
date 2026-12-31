@@ -1807,3 +1807,33 @@ La política de diseño opcional `cameraSave` versión 1 forma parte de las entr
 ### CAM-8 · perfiles de presentación
 
 El objeto opcional `designerInputs.displays` versión 1 contiene `active` (índice inicial de F5, −1 para ventana) y `profiles`. Cada registro ordena nombre, plataforma, resolución horizontal y vertical, proporción de pantalla, política (vertical, horizontal, referencia completa, bandas, recorte), proporción de referencia y dos grupos de cuatro márgenes porcentuales (izquierdo, superior, derecho, inferior) para acción e interfaz. La proporción del píxel es la de pantalla dividida por la de resolución. Sin datos se usa la ventana y se ofrecen los perfiles de referencia. La selección temporal de F5, las guías y la comparación no se guardan.
+
+## CON-1 · Construcción visual
+
+Extensión Windows de escena v3 con gridMode inherited. components.construction de formato 1 acompaña a primitive cubo. Guarda wall, exclusion (UUID o vacío) y faces (principal y resto), cada una con tint, label, png en base64, repeat, scale y degrees. Copia PNG hasta 2048 × 2048 por aplicación, con el límite existente de 16 MiB por escena. No depende de la ruta fuente. Para v1/v2 se mantiene la actualización explícita con respaldo. Usar editor compatible para conservar componentes nuevos.
+
+### Escena v4 · A-149
+
+Se conservan los componentes de v3 y gridMode inherited. En local se admite exactamente una de position convencional o constructedPosition. Esta última requiere format 1, base y pivotLocal de tres coordenadas y terms de 0 a 64 elementos. Cada término contiene vector no nulo y turns con 1 a 8 pares axis (X, Y o Z) y degrees no nulos entre −180 y 180. No hay recursión ni ejes consecutivos iguales. Las secuencias se ordenan estrictamente por giros, sin repetir. Para un solo giro la componente axial del vector se suma a base y se almacena a cero. Los escalares construidos son cadenas decimales canónicas del valor binario64 exacto, sin exponente, hasta 256 caracteres y magnitud 10⁹. El centro evaluado debe caber en ±9999 m por eje.
+
+El punto local q se transforma en base + suma de vectores girados en orden + rotación local de escala por (q − pivotLocal). Se aplica después la jerarquía. El centro evaluado en q=0 es una caché derivada. No se persiste por separado. No se guardan referencias al destino. Operaciones fuera de dominio o equivalencias no demostrables no autorizan pasos. Se conservan los límites de documento.
+
+El lector admite v1–v4 y rechaza versiones desconocidas y representaciones simultáneas. Las escenas anteriores conservan su versión al guardar sin nuevas necesidades. Para guardar una posición construida desde una versión anterior el editor ofrece una copia hermana -v4-XXXXXX, con las revisiones activas y recursos internos. Se conservan los identificadores y las referencias a catálogos externos. Se valida antes de cambiar de proyecto. Cancelar deja el original intacto. Abrir v4 con una versión compatible del editor.
+
+#### Creación y actualización explícita de escenas
+
+El contenedor project.json sigue en versión 1. El editor crea escenas nuevas en v4, incluso vacías. Una figura convencional conserva position. Las escenas existentes de versiones anteriores mantienen su versión hasta una actualización explícita. Si una escena anterior necesita una posición construida, Guardar copia v4 pide confirmación para esa escena. La copia conserva el UUID del proyecto, de la escena y de los catálogos. No se pueden editar simultáneamente dos ubicaciones con la misma identidad.
+
+Se valida la copia en lectura antes de liberar las reservas del origen. Se obtiene la escritura exclusiva en la carpeta hermana, se guarda y se verifican las revisiones activas antes de cambiar el proyecto del editor. Si falla, se intenta recuperar el original comprobando la instantánea y la reserva. Si otra instancia tomó la identidad o cambió el índice, no se habilita escritura insegura. La escena pendiente continúa en memoria. Cancelar no crea carpetas ni modifica la escena original. Los proyectos sin archivo writer siguen protegidos.
+
+### CON-1.1 · Parámetros de creación
+
+El proyecto continúa con project.json v1 y sus entradas designerInputs existentes. La escena inicial v4 emplea A-149 sin conversión adicional. El proyecto nuevo incluye el catálogo local Recursos y una cámara principal de seguimiento asignada a ambos modos. No se agregan objetos de demostración. La creación se prepara en un directorio temporal hermano y se publica mediante renombrado al terminar.
+
+El archivo auxiliar configuracion-con1.json v1 contiene version, project (UUID) y values. Es la copia independiente al crear el proyecto de los parámetros de cuadrícula, exploración, perfil de movimiento, costes y diagonales, cámara inicial, referencia del movimiento y construcción. No contiene rutas personales, geometría ni vínculos de anclaje. Al editar las cámaras y los controles rigen las fuentes actuales de escena y proyecto. El auxiliar conserva los valores iniciales. La actualización explícita por copia conserva el archivo. No se agrega a carpetas anteriores. Si falta se mantienen los valores de fábrica. Si está dañado se avisa y se conserva el archivo. No se cambian los contratos de lectura, escritura exclusiva y recuperación de escenas.
+
+Preferencias.json versión 1, bajo EnlaceNocturno en la ubicación de QSettings de usuario, contiene editor, defaults, inputs y version. Importar requiere versión y claves admitidas, tipos y rangos válidos y controles reconocibles por el codec existente. La escritura usa QSaveFile. Un archivo personal ilegible inhibe el autoguardado hasta aplicar explícitamente una configuración. Se crea una copia .bak antes de reemplazarlo. Los archivos INI del perfil conservan geometría de ventanas, vistas, rutas y recientes. Son locales a Windows y quedan fuera de la exportación JSON.
+
+### CON-1.1 Fix1 · Cuadrícula de sesión
+
+Los valores de cuadrícula elegidos en el panel táctico que difieren de los iniciales se recuerdan en la configuración de vista local Scenes6D, bajo el UUID del proyecto y el de la escena. Cubren lado, origen X/Z, ángulo, política y porcentaje. Al recuperar la vista se validan los rangos y se respetan los parámetros del proyecto para los campos sin ajuste local. Una copia explícita v4 con las mismas identidades comparte esta preferencia del usuario. No se escribe en escenas, manifiestos ni configuracion-con1.json. En otro perfil Windows puede ser necesario volver a elegir el origen.

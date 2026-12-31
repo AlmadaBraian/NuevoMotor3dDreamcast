@@ -53,6 +53,7 @@ Scene reparent(const Scene& scene, const Uuid& root, const Uuid& parent)
         throw std::invalid_argument("Una entidad no puede depender de sí misma ni de un descendiente.");
     auto moved = scene.entity(root);
     if (moved.parent == parent) return scene;
+    if(moved.local.constructed)throw std::invalid_argument("No se puede cambiar el padre sin certificar la posición construida.");
     QMatrix4x4 inverse;
     if (!parent.empty()) {
         bool ok;

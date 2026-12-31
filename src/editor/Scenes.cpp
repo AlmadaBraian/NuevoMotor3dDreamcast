@@ -1,5 +1,7 @@
+#include "Preferences.h"
 #include "MainWindow.h"
 #include "Viewport.h"
+#include "Tactical.h"
 #include <QtWidgets>
 #include <cmath>
 
@@ -28,6 +30,17 @@ void MainWindow::rememberView(){
     prefs.setValue("last",sceneName_.isEmpty()?QString():text(scene_.id()));
     if(sceneName_.isEmpty())return;
     prefs.beginGroup(text(scene_.id()));
+    if(viewport_->tactical){
+        // Remember only explicit deviations, never rewrite project defaults.
+        auto defaults=en::prefs::project(this);
+        for(auto k:{"tacticalSide","tacticalX","tacticalZ","tacticalAngle","tacticalMinimum","tacticalPolicy"}){
+            auto key=QString("gridSession/")+k;
+            double value=QString(k)=="tacticalPolicy"?viewport_->tactical->findChild<QComboBox*>(k)->currentIndex():
+                viewport_->tactical->findChild<QDoubleSpinBox*>(k)->value();
+            if(value==defaults[k].toDouble())prefs.remove(key);
+            else prefs.setValue(key,value);
+        }
+    }
     QStringList selection;
     for(auto& key:selection_)selection<<text(key);
     prefs.setValue("selection",selection);
@@ -44,8 +57,26 @@ void MainWindow::restoreView(){
     auto prefs=settings();
     prefs.beginGroup(text(store_.project.id)+"/"+text(scene_.id()));
     for(auto key:{"grid","axes","snap"})
-        findChild<QAction*>(key)->setChecked(prefs.value(key,QString(key)!="snap").toBool());
-    findChild<QDoubleSpinBox*>("interval")->setValue(prefs.value("interval",1).toDouble());
+        findChild<QAction*>(key)->setChecked(prefs.value(key,QString(key)=="snap"&&property("conDefaults").isValid()?en::prefs::project(this)["snap"].toBool():findChild<QAction*>(key)->isChecked()).toBool());
+    findChild<QDoubleSpinBox*>("interval")->setValue(prefs.value("interval",property("conDefaults").isValid()?en::prefs::project(this)["interval"].toDouble():findChild<QDoubleSpinBox*>("interval")->value()).toDouble());
+    QJsonObject overrides;
+    if(!sceneName_.isEmpty())for(auto k:{"tacticalSide","tacticalX","tacticalZ","tacticalAngle","tacticalMinimum","tacticalPolicy"}){
+        auto key=QString("gridSession/")+k;
+        if(!prefs.contains(key))continue;
+        bool ok=false;auto x=prefs.value(key).toDouble(&ok);
+        if(!ok||!std::isfinite(x))continue;
+        auto name=QString(k);
+        if(name=="tacticalPolicy"?(x<0||x>2||std::floor(x)!=x):
+           name=="tacticalSide"?(x<.0001||x>1e6):
+           name=="tacticalMinimum"?(x<0||x>100):
+           std::abs(x)>(name=="tacticalAngle"?360.:1e10))continue;
+        overrides[k]=x;
+    }
+    setProperty("gridSession",overrides);
+    if(viewport_->tactical){
+        en::prefs::apply(viewport_->tactical,en::prefs::project(this));
+        en::prefs::apply(viewport_->tactical,overrides);
+    }
     EditorCamera camera;
     QList<float> values;
     for(auto n:prefs.value("camera").toList())if(std::isfinite(n.toFloat()))values<<n.toFloat();
@@ -75,6 +106,7 @@ void MainWindow::activateScene(Uuid key){
         statusBar()->showMessage("Escena abierta · "+sceneName_+
             (missing?QString(" · %1 referencias sin resolver (marcadores rosa)").arg(missing):QString()));
     }
+    setProperty("activeConfigScene",text(scene_.id()));
     restoreView();
     refreshSceneStatus();
 }
@@ -121,12 +153,30 @@ bool MainWindow::saveActive(){
     auto name=sceneName_.isEmpty()?title(this,"Guardar escena"):sceneName_;
     if(name.isEmpty())return false;
     try{
-        int version=sceneName_.isEmpty()?2:store_.document(scene_.id()).version;
-        bool hasCamera=!scene_.shows.empty()||std::any_of(scene_.entities().begin(),scene_.entities().end(),[](auto& e){return bool(e.camera)||bool(e.zone);});
+        int version=sceneName_.isEmpty()?4:store_.document(scene_.id()).version;
+        bool hasCamera=!scene_.shows.empty()||std::any_of(scene_.entities().begin(),scene_.entities().end(),[](auto& e){return bool(e.camera)||bool(e.zone)||bool(e.building);});
         int required=hasCamera?3:(!scene_.space.empty()?2:1);
+        if(constructedScene(scene_))required=4;
+        if(required==4&&version<4){
+            auto msg=QString("Esta colocación requiere escena v4. Crear una copia del proyecto junto a %1 y continuar allí. El original queda intacto. Los catálogos externos siguen enlazados.").arg(text(store_.project.root));
+            if(QMessageBox::question(this,"Guardar copia v4",msg,QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return false;
+            auto copy=store_.copyV4({store_.project.id,name.toStdString(),scene_,hidden_,locked_,4});
+            store_=std::move(copy);sceneName_=name;
+            // The upgraded copy keeps catalog UUIDs and the current import destination.
+            if(manager_){manager_->hide();manager_->deleteLater();manager_=nullptr;}
+            QSettings prefs(QSettings::IniFormat,QSettings::UserScope,"EnlaceNocturno","Editor6C");
+            auto paths=prefs.value("recent").toStringList();
+            auto active=text(store_.project.root);
+            paths.removeAll(active);paths.prepend(active);prefs.setValue("recent",paths.mid(0,8));
+            rememberView();
+            history_.setClean();refreshSceneStatus();
+            statusBar()->showMessage("Copia v4 activa · "+text(store_.project.root));
+            QMessageBox::information(this,"Copia v4 guardada","Continuás en "+text(store_.project.root));
+            return true;
+        }
         bool upgrade=version<required&&!sceneName_.isEmpty();
         if(upgrade&&QMessageBox::question(this,required==3?"Actualizar a v3":"Actualizar a v2",
-            required==3?"Las cámaras requieren v3. ¿Respaldar y actualizar solo esta escena manteniendo la herencia táctica?":
+            required==3?"Las cámaras o la construcción requieren v3. ¿Respaldar y actualizar solo esta escena manteniendo la herencia táctica?":
             "El contenido espacial requiere v2. ¿Respaldar y actualizar solo esta escena?",
             QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return false;
         store_.saveScene({store_.project.id,name.toStdString(),scene_,hidden_,locked_,std::max(required,version)},upgrade);
@@ -170,7 +220,7 @@ void MainWindow::createScene(bool demo){
             e.id=id;
         }
         auto key=fresh();
-        store_.saveScene({store_.project.id,name.toStdString(),Scene(key,std::move(items))});
+        store_.saveScene({store_.project.id,name.toStdString(),Scene(key,std::move(items)),{},{},4});
         rememberView();
         activateScene(key);
         if(scenes_)scenes_->hide();

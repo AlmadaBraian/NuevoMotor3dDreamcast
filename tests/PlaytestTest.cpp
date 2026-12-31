@@ -85,6 +85,24 @@ int main(int argc,char** argv)try{
     auto mode=[&]{return game->findChild<QLabel*>("motionGuide")->text();};
     CHECK(view&&view!=editor&&actor()&&actor()->id==saved.id&&actor()->instance.id==saved.instance.id);
     CHECK(actor()->local.position==saved.local.position&&actor()->instance.offset.scale[0]==.8f);
+    auto layers=button("gameLayers");
+    CHECK(layers&&layers->menu()&&button("guardPanel"));
+    auto layer=[&](QString name){return layers->menu()->findChild<QAction*>(name);};
+    CHECK(layer("visual")->isChecked()&&!layer("supports")->isChecked()&&
+          !layer("cuts")->isChecked()&&!layer("diagnostics")->isChecked());
+    auto capture=[&](QString name){
+        QTest::qWait(100);
+        if(qEnvironmentVariableIsSet("EN_CAPTURE_GAME"))CHECK(view->grabFramebuffer().save(name+".png"));
+        CHECK(actor());
+    };
+    capture("F5-geometria");
+    layer("visual")->trigger();layer("supports")->trigger();
+    CHECK(!view->property("visual").toBool()&&view->property("supports").toBool());
+    capture("F5-superficies");
+    layer("visual")->trigger();layer("cuts")->trigger();layer("diagnostics")->trigger();
+    QTest::qWait(350);capture("F5-todo");
+    CHECK(actor()->local.position==saved.local.position);
+    layer("cuts")->trigger();layer("diagnostics")->trigger();layer("supports")->trigger();
     game->activateWindow();view->setFocus();
     CHECK(QTest::qWaitFor([&]{return view->hasFocus();},4000));
     if(qEnvironmentVariableIsSet("EN_CAPTURE_GAME")){
@@ -102,6 +120,8 @@ int main(int argc,char** argv)try{
     button("switchMode")->click();
     CHECK(QTest::qWaitFor([&]{return mode().contains("destinos");},15000));
     CHECK(view->camera().values()[4]==62);
+    layer("diagnostics")->trigger();capture("F5-tactica");
+    layer("diagnostics")->trigger();view->setFocus();
     QTest::mousePress(view,Qt::RightButton,{},QPoint(120,100));
     QTest::mouseMove(view,QPoint(180,140));
     QTest::mouseRelease(view,Qt::RightButton,{},QPoint(180,140));
@@ -151,6 +171,35 @@ int main(int argc,char** argv)try{
     CHECK(action("Deshacer")->isEnabled());action("Deshacer")->trigger();
     CHECK(scene.space.supports.empty());action("Rehacer")->trigger();
     CHECK(scene.space.supports.front().points==original.points);
+    {
+        Entity floor{"floor","Piso",{},sample::cube,{{0,-.1f,0},{},{6,.2f,4}}};
+        Scene demo("layers",{floor});
+        demo.space.supports={original};
+        demo.space.supports.front().cuts.push_back({"blocked",false,{{1,0,-1},{2,0,-1},{2,0,1},{1,0,1}}});
+        MainWindow sampleWindow(demo);sampleWindow.resize(1380,830);sampleWindow.show();
+        CHECK(QTest::qWaitForWindowExposed(&sampleWindow));
+        sampleWindow.findChild<QPushButton*>("runGame")->click();
+        auto play=sampleWindow.findChild<QDialog*>("playtest");CHECK(play&&QTest::qWaitForWindowExposed(play));
+        auto v=play->findChild<Viewport*>("gameViewport");
+        auto b=play->findChild<QPushButton*>("gameLayers");
+        auto menu=b->menu();auto toggle=[&](QString key){menu->findChild<QAction*>(key)->trigger();};
+        auto picture=[&](QString name){
+            QTest::qWait(120);auto image=v->grabFramebuffer();
+            if(qEnvironmentVariableIsSet("EN_CAPTURE_GAME"))CHECK(image.save("Capas-"+name+".png"));
+            return image;
+        };
+        auto visual=picture("Geometria");toggle("supports");auto both=picture("Ambas");CHECK(visual!=both);
+        toggle("visual");auto surface=picture("Superficies");CHECK(surface!=both);
+        toggle("cuts");CHECK(surface!=picture("Restricciones"));
+        toggle("diagnostics");QTest::qWait(500);picture("Cuadricula");
+        if(qEnvironmentVariableIsSet("EN_CAPTURE_GAME")){
+            menu->popup(b->mapToGlobal(QPoint(0,b->height())));QTest::qWait(120);
+            CHECK(menu->grab().save("Capas-Menu.png"));menu->close();
+            CHECK(play->grab().save("Capas-Barra.png"));
+        }
+        CHECK(demo.space.supports.front().cuts.size()==1&&demo.entities().size()==1);
+        play->close();
+    }
     std::cout<<"PASS unsaved drawing, actor, free/tactical pause, restart, stop, undo/redo"<<std::endl;
     return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<std::endl;return 1;}

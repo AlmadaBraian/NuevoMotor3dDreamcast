@@ -16,6 +16,7 @@ class QToolButton;
 
 namespace en {
 class Viewport;
+void refreshConstruction(Scene&);
 
 class MainWindow final : public QMainWindow {
 public:
@@ -76,6 +77,8 @@ private:
     void addCamera(bool demo);
     void createActions();
     void spatialTools();
+    void constructionTools();
+    void constructionDialog(Entity, bool);
     QWidget* createHierarchy();
     QWidget* createInspector();
     void select(const Uuid& id);

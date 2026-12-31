@@ -15,11 +15,36 @@ using Uuid = std::string;
 using Vec3 = std::array<float, 3>;
 using Matrix = std::array<float, 16>; // Filas contiguas, vectores columna.
 
+using Point = std::array<double,3>;
+struct Turn {
+    int axis;
+    double degrees;
+    bool operator==(const Turn& b)const{return axis==b.axis&&degrees==b.degrees;}
+    bool operator<(const Turn& b)const{return axis==b.axis?degrees<b.degrees:axis<b.axis;}
+};
+struct Term {
+    std::vector<Turn> turns;
+    Point vector;
+    bool operator==(const Term& b)const{return turns==b.turns&&vector==b.vector;}
+};
+struct ConstructionPosition {
+    Point base{},pivot{};
+    std::vector<Term> terms;
+    bool operator==(const ConstructionPosition& b)const{return base==b.base&&pivot==b.pivot&&terms==b.terms;}
+};
 struct Transform {
     Vec3 position{};
     Vec3 rotationDegrees{};
     Vec3 scale{1, 1, 1};
+    // When present, position is only the derived manipulator/render cache.
+    std::optional<ConstructionPosition> constructed{};
 };
+ConstructionPosition positionOf(const Transform&,Point local);
+Point estimate(const ConstructionPosition&);
+void refreshPosition(Transform&);
+void translateTo(Transform&,Vec3);
+std::string exactDecimal(double);
+bool constructedScene(const class Scene&);
 
 // El tipo de la referencia identifica la clase de recurso (malla).
 struct MeshRef {
@@ -74,6 +99,16 @@ struct CameraComponent {
     std::array<bool,2> assigned{};
     std::array<int,2> access{-1,-1}; // Inherit by style unless explicitly configured.
 };
+struct Finish {
+    std::string tint="#ffffff", label, png;
+    double repeat=1, scale=1, degrees=0;
+};
+struct Construction {
+    bool wall=false;
+    Uuid exclusion;
+    std::array<Finish,2> faces{}; // Principal y resto.
+};
+
 struct Entity {
     Uuid id;
     std::string name;
@@ -83,12 +118,12 @@ struct Entity {
     ImportedHierarchyInstance instance{};
     std::optional<CameraComponent> camera{};
     std::optional<CameraZone> zone{};
+    std::optional<Construction> building{};
 };
 
 // For transient root entities without a parent in the authored scene.
 Matrix rootModelMatrix(const Entity&);
 
-using Point = std::array<double,3>;
 using Ring = std::vector<Point>;
 struct Cut { Uuid id; bool hole; Ring points; };
 struct Support {

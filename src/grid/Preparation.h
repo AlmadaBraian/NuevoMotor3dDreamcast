@@ -1,8 +1,11 @@
 #pragma once
 #include "Precision.h"
 #include "Model.h"
+#include <memory>
 
 namespace en::grid {
+namespace detail { struct ExactRing; }
+using ExactCut=std::shared_ptr<const detail::ExactRing>;
 using WidePoint = std::array<long double,3>;
 struct Evaluation {
     WidePoint estimate{};
@@ -55,6 +58,14 @@ struct Prepared {
     // Lossless linear XZ factorization R(-yaw) * diag(sx,sz).
     struct Horizontal { long double yaw=0,sx=1,sz=1,sy=1; };
     std::optional<Horizontal> horizontal;
+    // When present, this is authoritative for the corresponding exclusion.
+    // cuts retains display estimates and the original ordering.
+    std::vector<ExactCut> exactCuts;
+    ExactCut exactCut(size_t i) const {return i<exactCuts.size()?exactCuts[i]:nullptr;}
+    // Independent vertex proofs survive uncertainty elsewhere in the ring.
+    std::vector<std::optional<WidePoint>> vertices;
+    std::array<std::optional<ConstructionPosition>,4> expressions{};
+    std::vector<std::optional<PointBounds>> bounds;
     bool ready() const { return issue==Issue::None && plane &&
         ((projectedArea && *projectedArea>0) || exactArea); }
 };

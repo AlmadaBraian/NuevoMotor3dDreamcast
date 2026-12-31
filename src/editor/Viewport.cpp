@@ -1,3 +1,4 @@
+#include "Preferences.h"
 #include "Viewport.h"
 #include "Tactical.h"
 #include "scene/Spatial.h"
@@ -24,6 +25,7 @@ layout(location = 1) in vec3 normal;
 layout(location = 2) in vec2 uv;
 out vec2 texcoord;
 uniform vec2 shift;
+uniform vec2 tile;
 uniform mat4 mvp;
 uniform mat3 normals;
 out vec3 n;
@@ -32,6 +34,12 @@ void main() {
     gl_Position = mvp * vec4(position, 1.0);
     gl_Position.xy += shift * gl_Position.w;
     texcoord = uv;
+    if(tile.x>0.0){
+        vec2 p = abs(normal.y)>0.5 ? position.xz :
+            vec2(abs(normal.z)>0.5 ? normal.z*position.x : -normal.x*position.z,-position.y);
+        float c=cos(tile.y), s=sin(tile.y);
+        texcoord = mat2(c,s,-s,c)*p*tile.x+0.5;
+    }
     n = normals * normal;
     ground = position.xz;
 }
@@ -107,7 +115,7 @@ void Viewport::releaseResources()
 {
     disconnect(context(), &QOpenGLContext::aboutToBeDestroyed, this, &Viewport::releaseResources);
     makeCurrent();
-    textures_.clear();
+    textures_.clear(); finishes_.clear();
     vao_.destroy();
     vertices_.destroy();
     program_.reset();
@@ -278,7 +286,36 @@ void Viewport::paintGL()
         VisualChange effect{};
         Range primitive{};
         QColor color{};
+        const Construction* building=nullptr;
 
+    };
+    for(auto it=finishes_.begin();it!=finishes_.end();){
+        auto used=std::any_of(scene_.entities().begin(),scene_.entities().end(),[&](auto& e){
+            return e.building&&(e.building->faces[0].png==it->first||e.building->faces[1].png==it->first);
+        });
+        if(!used)it=finishes_.erase(it);
+        else ++it;
+    }
+    // Geometry emits the unit cube in -X,+X,-Y,+Y,-Z,+Z order.
+    auto solid=[&](Range range,QColor color,const Construction* b){
+        if(!b){draw(range,GL_TRIANGLES,color);return;}
+        for(int side=0;side<6;++side){
+            auto& m=b->faces[side==(b->wall?5:3)?0:1];
+            if(!m.png.empty()){
+                auto& tex=finishes_[m.png];
+                if(!tex){
+                    auto bytes=QByteArray::fromBase64(QByteArray::fromStdString(m.png));
+                    tex=std::make_unique<QOpenGLTexture>(QImage::fromData(bytes,"PNG"));
+                    tex->setWrapMode(QOpenGLTexture::Repeat);
+                }
+                tex->bind(0);
+                program_->setUniformValue("mapped",true);
+                program_->setUniformValue("tile",QVector2D(m.repeat/m.scale,qDegreesToRadians(m.degrees)));
+            }
+            draw({range.first+side*6,6},GL_TRIANGLES,QColor(QString::fromStdString(m.tint)));
+            program_->setUniformValue("mapped",false);
+            program_->setUniformValue("tile",QVector2D());
+        }
     };
     std::vector<Batch> transparent, selected;
     auto submit=[&](const ModelGeometry& imported,const QMatrix4x4& model,bool highlight,VisualChange effect=VisualChange{}){
@@ -292,6 +329,7 @@ void Viewport::paintGL()
         }
     };
     for (const auto& item : scene_.entities()) {
+        if(gameCamera&&!prefs::layer(this,"visual"))continue;
         if (hidden_.count(item.id)||guard.absent.count(item.id)) continue;
         VisualChange effect;
         if(auto change=guard.changes.find(item.id);change!=guard.changes.end())effect=change->second;
@@ -310,13 +348,13 @@ void Viewport::paintGL()
             continue;
         }
         if(effect.opacity<1){
-            transparent.push_back({nullptr,nullptr,model,(camera_.view()*model).map(QVector3D{}).z(),effect,mesh,color});
+            transparent.push_back({nullptr,nullptr,model,(camera_.view()*model).map(QVector3D{}).z(),effect,mesh,color,item.building?&*item.building:nullptr});
             continue;
         }
         program_->setUniformValue("mvp", vp * model);
         program_->setUniformValue("normals", model.normalMatrix());
         program_->setUniformValue("lit", true);
-        draw(mesh, GL_TRIANGLES, color);
+        solid(mesh,color,item.building?&*item.building:nullptr);
         if (selection_.count(item.id)) {
             // Las caras traseras ampliadas dibujan el contorno sin tocar el modelo.
             glCullFace(GL_FRONT);
@@ -337,8 +375,8 @@ void Viewport::paintGL()
                 painter.setPen(QPen(c,preview?3:2));
                 c.setAlpha(preview?90:48);painter.setBrush(c);painter.drawPolygon(poly);
             };
-            shape(world.points,preview?QColor("#ffee45"):QColor("#35e3cb"));
-            for(auto& cut:world.cuts)shape(cut.points,cut.hole?QColor("#ff5682"):QColor("#ffab36"));
+            if(!gameCamera||prefs::layer(this,"supports"))shape(world.points,preview?QColor("#ffee45"):QColor("#35e3cb"));
+            if(!gameCamera||prefs::layer(this,"cuts"))for(auto& cut:world.cuts)shape(cut.points,cut.hole?QColor("#ff5682"):QColor("#ffab36"));
         };
         painter.save();
         for(auto& v:scene_.space.supports)
@@ -372,7 +410,7 @@ void Viewport::paintGL()
                 program_->setUniformValue("mvp",vp*batch.world);
                 program_->setUniformValue("normals",batch.world.normalMatrix());
                 program_->setUniformValue("lit",true);
-                draw(batch.primitive,GL_TRIANGLES,batch.color);
+                solid(batch.primitive,batch.color,batch.building);
             }
         }
         treatment({});
@@ -386,7 +424,7 @@ void Viewport::paintGL()
             for(auto& e:scene_.entities())if(e.id==id&&!hidden_.count(id)&&!guard.absent.count(id)&&
                 (!guard.changes.count(id)||guard.changes.at(id).opacity>0))subject=&e;
         }
-        if(subject){
+        if(subject&&(!gameCamera||subject==actor||prefs::layer(this,"visual"))){
             auto matrix=QMatrix4x4((subject==actor?rootModelMatrix(*actor):scene_.modelMatrix(subject->id)).data());
             glDepthFunc(GL_GREATER);
             program_->setUniformValue("outline",true);
@@ -484,6 +522,17 @@ void Viewport::paintGL()
         painter.drawText(badge, Qt::AlignCenter, label);
     } else if (brush_!=Brush::Entity) drawSketch(painter);
     else if (!selected_.empty()) {
+        if(drag_&&!attachedTo_.isEmpty()){
+            QColor color(aligned_&&!precisionMove_?"#83f5ca":"#ffcc68");
+            auto guide=screenRing(magneticGuide_);
+            painter.setPen(QPen(color,4));
+            painter.drawPolyline(guide);
+            painter.setBrush(QColor("#101926"));
+            for(auto p:guide)painter.drawEllipse(p,6,6);
+            painter.fillRect(QRect(8,height()-46,width()-16,36),QColor("#101926"));
+            painter.setPen(color);
+            painter.drawText(16,height()-23,painter.fontMetrics().elidedText(attachedTo_,Qt::ElideRight,width()-32));
+        }
         Manipulator(scene_, selected_, tool_, vp, size()).draw(painter, drag_ ? drag_->axis() : hover_);
     }
 }
@@ -564,7 +613,7 @@ void Viewport::setSnap(double interval)
     drawingStep_=interval;
     snap_ = interval;
     if (drag_ && tool_ == Tool::Move)
-        emit transformPreview(selected_, drag_->drag(lastMouse_, snap_));
+        emit transformPreview(selected_, dragTransform(lastMouse_));
     update();
 }
 
@@ -770,7 +819,7 @@ void Viewport::movePointer(QPointF point)
     } else if (gesture_ == Gesture::Pan) {
         camera_.pan(delta, height());
     } else if (gesture_ == Gesture::Transform) {
-        emit transformPreview(selected_, drag_->drag(point, snap_));
+        emit transformPreview(selected_, dragTransform(point));
     } else {
         return;
     }
@@ -812,6 +861,7 @@ void Viewport::finishGesture()
         const auto before = drag_->initial();
         drag_.reset();
         emit transformFinished(selected_, before, scene_.entity(selected_).local);
+        attachedTo_.clear();precisionMove_.reset();contactWarning_.clear();magneticGuide_.clear();aligned_=false;
         update();
     }
 }

@@ -3,6 +3,9 @@
 #include <set>
 #include <memory>
 namespace en::grid {
+enum class Contact { Certified, Incompatible, Indeterminate };
+// Geometric contact only. The walker, clearance and exclusions are separate.
+Contact edgeContact(const Prepared&,size_t,const Prepared&,size_t);
 struct Walker {
     double radius,height,slope,orthogonal,diagonal;
     bool eight,join;

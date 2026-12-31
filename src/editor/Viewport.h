@@ -1,4 +1,5 @@
 #pragma once
+#include <map>
 
 #include "Assets.h"
 #include "GameCamera.h"
@@ -74,6 +75,7 @@ signals:
     void modelsChanged();
     void brushChanged();
     void supportEdited(Support);
+    void buildRequested(bool wall, Point a, Point b);
     void surfaceRequested(Uuid);
     void supportAt(Point);
     void placed(const Asset& asset, QVector3D position);
@@ -103,7 +105,7 @@ private:
     friend class MainWindow;
     friend class RampInspector;
     RampInspector* rampInspector_=nullptr;
-    enum class Brush { Entity, Select, Surface, Rectangle, Square, Ramp, EdgeRamp, Hole, Exclusion };
+    enum class Brush { Entity, Select, Surface, Slab, Wall, Rectangle, Square, Ramp, EdgeRamp, Hole, Exclusion };
     Brush brush_=Brush::Entity;
     struct WorkPlane {double height=0; Uuid level, surface;};
     WorkPlane start_,end_{2,{},{}};
@@ -121,12 +123,18 @@ private:
     void sketchMove(QPointF);
     void sketchFinish();
     void sketchRelease(QPointF);
+    Transform dragTransform(QPointF);
     bool attachEdges_=false;
+    int attractionPixels_=10;
+    Ring magneticGuide_;
+    std::optional<std::pair<Uuid,Transform>> precisionMove_;
+    QString contactWarning_;
+    bool aligned_=false;
     QString attachedTo_;
     double drawingStep_=0;
     Point projectPoint(QPointF);
     void publishSupport(Support);
-    bool drawingFigure() const {return brush_==Brush::Rectangle||brush_==Brush::Square;}
+    bool drawingFigure() const {return brush_==Brush::Slab||brush_==Brush::Wall||brush_==Brush::Rectangle||brush_==Brush::Square;}
     void confirmFigure(Point);
     void confirmRamp(double);
     void releaseResources();
@@ -153,6 +161,7 @@ private:
     Geometry geometry_;
     std::deque<Asset> catalog_{assets().begin(),assets().end()};
     std::unordered_map<const ImageData*,std::unique_ptr<QOpenGLTexture>> textures_;
+    std::map<std::string,std::unique_ptr<QOpenGLTexture>> finishes_;
     bool dirty_ = false;
     void drawSection(const ModelGeometry& model, const Section& section, const QMatrix4x4& world);
     Placement placement_;

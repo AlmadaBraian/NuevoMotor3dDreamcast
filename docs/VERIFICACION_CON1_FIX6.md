@@ -1,0 +1,10 @@
+# CON-1 Fix6 · Verificación local de Release
+
+- A. El ensayo inclined_contact comprueba los dos órdenes de colocación en cadenas piso, plano y plataforma de 8 m a +30° y −29,48158°. Cruces en ambos sentidos, ruta táctica, separación y rechazo. El caso corto de 4 m a 30° usa centro de celda.
+- B. El ensayo associated_supports usa Anclar en el editor desde ambos extremos, guarda y reabre, comprueba ambas rutas y duplica y elimina la figura con su apoyo, con deshacer y rehacer. Los puentes editables usan 30°. En una copia del original a −29,48158° se comprobó el extremo inferior y la copia actualizada v4. Se registraron 25 pasos por perfil. Ver export.log.
+- C. Release con editor, 47 de 47 acumuladas. on.txt contiene 46 aprobadas y el fallo de recuento de la prueba 25. Se aisló el orden de creación de los dos ejemplos nuevos y se conservó la exigencia de seis ejemplos previos. associated.txt verifica la prueba 25 corregida. recheck.txt repite las pruebas 1 a 12 tras el refuerzo de los extremos del borde y la lectura v4. Release sin editor, 11 de 11 en off.txt. Incluye regresiones de Fix1 a Fix5.
+- Reproducción desde el repositorio con Qt y MinGW. Configurar CMake en Release con EN_BUILD_EDITOR ON y OFF en directorios separados, compilar cada uno y ejecutar ctest --test-dir DIRECTORIO --output-on-failure. La suite con editor necesita escritorio Windows y OpenGL.
+
+## Alcance pendiente
+
+Las rutas dobles a −29,48158° se comprobaron en el ensayo sintético. En el proyecto original se verificó un solo extremo. No se verificaron cadenas largas con múltiples inclinaciones diferentes, todas las combinaciones de giro y escala ni un recorrido manual completo en RUN GAME sobre cada montaje. El anclaje construido está limitado a bordes horizontales cardinales compatibles en figuras raíz. Para conservar el primer contacto hay que mover la siguiente figura libre. No se certifica por proximidad. El contrato v4 está en PROJECT_FORMAT.md. Estado posterior en el [cierre formal](CIERRE_CON1.md).

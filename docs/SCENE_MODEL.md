@@ -407,3 +407,27 @@ La altura del centro único se obtendrá del plano mundial cuando el divisor ver
 Véanse las formulaciones originales sobre entidades, proyecciones, edición y referencias en [C01](../DECISIONES_SISTEMA_CAMARAS.md#c01--cámaras-como-entidades-del-escenario), [C03](../DECISIONES_SISTEMA_CAMARAS.md#c03--tipos-de-proyección-de-cámara), [C18](../DECISIONES_SISTEMA_CAMARAS.md#c18--edición-visual-y-previsualización-de-cámaras), [C20](../DECISIONES_SISTEMA_CAMARAS.md#c20--desaparición-pérdida-y-recuperación-de-objetivos).
 
 C01, C03, C17, C18 y C20 vinculan la identidad estable de una entidad a su transformación, óptica y comportamiento individuales. La referencia al objetivo distingue al personaje de sesión y las entidades por identidad. Nombre y visibilidad no sustituyen a la identidad. Cada modo puede elegir una cámara de escena. Una referencia rota requiere diagnóstico sin sustitución implícita. Los indicadores y el volumen de edición no aparecen en la ejecución. Las futuras plantillas tendrán identidad de recurso distinta de la entidad.
+
+## CON-1 · Construcción visual
+
+Piso y pared usan UUID de entidad, centro, giro Y y escala del cubo unitario. La cota superior del piso y la base de pared se mantienen al cambiar su espesor o altura desde Construcción. La cara principal es +Y o +Z local respectivamente. El apoyo opcional es una superficie face anclada a la cara superior con UUID propio. La exclusión opcional de pared proyecta su base sobre el apoyo horizontal elegido y debe quedar estrictamente dentro, sin contactos ni cruces. Es una restricción de ese apoyo incluso al elevar la pieza. Desvincular antes de eliminar el apoyo. Se mantienen A-143 y las reglas de cámara.
+
+## CON-1 Fix4 · Edición de rampas
+
+Construcción → Editar rampa… trabaja con apoyos de cuatro vértices y dos extremos horizontales de distinta altura. Inicio corresponde al borde del primer vértice. El centro fijo conserva su posición mundial. La inclinación es atan2(final − inicial, longitud horizontal). El rumbo se mide de +X hacia +Z. La edición de longitud conserva las cotas y recalcula la pendiente.
+
+La previsualización usa el borrador del visor. Al aplicar se convierte el contorno al marco del apoyo y se valida la escena. Se conserva UUID, vínculo, nivel y recortes. La malla visual y los vecinos permanecen en su sitio. El historial y la regeneración siguen el circuito de edición de superficies. Un cambio puede interrumpir el paso o separar el apoyo de la malla. Las pruebas de interior se derivan de la transformación actual y no se serializan.
+
+## CON-1 Fix5 · Pivote de colocación
+
+Anclar puede proponer un padre sin malla para un plano raíz inclinado sobre X o Z. Se requiere confirmación. El padre conserva la rotación, el hijo conserva escala, malla y UUID. La traslación local del hijo coloca el extremo sobre el eje antes de girar. El apoyo conserva su identidad y sus coordenadas locales. El vecino permanece independiente. Se usan entidades y transformaciones existentes. No se serializan conexiones.
+
+Para trasladar u orientar la figura completa, seleccionar el pivote. Mover el hijo respecto del pivote cambia su posición relativa y puede invalidar el contacto. Al comparar candidatos, el editor revisa los bordes certificados y avisa si se pierde una unión. La comparación geométrica no sustituye la regeneración de rutas para el perfil activo.
+
+### A-149 · Posición local construida
+
+La posición construida define el punto de apoyo del pivote local en el espacio del padre. Trasladar cambia la base, rotar y escalar conservan el pivote. La copia de una figura recibe los valores por copia. Separarla o eliminarla no edita las demás. Se vuelven a evaluar apoyos y contactos. El anclaje construido se limita a bordes compatibles de figuras raíz. Las jerarquías previas se conservan. Ver [escena v4](PROJECT_FORMAT.md).
+
+### CON-1.1 · Escena de inicio
+
+La escena inicial v4 contiene una sola entidad de cámara asignada a exploración y táctica. Los modelos, personajes y superficies se añaden posteriormente por acción del autor. Las escenas adicionales conservan la opción de empezar vacías. Ocultar una capa de prueba no cambia entidades, regiones ni apoyos. Sigue pendiente ampliar el anclaje a bordes de orientación arbitraria. En este incremento no se modifica la certificación geométrica.

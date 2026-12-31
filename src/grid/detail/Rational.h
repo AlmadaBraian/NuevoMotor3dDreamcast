@@ -2,11 +2,13 @@
 // Private to the geometry adapter. No Boost types cross Generation.h.
 #include <boost/multiprecision/cpp_int.hpp>
 #include <vector>
+#include <array>
 #include <stdexcept>
 #include <atomic>
 
 namespace en::grid::detail {
 using R = boost::multiprecision::cpp_rational;
+struct ExactRing { std::vector<std::array<R,3>> points; };
 struct XY { R x,y; };
 using Loop = std::vector<XY>;
 using Rings = std::vector<Loop>;

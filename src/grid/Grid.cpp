@@ -30,7 +30,7 @@ Effective resolve(const ProjectSettings& project, const Declaration& scene, std:
 }
 
 Effective resolvePrecise(const ProjectSettings& project, const Declaration& scene, std::uint32_t semantics) {
-    if (scene.sceneVersion < 1 || scene.sceneVersion > 3 || !semantics)
+    if (scene.sceneVersion < 1 || scene.sceneVersion > 4 || !semantics)
         return {Resolution::Unevaluable, {}};
     auto mode = scene.sceneVersion < 3 ? Mode::Inherit : scene.mode;
     if (!mode) return {Resolution::Incomplete, {}};

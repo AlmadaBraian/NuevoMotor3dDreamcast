@@ -1,3 +1,4 @@
+#include "Preferences.h"
 #include "MainWindow.h"
 #include "Viewport.h"
 #include <QtWidgets>
@@ -52,6 +53,9 @@ bool MainWindow::switchProject(QString root){
         QSettings prefs(QSettings::IniFormat,QSettings::UserScope,"EnlaceNocturno","Scenes6D");
         if(prefs.contains("window"))restoreGeometry(prefs.value("window").toByteArray());
     }
+    prefs::load(*this,store_);
+    if(property("conDefaults").isValid())for(auto& c:p.catalogs)
+        if(c.writable&&c.root==p.root+"/Recursos")destination_=c.id;
     activateScene(last);
     if(p.readable && !store_.manifest.state.writable)
         statusBar()->showMessage("Proyecto de solo lectura. "+str(p.diagnostic));
@@ -62,12 +66,13 @@ void MainWindow::projectActions(QMenu* file){
         file->addAction(label,this,[this,fn]{attempt(this,fn);});
     };
     action("Nuevo proyecto…",[this]{
-        auto path=QFileDialog::getSaveFileName(this,"Nombre de carpeta nueva para el proyecto");
+        auto path=QFileDialog::getSaveFileName(this,"Nombre de carpeta nueva para el proyecto",prefs::folder("projects"));
         if(path.isEmpty())return;
-        Store::create(path,QFileInfo(path).fileName());switchProject(path);
+        prefs::create(path);prefs::remember("projects",path);switchProject(path);
     });
     action("Abrir proyecto…",[this]{
-        auto path=QFileDialog::getOpenFileName(this,"Abrir manifiesto",{},"Proyecto (project.json)");
+        auto path=QFileDialog::getOpenFileName(this,"Abrir manifiesto",prefs::folder("projects"),"Proyecto (project.json)");
+        prefs::remember("projects",path);
         if(!path.isEmpty()) switchProject(QFileInfo(path).absolutePath());
     });
     auto menu=file->addMenu("Recientes");

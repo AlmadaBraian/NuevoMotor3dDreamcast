@@ -28,6 +28,8 @@ class RampInspector final : public QScrollArea {
     void sync();
 public:
     explicit RampInspector(Viewport&);
+    static void editExisting(Viewport&);
+    static Ring ramp(Point,Point,double,bool* constructed=nullptr);
     std::optional<double> overrideHeight()const{return ownHeight?std::optional<double>(finalHeight):std::nullopt;}
     void begin();
     void highlight(QPainter&)const;

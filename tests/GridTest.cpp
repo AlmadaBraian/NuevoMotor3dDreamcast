@@ -33,7 +33,8 @@ static void configuration() {
     editor.placementGuide = false;
     CHECK(editor.gridVisible && !editor.placementGuide && resolve(editor.project,inherit).context == before);
     CHECK(resolve(p,{}).state == Resolution::Incomplete);
-    CHECK(resolve(p,{4,Mode::Inherit,{}}).state == Resolution::Unevaluable);
+    CHECK(resolve(p,{4,Mode::Inherit,{}}).context == before);
+    CHECK(resolve(p,{5,Mode::Inherit,{}}).state == Resolution::Unevaluable);
     CHECK(resolve(p,{3,Mode::Disabled,{}}).state == Resolution::Disabled);
     auto own = Declaration::customize(p);
     p.general->side = 2;

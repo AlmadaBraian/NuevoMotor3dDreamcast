@@ -232,3 +232,49 @@ El autor acepta perfiles 6/6, encuadre 8/8, márgenes 6/6, edición 6/6, Playtes
 ### Cierre funcional de cámaras en Windows
 
 El autor acepta la investigación y autoriza publicar únicamente la corrección de RecenterTest.cpp y la documentación del cierre. Se mantienen el fallo aislado de J y los pendientes de A-147. Sin cambios productivos ni nuevo portable. La próxima prioridad es recuperar los conceptos de construcción visual del prototipo antes de las animaciones, sin implementar ni adoptar decisiones definitivas.
+
+## CON-1 · Construcción visual
+
+El autor solicita ejecutar INSTRUCCION_CODEX_CON1.md con la [consolidación funcional](DECISIONES_SISTEMA_CONSTRUCCION.md) de A-148. Autoriza planificación, implementación local de CON-1 en Interfaz_grafica, pruebas y portable x64 para evaluar. Quedan fuera CON-2–CON-10, animaciones, aceptación, cierre, commit, push, integración y publicación.
+
+### CON-1 Fix5 · Continuidad de superficies
+
+El autor aprobó implementar en orden la prueba independiente de bordes, el cruce, el pivote y la protección de contactos. Autoriza pruebas Release y una entrega portable local con copias. Conservar el formato y la independencia de cada figura. Cualquier ampliación persistente para múltiples contactos exige una nueva decisión. Quedan excluidos los proyectos originales, commit, push, cierre y etapas posteriores.
+
+### CON-1 Fix4 · Apoyos inclinados y edición
+
+El autor aprobó implementar y comprobar en orden A (aislamiento seguro), B (certificación derivada de interiores y evaluación independiente de uniones) y C (inspector reversible). Autoriza copias, pruebas Release y portable local. Se excluyen migración general, representación definitiva, cambios a proyectos originales, publicación, aceptación, cierre, commit, push y etapas desde CON-1.1.
+
+### CON-1 Fix3 · Extensión tridimensional
+
+El autor autoriza extender Anclar a superficies inclinadas, evaluar el tránsito según las reglas vigentes y entregar una compilación local con escenarios editables. Solo se prueba una copia de su proyecto. Sin commit, push, cierre, CON-1.1, CON-2, CON-6, CON-7 ni animaciones.
+
+### CON-1 Fix2 · Anclaje magnético
+
+El autor confirma BUG-01 y autoriza mejorar Anclar, configurar su radio, verificar el contacto, resolver precisión cuando sea viable y entregar el portable local con capturas. No autoriza commit, push, cierre, CON-2, CON-7 ni animaciones.
+
+### CON1-BUG-01 y BUG-02 · Fix1
+
+La ampliación incluye superficies generadas sin paredes, transformaciones, anclaje y conectividad, con escenarios editables. No autoriza publicación ni CON-7.
+
+El autor suspende el cierre y solicita reproducir, corregir y verificar la pérdida de posiciones al bloquear paredes, con portable local de validación. Se mantienen A-143 y A-148, sin commit, push, CON-2 ni animaciones.
+
+### CON-1 Fix6
+
+El autor aprueba A-149, alternativa A y bloques A, B y C con F6-01 a F6-08. Solo implementación, verificación y entrega local. Sin cierre, publicación ni etapas siguientes.
+
+### CON-1 Fix6 · Persistencia
+
+El autor autoriza corregir el guardado tras actualizar por copia y crear escenas nuevas en v4. Se mantiene A-149, sin cambios en geometría ni formato, sin publicación ni cierre.
+
+## CON-1.1 · Configuración persistente y creación de proyectos
+
+La instrucción vigente autoriza los bloques A a F y el portable de Windows x64. El autor da por validados Fix1 a Fix6 dentro de su alcance y confirma las últimas 12 comprobaciones de guardado, actualización, reapertura y conexiones. Esta autorización posterior habilita CON-1.1 y mantiene suspendido el cierre de CON-1. Se excluyen cambios geométricos, ampliación del formato de escena, anclaje a bordes de orientación arbitraria, etapas posteriores, animaciones y publicación.
+
+### CON-1.1 Fix1 · Continuidad táctica
+
+El autor valida las 29 comprobaciones funcionales de CON-1.1 y autoriza aislar y corregir la regresión táctica y entregar un portable local. Se preservan A-148 y A-149. Sin cambios de formato, geometría, tolerancias, cierre, publicación ni etapas siguientes.
+
+## 30/12/2026 · Cierre y publicación de CON-1 y CON-1.1
+
+El autor aprueba el [cierre formal](CIERRE_CON1.md), incluidos Fix1 a Fix6, la corrección de persistencia y CON-1.1 Fix1. Autoriza commit y push ordinario de este alcance en la rama pública Interfaz_grafica de AlmadaBraian/NuevoMotor3dDreamcast. Esta autorización sustituye las restricciones anteriores de publicación para este incremento. CON-2 y animaciones quedan fuera.

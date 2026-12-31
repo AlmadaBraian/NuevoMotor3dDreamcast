@@ -107,6 +107,14 @@ Oblique::Oblique(const Context& c,const Prepared& p,Guard& g,const Limits& l):so
     plane=*p.enclosure;
     if(!strict({plane.lowerNormal[1],plane.upperNormal[1]}))throw Uncertified{};
     auto& m=*p.affine;
+    if(p.vertices.size()==4&&s.cuts.empty()&&std::remainder(c.signedDegrees(),90.)==0){
+        for(size_t i=0;i<4;i++)if(auto point=p.vertices[i]){
+            R x=(R((*point)[0])-c.origin().x)/c.side(),z=(R((*point)[2])-c.origin().z)/c.side();
+            for(int n=0;n<(int(c.signedDegrees()/90)+4)%4;n++){R prev=x;x=z;z=-prev;}
+            g.check(x);g.check(z);
+            exactCorners[i]=XY{x,z};
+        }
+    }
     auto d=radians(c.signedDegrees());
     cs=series(d,false); sn=series(d,true);
     if(c.signedDegrees()==0){cs=exact(1);sn=exact(0);}
@@ -372,6 +380,36 @@ void Oblique::evaluate(CellEvidence& r,Guard& g,const Limits& l) const {
         r.components=std::move(comp);
     };
     if(!boundary && in){finishExact(*in);return;}
+    // A cell can share an entire side with the fixed edge of a tilted
+    // rectangle. Prove inclusion in all four half-planes independently
+    // of the rounded witness used by the general overlay.
+    if(in&&*in&&edges==4&&rings.size()==1&&
+       std::any_of(exactCorners.begin(),exactCorners.end(),[](auto& p){return bool(p);})){
+        const auto& ring=rings.front();
+        auto full=[&]{
+            int orientation=0;
+            for(int a=0;a<4;a++){
+                int b=(a+1)%4;
+                auto turn=cross(ring[a],ring[b],ring[(a+2)%4]);
+                if(!strict(turn))return false;
+                int sign=turn.lo>0?1:-1;
+                if(orientation&&orientation!=sign)return false;
+                orientation=sign;
+                for(auto q:corners){
+                    g.spend();
+                    auto d=cross(ring[a],ring[b],q);
+                    if(sign>0?d.lo>=0:d.hi<=0)continue;
+                    if(!exactCorners[a]||!exactCorners[b])return false;
+                    auto& u=*exactCorners[a];auto& v=*exactCorners[b];
+                    R area=(v.x-u.x)*(R(q.z.lo)-u.y)-(v.y-u.y)*(R(q.x.lo)-u.x);
+                    g.check(area);
+                    if(area*sign<0)return false;
+                }
+            }
+            return true;
+        };
+        if(full()){finishExact(true);return;}
+    }
     if(!in)r.center=Indeterminate{Cause::Numeric};
     if(!stable && !rationalFrame){
         // No topology claim. Only an interior center proves positive area.

@@ -8,7 +8,35 @@ namespace en::grid {
 namespace {
 using detail::R;
 using V=detail::XY;
-struct Line {V a,b;};
+// A constructed horizontal edge has a fixed transverse span. Its other
+// coordinates share one canonical expression, copied by value, never an ID.
+struct EdgeProof {
+    ConstructionPosition key;
+    int axis;
+    R lower,upper;
+};
+struct Line {V a,b;std::shared_ptr<const EdgeProof> proof{};};
+bool undecided(const Line& edge,const V& p){
+    if(!edge.proof)return false;
+    auto& v=edge.proof->axis==0?p.x:p.y;
+    return v>=edge.proof->lower&&v<=edge.proof->upper;
+}
+std::optional<Line> constructedEdge(const Prepared& p,size_t i){
+    if(i>=4||p.bounds.size()!=4||!p.bounds[i]||!p.expressions[i]||!p.expressions[(i+1)%4])return {};
+    auto a=*p.expressions[i],b=*p.expressions[(i+1)%4];
+    if(a.terms.empty()||a.terms!=b.terms||a.base[1]!=b.base[1])return {};
+    int k=a.base[0]==b.base[0]?0:2,along=2-k;
+    if(a.base[k]!=b.base[k]||a.base[along]==b.base[along])return {};
+    for(auto& term:a.terms)if(term.turns.size()!=1||term.turns[0].axis!=along)return {};
+    auto key=a;key.base[along]=0;
+    auto proof=std::make_shared<EdgeProof>(EdgeProof{key,k,R(p.bounds[i]->lower[k]),R(p.bounds[i]->upper[k])});
+    // The representative is used for drawing/interpolation only. Identity
+    // and sidedness use the expression and outward-rounded interval.
+    R x=estimate(key)[k];
+    proof->lower=std::min(proof->lower,x);proof->upper=std::max(proof->upper,x);
+    auto point=[&](auto& v)->V{return k==0?V{x,R(v.base[2])}:V{R(v.base[0]),x};};
+    return Line{point(a),point(b),proof};
+}
 V operator-(const V&a,const V&b){return {a.x-b.x,a.y-b.y};}
 V along(Line l,R t){return {l.a.x+t*(l.b.x-l.a.x),l.a.y+t*(l.b.y-l.a.y)};}
 R dot(V a,V b){return a.x*b.x+a.y*b.y;}
@@ -24,18 +52,197 @@ R distance2(V p,Line s){
 // A translated horizontal disk sweeps a capsule. For disjoint segments
 // the closest pair includes an endpoint, even in the parallel case.
 bool touches(Line a,Line b,const R& radius2){
+    if(b.proof){
+        // Intersect the swept center bounding box with the entire enclosure.
+        auto& e=*b.proof;
+        auto close=[&](R u,R v,R low,R high){
+            R d=std::max(R(low-std::max(u,v)),R(std::min(u,v)-high));
+            return d<=0||d*d<=radius2;
+        };
+        return e.axis==0?
+            close(a.a.x,a.b.x,e.lower,e.upper)&&close(a.a.y,a.b.y,std::min(b.a.y,b.b.y),std::max(b.a.y,b.b.y)):
+            close(a.a.y,a.b.y,e.lower,e.upper)&&close(a.a.x,a.b.x,std::min(b.a.x,b.b.x),std::max(b.a.x,b.b.x));
+    }
     if(side(a,b.a)*side(a,b.b)<0 && side(b,a.a)*side(b,a.b)<0)return true;
     return distance2(a.a,b)<=radius2||distance2(a.b,b)<=radius2||
            distance2(b.a,a)<=radius2||distance2(b.b,a)<=radius2;
 }
+// A local horizontal rectangle under yaw has orthogonal world axes. The
+// interval bounds enclose their components, even when no single binary
+// world outline represents the rotation. A disk must clear every bound.
+struct RectangleProof {
+    struct Axis { R lo,hi,scale; V lower,upper; };
+    V origin;
+    std::array<Axis,2> axes;
+    bool contains(const V& p,const R& r2)const{
+        auto delta=p-origin;
+        for(auto& a:axes){
+            R x1=delta.x*a.lower.x,x2=delta.x*a.upper.x;
+            R z1=delta.y*a.lower.y,z2=delta.y*a.upper.y;
+            R l=std::min(x1,x2)+std::min(z1,z2)-a.lo;
+            R h=a.hi-std::max(x1,x2)-std::max(z1,z2);
+            if(l<=0||h<=0||std::min(l*l,h*h)<=r2*a.scale*a.scale)return false;
+        }
+        return true;
+    }
+};
+bool rectangleProofAvailable(const Prepared& p){
+    if(p.issue!=Issue::Uncertain||!p.horizontal||!p.affine||!p.definition.cuts.empty()||
+       p.affine->origin.lower!=p.affine->origin.upper)return false;
+    const auto& ring=p.definition.points;
+    if(ring.size()!=4)return false;
+    for(size_t i=0;i<4;++i){
+        auto& a=ring[i];auto& b=ring[(i+1)%4];
+        if(a[1]!=b[1]||((a[0]==b[0])==(a[2]==b[2])))return false;
+    }
+    return true;
+}
+// Convex image of a rectangular face. The four inward half-planes
+// enclose the original affine transform, including its roundoff bounds.
+// A positive lower bound on every signed distance proves the entire disk.
+struct RampInterior {
+    struct Limit {detail::Range a,b,c; R norm2;};
+    std::array<Limit,4> sides;
+    R minGrade,maxGrade;
+    // Only the exact finite edge is checked by the common wall machinery.
+    // The remaining three half-planes must contain the full swept disk.
+    unsigned portals=0;
+    bool contains(const V& p,const R& radius2)const{
+        for(size_t i=0;i<sides.size();++i){
+            if(portals&(1u<<i))continue;
+            auto& side=sides[i];
+            auto lower=[](const R& v,detail::Range coefficient)->R{
+                return v*R(v<0?coefficient.hi:coefficient.lo);
+            };
+            R gap=lower(p.x,side.a)+lower(p.y,side.b)+R(side.c.lo);
+            if(gap<=0||gap*gap<=radius2*side.norm2)return false;
+        }
+        return true;
+    }
+};
+std::optional<RampInterior> rampInterior(const Prepared& p){
+    using detail::Range;
+    auto& r=p.definition.points;
+    if(p.issue!=Issue::Uncertain||!p.enclosure||!p.affine||!p.definition.cuts.empty()||
+       r.size()!=4||p.definition.anchor.empty())return {};
+    const auto& plane=*p.enclosure;
+    if(plane.lowerNormal[1]<=0&&plane.upperNormal[1]>=0)return {};
+    auto square=[&](int k,bool upper)->R{
+        R a=plane.lowerNormal[k],b=plane.upperNormal[k];
+        if(!upper&&a<=0&&b>=0)return 0;
+        return upper?std::max(a*a,b*b):std::min(a*a,b*b);
+    };
+    RampInterior proof;
+    proof.maxGrade=(square(0,true)+square(2,true))/square(1,false);
+    proof.minGrade=(square(0,false)+square(2,false))/square(1,true);
+    auto coord=[&](size_t i,int k){
+        auto& m=*p.affine;
+        Range value{m.origin.lower[k],m.origin.upper[k]};
+        for(int j=0;j<3;j++)if(r[i][j]!=0)
+            value=value+Range{m.axes[j].lower[k],m.axes[j].upper[k]}*detail::exact(r[i][j]);
+        return value;
+    };
+    for(size_t i=0;i<4;i++){
+        auto j=(i+1)%4;
+        if(r[i][1]!=r[j][1]||((r[i][0]==r[j][0])==(r[i][2]==r[j][2])))return {};
+        auto x=coord(i,0),z=coord(i,2);
+        auto a=z+(-coord(j,2)),b=coord(j,0)+(-x);
+        auto c=-(a*x+b*z);
+        auto test=a*coord((i+2)%4,0)+b*coord((i+2)%4,2)+c;
+        if(test.hi<0){a=-a;b=-b;c=-c;}
+        else if(!(test.lo>0))return {};
+        auto norm=a*a+b*b;
+        if(!std::isfinite(norm.hi)||!std::isfinite(c.lo)||!std::isfinite(c.hi))return {};
+        proof.sides[i]={a,b,c,R(norm.hi)};
+    }
+    return proof;
+}
 struct FloorShape {
+    std::optional<RampInterior> ramp;
+    std::optional<RectangleProof> rectangle;
     std::vector<Line> walls,cuts;
     bool positiveWinding=false;
     size_t holes=0;
-    bool enabled=false;
+    bool enabled=false,obstacleOnly=false;
     SlopeCheck grade;
     R x,z,y,nx,ny,nz,left,right,low,high,bottom,top;
     explicit FloorShape(const Prepared& p){
+        if(!p.ready()&&!rectangleProofAvailable(p)){
+            // Unresolved supports remain obstacles. Only an independent interior proof can supply sites.
+            // Enclose every vertex from the certified affine frame, not the
+            // rounded display polygon. Without bounds no isolation is safe.
+            if(!p.affine||p.definition.points.empty())throw std::invalid_argument("Sin cotas seguras: "+p.definition.name);
+            obstacleOnly=true;
+            auto& m=*p.affine;
+            std::array<R*,3> minima{&left,&bottom,&low},maxima{&right,&top,&high};
+            for(auto& point:p.definition.points)for(int k=0;k<3;k++){
+                R lo=m.origin.lower[k],hi=m.origin.upper[k];
+                for(int j=0;j<3;j++){
+                    R u=R(point[j])*m.axes[j].lower[k],v=R(point[j])*m.axes[j].upper[k];
+                    lo+=std::min(u,v);hi+=std::max(u,v);
+                }
+                if(&point==&p.definition.points.front()||lo<*minima[k])*minima[k]=lo;
+                if(&point==&p.definition.points.front()||hi>*maxima[k])*maxima[k]=hi;
+            }
+            ramp=rampInterior(p);
+            if(ramp){
+                obstacleOnly=false;
+                // Representative for drawing and ranking only. Clearance uses
+                // the complete height enclosure, never the midpoint plane.
+                auto& e=*p.enclosure;
+                auto mid=[](long double a,long double b)->R{return (R(a)+R(b))/2;};
+                x=mid(e.lowerPoint[0],e.upperPoint[0]);y=mid(e.lowerPoint[1],e.upperPoint[1]);
+                z=mid(e.lowerPoint[2],e.upperPoint[2]);nx=mid(e.lowerNormal[0],e.upperNormal[0]);
+                ny=mid(e.lowerNormal[1],e.upperNormal[1]);nz=mid(e.lowerNormal[2],e.upperNormal[2]);
+                for(size_t i=0;i<p.vertices.size();++i){
+                    auto& first=p.vertices[i];auto& last=p.vertices[(i+1)%p.vertices.size()];
+                    if(!first||!last||(*first)[1]!=(*last)[1])continue;
+                    auto a=*first,b=*last;
+                    if((a[0]==b[0])==(a[2]==b[2]))continue;
+                    ramp->portals|=1u<<i;
+                    positiveWinding=e.upperNormal[1]<0;
+                    walls.push_back({{R(a[0]),R(a[2])},{R(b[0]),R(b[2])}});
+                    // Anchor the representative on the proven horizontal line.
+                    // Its transverse grade is never evidence of equality.
+                    x=a[0];y=a[1];z=a[2];
+                    if(a[0]==b[0])nz=0;else nx=0;
+                    break;
+                }
+                for(size_t i=0;i<4;i++)if(auto wall=constructedEdge(p,i)){
+                    if(!walls.empty()&&((walls.front().a.x==walls.front().b.x)!=(wall->a.x==wall->b.x)))continue;
+                    positiveWinding=e.upperNormal[1]<0;
+                    walls.push_back(*wall);
+                    ramp->portals|=1u<<i;
+                }
+            }
+            return;
+        }
+        if(!p.ready()){
+            auto& proof=rectangle.emplace();
+            auto& origin=p.affine->origin.lower;
+            auto& h=*p.horizontal;
+            auto& ring=p.definition.points;
+            x=origin[0];z=origin[2];y=R(origin[1])+R(ring.front()[1])*h.sy;
+            proof.origin={x,z};
+            ny=1;nx=nz=0;bottom=top=y;
+            left=right=x;low=high=z;
+            for(int i:{0,2}){
+                auto& axis=proof.axes[i/2];
+                auto& basis=p.affine->axes[i];
+                axis.scale=i==0?h.sx:h.sz;
+                axis.lower={R(basis.lower[0]),R(basis.lower[2])};
+                axis.upper={R(basis.upper[0]),R(basis.upper[2])};
+                R a=std::min(ring[0][i],ring[2][i]),b=std::max(ring[0][i],ring[2][i]);
+                axis.lo=a*axis.scale*axis.scale;axis.hi=b*axis.scale*axis.scale;
+                auto extend=[&](R& lo,R& hi,const R& u,const R& v){
+                    lo+=std::min({a*u,a*v,b*u,b*v});
+                    hi+=std::max({a*u,a*v,b*u,b*v});
+                };
+                extend(left,right,axis.lower.x,axis.upper.x);
+                extend(low,high,axis.lower.y,axis.upper.y);
+            }
+            return;
+        }
         auto& n=p.plane->normal;auto& o=p.plane->through;
         x=o[0];z=o[2];y=o[1];nx=n[0];ny=n[1];nz=n[2];
         if(auto& coefficients=p.plane->exactNormal){
@@ -68,7 +275,10 @@ struct FloorShape {
         if(!walls.empty())walls.back().b=walls.front().a;
         for(size_t i=0;i<p.cuts.size();++i)if(p.definition.cuts[i].hole)append(p.cuts[i],cuts);
         holes=cuts.size();
-        for(size_t i=0;i<p.cuts.size();++i)if(!p.definition.cuts[i].hole)append(p.cuts[i],cuts);
+        for(size_t i=0;i<p.cuts.size();++i)if(!p.definition.cuts[i].hole){
+            if(auto exact=p.exactCut(i))append(exact->points,cuts);
+            else append(p.cuts[i],cuts);
+        }
     }
     R height(V a)const{return y-((a.x-x)*nx+(a.y-z)*nz)/ny;}
     SlopeCheck slope(double degrees)const{
@@ -81,6 +291,15 @@ struct FloorShape {
         auto result=[&](bool allowed){
             return SlopeCheck{allowed?SlopeState::Within:SlopeState::Exceeds,display,degrees};
         };
+        if(ramp){
+            if(degrees==90)return result(true);
+            if(degrees==0)return ramp->minGrade>0?result(false):SlopeCheck{SlopeState::Uncertified,display,degrees};
+            auto rad=detail::radians(degrees);
+            auto s=detail::series(rad,true),c=detail::series(rad,false);
+            if(s.lo>0&&ramp->maxGrade*R(c.hi)*R(c.hi)<=R(s.lo)*R(s.lo))return result(true);
+            if(c.lo>0&&ramp->minGrade*R(c.lo)*R(c.lo)>R(s.hi)*R(s.hi))return result(false);
+            return {SlopeState::Uncertified,display,degrees};
+        }
         if(h==0||degrees==90)return result(true);
         if(degrees==0)return result(false);
         if(degrees==30)return result(3*h<=v);
@@ -93,6 +312,7 @@ struct FloorShape {
         return {SlopeState::Uncertified,display,degrees};
     }
     bool clear(Line path,const R& r2,const Line* portal=nullptr)const{
+        if(ramp&&(!ramp->contains(path.a,r2)||!ramp->contains(path.b,r2)))return false;
         for(auto& cut:cuts)if(touches(path,cut,r2))return false;
         for(auto& edge:walls)if(&edge!=portal&&touches(path,edge,r2))return false;
         return true;
@@ -100,7 +320,16 @@ struct FloorShape {
 };
 struct Site {const FloorShape* floor; V p; R y;};
 using Floors=std::map<Uuid,FloorShape>;
+// Use the whole certified interval for each endpoint, even on diagonal sweeps.
+bool reachesEnd(const Line& edge,Line path,const R& radius2){
+    if(!edge.proof)return distance2(edge.a,path)<=radius2||distance2(edge.b,path)<=radius2;
+    return touches(path,{edge.a,edge.a,edge.proof},radius2)||
+           touches(path,{edge.b,edge.b,edge.proof},radius2);
+}
 bool sameElevation(const FloorShape& a,const FloorShape& b,Line t){
+    for(auto& s:a.walls)if((s.proof||t.proof)&&side(s,t.a)==0&&side(s,t.b)==0)
+        return s.proof&&t.proof&&s.proof->key==t.proof->key;
+    if(t.proof)return false;
     return a.height(t.a)==b.height(t.a)&&a.height(t.b)==b.height(t.b);
 }
 // The footprint remains on the original support. Its closed boundary
@@ -109,18 +338,25 @@ bool tangent(const FloorShape& f,const FloorShape& other,Line path,Line wall,con
     if(!f.enabled||!other.enabled||!touches(path,wall,r2))return false;
     R a=side(wall,path.a),b=side(wall,path.b);
     V d=wall.b-wall.a;
-    if(a*b<=0||std::min(a*a,b*b)!=r2*dot(d,d))return false;
-    if(distance2(wall.a,path)<=r2||distance2(wall.b,path)<=r2)return false;
+    if(a*b<=0||undecided(wall,path.a)||undecided(wall,path.b))return false;
+    if(!f.ramp&&!other.ramp&&std::min(a*a,b*b)!=r2*dot(d,d))return false;
+    if(reachesEnd(wall,path,r2))return false;
     for(auto& t:other.walls)if(side(wall,t.a)*a>0)return false;
     for(auto& cut:other.cuts)if(touches(path,cut,r2))return false;
     for(auto& t:other.walls){
         if(side(wall,t.a)!=0||side(wall,t.b)!=0||!touches(path,t,r2))continue;
-        if(distance2(t.a,path)<=r2||distance2(t.b,path)<=r2)continue;
-        if(sameElevation(f,other,t))return true;
+        if(reachesEnd(t,path,r2))continue;
+        if((dot(d,t.b-t.a)>0)==(f.positiveWinding==other.positiveWinding))continue;
+        if(sameElevation(f,other,t)&&other.clear(path,r2,&t))return true;
     }
     return false;
 }
 std::string obstruction(const Floors& floors,const FloorShape& f,Line path,const R& r2){
+    // Convexity certifies the whole swept capsule from both endpoint disks.
+    if(f.ramp&&(!f.ramp->contains(path.a,r2)||!f.ramp->contains(path.b,r2)))
+        return "Disco fuera del interior certificado de la pendiente.";
+    if(f.rectangle&&(!f.rectangle->contains(path.a,r2)||!f.rectangle->contains(path.b,r2)))
+        return "Radio fuera del interior certificado del apoyo girado.";
     for(size_t i=0;i<f.cuts.size();++i)if(touches(path,f.cuts[i],r2))
         return i<f.holes?"La huella toca un hueco":"La huella toca una exclusión";
     for(auto& wall:f.walls)if(touches(path,wall,r2)){
@@ -138,7 +374,8 @@ bool overhead(const Floors& floors,const Site& a,const Site& b,const Walker& pro
         if(&f==a.floor||&f==b.floor)continue;
         if(f.left>std::max(a.p.x,b.p.x)+profile.radius||f.right<std::min(a.p.x,b.p.x)-profile.radius||
            f.low>std::max(a.p.y,b.p.y)+profile.radius||f.high<std::min(a.p.y,b.p.y)-profile.radius)continue;
-        if(f.bottom>std::max(a.y,b.y)+profile.height||f.top<std::min(a.y,b.y))continue;
+        if(f.bottom>std::max(a.floor->ramp?a.floor->top:a.y,b.floor->ramp?b.floor->top:b.y)+profile.height||
+           f.top<std::min(a.floor->ramp?a.floor->bottom:a.y,b.floor->ramp?b.floor->bottom:b.y))continue;
         if(a.floor==b.floor){
             bool seam=false;
             for(auto& wall:a.floor->walls)if(tangent(*a.floor,f,{a.p,b.p},wall,R(profile.radius)*R(profile.radius))){
@@ -187,27 +424,37 @@ void recordJunctions(const Floors& floors,Network& net,const Walker& w,const std
         net.junctions[{other,id}]=j;
     }
 }
-std::optional<Point> crossing(const Site& a,const Site& b,const R& r2,std::string& reason){
+std::optional<Point> crossing(const Site& a,const Site& b,const R& r2,std::string& reason,
+                              const Floors& floors,const Walker& profile){
     reason="El segmento entre centros no atraviesa el borde común.";
     Line path{a.p,b.p};
     for(auto& s:a.floor->walls){
         R start=side(s,a.p),finish=side(s,b.p);
-        if(start*finish>=0)continue;
+        if(start*finish>=0||undecided(s,path.a)||undecided(s,path.b))continue;
         V q=along(path,start/(start-finish));
         for(auto& t:b.floor->walls){
             if(side(s,t.a)!=0||side(s,t.b)!=0)continue;
             if(distance2(q,s)!=0||distance2(q,t)!=0)continue;
             // Equal affine heights at two distinct points prove equality
             // along the shared line. The capsule must clear both ends.
+            if(undecided(t,path.a)||undecided(t,path.b))continue;
             if(!sameElevation(*a.floor,*b.floor,t)){
                 reason="Los bordes tienen alturas distintas.";continue;
             }
-            if(distance2(s.a,path)<=r2||distance2(s.b,path)<=r2||
-               distance2(t.a,path)<=r2||distance2(t.b,path)<=r2){
+            if(reachesEnd(s,path,r2)||
+               reachesEnd(t,path,r2)){
                 reason="El radio alcanza un extremo del borde común.";continue;
             }
-            if(a.floor->clear(path,r2,&s)&&b.floor->clear(path,r2,&t))
-                return displayPoint(q,a.floor->height(q));
+            if(a.floor->clear(path,r2,&s)&&b.floor->clear(path,r2,&t)){
+                R y=a.floor->height(q);
+                // A crest or valley can extend beyond both endpoint heights.
+                if((y>std::max(a.y,b.y)||y<std::min(a.y,b.y))&&
+                   overhead(floors,{a.floor,a.p,std::min({a.y,b.y,y})},
+                                   {b.floor,b.p,std::max({a.y,b.y,y})},profile)){
+                    reason="Altura libre sin certificar en la unión.";continue;
+                }
+                return displayPoint(q,y);
+            }
             reason="La huella alcanza otro borde durante el cruce.";
             for(auto f:{a.floor,b.floor})for(size_t k=0;k<f->cuts.size();++k)
                 if(touches(path,f->cuts[k],r2))reason=k<f->holes?"La trayectoria toca un hueco.":"La trayectoria toca una exclusión.";
@@ -215,6 +462,45 @@ std::optional<Point> crossing(const Site& a,const Site& b,const R& r2,std::strin
     }
     return {};
 }
+}
+Contact edgeContact(const Prepared& a,size_t i,const Prepared& b,size_t j){
+    if(i>=a.vertices.size()||j>=b.vertices.size()||!a.enclosure||!b.enclosure)
+        return Contact::Indeterminate;
+    auto k=(i+1)%a.vertices.size(),l=(j+1)%b.vertices.size();
+    auto winding=[](const Prepared& p){
+        return p.enclosure->upperNormal[1]<0?1:p.enclosure->lowerNormal[1]>0?-1:0;
+    };
+    if(!winding(a)||!winding(b))return Contact::Indeterminate;
+    if(!a.vertices[i]||!a.vertices[k]||!b.vertices[j]||!b.vertices[l]){
+        auto s=constructedEdge(a,i),t=constructedEdge(b,j);
+        if(s&&t&&s->proof->key==t->proof->key){
+            V d=s->b-s->a;
+            R u=dot(t->a-s->a,d),v=dot(t->b-s->a,d);
+            return std::max(R(0),std::min(u,v))<std::min(dot(d,d),std::max(u,v))&&
+                ((v>u)!=(winding(a)==winding(b)))?Contact::Certified:Contact::Incompatible;
+        }
+        if(a.bounds[i]&&a.bounds[k]&&b.bounds[j]&&b.bounds[l]){
+            for(int d=0;d<3;d++){
+                auto lo=[d](auto& p,auto& q){return std::min(p->lower[d],q->lower[d]);};
+                auto hi=[d](auto& p,auto& q){return std::max(p->upper[d],q->upper[d]);};
+                if(hi(a.bounds[i],a.bounds[k])<lo(b.bounds[j],b.bounds[l])||
+                   hi(b.bounds[j],b.bounds[l])<lo(a.bounds[i],a.bounds[k]))return Contact::Incompatible;
+            }
+        }
+        return Contact::Indeterminate;
+    }
+    auto x=*a.vertices[i],y=*a.vertices[k],u=*b.vertices[j],v=*b.vertices[l];
+    auto proj=[](WidePoint p)->V{return {R(p[0]),R(p[2])};};
+    Line line{proj(x),proj(y)};
+    auto d=line.b-line.a;
+    R length=dot(d,d),t=dot(proj(u)-line.a,d),s=dot(proj(v)-line.a,d);
+    if(!length||side(line,proj(u))!=0||side(line,proj(v))!=0||
+       std::max(R(0),std::min(t,s))>=std::min(length,std::max(t,s))||
+       ((s>t)==(winding(a)==winding(b))))return Contact::Incompatible;
+    auto level=[&](WidePoint p,const R& f){
+        return (R(p[1])-R(x[1]))*length==(R(y[1])-R(x[1]))*f;
+    };
+    return level(u,t)&&level(v,s)?Contact::Certified:Contact::Incompatible;
 }
 namespace {
 bool inside(const std::vector<Line>& ring,V p,size_t start=0,size_t count=SIZE_MAX){
@@ -241,7 +527,17 @@ struct Exploration::State {
         auto& f=floors.at(id);
         if(f.grade.state!=SlopeState::Within)return reject(f.grade.state==SlopeState::Exceeds?
             "Pendiente superior al máximo.":"Pendiente sin certificar.");
-        if(placing){
+        if(f.ramp&&(!f.ramp->contains(path.a,radius2)||!f.ramp->contains(path.b,radius2)))
+            return reject("Disco fuera del interior certificado de la pendiente.");
+        if(f.ramp&&placing)for(auto& edge:f.walls){
+            if(undecided(edge,path.a))return reject("Posición indeterminada sobre la unión.");
+            R d=side(edge,path.a);
+            if(d!=0&&(d>0)!=f.positiveWinding)return reject("Inicio fuera del apoyo.");
+        }
+        if(f.rectangle){
+            if(!f.rectangle->contains(path.a,radius2)||!f.rectangle->contains(path.b,radius2))
+                return reject("Radio fuera del interior certificado del apoyo girado.");
+        }else if(placing&&!f.ramp){
             if(!inside(f.walls,path.a))return reject("Inicio fuera del apoyo.");
             size_t start=0;
             for(auto count:cuts.at(id)){
@@ -253,6 +549,7 @@ struct Exploration::State {
             return reject(i<f.holes?"Hueco":"Exclusión");
         const Line* wall=nullptr;
         for(auto& edge:f.walls)if(touches(path,edge,radius2)){
+            if(undecided(edge,path.a)||undecided(edge,path.b))return reject("Posición indeterminada sobre la unión.");
             if(wall)return reject("La huella alcanza una esquina.");
             wall=&edge;
         }
@@ -262,7 +559,7 @@ struct Exploration::State {
         R low=std::min(y0,y1),high=std::max(y0,y1);
         if(wall){
             if(!f.enabled)return reject("Conexión desactivada.");
-            if(distance2(wall->a,path)<=radius2||distance2(wall->b,path)<=radius2)
+            if(reachesEnd(*wall,path,radius2))
                 return reject("Extremo del borde.");
             // The disk can straddle a seam before and after the center crosses it.
             // Require one common straight interval, opposite interiors and clear
@@ -272,8 +569,9 @@ struct Exploration::State {
                 for(auto& t:g.walls){
                     if(side(*wall,t.a)!=0||side(*wall,t.b)!=0||!touches(path,t,radius2))continue;
                     if((dot(wall->b-wall->a,t.b-t.a)>0)==(f.positiveWinding==g.positiveWinding))continue;
-                    if(distance2(t.a,path)<=radius2||distance2(t.b,path)<=radius2||
+                    if(reachesEnd(t,path,radius2)||
                        !sameElevation(f,g,t)||!g.clear(path,radius2,&t))continue;
+                    if(undecided(t,path.a)||undecided(t,path.b))continue;
                     if(neighbor)return reject("Unión ambigua.");
                     neighbor=&g;
                     R a=side(*wall,path.a),b=side(*wall,path.b);
@@ -286,6 +584,10 @@ struct Exploration::State {
                 }
             }
             if(!neighbor)return reject("Límite o unión incompatible con el perfil.");
+        }
+        if(f.ramp){low=std::min(low,f.bottom);high=std::max(high,f.top);}
+        if(neighbor&&neighbor->ramp){
+            low=std::min(low,neighbor->bottom);high=std::max(high,neighbor->top);
         }
         // Conservative clearance over the entire segment, including the seam.
         for(auto& [key,g]:floors){
@@ -304,7 +606,7 @@ Exploration::Exploration(const std::vector<Prepared>& input,const Walker& w){
         throw std::invalid_argument("Perfil inválido.");
     state=std::make_unique<State>(w);
     for(auto& p:input){
-        if(!p.ready()||p.plane->normal[1]==0)throw std::invalid_argument("Plano sin certificar: "+p.definition.name);
+        if(state->floors.count(p.owner.surface))throw std::invalid_argument("Apoyo duplicado");
         auto& f=state->floors.try_emplace(p.owner.surface,p).first->second;
         auto& sizes=state->cuts[p.owner.surface];
         for(bool hole:{true,false})for(size_t i=0;i<p.cuts.size();++i)
@@ -373,7 +675,21 @@ Network buildNetwork(const std::vector<Prepared>& input,const Generation& result
                      const Walker& w,const std::atomic_bool& stop){
     Network net;
     for(auto& p:input)net.slopes[p.owner.surface]={SlopeState::Uncertified,{},w.slope};
-    if(!result.status.ready()||!(w.radius>0&&w.height>0&&w.slope>=0&&w.slope<=90&&
+    // A partial run is usable only for local geometric uncertainty.
+    // Preserve all global failures, including cancellation and resource limits.
+    auto local=[](const Status& s){
+        return s.ready()||(s.currency==Currency::Unknown&&s.validation==Validation::Incomplete&&
+            s.completeness==Completeness::Partial&&s.execution==Execution::Failed&&
+            !s.diagnostics.empty()&&std::all_of(s.diagnostics.begin(),s.diagnostics.end(),[](auto& d){
+                return d.cause==Cause::Numeric||d.cause==Cause::Unsupported;
+            }));
+    };
+    if(stop||!local(result.status)||result.layers.size()!=input.size()||
+       !std::all_of(result.layers.begin(),result.layers.end(),[&](auto& layer){
+           return local(layer.status)&&std::any_of(input.begin(),input.end(),[&](auto& p){
+               return p.owner.surface==layer.owner.surface&&p.owner.scene==layer.owner.scene&&p.owner.project==layer.owner.project&&p.revisions==layer.revisions;
+           });
+       })||!(w.radius>0&&w.height>0&&w.slope>=0&&w.slope<=90&&
         w.orthogonal>0&&w.diagonal>0)||!std::isfinite(w.radius+w.height+w.orthogonal+w.diagonal)){
         net.unavailable="Generación parcial o perfil no válido. Revisá los diagnósticos.";return net;
     }
@@ -381,10 +697,15 @@ Network buildNetwork(const std::vector<Prepared>& input,const Generation& result
     R r2=R(w.radius)*R(w.radius);
     Floors floors;
     for(auto& p:input){
-        if(!p.ready()||p.plane->normal[1]==0){net.unavailable="Plano sin certificar: "+p.definition.name;return net;}
+        if(!p.ready()&&(!p.affine||p.definition.points.empty())){
+            net.unavailable="Sin cotas seguras: "+p.definition.name;return net;
+        }
         floors.try_emplace(p.owner.surface,p);
         auto& f=floors.at(p.owner.surface);
         f.grade=f.slope(w.slope);
+        if(f.ramp)net.issues[p.owner.surface].insert(f.walls.empty()?
+            "Interior por intervalos · Uniones sin certificar":"Interior por intervalos · Borde exacto disponible");
+        if(f.obstacleOnly)net.issues[p.owner.surface].insert("Plano sin certificar · Se conserva como posible interferencia");
         net.slopes[p.owner.surface]=f.grade;
         f.enabled=w.join&&!w.isolated.count(p.owner.surface)&&f.grade.state==SlopeState::Within;
     }
@@ -393,10 +714,24 @@ Network buildNetwork(const std::vector<Prepared>& input,const Generation& result
     std::map<Index,std::vector<Address>> at;
     for(auto& layer:result.layers){
         auto& f=floors.at(layer.owner.surface);
+        if(f.obstacleOnly)continue;
         for(auto& c:layer.cells){
             if(stop)return {};
             Address id{layer.owner.surface,c.key.index};
             auto center=known(c.supported);
+            std::optional<Center3> derived;
+            if(f.ramp){
+                center=nullptr;
+                if(auto xy=cardinalXZ(c);xy&&c.bounds&&c.bounds->height){
+                    R h=f.height({R(xy->first.value),R(xy->second.value)});
+                    derived=Center3{xy->first,Fraction{h.str()},xy->second};
+                    center=&*derived;
+                }
+            }
+            if(!center&&f.rectangle){
+                derived=cardinalInterior(c);
+                if(derived&&R(derived->y.value)==f.y)center=&*derived;
+            }
             auto it=access.cells.find(id);
             if(!center||c.existence!=Existence::Exists||!c.diagnostics.empty()||it==access.cells.end()||
                it->second.center!=CenterAccess::Clear){net.refused[id]="Centro bloqueado o sin certificar";continue;}
@@ -437,7 +772,7 @@ Network buildNetwork(const std::vector<Prepared>& input,const Generation& result
                 }else{
                     if(!w.join||w.isolated.count(id.first)||w.isolated.count(dest.first))continue;
                     std::string why;
-                    seam=crossing(a,b,r2,why);
+                    seam=crossing(a,b,r2,why,floors,w);
                     if(!seam){reject(why);continue;}
                 }
                 auto compatible=[&](Index k){

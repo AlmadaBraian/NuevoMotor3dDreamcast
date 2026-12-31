@@ -133,3 +133,13 @@ La prueba F5 conserva una vista de edición independiente. La [ampliación aprob
 
 ### CAM-2 · Controles y navegación
 En **Cámara y controles → Entradas** se editan las asignaciones por modo. En **Propiedades y vista previa → Permisos** se autorizan por cámara. El botón **Controles** de F5 consulta las entradas efectivas. La demo 3D utiliza Q/E para giro continuo, Z/X para pasos, IJKL para desplazar y C para recentrar. Las asignaciones son editables. El ejemplo incluye pasos de 45° en exploración y 90° suaves en táctica.
+
+## CON-1 · Construcción visual
+
+CON-1 y CON-1.1 cerradas por el autor. Consultá el [acta de cierre, validación y límites](docs/CIERRE_CON1.md).
+
+En Windows, elegí **Construcción → Piso rectangular** o **Pared recta** y marcá dos puntos. Seleccioná la pieza y usá **Editar pieza y materiales** para cambiar medidas, textura y participación en el recorrido. Probá con F5. El ejemplo Patio se genera con la prueba construction y EN_CON1_SAMPLE apuntando a una carpeta nueva. [Alcance de A-148](docs/DECISIONES_SISTEMA_CONSTRUCCION.md).
+
+### CON-1.1 · Windows
+
+Archivo → Nuevo proyecto crea una escena v4, una cámara principal y el catálogo editable Recursos. Configuración… administra las preferencias personales y los valores iniciales de los proyectos nuevos. En RUN GAME, Visualización controla las capas de dibujo y Límites conserva la simulación de cámara. Consultá [la guía de validación](docs/CON1_1.md).

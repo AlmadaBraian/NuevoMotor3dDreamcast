@@ -10,7 +10,7 @@ else()
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-add_library(en_scene src/scene/Spatial.cpp src/scene/Scene.cpp src/scene/SampleScene.cpp)
+add_library(en_scene src/scene/Placement.cpp src/scene/Spatial.cpp src/scene/Scene.cpp src/scene/SampleScene.cpp)
 target_include_directories(en_scene PUBLIC src)
 target_compile_features(en_scene PUBLIC cxx_std_17)
 
@@ -31,6 +31,7 @@ if(EN_BUILD_EDITOR)
     add_library(en_editor STATIC
         src/editor/Assets.cpp
         src/editor/Projects.cpp
+        src/editor/Preferences.cpp
         src/editor/Scenes.cpp
         src/editor/MainWindow.cpp
         src/editor/Tactical.cpp
@@ -49,6 +50,7 @@ if(EN_BUILD_EDITOR)
         src/editor/Activation.cpp
         src/editor/Surfaces.cpp
         src/editor/Sketch.cpp
+        src/editor/Construction.cpp
         src/editor/RampInspector.cpp
         src/editor/Hierarchy.cpp
         src/editor/Entities.cpp
@@ -61,7 +63,7 @@ if(EN_BUILD_EDITOR)
     target_link_libraries(en_editor PUBLIC en_scene en_import Qt6::Widgets Qt6::OpenGLWidgets Qt6::OpenGL)
 
     configure_file(assets/demo/Vigia.glb Vigia.glb COPYONLY)
-    add_executable(EnlaceNocturnoEditor WIN32 src/editor/main.cpp)
+    add_executable(EnlaceNocturnoEditor WIN32 src/editor/main.cpp src/editor/PersistenceCheck.cpp)
     target_link_libraries(EnlaceNocturnoEditor PRIVATE en_editor)
 
     if(BUILD_TESTING)
@@ -164,6 +166,12 @@ if(EN_BUILD_EDITOR)
         target_link_libraries(character_visual_test PRIVATE en_editor Qt6::Test)
         add_test(NAME character_visual COMMAND character_visual_test)
         set_tests_properties(character_visual PROPERTIES TIMEOUT 90)
+        add_executable(associated_test tests/AssociatedTest.cpp)
+        target_link_libraries(associated_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME associated_supports COMMAND associated_test)
+        add_executable(construction_test tests/ConstructionTest.cpp)
+        target_link_libraries(construction_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME construction COMMAND construction_test)
         add_executable(display_test tests/DisplayTest.cpp)
         target_link_libraries(display_test PRIVATE en_editor Qt6::Test)
         add_test(NAME camera_display COMMAND display_test)
@@ -212,6 +220,14 @@ if(EN_BUILD_EDITOR)
         target_link_libraries(playtest_test PRIVATE en_editor Qt6::Test)
         add_test(NAME playtest COMMAND playtest_test)
         set_tests_properties(playtest PROPERTIES TIMEOUT 90)
+        add_executable(continuity_test tests/ContinuityTest.cpp)
+        target_link_libraries(continuity_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME tactical_continuity COMMAND continuity_test)
+        set_tests_properties(tactical_continuity PROPERTIES TIMEOUT 90)
+        add_executable(preferences_test tests/PreferencesTest.cpp)
+        target_link_libraries(preferences_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME preferences COMMAND preferences_test)
+        set_tests_properties(preferences PROPERTIES TIMEOUT 150)
     endif()
 endif()
 target_link_libraries(en_grid PUBLIC en_scene)
@@ -254,6 +270,9 @@ if(BUILD_TESTING)
     add_executable(grid_generation_test tests/GridGenerationTest.cpp)
     target_link_libraries(grid_generation_test PRIVATE en_grid)
     add_test(NAME grid_generation COMMAND grid_generation_test)
+    add_executable(inclined_contact_test tests/InclinedContactTest.cpp)
+    target_link_libraries(inclined_contact_test PRIVATE en_grid)
+    add_test(NAME inclined_contact COMMAND inclined_contact_test)
     add_executable(grid_certificate_test tests/GridCertificateTest.cpp)
     target_include_directories(grid_certificate_test SYSTEM PRIVATE "${EN_GRID_BOOST_ROOT}")
     target_link_libraries(grid_certificate_test PRIVATE en_grid)

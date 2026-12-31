@@ -117,6 +117,21 @@ static void malformed(QString root){
         auto broken=doc;broken[key]=2;bad(QJsonDocument(broken).toJson());
     }
     auto future=doc;future["version"]=3;bad(QJsonDocument(future).toJson());
+    future["version"]=5;bad(QJsonDocument(future).toJson());
+    auto legacy=doc;
+    doc["version"]=4;doc["gridMode"]="inherited";doc["space"]=QJsonObject{{"levels",QJsonArray{}},{"surfaces",QJsonArray{}}};
+    auto transform=row["local"].toObject();
+    QJsonArray zero{"0","0","0"};
+    QJsonObject built{{"format",1},{"base",zero},{"pivotLocal",zero},{"terms",QJsonArray{}}};
+    transform["constructedPosition"]=built;
+    invalid=row;invalid["local"]=transform;bad(changed(invalid));
+    transform.remove("position");
+    invalid["local"]=transform;replace(changed(invalid));{Store valid;valid.open(root);}
+    QJsonArray terms;
+    for(int i=0;i<65;i++)terms.append(QJsonObject{});
+    built["terms"]=terms;transform["constructedPosition"]=built;
+    invalid["local"]=transform;bad(changed(invalid));
+    doc=legacy;
     for(bool component:{true,false}){
         auto extended=row;
         if(component)extended["components"]=QJsonObject{{"future",42}};

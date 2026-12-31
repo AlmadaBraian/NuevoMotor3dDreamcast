@@ -39,7 +39,7 @@ MainWindow::State MainWindow::state() const
 
 void MainWindow::push(State next)
 {
-    try{validate(next.scene);}catch(const std::exception& e){statusBar()->showMessage(e.what());return;}
+    try{refreshConstruction(next.scene);validate(next.scene);}catch(const std::exception& e){statusBar()->showMessage(e.what());return;}
     history_.push(new StateCommand(*this, std::move(next)));
 }
 
@@ -192,6 +192,7 @@ void MainWindow::manage(const QString& op)
             if (hidden_.count(e.id)) next.hidden.insert(id);
             if (locked_.count(e.id)) next.locked.insert(id);
             e.id = id;
+            if(e.building)e.building->exclusion.clear();
             if(!e.instance.id.empty())e.instance.id=freshId();
             items.push_back(std::move(e));
         }
@@ -205,6 +206,12 @@ void MainWindow::manage(const QString& op)
         }
         for(auto v:scene_.space.supports)if(copies.count(v.anchor)){
             auto sourceId=v.id;v.id=freshId();copies[sourceId]=v.id;v.anchor=copies.at(v.anchor);
+            // A copied wall starts decorative. Do not orphan its footprint on a copied floor.
+            v.cuts.erase(std::remove_if(v.cuts.begin(),v.cuts.end(),[&](auto& c){
+                if(c.hole)return false;
+                for(auto& e:scene_.entities())if(e.building&&e.building->exclusion==c.id)return true;
+                return false;
+            }),v.cuts.end());
             for(auto& c:v.cuts)c.id=freshId();
             next.scene.space.supports.push_back(v);
         }
@@ -246,6 +253,11 @@ void MainWindow::manage(const QString& op)
         }
         for(auto& f:space.floors)f.members.erase(std::remove_if(f.members.begin(),f.members.end(),
             [&](auto& id){return branch.count(id);}),f.members.end());
+        for(auto& e:items)if(branch.count(e.id)&&e.building&&!e.building->exclusion.empty())
+            for(auto& s:space.supports)
+                s.cuts.erase(std::remove_if(s.cuts.begin(),s.cuts.end(),[&](auto& c){
+                    return c.id==e.building->exclusion&&!c.hole;
+                }),s.cuts.end());
         items.erase(std::remove_if(items.begin(), items.end(),
             [&](const Entity& item) { return branch.count(item.id); }), items.end());
         for (const auto& id : branch) next.hidden.erase(id);

@@ -70,6 +70,7 @@ int main(int argc,char** argv)try{
     auto dirty=[&]{return w.windowTitle().contains(" *");};
     name("Taller");trigger("Nueva escena");
     auto key=scene.id();
+    {Store disk;disk.open(root,true);REQUIRE(disk.document(key).version==4);}
     REQUIRE(!dirty()&&w.windowTitle().contains("Taller"));
     trigger("Cubo");REQUIRE(dirty());
     trigger("Guardar escena");REQUIRE(!dirty());

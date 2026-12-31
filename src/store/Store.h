@@ -21,6 +21,7 @@ struct Store {
     void save(QString name);
     void saveInputs(const QJsonObject&);
     const SceneDocument& document(const Uuid&) const;
+    Store copyV4(const SceneDocument&);
     void saveScene(const SceneDocument&,bool authorizeUpgrade=false);
     void removeScene(const Uuid&);
     SceneDocument duplicate(const Uuid&,QString name) const;

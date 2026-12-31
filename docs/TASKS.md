@@ -20,7 +20,10 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | Playtest · segundo hito funcional | Aceptado · 16 comprobaciones manuales | Verificados ambos modos, pausa, reinicio y preservación de cambios sin guardar, archivos e historial. |
 | Cámaras iniciales y contraste | Aceptadas tras 18 comprobaciones manuales | F5 con cámara fija, seguimiento u órbita por modo, referencias de movimiento configurables, paleta oscura y traducción. Configuración temporal. P-103 y P-137 continúan abiertos. |
 | CAM-1 | Aceptado · 32/32 manuales (8 demo, 12 edición, 6 encuadres, 6 persistencia) | Entidades, proyecciones, previsualización, asignación por modo y guardado básico. Diseño consolidado en [A-147](TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras). |
-| Cámaras Windows | Implementación funcional cerrada por el autor | CAM-1 a CAM-8 y CAM-5.1 aceptados. A-147 sigue abierta. Próxima prioridad, construcción visual en fase de recuperación funcional. |
+| Cámaras Windows | Implementación funcional cerrada por el autor | CAM-1 a CAM-8 y CAM-5.1 aceptados. A-147 sigue abierta. Construcción visual antes de animaciones. |
+| CON1-BUG-01 y BUG-02 | Fix1 a Fix6 validados en sus alcances | Corrección de persistencia validada, 12/12. |
+| CON-1.1 | Cerrada | 29/29 manuales y 13/13 de Fix1. Release 49/49 con editor y 11/11 sin editor. |
+| CON-1 · A-148 | Cerrada la etapa | A-148 parcial y A-149 implementada en escena v4. [Cierre y límites](CIERRE_CON1.md). CON-2 requiere autorización. |
 | CAM-8 | Aceptado · 37/37 manuales · Release 44/44 ON y 10/10 OFF | A-147 C18 y C19 · perfiles, comparación y áreas seguras. A-147 sigue abierta. |
 | CAM-7 | Aceptado · 37/37 manuales · Release 43/43 ON y 10/10 OFF | A-147 C16 y C17 · plantillas y recuperación. Colecciones en bloque, capturas y preferencias temporales, regreso simulado. Pendientes partidas, eventos y verificación Dreamcast. |
 | CAM-6 | Aceptado · 43/43 manuales · Release 42/42 ON y 10/10 OFF | A-147 C07, C08 y C14 · recorridos, secuencias contextuales y efectos en el administrador y F5. |

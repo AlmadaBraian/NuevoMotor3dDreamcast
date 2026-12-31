@@ -16,6 +16,149 @@ Point offset(Point a,double distance,double degrees){
     return {a[0]+distance*x,a[1],a[2]+distance*z};
 }
 }
+void RampInspector::editExisting(Viewport& v){
+    if(v.dragging())return;
+    const auto& scene=v.scene_;
+    struct Item {Support source;Point start,end;double width;bool across;};
+    std::vector<Item> items;
+    int preferred=0;
+    for(auto& s:scene.space.supports){
+        if(s.points.size()!=4||v.hidden_.count(s.anchor)||(!v.filterLevel.empty()&&s.level!=v.filterLevel))continue;
+        auto ring=evaluated(scene,s).points;
+        bool across=ring[0][1]==ring[3][1];
+        auto& b=ring[across?3:1];auto& c=ring[across?1:3];
+        if(ring[0][1]!=b[1]||ring[2][1]!=c[1]||ring[0][1]==c[1])continue;
+        auto a=middle(ring[0],b),d=middle(c,ring[2]);
+        if(!(span(a,d)>0&&span(ring[0],b)>0))continue;
+        if(s.id==v.support_||(!s.anchor.empty()&&s.anchor==v.selected_))preferred=int(items.size());
+        items.push_back({s,a,d,span(ring[0],b),across});
+    }
+    if(items.empty()){
+        QMessageBox::information(&v,"Editar rampa","Se necesita una superficie inclinada de cuatro vértices con dos extremos horizontales.");
+        return;
+    }
+    v.setBrush(Viewport::Brush::Select);
+    QDialog dialog(&v);
+    dialog.setWindowTitle("Editar rampa");dialog.setObjectName("editRampDialog");
+    auto layout=new QVBoxLayout(&dialog);
+    auto title=new QLabel("RAMPA   ·   Vista previa en metros");
+    title->setStyleSheet("color:#7ee5d4;font-weight:bold;padding:6px");
+    layout->addWidget(title);
+    auto pick=new QComboBox;pick->setObjectName("editRampSurface");
+    for(auto& item:items)pick->addItem(QString::fromStdString(item.source.name+" · "+item.source.id.substr(0,8)));
+    pick->setCurrentIndex(preferred);layout->addWidget(pick);
+    auto form=new QFormLayout;layout->addLayout(form);
+    auto fixed=new QComboBox;fixed->setObjectName("editRampFixed");
+    fixed->addItems({"Inicio","Fin"});form->addRow("Centro fijo",fixed);
+    enum Input {Start,End,Run,WidthM,Slope,Yaw,Total};
+    std::array<QLineEdit*,Total> inputs{};
+    const QStringList labels={"Altura inicial Y","Altura final Y","Longitud horizontal","Ancho","Inclinación (°)","Orientación (°)"};
+    const QStringList names={"Start","End","Length","Width","Slope","Direction"};
+    for(int i=0;i<Total;i++){
+        auto field=inputs[i]=new QLineEdit;
+        field->setObjectName("editRamp"+names[i]);
+        form->addRow(labels[i],field);
+    }
+    auto note=new QLabel;note->setWordWrap(true);note->setMinimumWidth(320);
+    note->setStyleSheet("color:#ffcf86;padding:5px");layout->addWidget(note);
+    auto report=new QLabel;report->setObjectName("editRampReport");report->setWordWrap(true);
+    report->setMinimumWidth(320);layout->addWidget(report);
+    auto buttons=new QDialogButtonBox(QDialogButtonBox::Apply|QDialogButtonBox::Cancel);
+    auto apply=buttons->button(QDialogButtonBox::Apply);apply->setText("Aplicar");apply->setObjectName("applyRamp");
+    buttons->button(QDialogButtonBox::Cancel)->setText("Cancelar");
+    layout->addWidget(buttons);
+    connect(apply,&QPushButton::clicked,&dialog,&QDialog::accept);
+    connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+    auto put=[&](Input which,double value){
+        QSignalBlocker block(inputs[which]);
+        inputs[which]->setText(QString::number(value,'g',17));inputs[which]->setCursorPosition(0);
+    };
+    auto preview=[&](int changed){
+        auto& item=items.at(pick->currentIndex());
+        bool pinEnd=fixed->currentIndex()==1;
+        auto pin=pinEnd?item.end:item.start;
+        inputs[Start]->setReadOnly(!pinEnd);inputs[End]->setReadOnly(pinEnd);
+        inputs[Start]->setEnabled(pinEnd);inputs[End]->setEnabled(!pinEnd);
+        put(pinEnd?End:Start,pin[1]);
+        v.draft.reset();apply->setEnabled(false);
+        auto read=[&](Input which){
+            bool ok=false;auto value=inputs[which]->text().trimmed().replace(',','.').toDouble(&ok);
+            if(!ok||!std::isfinite(value))throw std::invalid_argument("Completá los valores numéricos.");
+            return value;
+        };
+        try{
+            double run=read(Run),width=read(WidthM),yaw=read(Yaw);
+            if(run<=0||width<=0)throw std::invalid_argument("Longitud y ancho deben ser positivos.");
+            if(changed==Slope){
+                auto degrees=read(Slope);
+                if(std::abs(degrees)>=90)throw std::invalid_argument("La inclinación debe estar entre −90° y 90°.");
+                auto rise=run*std::tan(degrees*std::acos(-1.)/180);
+                put(pinEnd?Start:End,pin[1]+(pinEnd?-rise:rise));
+            }
+            double y0=read(Start),y1=read(End);
+            if(changed!=Slope)put(Slope,std::atan2(y1-y0,run)*180/std::acos(-1.));
+            if(y0==y1)throw std::invalid_argument("Una rampa requiere alturas distintas.");
+            auto world=evaluated(scene,item.source);
+            bool resize=run!=span(item.start,item.end)||width!=item.width||yaw!=angle(item.start,item.end);
+            if(resize){
+                auto other=offset(pin,pinEnd?-run:run,yaw);
+                other[1]=pinEnd?y0:y1;
+                auto shape=ramp(pinEnd?other:pin,pinEnd?pin:other,width,nullptr);
+                // Retain the original winding and start/end indexing.
+                auto old=world.points;
+                auto area=[](const Ring& r){
+                    return (r[1][0]-r[0][0])*(r[3][2]-r[0][2])-(r[1][2]-r[0][2])*(r[3][0]-r[0][0]);
+                };
+                if(!item.across)std::swap(shape[1],shape[3]);
+                if((area(shape)>0)!=(area(old)>0)){
+                    std::swap(shape[0],shape[item.across?3:1]);
+                    std::swap(shape[2],shape[item.across?1:3]);
+                }
+                world.points=shape;
+            }else for(auto& p:world.points)p[1]=p[1]==item.start[1]?y0:y1;
+            world.anchor.clear();
+            auto edited=attached(scene,world,item.source.anchor);
+            edited.edited=true;
+            // Never adjust a region silently or change a neighbour.
+            edited.cuts=item.source.cuts;
+            auto actual=evaluated(scene,edited).points;
+            auto pivot=pinEnd?middle(actual[2],actual[item.across?1:3]):middle(actual[0],actual[item.across?3:1]);
+            if(pivot!=pin)throw std::invalid_argument("El centro fijo no es representable. Revisá la orientación o las medidas.");
+            auto trial=scene;
+            for(auto& s:trial.space.supports)if(s.id==edited.id)s=edited;
+            validate(trial);
+            bool certified=false;
+            for(auto& proof:grid::prepareCertified(trial,"preview",{1,1}))
+                if(proof.owner.surface==edited.id)certified=proof.ready();
+            report->setText(certified?"Vista previa válida · Comprobá las conexiones al aplicar.":
+                                      "Plano sin certificación completa. El paso puede quedar bloqueado.");
+            report->setStyleSheet("color:#9ce9db");
+            if((resize||y0!=item.start[1]||y1!=item.end[1])&&edited.points!=item.source.points)apply->setEnabled(true);
+            v.draft=edited;
+        }catch(const std::exception& e){
+            report->setStyleSheet("color:#ffa48a");report->setText(QString::fromUtf8(e.what()));
+        }
+        v.update();
+    };
+    auto load=[&]{
+        auto& item=items.at(pick->currentIndex());
+        put(Start,item.start[1]);put(End,item.end[1]);put(Run,span(item.start,item.end));
+        put(WidthM,item.width);put(Yaw,angle(item.start,item.end));
+        note->setText(item.source.anchor.empty()?"La guía amarilla muestra el apoyo. Orientación 0° hacia +X.":
+            "Editás solo el apoyo asociado. La figura visual no cambia y puede dejar de coincidir con la rampa.");
+        preview(-1);
+    };
+    for(int i=0;i<Total;i++)connect(inputs[i],&QLineEdit::textChanged,&dialog,[&,i]{preview(i);});
+    connect(pick,&QComboBox::currentIndexChanged,&dialog,load);
+    connect(fixed,&QComboBox::currentIndexChanged,&dialog,[&]{preview(-1);});
+    load();dialog.adjustSize();
+    auto screen=v.screen()->availableGeometry();
+    dialog.move(std::max(screen.left(),screen.right()-dialog.width()-22),screen.center().y()-dialog.height()/2);
+    bool ok=dialog.exec()==QDialog::Accepted&&apply->isEnabled();
+    auto edited=v.draft;v.draft.reset();v.update();
+    if(ok&&edited)v.publishSupport(*edited);
+}
+
 RampInspector::RampInspector(Viewport& view):v(view){
     setObjectName("rampInspector");setFixedWidth(314);setWidgetResizable(true);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);

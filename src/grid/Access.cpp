@@ -16,7 +16,7 @@ std::optional<Box> centerBox(const CellEvidence& c){
     auto& b=*c.bounds->z;
     return Box{R(a.lower.value),R(a.upper.value),R(b.lower.value),R(b.upper.value)};
 }
-bool outside(const Box& b,const std::vector<WidePoint>& ring,const R& pad){
+template<class Ring> bool outside(const Box& b,const Ring& ring,const R& pad){
     if(ring.empty())return false;
     bool left=true,right=true,low=true,high=true;
     for(auto& p:ring){
@@ -40,8 +40,12 @@ Access classify(const Prepared& p,const CellEvidence& c,const std::atomic_bool& 
         auto box=centerBox(c);
         // A square at any orientation fits inside the side-length radius.
         for(size_t i=0;i<p.cuts.size();++i)if(!p.definition.cuts[i].hole){
-            separated&=box && outside(*box,p.cuts[i],R(c.key.context.side()));
-            centerSeparated&=box && outside(*box,p.cuts[i],0);
+            auto check=[&](const auto& ring){
+                separated&=box && outside(*box,ring,R(c.key.context.side()));
+                centerSeparated&=box && outside(*box,ring,0);
+            };
+            if(auto exact=p.exactCut(i))check(exact->points);
+            else check(p.cuts[i]);
         }
     }
     if(centerSeparated && cls&&!out.unsupported)out.center=CenterAccess::Clear;
@@ -70,12 +74,19 @@ Access classify(const Prepared& p,const CellEvidence& c,const std::atomic_bool& 
         auto& cut=p.definition.cuts[i];
         if(cut.hole)continue;
         if(stop)return {};
-        PathXZ path;
-        for(auto& v:p.cuts[i])path.push_back({v[0],v[2]});
-        free.holes.push_back(path);
-        base.holes.push_back(std::move(path));
+        auto exact=p.exactCut(i);
+        if(exact){
+            free.exactHoles.push_back(exact);
+            base.exactHoles.push_back(exact);
+        }else{
+            PathXZ path;
+            for(auto& v:p.cuts[i])path.push_back({v[0],v[2]});
+            free.holes.push_back(path);
+            base.holes.push_back(std::move(path));
+        }
         auto single=evaluateCell(c.key,base,stop);
-        base.holes.pop_back();
+        if(exact)base.exactHoles.pop_back();
+        else base.holes.pop_back();
         auto delta=difference(single);
         auto location=known(single.center);
         if(!location)complete=false;
@@ -117,7 +128,7 @@ Trace examine(const Prepared& p,const CellEvidence& a,const CellEvidence& b,
     if(!p.ready()||!u||!v||first.center!=CenterAccess::Clear||second.center!=CenterAccess::Clear)
         return Trace::Unknown;
     XY x{R(u->x.value),R(u->z.value)},y{R(v->x.value),R(v->z.value)};
-    auto contact=[&](const std::vector<WidePoint>& ring){
+    auto contact=[&](const auto& ring){
         bool touch=false;
         for(size_t i=0;i<ring.size();++i){
             auto& m=ring[i];auto& n=ring[(i+1)%ring.size()];
@@ -129,8 +140,11 @@ Trace examine(const Prepared& p,const CellEvidence& a,const CellEvidence& b,
         }
         return touch?1:0;
     };
-    for(size_t i=0;i<p.cuts.size();++i)
-        if(contact(p.cuts[i]))return p.definition.cuts[i].hole?Trace::Hole:Trace::Exclusion;
+    for(size_t i=0;i<p.cuts.size();++i){
+        auto exact=p.exactCut(i);
+        if(exact?contact(exact->points):contact(p.cuts[i]))
+            return p.definition.cuts[i].hole?Trace::Hole:Trace::Exclusion;
+    }
     // A proper crossing leaves support. Tangencies need a separate proof.
     int edge=contact(p.outline);
     return edge==2?Trace::Exterior:edge==1?Trace::Unknown:Trace::Clear;

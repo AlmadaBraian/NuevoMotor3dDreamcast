@@ -67,6 +67,10 @@ using PathXZ=std::vector<std::array<long double,2>>;
 struct Footprint {
     std::vector<PathXZ> fragments,holes;
     std::optional<Plane> plane;
+    std::vector<ExactCut> exactHoles{};
 };
+// Derive exact coordinates only for an already certified interior center.
+std::optional<std::pair<Fraction,Fraction>> cardinalXZ(const CellEvidence&);
+std::optional<Center3> cardinalInterior(const CellEvidence&);
 CellEvidence evaluateCell(const CellKey&,const Footprint&,const std::atomic_bool&,Limits={});
 }

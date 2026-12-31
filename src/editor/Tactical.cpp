@@ -1,3 +1,4 @@
+#include "Preferences.h"
 #include "Tactical.h"
 #include "Playtest.h"
 #include "Viewport.h"
@@ -138,6 +139,44 @@ class Panel final: public TacticalPanel {
             grade.state==SlopeState::Exceeds?"supera el límite":"sin certificar";
         return QString("Pendiente %1 · Máximo aplicado %2° · %3").arg(angle,num(grade.maximum),verdict);
     }
+    // Suggest a grid translation only. The normal generator and the walker
+    // must still certify every cell and passage after the user accepts.
+    Point alignedOrigin(const Uuid& source,const Junction& seam)const{
+        auto& frame=data->frame;
+        if(frame.signedDegrees()!=0||frame.policy()!=Policy::Minimum)return seam.origin;
+        auto base=frame.origin();
+        Point result{base.x,0,base.z};
+        int axis=seam.origin[0]==seam.middle[0]?0:2;
+        if(seam.origin[axis]!=seam.middle[axis])return seam.origin;
+        std::set<Uuid> visited{source};
+        std::vector<Uuid> queue{source};
+        std::vector<double> phases;
+        auto& joins=data->network.junctions;
+        for(size_t i=0;i<queue.size();++i){
+            auto id=queue[i];
+            for(auto it=joins.lower_bound({id,{}});it!=joins.end()&&it->first.first==id;++it){
+                auto& j=it->second;
+                if(!j.level||(!j.canAlign&&!j.passages))continue;
+                auto& next=it->first.second;
+                if(visited.insert(next).second)queue.push_back(next);
+                if(id>next||j.origin[axis]!=j.middle[axis])continue;
+                auto x=(j.origin[axis]-result[axis])/frame.side();
+                phases.push_back(x-std::floor(x));
+            }
+        }
+        if(phases.size()<2)return seam.origin;
+        // Center the smallest circular arc containing the parallel borders.
+        std::sort(phases.begin(),phases.end());
+        double gap=-1,phase=0;
+        for(size_t i=0;i<phases.size();++i){
+            auto next=i+1==phases.size()?phases.front()+1:phases[i+1];
+            if(next-phases[i]>gap){
+                gap=next-phases[i];phase=(next+phases[i]+1)/2;
+            }
+        }
+        result[axis]+=std::remainder(phase,1.)*frame.side();
+        return result;
+    }
     QString explain(){
         suggestedOrigin.reset();
         if(!data)return "Generá la cuadrícula para evaluar las conexiones.";
@@ -154,7 +193,7 @@ class Panel final: public TacticalPanel {
                 auto& j=link->second;
                 if(j.level){
                     lines<<QString("Borde a igual altura · %1 pasos directos en este sentido.").arg(j.passages);
-                    if(j.canAlign)suggestedOrigin=j.origin;
+                    if(j.canAlign)suggestedOrigin=alignedOrigin(a,j);
                 }
                 if(!j.passages)for(auto& why:j.obstacles)lines<<text(why);
             }
@@ -176,7 +215,7 @@ class Panel final: public TacticalPanel {
             if(notes!=net.issues.end())for(auto& s:notes->second)lines<<"• "+text(s);
             if(a==b)break;
         }
-        if(suggestedOrigin)lines<<QString("Origen propuesto X/Z ≈ %1 / %2 m. Solo cambia la cuadrícula.")
+        if(suggestedOrigin)lines<<QString("Origen propuesto X/Z ≈ %1 / %2 m. Solo cambia la cuadrícula. Regenerá para verificar los pasos.")
             .arg(num((*suggestedOrigin)[0]),num((*suggestedOrigin)[2]));
         return lines.join("\n");
     }
@@ -401,7 +440,7 @@ class Panel final: public TacticalPanel {
             sessionProfile=w;sessionGrid=setup->grid;
             origins();
             auto index=origin->findData(text(setup->start));
-            if(index>=0)origin->setCurrentIndex(index);
+            if(index>=0){origin->setCurrentIndex(index);explicitOrigin=true;}
             if(setup->initial)roaming=std::make_unique<Exploration>(*setup->initial);
         }
         explore->setChecked(true);
@@ -425,6 +464,7 @@ class Panel final: public TacticalPanel {
                        "\n"+(why.isEmpty()?(inGame?"WASD o flechas · Esc para pausar":"WASD o flechas · Esc para salir"):why));
         view.update();
     }
+    bool explicitOrigin=false;
     void startFree(){
         invalidate();
         if(worker.valid()){guide->setText("Esperá la cancelación y pulsá Reiniciar.");return;}
@@ -436,7 +476,11 @@ class Panel final: public TacticalPanel {
             auto input=prepareCertified(*snapshot,projectId.empty()?"temporary":projectId,{++serial,serial});
             roaming=std::make_unique<Exploration>(input,profile());
             auto id=origin->currentData().toString().toStdString();
-            for(auto& p:input)if(p.owner.surface==id){
+            for(size_t i=0;i<input.size();i++){
+                auto& p=input[(size_t(origin->currentIndex())+i)%input.size()];
+                if(explicitOrigin&&p.owner.surface!=id)continue;
+                id=p.owner.surface;
+                if(p.outline.empty())continue;
                 long double x=0,z=0;
                 for(auto& q:p.outline){x+=q[0];z+=q[2];}
                 x/=p.outline.size();z/=p.outline.size();
@@ -451,7 +495,9 @@ class Panel final: public TacticalPanel {
                         }
                     }
                 }
-                break;
+                if(!roaming->surface().empty()){
+                    origin->setCurrentIndex(origin->findData(text(id)));break;
+                }
             }
             if(roaming->surface().empty()){
                 guide->setText("Sin inicio automático. "+text(roaming->message())+" Probá otro apoyo.");
@@ -561,6 +607,10 @@ class Panel final: public TacticalPanel {
         }
         if(fromFloor->currentIndex()==toFloor->currentIndex()&&toFloor->count()>1)toFloor->setCurrentIndex(1);
         refreshReport();
+        if(!inGame&&!entering)for(auto& [pair,j]:net.junctions)if(j.canAlign){
+            status->setText(status->text()+"\nSin centros vecinos en una unión. Revisá el origen en Diagnóstico de conexiones.");
+            break;
+        }
         if(entering){alignCharacter();return;}
         if(net.places.empty()){
             guide->setText(net.unavailable.empty()?"Sin posiciones compatibles. Revisá el diagnóstico.":text(net.unavailable));
@@ -721,6 +771,8 @@ class Panel final: public TacticalPanel {
                 .arg(data->result.status.ready()?QString():" · PARCIAL\n"+errors.join(" · ")).arg(blocked));
             surface->clear();surface->addItem("Todas las superficies");
             for(auto& v:snapshot->space.supports)surface->addItem(text(v.name),text(v.id));
+            for(auto& [id,reasons]:data->network.issues)for(auto& reason:reasons)
+                if(reason.find("Plano sin certificar")==0||reason.find("Interior por intervalos")==0)status->setText(status->text()+"\n"+text(id)+" · "+text(reason));
             visible->setChecked(true);
             clearSelection();
             spawn();
@@ -786,7 +838,7 @@ class Panel final: public TacticalPanel {
         if(!play->isChecked())QTimer::singleShot(0,this,[this]{ensureWidgetVisible(info,0,10);});
         view.update();
     }
-    void render(QPainter*,QPointF,std::vector<Hit>*);
+    void render(QPainter*,QPointF,std::vector<Hit>*,const Preview* overlay=nullptr);
 public:
     ~Panel() override {if(stop)*stop=true;}
     Panel(Viewport& v,const Scene& s,const Uuid& id):view(v),scene(s),project(id){
@@ -850,7 +902,7 @@ public:
         view.installEventFilter(this);
         connect(&pulse,&QTimer::timeout,this,[this]{freeTick();});
         connect(restart,&QPushButton::clicked,this,[this]{startFree();});
-        connect(origin,&QComboBox::activated,this,[this]{startFree();});
+        connect(origin,&QComboBox::activated,this,[this]{explicitOrigin=true;startFree();});
         connect(explore,&QCheckBox::toggled,this,[this,choose](bool on){
             bool resume=on&&pawn.has_value();
             if(resume&&!resumeCharacter()){
@@ -1088,10 +1140,37 @@ public:
             applyProfile->setEnabled(true);generateButton->setText("Generar");status->setText("No se pudo iniciar el cálculo.");
         }
     }
+    std::future<Preview> diagnosticWorker;
+    std::optional<Preview> diagnostic;
+    bool diagnosticFailed=false;
+    void freeGrid(QPainter& p){
+        if(diagnostic){render(&p,{},nullptr,&*diagnostic);return;}
+        if(diagnosticFailed)return;
+        try{
+            if(!diagnosticWorker.valid()){
+                auto frame=resolvePrecise({settings()},Declaration::inherited()).context;
+                if(!frame)return;
+                diagnosticWorker=std::async(std::launch::async,[frame=*frame,copy=snapshot,id=projectId]{
+                    auto input=prepareCertified(*copy,id.empty()?"temporary":id,{1,1});
+                    std::atomic_bool cancel{false};
+                    Limits limits;limits.candidates=12000;
+                    auto cells=generate(frame,input,cancel,limits);
+                    auto access=assess(input,cells,cancel);
+                    return Preview{frame,std::move(input),std::move(cells),std::move(access),{}};
+                });
+            }
+            if(diagnosticWorker.wait_for(std::chrono::seconds(0))==std::future_status::ready)
+                diagnostic=diagnosticWorker.get();
+            QTimer::singleShot(60,&view,[v=&view]{v->update();});
+        }catch(...){diagnosticFailed=true;guide->setText("Sin cuadrícula de diagnóstico disponible.");}
+    }
     void draw(QPainter& p) override {
-        if(presenting()&&roaming&&current()){drawWalk(p);return;}
+        if(presenting()&&roaming&&current()){
+            if(inGame&&prefs::layer(&view,"diagnostics"))freeGrid(p);
+            drawWalk(p);return;
+        }
         if(presenting() && visible->isChecked() && current() && data){
-            render(&p,{},nullptr);
+            if(!inGame||prefs::layer(&view,"diagnostics"))render(&p,{},nullptr);
             if(play->isChecked()&&pawn)drawWalk(p);
         }
     }
@@ -1148,7 +1227,10 @@ void Panel::drawWalk(QPainter& p){
             p.setPen(QPen(QColor("#b5edff"),1));p.setBrush(QColor("#1686dc"));
             p.drawEllipse(q[0],5,5);
         }
-        for(auto& e:place.edges)if(e.seam&&key<e.to){
+        if(inGame&&selected&&selected->owner.surface==key.first&&selected->index==key.second){
+            p.setBrush(Qt::NoBrush);p.setPen(QPen(QColor("#fff292"),3));p.drawEllipse(q[0],9,9);
+        }
+        if(!inGame||prefs::layer(&view,"diagnostics"))for(auto& e:place.edges)if(e.seam&&key<e.to){
             auto line=view.screenRing({place.position,*e.seam,data->network.places.at(e.to).position});
             p.setPen(QPen(QColor("#7ebcff"),2));p.drawPolyline(line);
         }
@@ -1183,12 +1265,13 @@ void Panel::drawWalk(QPainter& p){
 }
 
 // Projection is display-only. Never use screen polygons to decide coverage.
-void Panel::render(QPainter* painter,QPointF click,std::vector<Hit>* hits){
-    const auto& frame=data->frame;
+void Panel::render(QPainter* painter,QPointF click,std::vector<Hit>* hits,const Preview* overlay){
+    const auto& preview=overlay?*overlay:*data;
+    const auto& frame=preview.frame;
     const double radians=frame.signedDegrees()*std::acos(-1.)/180.;
     const double a=frame.side()*std::cos(radians)/2,b=frame.side()*std::sin(radians)/2;
     if(painter){painter->save();painter->setRenderHint(QPainter::Antialiasing);}
-    for(auto& layer:data->result.layers){
+    for(auto& layer:preview.result.layers){
         auto it=std::find_if(snapshot->space.supports.begin(),snapshot->space.supports.end(),
             [&](auto& s){return s.id==layer.owner.surface;});
         if(it==snapshot->space.supports.end() || layer.cells.empty() ||
@@ -1218,8 +1301,10 @@ void Panel::render(QPainter* painter,QPointF click,std::vector<Hit>* hits){
         if(hits&&!mask.contains(click))continue;
         if(painter){painter->save();painter->setClipPath(mask,Qt::IntersectClip);}
         for(auto& c:layer.cells){
-            if(!matches(c))continue;
-            auto& access=accessFor(c);
+            if(!overlay&&!matches(c))continue;
+            auto found=preview.access.cells.find({c.key.owner.surface,c.key.index});
+            static const Access unknown{};
+            auto& access=found==preview.access.cells.end()?unknown:found->second;
             bool uncertain=access.center==CenterAccess::Unknown,multi=pieces(c)>1;
             auto pos=display(c.nominalCenter());if(!pos)continue;
             double x=pos->x,z=pos->z;
@@ -1241,6 +1326,7 @@ void Panel::render(QPainter* painter,QPointF click,std::vector<Hit>* hits){
         }
         if(painter){
             painter->restore();
+            if(overlay)continue;
             if(traces->currentIndex()&&state->currentIndex()==0)for(auto& c:layer.cells){
                 auto k=c.key.index;
                 auto pos=display(c.nominalCenter());if(!pos)continue;
@@ -1260,7 +1346,7 @@ void Panel::render(QPainter* painter,QPointF click,std::vector<Hit>* hits){
                 }
             }
             for(auto& c:layer.cells){
-                if(!matches(c))continue;
+                if(!overlay&&!matches(c))continue;
                 auto pos=display(c.nominalCenter());if(!pos)continue;
                 auto pixel=view.screenRing({point(pos->x,pos->z)});
                 if(pixel.isEmpty()||!view.rect().contains(pixel[0].toPoint()))continue;
@@ -1283,6 +1369,11 @@ void Panel::render(QPainter* painter,QPointF click,std::vector<Hit>* hits){
 }
 } // namespace
 TacticalPanel* makeTactical(Viewport& view,const Scene& scene,const Uuid& project){
-    return new Panel(view,scene,project);
+    auto panel=new Panel(view,scene,project);
+    prefs::apply(panel,prefs::project(&view));
+    for(QWidget* p=&view;p;p=p->parentWidget())if(p->property("gridSession").isValid()){
+        prefs::apply(panel,p->property("gridSession").toJsonObject());break;
+    }
+    return panel;
 }
 } // namespace en

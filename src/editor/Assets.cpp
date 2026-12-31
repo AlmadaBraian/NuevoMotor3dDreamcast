@@ -1,4 +1,5 @@
-﻿#include "MainWindow.h"
+﻿#include "Preferences.h"
+#include "MainWindow.h"
 #include "import/Gltf.h"
 #include <QFileDialog>
 #include <QSettings>
@@ -122,7 +123,7 @@ void Viewport::copyModelsTo(Viewport& target)const{
 
 void Viewport::resetModels(){
     cancelPlacement();
-    if(context()){makeCurrent();textures_.clear();doneCurrent();}
+    if(context()){makeCurrent();textures_.clear();finishes_.clear();doneCurrent();}
     geometry_=Geometry();
     catalog_={assets().begin(),assets().end()};
     icons.clear();dirty_=true;emit modelsChanged();update();
@@ -311,9 +312,10 @@ void MainWindow::openLibrary()
         status->setText(tr("Elegí o arrastrá un recurso"));
     });
     connect(importButton,&QPushButton::clicked,panel,[=] {
-        const auto path = QFileDialog::getOpenFileName(panel,tr("Importar un modelo estático"),{},
+        const auto path = QFileDialog::getOpenFileName(panel,tr("Importar un modelo estático"),en::prefs::folder("model"),
                                                         tr("Modelo glTF 2.0 (*.gltf *.glb)"));
         if (path.isEmpty()) return;
+        en::prefs::remember("model",path);
         try {
             auto target=chooseCatalog();
             if(target.empty()) return;

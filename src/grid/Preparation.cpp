@@ -1,4 +1,5 @@
 #include "Preparation.h"
+#include "scene/Figures.h"
 #include "Enclosure.h"
 #include "detail/Rational.h"
 #include <cmath>
@@ -261,7 +262,13 @@ void build(Prepared& r,const Scene& scene,bool grid) {
     auto c=chain(scene,{s.anchor.empty()?Frame::Scene:Frame::Entity,s.anchor});
     r.ancestors=c.ids;
     if (c.issue!=Issue::None) return stop(r,c.issue,"Invalid anchor or transform");
-    try { (grid?validateShape:validateLegacyShape)(s,false); }
+    try {
+        if(!s.anchor.empty()&&s.source!="manual"){
+            const auto& b=scene.entity(s.anchor).building;
+            if(b&&b->figure)figures::checkDerived(*b->figure);
+        }
+        (grid?validateShape:validateLegacyShape)(s,false);
+    }
     catch (const std::invalid_argument& e) { return stop(r,Issue::InvalidInput,e.what()); }
 
     r.enclosure=enclose(s.points,c);

@@ -228,6 +228,7 @@ void Viewport::paintGL()
     // Solo los ejes y las mallas escriben profundidad para que la cuadrícula
     // no compita con ellos en ninguno de los planos de edición.
     glDisable(GL_DEPTH_TEST);
+    if(geometry_.syncFigures(scene_))dirty_=true;
     if (dirty_) {
         vertices_.bind();
         vertices_.allocate(geometry_.data.data(),int(geometry_.data.size()*sizeof(Vertex)));
@@ -299,8 +300,12 @@ void Viewport::paintGL()
     // Geometry emits the unit cube in -X,+X,-Y,+Y,-Z,+Z order.
     auto solid=[&](Range range,QColor color,const Construction* b){
         if(!b){draw(range,GL_TRIANGLES,color);return;}
-        for(int side=0;side<6;++side){
-            auto& m=b->faces[side==(b->wall?5:3)?0:1];
+        const Geometry::Generated* shape=nullptr;
+        if(b->figure)for(auto& entry:geometry_.generated)
+            if(entry.second.all.first==range.first)shape=&entry.second;
+        if(b->figure&&!shape)return;
+        for(int side=0;side<(shape?2:6);++side){
+            auto& m=b->faces[shape?side:(side==(b->wall?5:3)?0:1)];
             if(!m.png.empty()){
                 auto& tex=finishes_[m.png];
                 if(!tex){
@@ -312,7 +317,7 @@ void Viewport::paintGL()
                 program_->setUniformValue("mapped",true);
                 program_->setUniformValue("tile",QVector2D(m.repeat/m.scale,qDegreesToRadians(m.degrees)));
             }
-            draw({range.first+side*6,6},GL_TRIANGLES,QColor(QString::fromStdString(m.tint)));
+            draw(shape?(side?shape->rest:shape->top):Range{range.first+side*6,6},GL_TRIANGLES,QColor(QString::fromStdString(m.tint)));
             program_->setUniformValue("mapped",false);
             program_->setUniformValue("tile",QVector2D());
         }
@@ -335,7 +340,7 @@ void Viewport::paintGL()
         if(auto change=guard.changes.find(item.id);change!=guard.changes.end())effect=change->second;
         if(effect.opacity<=0)continue;
         treatment(effect);
-        auto mesh = geometry_.mesh(item.mesh);
+        auto mesh = geometry_.entityMesh(item);
         const bool missing=!mesh.count && !item.mesh.resource.empty();
         if(missing)mesh=geometry_.mesh(sample::cube);
         if (!mesh.count)
@@ -432,7 +437,7 @@ void Viewport::paintGL()
                 for(auto& section:imported->sections)drawSection(*imported,section,matrix);
             }else{
                 program_->setUniformValue("mvp",vp*matrix);
-                draw(geometry_.mesh(subject->mesh),GL_TRIANGLES,Qt::white);
+                draw(geometry_.entityMesh(*subject),GL_TRIANGLES,Qt::white);
             }
             program_->setUniformValue("outline",false);
             glDepthFunc(GL_LEQUAL);

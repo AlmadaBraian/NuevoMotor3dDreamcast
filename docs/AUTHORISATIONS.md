@@ -278,3 +278,19 @@ El autor valida las 29 comprobaciones funcionales de CON-1.1 y autoriza aislar y
 ## 30/12/2026 · Cierre y publicación de CON-1 y CON-1.1
 
 El autor aprueba el [cierre formal](CIERRE_CON1.md), incluidos Fix1 a Fix6, la corrección de persistencia y CON-1.1 Fix1. Autoriza commit y push ordinario de este alcance en la rama pública Interfaz_grafica de AlmadaBraian/NuevoMotor3dDreamcast. Esta autorización sustituye las restricciones anteriores de publicación para este incremento. CON-2 y animaciones quedan fuera.
+
+## 30–31/12/2026 · CON-2
+
+El autor habilita CON-2A, CON-2B y CON-2C desde f4416e8e892117d9bcaf2f63d031696c524db6c4. Autoriza adicionalmente escena v5 con definición opcional por entidad, generador, perfil, parámetros, extrusión, topología editable, UV y acabados por región. Conservar A-149 y lectura v1–v4. Actualizar solo mediante copia explícita y mantener project.json en v1. El alcance autorizado no equivale a implementación completa. Sin commit, push, integración, cierre, nuevas dependencias definitivas, animaciones ni adelanto de CON-3 a CON-10.
+
+## 31/12/2026 · CON-2.1
+
+Aceptación de la [primera entrega](CON2.md) con 38/38 verificaciones manuales. El autor habilita el trabajo local integrado de dibujo sobre caras, edición volumétrica, anclaje y contactos interiores y múltiples. Autoriza figure.format 2 dentro de escena v5 tras conversión explícita, con coexistencia del formato 1, copia al guardar la primera conversión, topología y UV persistentes, validación, historial y conservación de identidad, posiciones y referencias compatibles. La geometría editada es autoritativa. Mantener A-143, A-146 y A-149. Sin cambio de versión general, commit, push, cierre, CON-3 ni animaciones.
+
+## 01/01/2027 · CON-2.1 Fix1
+
+El autor solicita corregir contactos interiores y múltiples, precisión de anclaje y continuidad, comprobar la seguridad de los derivados y entregar un portable local. Siguen vigentes A-143, A-146 y A-149 y los formatos actuales. Sin commit, push, cierre ni inicio de CON-3.
+
+## 01/01/2027 · Cierre y publicación de CON-2
+
+El autor confirma 19/19 comprobaciones de Fix1 sin observaciones y aprueba el [cierre de CON-2, CON-2.1 y Fix1](CIERRE_CON2.md) dentro del alcance implementado y validado. Autoriza commit y push ordinario de ese incremento a AlmadaBraian/NuevoMotor3dDreamcast, rama Interfaz_grafica, desde f4416e8e892117d9bcaf2f63d031696c524db6c4. Se preserva el portable validado sin recompilar ni cambiar funciones. Se excluyen binarios, configuraciones personales, proyectos particulares y experimentos ajenos. A-148 continúa parcial. No se autoriza iniciar CON-3 ni animaciones.

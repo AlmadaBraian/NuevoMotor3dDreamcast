@@ -23,7 +23,10 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | Cámaras Windows | Implementación funcional cerrada por el autor | CAM-1 a CAM-8 y CAM-5.1 aceptados. A-147 sigue abierta. Construcción visual antes de animaciones. |
 | CON1-BUG-01 y BUG-02 | Fix1 a Fix6 validados en sus alcances | Corrección de persistencia validada, 12/12. |
 | CON-1.1 | Cerrada | 29/29 manuales y 13/13 de Fix1. Release 49/49 con editor y 11/11 sin editor. |
-| CON-1 · A-148 | Cerrada la etapa | A-148 parcial y A-149 implementada en escena v4. [Cierre y límites](CIERRE_CON1.md). CON-2 requiere autorización. |
+| CON-1 · A-148 | Cerrada la etapa | A-148 parcial y A-149 implementada en escena v4. [Cierre y límites](CIERRE_CON1.md). |
+| CON-2 | Cerrada | [Figuras, extrusión y construcción](CON2.md). 38/38 manuales. A-148 parcial. |
+| CON-2.1 | Cerrada con Fix1 | [Edición directa y contactos](CON2_1.md). 25/34 iniciales. Nueve observaciones corregidas. |
+| CON-2.1 Fix1 | Cerrada | [Acta y pendientes](CIERRE_CON2.md). 19/19 manuales. Release 54/54 y 13/13. |
 | CAM-8 | Aceptado · 37/37 manuales · Release 44/44 ON y 10/10 OFF | A-147 C18 y C19 · perfiles, comparación y áreas seguras. A-147 sigue abierta. |
 | CAM-7 | Aceptado · 37/37 manuales · Release 43/43 ON y 10/10 OFF | A-147 C16 y C17 · plantillas y recuperación. Colecciones en bloque, capturas y preferencias temporales, regreso simulado. Pendientes partidas, eventos y verificación Dreamcast. |
 | CAM-6 | Aceptado · 43/43 manuales · Release 42/42 ON y 10/10 OFF | A-147 C07, C08 y C14 · recorridos, secuencias contextuales y efectos en el administrador y F5. |

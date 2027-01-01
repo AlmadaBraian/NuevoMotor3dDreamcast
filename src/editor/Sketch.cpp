@@ -2,7 +2,9 @@
 #include "Viewport.h"
 #include "RampInspector.h"
 #include "scene/Spatial.h"
+#include "scene/Figures.h"
 #include "grid/Motion.h"
+#include "grid/Interior.h"
 #include <QtWidgets>
 #include <cmath>
 
@@ -107,6 +109,15 @@ static QString lostContacts(const std::vector<grid::Prepared>& before,
     for(size_t a=0;a<before.size();a++)for(size_t b=a+1;b<before.size();b++){
         auto& x=before[a];auto& y=before[b];
         if(x.vertices==after[a].vertices&&y.vertices==after[b].vertices&&x.expressions==after[a].expressions&&y.expressions==after[b].expressions)continue;
+        for(auto u:{a,b}){
+            auto v=u==a?b:a;
+            auto old=grid::interiorContacts(before[u],before[v]);
+            if(old.empty())continue;
+            auto current=grid::interiorContacts(after[u],after[v]);
+            for(auto i:old)if(!current.count(i))
+                lost<<QString::fromStdString(before[u].definition.name)+QString(" · borde %1 ↔ interior de ").arg(i+1)
+                    +QString::fromStdString(before[v].definition.name);
+        }
         for(size_t i=0;i<x.vertices.size();i++)for(size_t j=0;j<y.vertices.size();j++){
             if(grid::edgeContact(x,i,y,j)!=grid::Contact::Certified||
                grid::edgeContact(after[a],i,after[b],j)==grid::Contact::Certified)continue;
@@ -274,12 +285,13 @@ Transform Viewport::dragTransform(QPointF point){
                         bool pivoted=false;
                         bool useExpression=spatial||snapped.constructed||
                             (!target.empty()&&candidate.entity(target).local.constructed);
-                        if(useExpression&&axis!=1&&ia>=0&&ib>=0&&hi>lo&&!exact(trial)&&source.anchor==selected_){
+                        if(axis!=1&&ia>=0&&ib>=0&&hi>lo&&!exact(trial)&&source.anchor==selected_){
                             auto next=trial;
                             try{
                                 if(placeEdge(next,source,ia,dest,ib,axis)&&exact(next)){
                                     auto m=patch(next,source);
-                                    if(m.valid){
+                                    if(m.valid&&(!corner||m.edge(along,upper)==fixed.edge(along,targetUpper))){
+                                        useExpression=true;
                                         moved=m;trial=std::move(next);pivoted=true;
                                         snapped=trial.entity(selected_).local;
                                     }
@@ -343,6 +355,53 @@ Transform Viewport::dragTransform(QPointF point){
                         // the same edge without the optional lateral correction.
                         if(warning.isEmpty())break;
                     }
+                }
+            }
+        }
+    }
+    // For non-axis-aligned profiles, only a certified edge pair can commit.
+    // The pick radius ranks candidates and has no role in the contact proof.
+    if(!aligned_&&candidate.entity(selected_).building&&candidate.entity(selected_).building->figure){
+        for(auto& source:items)if(source.anchor==selected_&&(filterLevel.empty()||source.level==filterLevel)){
+            auto a=evaluated(candidate,source).points;
+            for(auto& dest:items){
+                if(dest.anchor==selected_||hidden_.count(dest.anchor)||
+                   (!filterLevel.empty()&&dest.level!=filterLevel))continue;
+                Transform target;
+                if(!dest.anchor.empty()){
+                    auto& e=candidate.entity(dest.anchor);
+                    if(!e.parent.empty())continue;
+                    target=e.local;
+                }
+                auto b=evaluated(candidate,dest).points;
+                for(size_t i=0;i<a.size();++i)for(size_t j=0;j<b.size();++j){
+                    auto distance=pixels(a[i],b[j],true);
+                    if(distance>attractionPixels_||(distance>=best&&aligned_&&contactWarning_.isEmpty()))continue;
+                    try{
+                        auto snap=proposed;
+                        auto goal=positionOf(target,dest.points[j]);
+                        goal.pivot=source.points[i];
+                        snap.constructed=goal;
+                        refreshPosition(snap);
+                        auto trial=candidate;
+                        trial.setTransform(selected_,snap);
+                        validate(trial);
+                        auto proof=reviewGeometry(trial);
+                        auto& first=proof.at(&source-items.data());
+                        auto& second=proof.at(&dest-items.data());
+                        bool certified=false;
+                        for(auto ia:{i,(i+a.size()-1)%a.size()})
+                            for(auto ib:{j,(j+b.size()-1)%b.size()})
+                                if(grid::edgeContact(first,int(ia),second,int(ib))==grid::Contact::Certified)
+                                    certified=true;
+                        if(!certified)continue;
+                        if(!previous)previous=reviewGeometry(original);
+                        auto warning=lostContacts(*previous,proof);
+                        if(aligned_&&!warning.isEmpty()&&(contactWarning_.isEmpty()||distance>=best))continue;
+                        result=snap;best=distance;aligned_=true;contactWarning_=warning;
+                        attachedTo_="Borde certificado · "+QString::fromStdString(dest.name);
+                        magneticGuide_={a[i],b[j]};
+                    }catch(const std::invalid_argument&){continue;}
                 }
             }
         }
@@ -502,9 +561,34 @@ Point Viewport::projectPoint(QPointF px){
             offer({path_[0][0],p[1],p[2]},1,"Eje Z");
             offer({p[0],p[1],path_[0][2]},1,"Eje X");
         }
+        auto offerContour=[&](const Ring& ring){
+            for(size_t i=0;i<ring.size();++i){
+                auto a=ring[i],b=ring[(i+1)%ring.size()];
+                offer(a,4,"Ajuste visual · vértice");
+                if(a[1]!=p[1]||b[1]!=p[1])continue;
+                auto dx=b[0]-a[0],dz=b[2]-a[2];
+                offer({a[0]+dx/2,p[1],a[2]+dz/2},3,"Ajuste visual · punto medio");
+                if(dx==0&&dz==0)continue;
+                auto t=std::clamp(((p[0]-a[0])*dx+(p[2]-a[2])*dz)/(dx*dx+dz*dz),0.,1.);
+                offer({a[0]+t*dx,p[1],a[2]+t*dz},2,"Ajuste visual · borde");
+            }
+        };
+        if(filterLevel.empty())for(auto& e:scene_.entities()){
+            if(!e.building||!e.building->figure||hidden_.count(e.id))continue;
+            auto& def=*e.building->figure;
+            if(def.kind!=figures::Kind::Flat&&def.kind!=figures::Kind::Extruded)continue;
+            auto world=scene_.modelMatrix(e.id);
+            auto g=figures::evaluate(def);
+            for(auto& f:g.faces)if(f.region!=figures::Region::Side){
+                Ring loop;
+                for(auto i:f.loop)loop.push_back(mapped(world,g.vertices[i]));
+                offerContour(loop);
+            }
+        }
         for(auto& support:scene_.space.supports){
             if(!filterLevel.empty()&&filterLevel!=support.level)continue;
             auto ring=evaluated(scene_,support).points;
+            if(brush_==Brush::Figure){offerContour(ring);continue;}
             for(size_t i=0;i<ring.size();++i){
                 auto u=ring[i],v=ring[(i+1)%ring.size()];
                 offer(u,4,"Vértice");
@@ -551,15 +635,17 @@ void Viewport::sketchPress(QPointF px){
     }
     sketchMove(px);
     if(!cursor3_)return;
-    if((brush_==Brush::Slab||brush_==Brush::Wall)&&!path_.empty()){
+    if((brush_==Brush::Figure||brush_==Brush::Slab||brush_==Brush::Wall)&&!path_.empty()){
         auto a=path_.front(),b=*cursor3_;
         bool wall=brush_==Brush::Wall;
         double x=b[0]-a[0],z=b[2]-a[2];
         if(a[1]!=b[1]||(wall?std::hypot(x,z):std::min(std::abs(x),std::abs(z)))<.01){
             conflict_="Usá dos puntos horizontales con dimensiones de al menos 0,01 m";update();return;
         }
+        bool figure=brush_==Brush::Figure;
         setBrush(Brush::Entity);
-        emit buildRequested(wall,a,b);
+        if(figure)emit figureRequested(a,b);
+        else emit buildRequested(wall,a,b);
         return;
     }
     if(drawingFigure()&&!path_.empty()){confirmFigure(*cursor3_);return;}

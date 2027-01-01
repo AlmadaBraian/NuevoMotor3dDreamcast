@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 #include "Viewport.h"
 #include "scene/Spatial.h"
+#include "scene/Figures.h"
 #include <QtWidgets>
 #include <sstream>
 #include <set>
@@ -38,7 +39,9 @@ QPolygonF Viewport::screenRing(const Ring& r)const{
     return poly;
 }
 Ring Viewport::candidate(const Entity& e,bool approximate)const{
-    auto range=geometry_.mesh(e.mesh);
+    if(approximate&&e.building&&e.building->figure)figures::checkDerived(*e.building->figure);
+    if(!approximate&&e.building&&e.building->figure)return figures::topFace(*e.building->figure);
+    auto range=geometry_.entityMesh(e);
     if(auto model=geometry_.find(e.mesh))range=model->range;
     if(!range.count)throw std::runtime_error("Geometría no disponible");
     // La geometría del visor ya incluye los nodos importados. Aplicar solo el offset.

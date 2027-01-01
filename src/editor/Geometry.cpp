@@ -1,4 +1,5 @@
 #include "Geometry.h"
+#include "scene/Figures.h"
 #include "scene/SampleScene.h"
 
 #include <cmath>
@@ -94,8 +95,98 @@ const ModelGeometry* Geometry::find(const MeshRef& ref) const
     return nullptr;
 }
 
+Range Geometry::entityMesh(const Entity& e) const{
+    if(e.building&&e.building->figure){
+        auto it=generated.find(e.id);
+        return it==generated.end()?Range{}:it->second.all;
+    }
+    return mesh(e.mesh);
+}
+
+bool Geometry::syncFigures(const Scene& scene){
+    std::map<Uuid,Generated> next;
+    bool changed=false;
+    for(auto& e:scene.entities())if(e.building&&e.building->figure){
+        auto& def=next[e.id].definition;
+        def=e.building->figure;
+        auto old=generated.find(e.id);
+        changed|=old==generated.end()||old->second.definition!=def;
+    }
+    if(!changed&&next.size()==generated.size())return false;
+    if(!generated.empty())data.resize(generated.begin()->second.all.first);
+    generated=std::move(next);
+    for(auto& entry:generated){
+        auto& out=entry.second;
+        auto g=figures::evaluate(*out.definition);
+        auto pos=[&](size_t i){
+            auto v=g.vertices[i];
+            return QVector3D(v[0],v[1],v[2]);
+        };
+        std::map<size_t,QVector2D> custom;
+        auto triangle=[&](size_t i,size_t j,size_t k){
+            auto a=pos(i),b=pos(j),c=pos(k);
+            auto n=QVector3D::normal(a,b,c);
+            for(auto index:{i,j,k}){
+                auto v=pos(index);
+                QVector2D uv(v.x(),v.z());
+                if(std::abs(n.y())<.5f)uv={std::abs(n.x())>.7f?v.z():v.x(),v.y()};
+                if(!custom.empty())uv=custom.at(index);
+                data.push_back({v,n,uv});
+            }
+        };
+        out.all.first=int(data.size());
+        for(bool top:{true,false}){
+            Range& range=top?out.top:out.rest;
+            range.first=int(data.size());
+            for(auto& f:g.faces){
+                if((f.region!=figures::Region::Side)!=top)continue;
+                auto ids=f.loop;
+                custom.clear();
+                for(size_t i=0;i<f.uv.size();++i)custom[ids[i]]=QVector2D(f.uv[i][0],f.uv[i][1]);
+                if(out.definition->direct||(f.region!=figures::Region::Side&&out.definition->base.shape==figures::Shape::Free)){
+                    QVector3D n;
+                    for(size_t j=2;j<ids.size();++j)n+=QVector3D::crossProduct(pos(ids[j-1])-pos(ids[0]),pos(ids[j])-pos(ids[0]));
+                    int drop=0;
+                    for(int k=1;k<3;++k)if(std::abs(n[k])>std::abs(n[drop]))drop=k;
+                    int u=(drop+1)%3,v=(drop+2)%3;
+                    auto side=[&](size_t i,size_t j,size_t k){
+                        auto a=g.vertices[i],b=g.vertices[j],c=g.vertices[k];
+                        return (b[u]-a[u])*(c[v]-a[v])-(b[v]-a[v])*(c[u]-a[u]);
+                    };
+                    double area=0;
+                    for(size_t j=2;j<ids.size();++j)area+=side(ids[0],ids[j-1],ids[j]);
+                    while(ids.size()>3){
+                        bool found=false;
+                        for(size_t j=0;j<ids.size();++j){
+                            auto a=ids[(j+ids.size()-1)%ids.size()],b=ids[j],c=ids[(j+1)%ids.size()];
+                            if(side(a,b,c)*area<=0)continue;
+                            bool inside=false;
+                            for(auto v:ids)if(v!=a&&v!=b&&v!=c&&side(a,b,v)*area>=0&&
+                                side(b,c,v)*area>=0&&side(c,a,v)*area>=0)inside=true;
+                            if(inside)continue;
+                            triangle(a,b,c);
+                            ids.erase(ids.begin()+j);
+                            found=true;
+                            break;
+                        }
+                        if(!found)break;
+                    }
+                }
+                for(size_t j=2;j<ids.size();++j)triangle(ids[0],ids[j-1],ids[j]);
+            }
+            range.count=int(data.size())-range.first;
+        }
+        out.all.count=int(data.size())-out.all.first;
+    }
+    return true;
+}
+
 void Geometry::append(std::shared_ptr<const StaticModel> source)
 {
+    if(!generated.empty()){
+        data.resize(generated.begin()->second.all.first);
+        generated.clear();
+    }
     ModelGeometry model;
     model.source = source;
     model.range.first = int(data.size());
@@ -194,7 +285,7 @@ Uuid Geometry::pick(const Scene& scene, const QMatrix4x4& vp, QPointF ndc,
         const bool transient=index==entities.size();
         const auto& entity=transient?*preview:entities[index];
         if (hidden.count(entity.id)) continue;
-        auto range = mesh(entity.mesh);
+        auto range = entityMesh(entity);
         if(!range.count && !entity.mesh.resource.empty() && includeMarkers && !point)range=cube;
         bool ok;
         const auto world=transient?rootModelMatrix(entity):scene.modelMatrix(entity.id);

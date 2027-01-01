@@ -431,3 +431,11 @@ La posición construida define el punto de apoyo del pivote local en el espacio 
 ### CON-1.1 · Escena de inicio
 
 La escena inicial v4 contiene una sola entidad de cámara asignada a exploración y táctica. Los modelos, personajes y superficies se añaden posteriormente por acción del autor. Las escenas adicionales conservan la opción de empezar vacías. Ocultar una capa de prueba no cambia entidades, regiones ni apoyos. Sigue pendiente ampliar el anclaje a bordes de orientación arbitraria. En este incremento no se modifica la certificación geométrica.
+
+### CON-2 · Figuras
+
+Construction puede referenciar una definición inmutable de figura. Cada modificación reemplaza la definición en la instantánea de la entidad. El perfil, el tipo de operación y sus parámetros son autoritativos. Las caras evaluadas conservan bucles independientes de los triángulos de dibujo. Las superficies transitables siguen siendo explícitas y pueden asociarse por UUID a una tapa compatible. Ver [formato v5](PROJECT_FORMAT.md).
+
+### CON-2.1 · Autoría directa y movimiento
+
+El plano elegido es temporal. La figura creada mantiene una transformación independiente. La conversión explícita sustituye la fuente geométrica, conserva el UUID y los parámetros de origen y almacena la geometría local editada en la instantánea. Una cara renderizada puede incluir varios triángulos internos. Los apoyos derivados no editados pueden actualizarse al confirmar. Se protege el trabajo manual y se rechazan cambios incompatibles con referencias y restricciones. Los contactos interiores se derivan de la escena. No requieren cortar el suelo ni crear vínculos persistentes. Ver [CON-2.1](CON2_1.md).

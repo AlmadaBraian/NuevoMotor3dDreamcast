@@ -3,6 +3,7 @@
 #include "scene/StaticModel.h"
 #include <QVector2D>
 #include <memory>
+#include <map>
 #include <QMatrix4x4>
 #include <QPointF>
 #include <array>
@@ -42,6 +43,13 @@ struct Geometry {
     std::array<Range, 3> axes;
     std::vector<Vertex> data;
     Geometry();
+    struct Generated {
+        std::shared_ptr<const figures::Definition> definition;
+        Range all, top, rest;
+    };
+    std::map<Uuid,Generated> generated;
+    bool syncFigures(const Scene&);
+    Range entityMesh(const Entity&) const;
     std::vector<ModelGeometry> models;
     const ModelGeometry* find(const MeshRef& ref) const;
     void append(std::shared_ptr<const StaticModel> source);

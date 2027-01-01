@@ -724,3 +724,11 @@ Visualización en F5 filtra únicamente el dibujo. Las capas de geometría, supe
 La carga de proyecto precede a la restauración de la vista de escena. El panel táctico recupera su cuadrícula después de cargar el proyecto. F5 recibe los mismos parámetros mediante la captura de sesión o al crear su propio panel.
 
 En una cuadrícula sin giro con cobertura mínima, el diagnóstico de un borde sin centros vecinos considera los bordes paralelos de uniones a igual altura conectadas por pasos o alineables. Calcula las coordenadas perpendiculares módulo el lado de celda y propone centrar el arco más corto que las contiene. El valor se redondea a la precisión del control del editor. Es una propuesta de traslación de la cuadrícula, no una prueba de transitabilidad. Solo se aplica por indicación del usuario y la regeneración ejecuta las comprobaciones normales de centros, perfil, huella, restricciones y pasos. Para una sola unión, otras políticas o cuadrículas giradas, se conserva la propuesta individual previa. Ver CON1_1_FIX1.md.
+
+### CON-2 · Evaluación de figuras
+
+scene/Figures evalúa perfiles y volúmenes sin Qt. El visor almacena tramos derivados por entidad y comparte el resultado entre dibujo y selección. El almacén serializa la definición y vuelve a evaluarla durante la lectura. Los apoyos usan los puntos de la tapa en doble precisión, sin reconstruirlos desde el buffer gráfico. La certificación de tránsito sigue en grid.
+
+### CON-2.1 · Separación de responsabilidades
+
+GeometryTool proyecta los elementos de autoría sobre el visor. Editable valida y modifica una copia de la geometría, SceneCodec conserva el formato de cada entidad y Geometry deriva triángulos y UV. Motion recorta intervalos en coordenadas racionales, comprueba la igualdad de alturas y evalúa el paso por pares. La selección por distancia de pantalla no concede permisos de movimiento.

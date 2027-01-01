@@ -79,6 +79,7 @@ private:
     void spatialTools();
     void constructionTools();
     void constructionDialog(Entity, bool);
+    void figureDialog(Entity, bool);
     QWidget* createHierarchy();
     QWidget* createInspector();
     void select(const Uuid& id);

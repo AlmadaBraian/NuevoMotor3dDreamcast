@@ -1,4 +1,5 @@
 #include "SceneCodec.h"
+#include "scene/Figures.h"
 #include "PresentationCodec.h"
 #include "FlowCodec.h"
 #include "LimitsCodec.h"
@@ -25,6 +26,88 @@ Uuid uuid(QJsonValue value){return id(value).toStdString();}
 std::string name(QJsonValue value){
     check(value.isString()&&!value.toString().trimmed().isEmpty(),"Nombre vacío");
     return value.toString().toStdString();
+}
+Obj encodeFigure(const figures::Definition& d){
+    figures::evaluate(d);
+    auto& p=d.base;
+    auto& e=d.extrusion;
+    Arr ring;
+    for(auto v:p.outline)ring.append(Arr{v[0],v[1],v[2]});
+    Obj result{{"format",1},{"kind",int(d.kind)},{"shape",int(p.shape)},{"width",p.width},
+        {"depth",p.depth},{"upperWidth",p.upperWidth},{"segments",p.segments},{"outline",ring},
+        {"direction",Arr{e.direction[0],e.direction[1],e.direction[2]}},{"length",e.length},
+        {"endScale",e.endScale},{"growth",int(e.growth)},{"startCap",e.startCap},
+        {"endCap",e.endCap},{"bands",d.bands}};
+    if(d.direct){
+        Arr vertices,faces;
+        for(auto p3:d.direct->vertices)vertices.append(Arr{p3[0],p3[1],p3[2]});
+        for(auto& f:d.direct->faces){
+            Arr loop,uv;
+            for(auto i:f.loop)loop.append(int(i));
+            for(auto t:f.uv)uv.append(Arr{t[0],t[1]});
+            faces.append(Obj{{"loop",loop},{"region",int(f.region)},{"uv",uv}});
+        }
+        result["format"]=2;
+        result["vertices"]=vertices;
+        result["faces"]=faces;
+    }
+    return result;
+}
+std::shared_ptr<const figures::Definition> decodeFigure(Obj o){
+    using namespace figures;
+    auto d=std::make_shared<Definition>();
+    auto& p=d->base;
+    auto& e=d->extrusion;
+    auto integer=[&](const char* key,int hi){
+        int n=o[key].toInt(-1);
+        check(n>=0&&n<=hi,"Parámetro de figura inválido");
+        return n;
+    };
+    auto point=[](QJsonValue v){
+        auto a=v.toArray();
+        check(a.size()==3&&a[0].isDouble()&&a[1].isDouble()&&a[2].isDouble());
+        return Point{a[0].toDouble(),a[1].toDouble(),a[2].toDouble()};
+    };
+    d->kind=Kind(integer("kind",3));
+    p.shape=Shape(integer("shape",8));
+    p.width=o["width"].toDouble();
+    p.depth=o["depth"].toDouble();
+    p.upperWidth=o["upperWidth"].toDouble();
+    p.segments=integer("segments",512);
+    d->bands=integer("bands",256);
+    auto ring=o["outline"].toArray();
+    check(ring.size()<=512);
+    for(auto v:ring)p.outline.push_back(point(v));
+    e.direction=point(o["direction"]);
+    e.length=o["length"].toDouble();
+    e.endScale=o["endScale"].toDouble();
+    e.growth=Growth(integer("growth",2));
+    e.startCap=o["startCap"].toBool();
+    e.endCap=o["endCap"].toBool();
+    if(o["format"]==2){
+        auto vertices=o["vertices"].toArray(),faces=o["faces"].toArray();
+        check(vertices.size()<=65536&&faces.size()<=65536);
+        Geometry g;
+        for(auto v:vertices)g.vertices.push_back(point(v));
+        for(auto entry:faces){
+            auto f=entry.toObject();
+            auto region=f["region"].toInt(-1);
+            check(region>=0&&region<=2);
+            Face face{Region(region),{}};
+            for(auto v:f["loop"].toArray()){
+                int i=v.toInt(-1);check(i>=0&&i<vertices.size());
+                face.loop.push_back(size_t(i));
+            }
+            for(auto value:f["uv"].toArray()){
+                auto t=value.toArray();check(t.size()==2&&t[0].isDouble()&&t[1].isDouble());
+                face.uv.push_back({t[0].toDouble(),t[1].toDouble()});
+            }
+            g.faces.push_back(std::move(face));
+        }
+        d->direct=std::move(g);
+    }
+    check(encodeFigure(*d)==o,"Definición de figura incompatible");
+    return d;
 }
 Arr triple(const Vec3& v){return {v[0],v[1],v[2]};}
 Vec3 vector3(QJsonValue value,bool scale=false){
@@ -182,13 +265,17 @@ void parseSpace(Scene& scene,QJsonValue data){
     validate(scene);
 }
 QByteArray serialize(const SceneDocument& d){
-    check(d.version>=1&&d.version<=4&&(!constructedScene(d.scene)||d.version==4),"Se requiere escena v4 para la posición construida");
+    check(d.version>=1&&d.version<=5&&(!constructedScene(d.scene)||d.version>=4),"Se requiere escena v4 para la posición construida");
     Arr entities;
     for(const auto& e:d.scene.entities()){
         Obj components;
         if(e.building){
             check(d.version>=3);
             auto& b=*e.building;
+            if(b.figure){
+                check(d.version==5&&!b.wall&&b.exclusion.empty(),"La figura requiere escena v5");
+                components["figure"]=encodeFigure(*b.figure);
+            }
             Arr faces;
             for(auto& m:b.faces)faces.append(Obj{{"tint",str(m.tint)},{"label",str(m.label)},
                 {"png",str(m.png)},{"repeat",m.repeat},{"scale",m.scale},{"degrees",m.degrees}});
@@ -227,10 +314,10 @@ QByteArray serialize(const SceneDocument& d){
 }
 SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expected){
     auto o=decode(data);
-    check(o["type"]==SceneDocument::type && (o["version"]==1||o["version"]==2||(o["version"]==3||o["version"]==4)) &&
+    check(o["type"]==SceneDocument::type && (o["version"]==1||o["version"]==2||(o["version"]==3||(o["version"]==4||o["version"]==5))) &&
         uuid(o["project"])==project && uuid(o["id"])==expected && o["entities"].isArray(),
         "Escena incompatible o de otro proyecto");
-    if((o["version"]==3||o["version"]==4))check(o["gridMode"]=="inherited","Declaración táctica v3 ausente o no compatible");
+    if((o["version"]==3||(o["version"]==4||o["version"]==5)))check(o["gridMode"]=="inherited","Declaración táctica v3 ausente o no compatible");
     bool assigned[2]{};
     std::vector<Entity> items;
     std::unordered_set<Uuid> hidden,locked;
@@ -241,16 +328,21 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         e.name=name(row["name"]);
         check(row.contains("parent"),"Falta el campo parent de la entidad");
         if(!row["parent"].isNull())e.parent=uuid(row["parent"]);
-        e.local=parseTransform(row["local"],o["version"]==4);
+        e.local=parseTransform(row["local"],(o["version"]==4||o["version"]==5));
         check(row["components"].isObject());
         auto c=row["components"].toObject();
+        if(c.contains("figure"))check(o["version"]==5&&c.contains("construction"));
         if(c.contains("construction")){
             auto v=c["construction"].toObject();
-            check((o["version"]==3||o["version"]==4)&&v["format"]==1&&v["wall"].isBool()&&c.size()==2&&
+            check((o["version"]==3||(o["version"]==4||o["version"]==5))&&v["format"]==1&&v["wall"].isBool()&&c.size()==(c.contains("figure")?3:2)&&
                 c["primitive"].toObject()["catalog"]==str(sample::cube.catalog)&&
                 c["primitive"].toObject()["resource"]==str(sample::cube.resource));
             auto& b=e.building.emplace();
             b.wall=v["wall"].toBool();
+            if(c.contains("figure")){
+                check(!b.wall);
+                b.figure=decodeFigure(c["figure"].toObject());
+            }
             if(v["exclusion"]!=""){check(b.wall);b.exclusion=uuid(v["exclusion"]);}
             auto a=v["faces"].toArray();
             check(a.size()==2);
@@ -268,11 +360,11 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
             }
         }
         if(c.contains("cameraZone")){
-            check((o["version"]==3||o["version"]==4)&&!c.contains("camera")&&!c.contains("primitive")&&!c.contains("instance"));
+            check((o["version"]==3||(o["version"]==4||o["version"]==5))&&!c.contains("camera")&&!c.contains("primitive")&&!c.contains("instance"));
             e.zone=flow::readCameraZone(c["cameraZone"].toObject());
         }
         if(c.contains("camera")){
-            check((o["version"]==3||o["version"]==4)&&!c.contains("primitive")&&!c.contains("instance"));
+            check((o["version"]==3||(o["version"]==4||o["version"]==5))&&!c.contains("primitive")&&!c.contains("instance"));
             auto& p=e.camera.emplace(readCameraData(c));
             if(c.contains("template")){
                 auto l=c["template"].toObject();
@@ -301,7 +393,7 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         items.push_back(std::move(e));
     }
     Scene scene(expected,std::move(items));
-    if(o.contains("presentations")){check((o["version"]==3||o["version"]==4));scene.shows=show::load(o["presentations"]);}
+    if(o.contains("presentations")){check((o["version"]==3||(o["version"]==4||o["version"]==5)));scene.shows=show::load(o["presentations"]);}
     for(auto& e:scene.entities()){
         if(e.camera&&!e.camera->target.empty()){
             auto& t=e.camera->target;
@@ -468,11 +560,11 @@ SceneDocument Store::duplicate(const Uuid& key,QString title) const{
     return {project.id,name(title),std::move(copy),hidden,locked,std::max(src.version,2)};
 }
 Store Store::copyV4(const SceneDocument& document){
-    check(document.version==4&&manifest.state.writable&&document.project==project.id,"Proyecto no disponible para copia v4");
+    check((document.version==4||document.version==5)&&manifest.state.writable&&document.project==project.id,"Proyecto no disponible para copia v4");
     auto root=str(project.root);
     verifyScenes(root,manifest.json);
     check(read(root+"/project.json")==manifest.snapshot,"El proyecto cambió en disco");
-    QTemporaryDir target(root+"-v4-XXXXXX");
+    QTemporaryDir target(root+QString("-v%1-XXXXXX").arg(document.version));
     check(target.isValid(),"No se pudo crear la copia v4 junto al proyecto");
     auto copy=[&](QString source){
         auto path=QFileInfo(source).canonicalFilePath();
@@ -515,7 +607,7 @@ Store Store::copyV4(const SceneDocument& document){
         next.checkpoint=checkpoint;
         next.saveScene(document,true);
         verifyScenes(target.path(),next.manifest.json);
-        check(next.document(document.scene.id()).version==4&&next.manifest.state.writable);
+        check(next.document(document.scene.id()).version==document.version&&next.manifest.state.writable);
         target.setAutoRemove(false);
         return next;
     }catch(...){
@@ -529,7 +621,7 @@ Store Store::copyV4(const SceneDocument& document){
 }
 void Store::saveScene(const SceneDocument& d,bool authorizeUpgrade){
     for(auto& old:project.scenes)if(old.scene.id()==d.scene.id()&&old.version!=d.version){
-        check(old.version<d.version&&d.version<=4&&authorizeUpgrade,"Cambio de versión no autorizado");
+        check(old.version<d.version&&d.version<=5&&authorizeUpgrade,"Cambio de versión no autorizado");
         check(manifest.state.writable,"Proyecto de solo lectura");
         verifyScenes(str(project.root),manifest.json);
         // Las revisiones publicadas son inmutables. Conservar el índice que las identifica.

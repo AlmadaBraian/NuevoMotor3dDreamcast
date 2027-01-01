@@ -1,5 +1,6 @@
 #include "Preferences.h"
 #include "MainWindow.h"
+#include "scene/Figures.h"
 #include "Viewport.h"
 #include "Tactical.h"
 #include <QtWidgets>
@@ -157,10 +158,18 @@ bool MainWindow::saveActive(){
         bool hasCamera=!scene_.shows.empty()||std::any_of(scene_.entities().begin(),scene_.entities().end(),[](auto& e){return bool(e.camera)||bool(e.zone)||bool(e.building);});
         int required=hasCamera?3:(!scene_.space.empty()?2:1);
         if(constructedScene(scene_))required=4;
-        if(required==4&&version<4){
-            auto msg=QString("Esta colocación requiere escena v4. Crear una copia del proyecto junto a %1 y continuar allí. El original queda intacto. Los catálogos externos siguen enlazados.").arg(text(store_.project.root));
-            if(QMessageBox::question(this,"Guardar copia v4",msg,QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return false;
-            auto copy=store_.copyV4({store_.project.id,name.toStdString(),scene_,hidden_,locked_,4});
+        for(auto& e:scene_.entities())if(e.building&&e.building->figure)required=5;
+        auto direct=[](const Scene& s){
+            for(auto& e:s.entities())if(e.building&&e.building->figure&&e.building->figure->direct)return true;
+            return false;
+        };
+        bool firstEdit=direct(scene_)&&!std::any_of(store_.project.scenes.begin(),store_.project.scenes.end(),
+            [&](const auto& doc){return direct(doc.scene);});
+        if(firstEdit||(required>=4&&version<required&&!sceneName_.isEmpty())){
+            auto msg=QString("El contenido requiere escena v%2. Crear una copia del proyecto junto a %1 y continuar allí. El original queda intacto. Los catálogos externos siguen enlazados.").arg(text(store_.project.root)).arg(required);
+            if(firstEdit)msg.prepend("Primera geometría editable de formato 2. El editor anterior no podrá abrir la copia. ");
+            if(QMessageBox::question(this,QString("Guardar copia v%1").arg(required),msg,QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return false;
+            auto copy=store_.copyV4({store_.project.id,name.toStdString(),scene_,hidden_,locked_,required});
             store_=std::move(copy);sceneName_=name;
             // The upgraded copy keeps catalog UUIDs and the current import destination.
             if(manager_){manager_->hide();manager_->deleteLater();manager_=nullptr;}
@@ -170,8 +179,8 @@ bool MainWindow::saveActive(){
             paths.removeAll(active);paths.prepend(active);prefs.setValue("recent",paths.mid(0,8));
             rememberView();
             history_.setClean();refreshSceneStatus();
-            statusBar()->showMessage("Copia v4 activa · "+text(store_.project.root));
-            QMessageBox::information(this,"Copia v4 guardada","Continuás en "+text(store_.project.root));
+            statusBar()->showMessage(QString("Copia v%1 activa · ").arg(required)+text(store_.project.root));
+            QMessageBox::information(this,QString("Copia v%1 guardada").arg(required),"Continuás en "+text(store_.project.root));
             return true;
         }
         bool upgrade=version<required&&!sceneName_.isEmpty();

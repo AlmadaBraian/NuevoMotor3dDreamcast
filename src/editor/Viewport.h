@@ -75,6 +75,7 @@ signals:
     void modelsChanged();
     void brushChanged();
     void supportEdited(Support);
+    void figureRequested(Point a, Point b);
     void buildRequested(bool wall, Point a, Point b);
     void surfaceRequested(Uuid);
     void supportAt(Point);
@@ -105,7 +106,7 @@ private:
     friend class MainWindow;
     friend class RampInspector;
     RampInspector* rampInspector_=nullptr;
-    enum class Brush { Entity, Select, Surface, Slab, Wall, Rectangle, Square, Ramp, EdgeRamp, Hole, Exclusion };
+    enum class Brush { Entity, Select, Surface, Figure, Slab, Wall, Rectangle, Square, Ramp, EdgeRamp, Hole, Exclusion };
     Brush brush_=Brush::Entity;
     struct WorkPlane {double height=0; Uuid level, surface;};
     WorkPlane start_,end_{2,{},{}};
@@ -134,7 +135,7 @@ private:
     double drawingStep_=0;
     Point projectPoint(QPointF);
     void publishSupport(Support);
-    bool drawingFigure() const {return brush_==Brush::Slab||brush_==Brush::Wall||brush_==Brush::Rectangle||brush_==Brush::Square;}
+    bool drawingFigure() const {return brush_==Brush::Figure||brush_==Brush::Slab||brush_==Brush::Wall||brush_==Brush::Rectangle||brush_==Brush::Square;}
     void confirmFigure(Point);
     void confirmRamp(double);
     void releaseResources();

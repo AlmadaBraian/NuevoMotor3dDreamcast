@@ -214,15 +214,13 @@ static void magnetic(bool reverse,bool paired,bool plane,bool rotate){
         drag(false,false);crossing(scene,false);action(w,"Deshacer")->trigger();
     }else magnet->trigger();
     radius->setValue(18);
-    if(paired){
-        drag(true,false);
-        REQUIRE(scene.entity(a.id).local.position==a.local.position&&scene.entity(b.id).local.position==b.local.position);
-    }
-    drag(paired,true);
+    drag(false,true);
     auto verify=[&]{
         auto p=prepareCertified(scene,"P",{1,1});
         REQUIRE(p[0].definition.anchor==a.id&&p[1].definition.anchor==b.id);
         if(!paired){crossing(scene,true);return;}
+        REQUIRE(scene.entity(a.id).local.position==a.local.position);
+        REQUIRE(scene.entity(b.id).local.constructed);
         REQUIRE(p[0].outline[1][0]==p[1].outline[0][0]);
         Exploration free(p,profile());REQUIRE(free.place(p[0].owner.surface,3.5,.5)&&free.move(1,0));
         REQUIRE(free.surface()==p[1].owner.surface);
@@ -782,6 +780,28 @@ int main(int argc,char** argv)try{
     magnetic(true,false,true,false);
     magnetic(false,false,false,true);
     magnetic(false,true,true,false);
+    {
+        auto fixed=slab(0),moving=slab(0);
+        fixed.local.scale={6,.1f,5.999999046325684f};
+        fixed.local.position[2]=3.5f;
+        moving.local.position[2]=9;
+        const double goal=3.5+double(fixed.local.scale[2])/2+2;
+        REQUIRE(double(float(goal))-goal==std::ldexp(1.,-21));
+        Scene precision(id(),{fixed,moving});
+        precision.space.supports={top(fixed),top(moving)};
+        snap3D(precision,moving.id,-.5,"Posición construida",true,2);
+        REQUIRE(precision.entity(fixed.id).local.position==fixed.local.position);
+        REQUIRE(precision.entity(moving.id).local.constructed);
+        auto p=prepareCertified(precision,"test",{1,1});
+        REQUIRE(edgeContact(p[0],2,p[1],0)==Contact::Certified);
+        QTemporaryDir tmp;
+        auto root=tmp.path()+"/Precision";
+        Store::create(root,"Precision");
+        {Store store;store.open(root);store.saveScene({store.project.id,"Precision",precision,{},{},5});}
+        Store copy;copy.open(root,true);
+        auto saved=prepareCertified(copy.document(precision.id()).scene,"test",{1,1});
+        REQUIRE(edgeContact(saved[0],2,saved[1],0)==Contact::Certified);
+    }
     auto a=slab(-2),b=slab(2);a.name="A";b.name="B";
     Scene scene(id(),{a,b});
     scene.space.supports={top(a),top(b)};

@@ -1,4 +1,6 @@
 #include "Preferences.h"
+#include "GeometryTool.h"
+#include "scene/Figures.h"
 #include "MainWindow.h"
 #include "Viewport.h"
 #include "scene/SampleScene.h"
@@ -54,6 +56,386 @@ void refreshConstruction(Scene& scene){
     if(!owned.empty())throw std::invalid_argument("Desvinculá la pared antes de quitar su apoyo o exclusión");
 }
 
+void MainWindow::figureDialog(Entity e,bool create){
+    using namespace figures;
+    Definition initial=*e.building->figure;
+    QDialog dialog(this);
+    dialog.setWindowTitle("Construcción · Figura paramétrica");
+    auto layout=new QGridLayout(&dialog);
+    auto tabs=new QTabWidget;
+    layout->addWidget(tabs,0,0);
+    auto page=[&](QString title){
+        auto w=new QWidget;
+        tabs->addTab(w,title);
+        return new QFormLayout(w);
+    };
+    auto form=page("Figura");
+    auto combo=[&](QString title,QStringList labels,int value){
+        auto c=new QComboBox;
+        c->addItems(labels);c->setCurrentIndex(value);
+        form->addRow(title,c);
+        return c;
+    };
+    auto number=[&](QString label,double v,double lo=.001,double hi=10000,int decimals=6){
+        auto spin=new QDoubleSpinBox;
+        spin->setDecimals(decimals);spin->setRange(lo,hi);spin->setValue(v);
+        spin->setSingleStep(decimals?.1:1);
+        form->addRow(label,spin);
+        return spin;
+    };
+    auto presets=new QComboBox;
+    presets->addItems({"Personalizada","Cubo","Prisma rectangular","Cilindro","Cono","Pirámide",
+        "Esfera","Prisma triangular","Prisma poligonal","Semiesfera"});
+    form->addRow("Figura 3D",presets);
+    auto kind=combo("Tipo",{"Figura 2D","Extrusión / prisma","Esfera / elipsoide","Semiesfera"},int(initial.kind));
+    kind->setObjectName("figureKind");
+    auto shape=combo("Perfil",{"Rectángulo","Cuadrado","Triángulo","Círculo","Elipse","Polígono regular",
+        "Polígono libre","Trapecio","Semicírculo"},int(initial.base.shape));
+    shape->setObjectName("figureShape");
+    auto w=number("Ancho o diámetro (m)",initial.base.width);
+    auto depth=number("Fondo (m)",initial.base.depth);
+    auto upper=number("Base menor (m)",initial.base.upperWidth);
+    auto segments=number("Segmentos",initial.base.segments,3,512,0);
+    auto bands=number("Franjas",initial.bands,2,256,0);
+    auto length=number("Altura o espesor (m)",initial.extrusion.length);
+    auto freeText=new QPlainTextEdit;
+    freeText->setPlaceholderText("Un vértice X Z por línea");
+    for(auto p:initial.base.outline)freeText->appendPlainText(QString("%1 %2").arg(p[0],0,'g',17).arg(p[2],0,'g',17));
+    freeText->setMaximumHeight(105);
+    form->addRow("Perfil libre",freeText);
+    form=page("Extrusión");
+    auto& ext=initial.extrusion;
+    auto growth=combo("Crecimiento",{"Directo","Opuesto","Centrado"},int(ext.growth));
+    auto scale=number("Escala final",ext.endScale,0,100);
+    form->addRow(new QLabel("1 · Prisma o cilindro\n0 · Pirámide o cono\nEntre 0 y 1 · Tronco"));
+    QDoubleSpinBox* dir[3];
+    for(int i=0;i<3;++i)dir[i]=number(QString("Dirección %1").arg("XYZ"[i]),ext.direction[i],-10000);
+    auto start=new QCheckBox("Cerrar inicio"),end=new QCheckBox("Cerrar extremo");
+    start->setChecked(ext.startCap);end->setChecked(ext.endCap);
+    form->addRow(start);form->addRow(end);
+    form=page("Transformación");
+    QDoubleSpinBox *position[3],*rotation[3];
+    for(int i=0;i<3;++i){
+        position[i]=number(QString("Posición %1 (m)").arg(QChar("XYZ"[i])),e.local.position[i],-9999,9999,9);
+        rotation[i]=number(QString("Giro %1 (°)").arg(QChar("XYZ"[i])),e.local.rotationDegrees[i],-360,360,9);
+        position[i]->setEnabled(!e.local.constructed);
+        rotation[i]->setEnabled(!e.local.constructed);
+    }
+    if(e.local.constructed)form->addRow(new QLabel("Usá el manipulador para conservar el pivote construido."));
+    form=page("Materiales");
+    QComboBox* images[2];
+    QDoubleSpinBox *repeat[2],*tile[2],*turn[2];
+    auto addImage=[](QComboBox* list,const Finish& m){
+        if(m.png.empty())return;
+        auto bytes=QByteArray::fromStdString(m.png);
+        if(list->findData(bytes)>=0)return;
+        QPixmap pix;
+        pix.loadFromData(QByteArray::fromBase64(bytes),"PNG");
+        list->addItem(QIcon(pix),QString::fromStdString(m.label),bytes);
+    };
+    QLineEdit* color[2];
+    for(int i=0;i<2;++i){
+        color[i]=new QLineEdit(QString::fromStdString(e.building->faces[i].tint));
+        auto& finish=e.building->faces[i];
+        form->addRow(i?"Laterales / curva":"Tapas / plano",color[i]);
+        auto list=images[i]=new QComboBox;
+        list->addItem("Sin textura",QByteArray());
+        for(auto& item:scene_.entities())if(item.building)
+            for(auto& m:item.building->faces)addImage(list,m);
+        if(!finish.png.empty())list->setCurrentIndex(list->findData(QByteArray::fromStdString(finish.png)));
+        auto browse=new QPushButton("Abrir…");
+        auto row=new QHBoxLayout;
+        row->addWidget(list);row->addWidget(browse);
+        form->addRow("Textura",row);
+        connect(browse,&QPushButton::clicked,&dialog,[&,list]{
+            auto path=QFileDialog::getOpenFileName(&dialog,"Textura",{},"Imágenes (*.png *.jpg *.jpeg)");
+            if(path.isEmpty())return;
+            QImage im(path);
+            if(im.isNull()||im.width()>2048||im.height()>2048){
+                QMessageBox::warning(&dialog,"Textura","Usá una imagen válida de hasta 2048 × 2048");return;
+            }
+            Finish m;m.png=encode(im);m.label=QFileInfo(path).fileName().toStdString();
+            addImage(list,m);
+            list->setCurrentIndex(list->findData(QByteArray::fromStdString(m.png)));
+        });
+        repeat[i]=number("Repetición",finish.repeat,.01,100);
+        tile[i]=number("Escala UV",finish.scale,.01,100);
+        turn[i]=number("Giro UV (°)",finish.degrees,-360,360);
+    }
+    form->addRow(new QLabel("Color hexadecimal · #RRGGBB"));
+    connect(presets,&QComboBox::activated,&dialog,[&](int i){
+        if(!i)return;
+        const Shape types[]={Shape::Rectangle,Shape::Square,Shape::Rectangle,Shape::Circle,Shape::Circle,
+            Shape::Square,Shape::Circle,Shape::Triangle,Shape::Regular,Shape::Circle};
+        kind->setCurrentIndex(i==6?2:i==9?3:1);
+        shape->setCurrentIndex(int(types[i]));
+        scale->setValue(i==4||i==5?0:1);
+        if(i==1||i==6||i==9){depth->setValue(w->value());length->setValue(w->value());}
+        if(i==8)segments->setValue(6);
+        for(int k=0;k<3;++k)dir[k]->setValue(k==1);
+        start->setChecked(true);end->setChecked(true);
+    });
+    auto support=new QCheckBox("Crear apoyo en la cara superior");
+    support->setObjectName("figureSupport");
+    support->setVisible(create);
+    layout->addWidget(support,3,0,1,2);
+    auto preview=new QLabel;
+    layout->addWidget(preview,0,1);
+    auto message=new QLabel;
+    message->setWordWrap(true);
+    layout->addWidget(message,1,0,1,2);
+    auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
+    buttons->button(QDialogButtonBox::Cancel)->setText("Cancelar");
+    buttons->button(QDialogButtonBox::Ok)->setText(create?"Crear figura":"Aplicar");
+    layout->addWidget(buttons,2,0,1,2);
+    connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+    connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);
+    auto refresh=[&]{
+        auto ok=buttons->button(QDialogButtonBox::Ok);
+        ok->setEnabled(false);
+        preview->clear();
+        try{
+            auto d=std::make_shared<Definition>(initial);
+            d->kind=Kind(kind->currentIndex());
+            bool round=kind->currentIndex()>=2;
+            tabs->setTabEnabled(1,!initial.direct&&d->kind==Kind::Extruded);
+            shape->setEnabled(!round);
+            auto& p=d->base;
+            p.shape=Shape(shape->currentIndex());
+            freeText->setEnabled(!round&&p.shape==Shape::Free);
+            upper->setEnabled(!round&&p.shape==Shape::Trapezoid);
+            bands->setEnabled(round);
+            length->setEnabled(d->kind!=Kind::Flat);
+            p.width=w->value();p.depth=depth->value();p.upperWidth=upper->value();
+            p.segments=int(segments->value());d->bands=int(bands->value());
+            if(freeText->isEnabled()){
+                p.outline.clear();
+                for(auto line:freeText->toPlainText().split('\n')){
+                    if(line.trimmed().isEmpty())continue;
+                    auto parts=line.simplified().replace(',','.').split(' ');
+                    bool xok,zok;
+                    double x=parts.value(0).toDouble(&xok),z=parts.value(1).toDouble(&zok);
+                    if(parts.size()!=2||!xok||!zok||p.outline.size()>=512)
+                        throw std::invalid_argument("Usá dos coordenadas por línea y hasta 512 vértices");
+                    p.outline.push_back({x,0,z});
+                }
+            }
+            auto& ex=d->extrusion;
+            ex.length=length->value();ex.endScale=scale->value();
+            ex.growth=Growth(growth->currentIndex());
+            for(int i=0;i<3;++i)ex.direction[i]=dir[i]->value();
+            ex.startCap=start->isChecked();ex.endCap=end->isChecked();
+            for(int i=0;i<2;++i){
+                QColor c(color[i]->text());
+                if(!c.isValid())throw std::invalid_argument("Color inválido");
+                auto& m=e.building->faces[i];
+                m.tint=c.name().toStdString();
+                m.png=images[i]->currentData().toByteArray().toStdString();
+                m.label=m.png.empty()?std::string{}:images[i]->currentText().toStdString();
+                m.repeat=repeat[i]->value();m.scale=tile[i]->value();m.degrees=turn[i]->value();
+            }
+            if(!e.local.constructed)for(int i=0;i<3;++i){
+                e.local.position[i]=float(position[i]->value());
+                e.local.rotationDegrees[i]=float(rotation[i]->value());
+            }
+            if(initial.direct)*d=initial;
+            auto g=evaluate(*d);
+            QPixmap pix(320,320);pix.fill(QColor("#182330"));
+            QPainter painter(&pix);painter.setRenderHint(QPainter::Antialiasing);
+            double radius=.001;
+            for(auto v:g.vertices)radius=std::max(radius,std::hypot(v[0],v[1],v[2]));
+            painter.translate(160,160);
+            painter.setPen(QColor("#8cd6e8"));
+            QMatrix4x4 orientation;
+            for(int i=2;i>=0;--i)orientation.rotate(e.local.rotationDegrees[i],i==0,i==1,i==2);
+            for(auto& face:g.faces){
+                QPolygonF poly;
+                for(auto index:face.loop){
+                    auto point=g.vertices[index];
+                    auto v=orientation.map(QVector3D(point[0],point[1],point[2]));
+                    poly<<QPointF(.8*v[0]-.6*v[2],.3*v[0]+.4*v[2]-.86*v[1])*(145/radius);
+                }
+                auto tint=QColor(color[face.region==Region::Side?1:0]->text());
+                tint.setAlpha(70);painter.setBrush(tint);
+                painter.drawPolygon(poly);
+            }
+            painter.end();preview->setPixmap(pix);
+            message->setText(QString("%1 vértices · %2 caras").arg(g.vertices.size()).arg(g.faces.size()));
+            e.building->figure=d;
+            if(create)e.name=(round?kind->currentText():shape->currentText()).toStdString();
+            ok->setEnabled(true);
+        }catch(const std::exception& ex){message->setText(QString::fromUtf8(ex.what()));}
+    };
+    for(auto c:tabs->findChildren<QComboBox*>())connect(c,&QComboBox::currentIndexChanged,&dialog,refresh);
+    for(auto c:tabs->findChildren<QDoubleSpinBox*>())connect(c,&QDoubleSpinBox::valueChanged,&dialog,refresh);
+    for(auto c:{start,end})connect(c,&QCheckBox::toggled,&dialog,refresh);
+    for(auto c:color)connect(c,&QLineEdit::textChanged,&dialog,refresh);
+    connect(freeText,&QPlainTextEdit::textChanged,&dialog,refresh);
+    if(initial.direct){
+        tabs->setTabEnabled(0,false);tabs->setCurrentIndex(3);
+        tabs->setTabEnabled(1,false);
+    }
+    refresh();
+    while(dialog.exec()==QDialog::Accepted){
+        try{
+            auto next=state();
+            auto items=scene_.entities();
+            if(create)items.push_back(e);
+            else for(auto& item:items)if(item.id==e.id)item=e;
+            next.scene=Scene(scene_.id(),std::move(items));
+            next.scene.space=scene_.space;next.scene.shows=scene_.shows;
+            if(create&&support->isChecked()){
+                auto points=topFace(*e.building->figure);
+                next.scene.space.supports.push_back({fresh(),e.id,{},e.name,"face",points,{}});
+            }
+            if(!create){
+                const auto& original=*scene_.entity(e.id).building->figure;
+                auto old=evaluate(original),updated=evaluate(*e.building->figure);
+                bool changed=old.vertices!=updated.vertices||old.faces.size()!=updated.faces.size()
+                    ||original.extrusion.endCap!=e.building->figure->extrusion.endCap;
+                if(changed)for(auto& s:next.scene.space.supports)if(s.anchor==e.id&&s.source!="manual"){
+                    if(s.source!="face"||s.edited||s.points!=topFace(original))
+                        throw std::invalid_argument("Revisá el apoyo editado o aproximado antes de cambiar la geometría");
+                    auto points=topFace(*e.building->figure);
+                    if(points!=s.points&&QMessageBox::question(&dialog,"Actualizar apoyo",
+                        "El contorno cambia y puede perder contactos. ¿Actualizarlo?",
+                        QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return;
+                    s.points=std::move(points);
+                }
+            }
+            validate(next.scene);
+            next.selection={e.id};
+            push(std::move(next));return;
+        }catch(const std::exception& ex){
+            QMessageBox::warning(&dialog,"Figura inválida",QString::fromUtf8(ex.what()));
+        }
+    }
+}
+
+namespace {
+// A one-shot overlay projects the authored loops, never the render triangles.
+class ProfileOverlay final : public QWidget {
+    Viewport* view;
+    figures::Definition def;
+    QMatrix4x4 world;
+    int mode;
+    QPointF start;
+    int index=-1;
+    std::vector<QPolygonF> paths;
+    std::function<void(figures::Definition)> apply;
+    QPointF project(Point p)const{
+        auto v=(view->displayMatrix()*world)*QVector4D(p[0],p[1],p[2],1);
+        if(v.w()<=0)throw std::invalid_argument("Encuadrá la figura completa");
+        return {(1+v.x()/v.w())*width()/2,(1-v.y()/v.w())*height()/2};
+    }
+    Point local(QPointF px)const{
+        bool ok;
+        auto inv=(view->displayMatrix()*world).inverted(&ok);
+        QVector3D a(2*px.x()/width()-1,1-2*px.y()/height(),-1);
+        auto b=inv.map(QVector3D(a.x(),a.y(),1));
+        a=inv.map(a);
+        auto d=b-a;
+        if(!ok||!d.y())throw std::invalid_argument("Cambiá el ángulo de la vista");
+        auto p=a-d*(a.y()/d.y());
+        return {p.x(),0,p.z()};
+    }
+public:
+    ProfileOverlay(Viewport* v,const Entity& entity,const Scene& scene,int m,
+                   std::function<void(figures::Definition)> fn)
+        :QWidget(v),view(v),def(*entity.building->figure),world(scene.modelMatrix(entity.id).data()),
+         mode(m),apply(std::move(fn)){
+        setGeometry(v->rect());setFocusPolicy(Qt::StrongFocus);
+        setAttribute(Qt::WA_DeleteOnClose);
+        if(mode==3){
+            auto g=figures::evaluate(def);
+            for(auto& f:g.faces){
+                QPolygonF poly;
+                for(auto i:f.loop)poly<<project(g.vertices[i]);
+                paths.push_back(poly);
+            }
+        }else{
+            auto& r=def.base.outline;
+            for(size_t i=0;i<r.size();++i)
+                paths.push_back({project(r[i]),project(r[(i+1)%r.size()])});
+        }
+        show();setFocus();
+    }
+    void keyPressEvent(QKeyEvent* e)override{
+        if(e->key()==Qt::Key_Escape)close();
+    }
+    void paintEvent(QPaintEvent*)override{
+        QPainter p(this);p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(QPen(QColor("#61eeda"),2));
+        for(auto& poly:paths){
+            if(mode==1)p.drawEllipse(poly[0],5,5);
+            else if(mode==2)p.drawLine(poly[0],poly[1]);
+            else p.drawPolygon(poly);
+        }
+        p.fillRect(0,0,width(),32,QColor("#172336"));
+        p.setPen(Qt::white);
+        p.drawText(10,22,mode==3?"Elegí una cara · Esc para salir":"Elegí o arrastrá un elemento · Esc para salir");
+    }
+    void mousePressEvent(QMouseEvent* ev)override{
+        if(ev->button()!=Qt::LeftButton){close();return;}
+        start=ev->position();
+        double best=12;
+        for(size_t i=0;i<paths.size();++i){
+            auto& poly=paths[i];
+            if(mode==3){
+                if(poly.containsPoint(start,Qt::OddEvenFill))index=int(i);
+                continue;
+            }
+            auto a=poly[0],d=poly[1]-a;
+            if(mode==2&&d.manhattanLength()>0)
+                a+=d*std::clamp(QPointF::dotProduct(start-a,d)/QPointF::dotProduct(d,d),0.,1.);
+            auto distance=QLineF(a,start).length();
+            if(distance<best){best=distance;index=int(i);}
+        }
+    }
+    void mouseReleaseEvent(QMouseEvent* ev)override{
+        if(index<0)return;
+        hide();
+        try{
+            if(mode==3){
+                auto g=figures::evaluate(def);
+                auto& f=g.faces.at(index);
+                if(def.kind!=figures::Kind::Extruded||f.region==figures::Region::Side)
+                    throw std::invalid_argument("La edición de altura requiere una tapa de extrusión");
+                bool ok;
+                auto value=QInputDialog::getDouble(view,"Cara de extrusión","Espesor (m)",
+                    def.extrusion.length,.001,10000,6,&ok);
+                if(ok){def.extrusion.length=value;apply(def);}
+            }else{
+                auto a=local(start),b=local(ev->position());
+                QDialog dlg(view);dlg.setWindowTitle(mode==1?"Vértice":"Borde");
+                QFormLayout form(&dlg);
+                QComboBox op;
+                op.addItems(mode==1?QStringList{"Mover","Eliminar","Fusionar con siguiente"}:
+                     QStringList{"Mover","Insertar punto medio","Alinear X","Alinear Z"});
+                form.addRow("Operación",&op);
+                QDoubleSpinBox x,z;
+                for(auto spin:{&x,&z}){spin->setDecimals(6);spin->setRange(-10000,10000);}
+                x.setValue(b[0]-a[0]);z.setValue(b[2]-a[2]);
+                form.addRow("Desplazamiento X local",&x);form.addRow("Desplazamiento Z local",&z);
+                QDialogButtonBox buttons(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
+                form.addRow(&buttons);
+                connect(&buttons,&QDialogButtonBox::accepted,&dlg,&QDialog::accept);
+                connect(&buttons,&QDialogButtonBox::rejected,&dlg,&QDialog::reject);
+                if(dlg.exec()==QDialog::Accepted){
+                    using figures::Edit;
+                    const Edit vertex[]={Edit::MoveVertex,Edit::Remove,Edit::MergeNext};
+                    const Edit edge[]={Edit::MoveEdge,Edit::InsertAfter,Edit::AlignX,Edit::AlignZ};
+                    auto action=mode==1?vertex[op.currentIndex()]:edge[op.currentIndex()];
+                    def.base=figures::edit(def.base,action,index,{x.value(),0,z.value()});
+                    apply(def);
+                }
+            }
+        }catch(const std::exception& ex){QMessageBox::warning(view,"Edición geométrica",QString::fromUtf8(ex.what()));}
+        close();
+    }
+};
+}
+
 void MainWindow::constructionTools(){
     auto menu=menuBar()->addMenu("Construcción");
     using B=Viewport::Brush;
@@ -64,6 +446,137 @@ void MainWindow::constructionTools(){
             statusBar()->showMessage("Marcá dos puntos · Esc para cancelar");
         });
     };
+    tool("Figuras 2D, 3D y extrusión…",B::Figure);
+    auto edit=menu->addMenu("Edición geométrica");
+    auto stop=[this]{
+        endGeometryTool(viewport_);
+        for(auto child:viewport_->children())if(auto overlay=dynamic_cast<ProfileOverlay*>(child))overlay->close();
+    };
+    edit->addAction("Objeto",this,[this,stop]{stop();viewport_->setBrush(B::Entity);});
+    auto saveDirect=[this](Entity entity,bool create){
+        if(create){figureDialog(entity,true);return;}
+        if(selected_!=entity.id||!editable())return;
+        try{
+            auto items=scene_.entities();
+            auto next=state();
+            const auto& current=scene_.entity(entity.id);
+            if(!current.building||!current.building->figure)return;
+            const auto& before=*current.building->figure;
+            const auto& after=*entity.building->figure;
+            if(!after.direct)return;
+            validateMesh(*after.direct);
+            for(auto& item:items)if(item.id==entity.id)item.building->figure=entity.building->figure;
+            next.scene=Scene(scene_.id(),std::move(items));
+            next.scene.space=scene_.space;next.scene.shows=scene_.shows;
+            auto& supports=next.scene.space.supports;
+            if(!before.direct)for(auto& s:supports)
+                if(s.anchor==entity.id&&s.source!="manual")checkDerived(after);
+            if(before.direct)for(auto it=supports.begin();it!=supports.end();){
+                auto& s=*it;
+                if(s.anchor!=entity.id||s.source=="manual"){++it;continue;}
+                if(s.edited||s.source!="face"||s.points!=topFace(before))
+                    throw std::invalid_argument("Desvinculá primero el apoyo editado o aproximado");
+                Ring r;
+                try{r=topFace(after);}catch(const std::invalid_argument&){}
+                if(r==s.points){++it;continue;}
+                if(r.empty()){
+                    if(!s.cuts.empty())throw std::invalid_argument("El apoyo tiene restricciones. Conservá la cara o desvinculá el apoyo");
+                    if(QMessageBox::question(this,"Invalidar apoyo","La cara dejó de ser compatible. ¿Quitar el apoyo y sus contactos?",
+                        QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return;
+                    it=supports.erase(it);continue;
+                }
+                if(QMessageBox::question(this,"Actualizar apoyo","El contorno cambia y puede perder contactos. ¿Actualizar apoyo y restricciones?",
+                    QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return;
+                for(auto& cut:s.cuts)for(auto& v:cut.points)v[1]=r.front()[1];
+                s.points=std::move(r);++it;
+            }
+            refreshConstruction(next.scene);validate(next.scene);
+            next.selection={entity.id};push(std::move(next));
+        }catch(const std::exception& ex){QMessageBox::warning(this,"Geometría no aplicada",QString::fromUtf8(ex.what()));}
+    };
+    auto launch=[this,stop,saveDirect](int mode){
+        stop();
+        if(selection_.size()!=1||!editable()||viewport_->dragging()){
+            statusBar()->showMessage("Seleccioná una figura editable");return;
+        }
+        auto& e=scene_.entity(selected_);
+        if(!e.building||!e.building->figure){
+            statusBar()->showMessage("Seleccioná una figura de construcción");return;
+        }
+        viewport_->setBrush(B::Entity);
+        try{geometryTool(viewport_,scene_,e,mode,saveDirect);}
+        catch(const std::exception& ex){statusBar()->showMessage(QString::fromUtf8(ex.what()));}
+    };
+    menu->addAction("Dibujar sobre cara…",this,[launch]{launch(0);});
+    menu->addAction("Anclar por puntos…",this,[this,stop]{
+        stop();
+        if(selection_.size()!=1||!editable()||viewport_->dragging())return;
+        auto& e=scene_.entity(selected_);
+        if(!e.building||!e.building->figure||!e.parent.empty()){
+            statusBar()->showMessage("Seleccioná una figura raíz");return;
+        }
+        for(auto& child:scene_.entities())if(child.parent==e.id){
+            statusBar()->showMessage("Anclar por puntos requiere una figura sin descendientes");return;
+        }
+        viewport_->setBrush(B::Entity);
+        anchorTool(viewport_,scene_,e,[this,id=e.id](Transform t){
+            if(selected_!=id||!editable())return;
+            auto next=state();
+            next.scene.setTransform(id,t);
+            refreshConstruction(next.scene);validate(next.scene);
+            push(std::move(next));
+        });
+    });
+    edit->addAction("Convertir a geometría editable…",this,[this,saveDirect,stop]{
+        stop();
+        if(selection_.size()!=1||!editable()||viewport_->dragging())return;
+        auto e=scene_.entity(selected_);
+        if(!e.building||!e.building->figure||e.building->figure->direct){
+            statusBar()->showMessage("Seleccioná una figura paramétrica");return;
+        }
+        if(QMessageBox::question(this,"Convertir a geometría editable",
+            "Los parámetros se conservarán como origen. La edición pasará a vértices, bordes y caras independientes. "
+            "La primera conversión se guardará en una copia de formato 2. ¿Continuar?",
+            QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return;
+        try{
+            auto d=std::make_shared<figures::Definition>(*e.building->figure);
+            d->direct=figures::editableGeometry(*d);e.building->figure=d;
+            saveDirect(e,false);
+        }catch(const std::exception& ex){QMessageBox::warning(this,"No se pudo convertir",QString::fromUtf8(ex.what()));}
+    });
+    QStringList modes{"Vértices","Bordes","Caras"};
+    for(int mode=1;mode<=3;++mode)edit->addAction(modes[mode-1],this,[this,mode,stop,launch]{
+        stop();
+        if(selection_.size()!=1||!editable()||viewport_->dragging())return;
+        auto entity=scene_.entity(selected_);
+        if(!entity.building||!entity.building->figure){
+            statusBar()->showMessage("Seleccioná una figura paramétrica");return;
+        }
+        auto& def=*entity.building->figure;
+        if(def.direct){launch(mode);return;}
+        if(mode!=3&&(def.base.shape!=figures::Shape::Free||int(def.kind)>1)){
+            statusBar()->showMessage("Usá Convertir a geometría editable para trabajar sobre el volumen");return;
+        }
+        viewport_->setBrush(B::Entity);
+        try{
+            new ProfileOverlay(viewport_,entity,scene_,mode,[this,entity](figures::Definition d){
+                if(selected_!=entity.id||!editable())return;
+                auto item=scene_.entity(selected_);
+                if(!item.building||item.building->figure!=entity.building->figure)return;
+                item.building->figure=std::make_shared<const figures::Definition>(d);
+                figureDialog(item,false);
+            });
+        }catch(const std::exception& ex){statusBar()->showMessage(QString::fromUtf8(ex.what()));}
+    });
+    connect(viewport_,&Viewport::figureRequested,this,[this](Point a,Point b){
+        Entity e{fresh(),"Figura",{},sample::cube,{}};
+        auto def=std::make_shared<figures::Definition>();
+        def->base.width=std::abs(a[0]-b[0]);
+        def->base.depth=std::abs(a[2]-b[2]);
+        e.building.emplace().figure=def;
+        e.local.position={float((a[0]+b[0])/2),float(a[1]),float((a[2]+b[2])/2)};
+        figureDialog(e,true);
+    });
     tool("Piso rectangular",B::Slab);
     tool("Pared recta",B::Wall);
     menu->addAction(findChild<QAction*>("editExistingRamp"));
@@ -72,7 +585,8 @@ void MainWindow::constructionTools(){
         if(selection_.size()!=1||!editable()||!scene_.entity(selected_).building){
             statusBar()->showMessage("Seleccioná un piso o una pared sin bloqueo");return;
         }
-        constructionDialog(scene_.entity(selected_),false);
+        if(scene_.entity(selected_).building->figure)figureDialog(scene_.entity(selected_),false);
+        else constructionDialog(scene_.entity(selected_),false);
     });
     connect(viewport_,&Viewport::buildRequested,this,[this](bool wall,Point a,Point b){
         Entity e{fresh(),wall?"Pared":"Piso",{},sample::cube,{}};

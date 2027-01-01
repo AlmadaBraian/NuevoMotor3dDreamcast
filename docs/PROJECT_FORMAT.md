@@ -1837,3 +1837,24 @@ Preferencias.json versión 1, bajo EnlaceNocturno en la ubicación de QSettings 
 ### CON-1.1 Fix1 · Cuadrícula de sesión
 
 Los valores de cuadrícula elegidos en el panel táctico que difieren de los iniciales se recuerdan en la configuración de vista local Scenes6D, bajo el UUID del proyecto y el de la escena. Cubren lado, origen X/Z, ángulo, política y porcentaje. Al recuperar la vista se validan los rangos y se respetan los parámetros del proyecto para los campos sin ajuste local. Una copia explícita v4 con las mismas identidades comparte esta preferencia del usuario. No se escribe en escenas, manifiestos ni configuracion-con1.json. En otro perfil Windows puede ser necesario volver a elegir el origen.
+
+### Escena v5 · Figuras de CON-2
+
+El contenedor project.json mantiene su versión 1. Las escenas v1–v4 se leen con sus reglas anteriores. Una definición de figura requiere v5. Guardar en una escena anterior requiere aceptar una copia hermana -v5-XXXXXX. El original conserva su revisión y versión. Cancelar conserva la sesión en el original. Una escena nueva sin figuras sigue usando v4.
+
+La entidad incluye components.figure opcional con format 1, construction de formato 1 sin pared ni exclusión y la referencia de primitiva de cubo del catálogo integrado. La geometría de figure prevalece sobre la primitiva. local mantiene la alternativa de A-149. El orden de los dos acabados de construction corresponde a tapas o plano y superficie lateral o curva.
+
+- kind toma 0 plano, 1 extrusión, 2 elipsoide o 3 semielipsoide.
+- shape toma 0 rectángulo, 1 cuadrado, 2 triángulo, 3 círculo, 4 elipse, 5 polígono regular, 6 libre, 7 trapecio u 8 semicírculo.
+- width, depth y upperWidth son dimensiones locales. segments controla los lados o divisiones y bands las franjas. outline es una lista de ternas XYZ en el plano local Y igual a cero. Su orden define la conectividad del perfil libre.
+- direction es una terna local. length mide el desplazamiento en esa dirección normalizada o el diámetro vertical del elipsoide completo. endScale escala el extremo respecto del origen local. growth toma 0 directo, 1 opuesto o 2 centrado. startCap y endCap son booleanos.
+- Los triángulos, las coordenadas UV evaluadas y los índices de dibujo son derivados. No se escriben ediciones UV por vértice ni topología volumétrica arbitraria en esta implementación.
+
+### Escena v5 · figure.format 2 de CON-2.1
+
+Se mantiene la versión de escena y de project.json. Cada componente figure puede usar el formato 1 paramétrico o el formato 2 editable. Un documento puede contener ambos. El formato 2 conserva los campos de origen del formato 1 y añade dos listas obligatorias.
+
+- vertices contiene ternas XYZ locales finitas. El dominio de edición admite de 3 a 65536 puntos distintos.
+- faces contiene de 1 a 65536 caras. Cada objeto guarda loop, una secuencia orientada de 3 a 1024 índices de base cero sin cierre repetido, region (0 inicio, 1 extremo, 2 lateral) y uv, una pareja por esquina en el orden de loop. Las dos tapas comparten el primer acabado y los laterales el segundo.
+
+Los bucles y sus coordenadas son la geometría autoritativa. Los parámetros de origen no se vuelven a evaluar para regenerar una edición. Se validan contornos, orientación y vecindades antes de escribir y al abrir. Se admiten superficies abiertas. No se almacena triangulación. El editor solicita copia explícita al guardar por primera vez geometría directa en un proyecto sin ella. Rechazar la copia deja los cambios sin guardar. El lector anterior de CON-2 compara la definición de formato 1 completa, por lo que rechaza el componente ampliado. Conservar el original para trabajar con ese lector.

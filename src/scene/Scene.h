@@ -4,6 +4,7 @@
 #include "Presentation.h"
 #include "ViewRules.h"
 #include <array>
+#include <memory>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -103,9 +104,11 @@ struct Finish {
     std::string tint="#ffffff", label, png;
     double repeat=1, scale=1, degrees=0;
 };
+namespace figures { struct Definition; }
 struct Construction {
     bool wall=false;
     Uuid exclusion;
+    std::shared_ptr<const figures::Definition> figure;
     std::array<Finish,2> faces{}; // Principal y resto.
 };
 

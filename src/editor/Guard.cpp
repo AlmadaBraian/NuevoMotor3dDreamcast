@@ -103,7 +103,7 @@ EditorCamera Guard::solve(const Scene& scene,const Geometry& geo,const ViewRules
             }else status+="Región de grupo inválida. ";
         }
         if(!o.blocks&&!o.effect&&!o.away)continue;
-        o.mesh=geo.mesh(e.mesh);
+        o.mesh=geo.entityMesh(e);
         bool ok=false;
         o.inverse=QMatrix4x4(scene.modelMatrix(e.id).data()).inverted(&ok);
         if(!ok||!o.mesh.count){

@@ -382,3 +382,26 @@ C17 y C18 son transversales. Persistencia, autoría visual, diagnóstico y prueb
 Véanse el [texto aprobado](../DECISIONES_SISTEMA_CAMARAS.md#3-hoja-de-ruta-de-implementación-aprobada) y el [índice A-147](TECHNICAL_DECISIONS.md#a-147--ampliación-del-sistema-de-cámaras). CAM-1 a CAM-6 aceptados.
 
 **Prioridad posterior a CAM-8.** El autor prioriza la construcción visual de escenarios y posterga las animaciones. Los objetivos generales son aplicar materiales y texturas a figuras, dibujar y construir pisos, rampas, paredes, puertas y ventanas, recuperar y evaluar las herramientas equivalentes de `Motor_rpg_3d` e integrarlas con la composición modular, los assets importados y las superficies transitables existentes. [CON-1 y CON-1.1 cerradas](CIERRE_CON1.md). [CON-2, CON-2.1 y Fix1 cerradas](CIERRE_CON2.md) en el alcance validado. A-148 continúa parcial según la [hoja de ruta CON-1–CON-10](DECISIONES_SISTEMA_CONSTRUCCION.md). La detección general de autointersecciones queda prevista para CON-4. El cierre no inicia CON-3 ni animaciones.
+
+### CON-3 · Materiales y UV
+
+El autor habilitó [CON-3](CON3.md) después del [cierre de CON-2](CIERRE_CON2.md). Se conservan los pendientes de ese cierre. B06 y B11 tienen alcance progresivo. B08–B10 permanecen en CON-8. B12 orienta los diagnósticos y no fija un formato de exportación.
+
+
+### [CON-3.1](CON3_1.md) · Integración local
+
+Integración del material efectivo, asignación múltiple, selección UV, costuras y atlas básico. La vista aislada glTF no persiste aplicaciones. La persistencia por instancia llegó en CON-3.2.
+
+
+### [CON-3.2](CON3_2.md) · Entrega integrada
+
+Persistencia glTF por instancia, mejoras U01 y U02 y validación conjunta. El autor aceptó 31/31 comprobaciones. Continúan los límites técnicos documentados para CON-2 y CON-3.
+
+
+### [CON-3.3](CON3_3.md) · Bibliotecas y edición
+
+Integración de la biblioteca visible, borradores acumulativos, disposición de paneles y figuras nativas. No se adelantan los kits y módulos de CON-7. Construcción incluye piso, pared y las dos herramientas de rampa. Puertas, ventanas, escaleras, columnas y vigas, techos, plataformas y puentes, habitaciones y pasillos, módulos y kits se incorporarán solo al validar cada herramienta en su etapa.
+
+### [Cierre de CON-3](CIERRE_CON3.md)
+
+Biblioteca central de recursos y herramientas ampliable durante CON-4 a CON-7 conforme se validen las herramientas. No se inicia ninguna etapa posterior.

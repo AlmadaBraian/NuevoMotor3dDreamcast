@@ -1,5 +1,7 @@
 #include "Preferences.h"
 #include "MainWindow.h"
+#include "LibraryLayout.h"
+#include "scene/Mapping.h"
 #include "Tactical.h"
 #include "Playtest.h"
 #include <QPushButton>
@@ -326,6 +328,14 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     viewport_->setFocus();
     resize(QSize(1320, 800).boundedTo(screen()->availableGeometry().size() * 0.9));
     prefs::install(*this,*viewport_,store_);
+    auto saved=panels::preferences().value("libraries33").toByteArray();
+    if(!saved.isEmpty()){
+        if(panels::preferences().value("hasResources33").toBool()){openLibrary();library_->hide();}
+        panels::restore(*this,saved);
+    }
+    connect(qApp,&QGuiApplication::screenRemoved,this,[this]{panels::recover(*this);});
+    for(auto screen:QGuiApplication::screens())
+        connect(screen,&QScreen::availableGeometryChanged,this,[this]{panels::recover(*this);});
 }
 
 void MainWindow::createActions()
@@ -335,6 +345,8 @@ void MainWindow::createActions()
     sceneActions(file);
     entityActions(file);
     auto* library = entities_->addAction(tr("Biblioteca"), QKeySequence("Ctrl+B"), this, &MainWindow::openLibrary);
+    entities_->addAction("Restablecer disposición de bibliotecas",this,[this]{panels::reset(*this);})
+        ->setObjectName("resetLibraries");
     connect(viewport_, &Viewport::placed, this, [this](const Asset& asset, QVector3D p) {
         instantiate(asset.name, asset.mesh, {p.x(), p.y(), p.z()});
     });
@@ -624,6 +636,10 @@ QWidget* MainWindow::createInspector()
     layout->addWidget(optics);
     connect(optics,&QPushButton::clicked,this,&MainWindow::cameraInspector);
     layout->addWidget(spatial);
+    auto paint=new QPushButton("Materiales y UV…");paint->setObjectName("materialInspector");
+    layout->addWidget(paint);connect(paint,&QPushButton::clicked,this,&MainWindow::materialStudio);
+    auto summary=new QLabel;summary->setWordWrap(true);summary->setObjectName("effectiveMaterial");
+    layout->addWidget(summary);
     connect(spatial,&QToolButton::clicked,this,[this]{spatialEditor(viewport_->brush_==Viewport::Brush::Select?viewport_->support_:Uuid{});});
     connect(viewport_,&Viewport::surfaceRequested,this,[this](Uuid id){spatialEditor(id);});
     connect(viewport_,&Viewport::supportAt,this,[this](Point p){spatialEditor({},p);});
@@ -653,6 +669,22 @@ void MainWindow::sync()
     static_cast<QPushButton*>(cameraTools_)->setText(zone?"Zona · Condiciones y cámara":"Administrar cámara");
     cameraTools_->setVisible(zone||(!id.empty()&&scene_.entity(id).camera.has_value()));
     cameraTools_->setEnabled(editable());
+    auto paint=findChild<QPushButton*>("materialInspector");
+    auto summary=findChild<QLabel*>("effectiveMaterial");
+    bool compatible=!id.empty()&&(scene_.entity(id).building||scene_.entity(id).mesh==sample::cube||!scene_.entity(id).instance.id.empty());
+    paint->setVisible(compatible);paint->setEnabled(editable());summary->setVisible(compatible);
+    if(compatible){
+        auto& e=scene_.entity(id);
+        QString label=e.instance.id.empty()?"Acabado de construcción":"Materiales glTF";
+        if(e.building&&e.building->appearance){
+            auto& bindings=e.building->appearance->slotsByTarget;
+            if(bindings.size()==1&&bindings.count(mapping::Whole)){
+                auto& a=bindings.at(mapping::Whole);
+                label=QString("%1 · U/V %2 × %3 · %4°").arg(QString::fromStdString(a.material->name)).arg(a.projection.repeat[0]).arg(a.projection.repeat[1]).arg(a.projection.degrees);
+            }else label=QString("%1 asignaciones · Ver caras y regiones").arg(bindings.size());
+        }
+        summary->setText(label);
+    }
     viewport_->select(editable() && !hidden_.count(id) ? id : Uuid{}, selection_, hidden_);
     auto check = [&](QCheckBox* box, const Ids& flags, bool inverse) {
         size_t n = 0;

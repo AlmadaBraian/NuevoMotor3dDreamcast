@@ -1,5 +1,7 @@
 #include "Preferences.h"
 #include "GeometryTool.h"
+#include "TexturePanel.h"
+#include "scene/AppearanceGeometry.h"
 #include "scene/Figures.h"
 #include "MainWindow.h"
 #include "Viewport.h"
@@ -12,6 +14,64 @@
 namespace en {
 namespace {
 Uuid fresh(){return QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();}
+// Compact editors change only the chosen application. A color/image edit
+// forks the material while a mapping edit retains the shared resource.
+const Paint* binding(const Construction& b,int target){
+    if(!b.appearance)return nullptr;
+    auto& slotsByTarget=b.appearance->slotsByTarget;
+    if(auto it=slotsByTarget.find(target);it!=slotsByTarget.end())return &it->second;
+    if(target>=0){
+        auto g=figures::evaluate(*mapping::domain(b));
+        return b.appearance->resolve(target,g.faces.at(target).region!=figures::Region::Side);
+    }
+    auto it=slotsByTarget.find(mapping::Whole);
+    return it==slotsByTarget.end()?nullptr:&it->second;
+}
+Finish effective(const Construction& b,int target){
+    auto p=binding(b,target);
+    if(!p)return b.faces[target==mapping::Sides];
+    auto& m=*p->material;
+    Finish f;f.tint=m.color;
+    if(m.texture){f.png=m.texture->image->png;f.label=m.texture->image->label;}
+    f.scale=p->projection.size[0];f.repeat=p->projection.repeat[0];f.degrees=p->projection.degrees;
+    return f;
+}
+void revise(Construction& b,int target,const Finish& f,std::shared_ptr<const mapping::Texture> picked){
+    auto p=binding(b,target);
+    if(!p){
+        if(target!=mapping::Sides)b.faces[0]=f;
+        if(target!=mapping::Caps)b.faces[1]=f;
+        return;
+    }
+    auto old=effective(b,target);
+    if(old.png==f.png&&old.tint==f.tint&&old.repeat==f.repeat&&old.scale==f.scale&&old.degrees==f.degrees)return;
+    auto copy=std::make_shared<mapping::Appearance>(*b.appearance);
+    auto& a=copy->slotsByTarget[target];a=*p;
+    if(f.repeat!=old.repeat)a.projection.repeat={f.repeat,f.repeat};
+    if(f.scale!=old.scale)a.projection.size={f.scale,f.scale};
+    if(f.degrees!=old.degrees)a.projection.degrees=f.degrees;
+    if(f.png!=old.png||f.tint!=old.tint){
+        auto m=std::make_shared<mapping::Surface>(*a.material);
+        m->id=fresh();m->color=f.tint;
+        if(f.png!=old.png){
+            m->texture.reset();
+            if(picked&&picked->image->png==f.png)m->texture=picked;
+            else if(!f.png.empty()){
+                auto s=std::make_shared<mapping::Source>();s->png=f.png;s->label=f.label.empty()?"Textura":f.label;s->id=fresh();
+                auto t=std::make_shared<mapping::Texture>();t->id=fresh();t->image=s;m->texture=t;
+            }
+        }
+        m->name=(m->texture?m->texture->image->label:"Color")+std::string(" · particular");
+        a.material=m;
+    }
+    b.appearance=copy;
+}
+QString describe(const Construction& b,int target){
+    auto p=binding(b,target);
+    auto label=p?QString::fromStdString(p->material->name):QString("Acabado anterior");
+    if(p)label+=QString(" · U/V %1 × %2 · escala %3 × %4 · %5°").arg(p->projection.repeat[0]).arg(p->projection.repeat[1]).arg(p->projection.size[0]).arg(p->projection.size[1]).arg(p->projection.degrees);
+    return label;
+}
 Ring face(double y){return {{-.5,y,-.5},{.5,y,-.5},{.5,y,.5},{-.5,y,.5}};}
 std::string encode(const QImage& image){
     QByteArray bytes;
@@ -58,6 +118,7 @@ void refreshConstruction(Scene& scene){
 
 void MainWindow::figureDialog(Entity e,bool create){
     using namespace figures;
+    if(create)TexturePanel::get(this)->seed(e);
     Definition initial=*e.building->figure;
     QDialog dialog(this);
     dialog.setWindowTitle("Construcción · Figura paramétrica");
@@ -124,6 +185,7 @@ void MainWindow::figureDialog(Entity e,bool create){
     if(e.local.constructed)form->addRow(new QLabel("Usá el manipulador para conservar el pivote construido."));
     form=page("Materiales");
     QComboBox* images[2];
+    std::shared_ptr<const mapping::Texture> picked[2];
     QDoubleSpinBox *repeat[2],*tile[2],*turn[2];
     auto addImage=[](QComboBox* list,const Finish& m){
         if(m.png.empty())return;
@@ -135,32 +197,42 @@ void MainWindow::figureDialog(Entity e,bool create){
     };
     QLineEdit* color[2];
     for(int i=0;i<2;++i){
-        color[i]=new QLineEdit(QString::fromStdString(e.building->faces[i].tint));
-        auto& finish=e.building->faces[i];
+        int key=i?mapping::Sides:mapping::Caps;
+        auto finish=effective(*e.building,key);
+        color[i]=new QLineEdit(QString::fromStdString(finish.tint));
         form->addRow(i?"Laterales / curva":"Tapas / plano",color[i]);
         auto list=images[i]=new QComboBox;
         list->addItem("Sin textura",QByteArray());
         for(auto& item:scene_.entities())if(item.building)
             for(auto& m:item.building->faces)addImage(list,m);
+        addImage(list,finish);
         if(!finish.png.empty())list->setCurrentIndex(list->findData(QByteArray::fromStdString(finish.png)));
-        auto browse=new QPushButton("Abrir…");
+        auto browse=new QPushButton("Biblioteca…");browse->setObjectName("chooseTexture");
         auto row=new QHBoxLayout;
         row->addWidget(list);row->addWidget(browse);
         form->addRow("Textura",row);
-        connect(browse,&QPushButton::clicked,&dialog,[&,list]{
-            auto path=QFileDialog::getOpenFileName(&dialog,"Textura",{},"Imágenes (*.png *.jpg *.jpeg)");
-            if(path.isEmpty())return;
-            QImage im(path);
-            if(im.isNull()||im.width()>2048||im.height()>2048){
-                QMessageBox::warning(&dialog,"Textura","Usá una imagen válida de hasta 2048 × 2048");return;
-            }
-            Finish m;m.png=encode(im);m.label=QFileInfo(path).fileName().toStdString();
+        connect(browse,&QPushButton::clicked,&dialog,[&,list,i]{
+            auto paint=TexturePanel::get(this)->choose(&dialog);
+            if(!paint.material)return;
+            picked[i]=paint.material->texture;
+            auto src=picked[i]->image;
+            Finish m;m.png=src->png;m.label=src->label;
             addImage(list,m);
             list->setCurrentIndex(list->findData(QByteArray::fromStdString(m.png)));
         });
         repeat[i]=number("Repetición",finish.repeat,.01,100);
         tile[i]=number("Escala UV",finish.scale,.01,100);
-        turn[i]=number("Giro UV (°)",finish.degrees,-360,360);
+        turn[i]=number("Giro UV (°)",finish.degrees,-3600,3600);
+        if(auto p=binding(*e.building,key)){
+            for(auto c:{repeat[i],tile[i]})c->setRange(.0001,10000);
+            repeat[i]->setValue(finish.repeat);tile[i]->setValue(finish.scale);
+            auto& t=p->projection;
+            if(t.repeat[0]!=t.repeat[1]||t.size[0]!=t.size[1]){
+                repeat[i]->setEnabled(false);tile[i]->setEnabled(false);
+            }
+            auto note=new QLabel(describe(*e.building,key)+" · Ajuste particular. Las caras específicas tienen prioridad. Para U/V independientes usá Materiales y UV.");
+            note->setWordWrap(true);form->addRow(note);
+        }
     }
     form->addRow(new QLabel("Color hexadecimal · #RRGGBB"));
     connect(presets,&QComboBox::activated,&dialog,[&](int i){
@@ -228,11 +300,12 @@ void MainWindow::figureDialog(Entity e,bool create){
             for(int i=0;i<2;++i){
                 QColor c(color[i]->text());
                 if(!c.isValid())throw std::invalid_argument("Color inválido");
-                auto& m=e.building->faces[i];
+                Finish m;
                 m.tint=c.name().toStdString();
                 m.png=images[i]->currentData().toByteArray().toStdString();
                 m.label=m.png.empty()?std::string{}:images[i]->currentText().toStdString();
                 m.repeat=repeat[i]->value();m.scale=tile[i]->value();m.degrees=turn[i]->value();
+                revise(*e.building,i?mapping::Sides:mapping::Caps,m,picked[i]);
             }
             if(!e.local.constructed)for(int i=0;i<3;++i){
                 e.local.position[i]=float(position[i]->value());
@@ -280,6 +353,7 @@ void MainWindow::figureDialog(Entity e,bool create){
         try{
             auto next=state();
             auto items=scene_.entities();
+            if(e.building->appearance)mapping::verify(*e.building->appearance,figures::evaluate(*mapping::domain(*e.building)));
             if(create)items.push_back(e);
             else for(auto& item:items)if(item.id==e.id)item=e;
             next.scene=Scene(scene_.id(),std::move(items));
@@ -440,13 +514,92 @@ void MainWindow::constructionTools(){
     auto menu=menuBar()->addMenu("Construcción");
     using B=Viewport::Brush;
     auto tool=[&](QString label,B mode){
-        menu->addAction(label,this,[this,mode]{
+        auto action=menu->addAction(label,this,[this,mode]{
             viewport_->setBrush(mode);
             viewport_->setFocus();
             statusBar()->showMessage("Marcá dos puntos · Esc para cancelar");
         });
+        if(mode==B::Slab)action->setObjectName("buildFloor");
+        if(mode==B::Wall)action->setObjectName("buildWall");
     };
     tool("Figuras 2D, 3D y extrusión…",B::Figure);
+    auto library=new TexturePanel(this,viewport_);
+    auto toggle=library->toggleViewAction();
+    toggle->setShortcut(QKeySequence("Ctrl+Shift+T"));
+    menu->addAction(toggle);
+    menu->addAction("Asignar materiales por cara…",this,[this]{
+        setProperty("faceStudio",true);materialStudio();setProperty("faceStudio",false);
+    });
+    menu->addAction("Materiales y UV…",QKeySequence("Ctrl+U"),this,&MainWindow::materialStudio);
+    auto applyTexture=[this,library](Uuid id,bool pick,int face){
+        if(id.empty()||viewport_->dragging()||locked_.count(id))return;
+        auto& target=scene_.entity(id);
+        if(!target.building&&!(target.mesh==sample::cube)){
+            statusBar()->showMessage("Material importado protegido o entidad incompatible",4500);return;
+        }
+        if(pick){
+            if(!target.building)return;
+            auto& b=*target.building;
+            bool cap=true;
+            if(face>=0)cap=figures::evaluate(*mapping::domain(b)).faces.at(face).region!=figures::Region::Side;
+            if(b.appearance)if(auto p=b.appearance->resolve(face,cap)){
+                library->collect(*p);return;
+            }
+            auto& finish=b.faces[cap?0:1];
+            auto m=std::make_shared<mapping::Surface>();m->id=fresh();m->color=finish.tint;m->name=target.name;
+            if(!finish.png.empty()){
+                auto src=std::make_shared<mapping::Source>();src->id=fresh();src->label=finish.label.empty()?target.name:finish.label;src->png=finish.png;
+                auto t=std::make_shared<mapping::Texture>();t->id=fresh();t->image=src;m->texture=t;
+            }
+            Paint paint;paint.material=m;paint.projection.mode=mapping::Mode::Box;
+            paint.projection.repeat={finish.repeat,finish.repeat};paint.projection.size={finish.scale,finish.scale};
+            paint.projection.degrees=finish.degrees;library->collect(paint);return;
+        }
+        if(!library->active.material){statusBar()->showMessage("Elegí una textura",3000);return;}
+        auto next=state();auto items=scene_.entities();
+        for(auto& e:items)if(e.id==id){
+            if(!e.building)e.building.emplace();
+            auto& b=*e.building;
+
+            auto a=std::make_shared<mapping::Appearance>();
+            if(b.appearance)*a=*b.appearance;
+            auto paint=library->active;
+            if(!paint.manual.empty()){
+                statusBar()->showMessage("La selección contiene UV particulares. Usá Materiales y UV para elegir una proyección.",5000);return;
+            }
+            a->slotsByTarget[face>=0?face:mapping::Whole]=paint;
+            mapping::bind(*a,figures::evaluate(*mapping::domain(b)));b.appearance=a;
+        }
+        next.scene=Scene(scene_.id(),std::move(items));next.scene.space=scene_.space;next.scene.shows=scene_.shows;
+        push(std::move(next));
+    };
+    library->apply=[this,applyTexture]{if(editable())applyTexture(selected_,false,-1);};
+    library->paint=[this,applyTexture](QPointF p,bool pick){
+        auto v=viewport_;
+        auto id=v->geometry_.pick(scene_,v->displayMatrix(),{2*p.x()/v->width()-1,1-2*p.y()/v->height()},hidden_);
+        if(id.empty())return;
+        int face=-1;
+        auto& e=scene_.entity(id);
+        if(e.building||e.mesh==sample::cube){
+            auto g=figures::evaluate(*mapping::domain(e.building.value_or(Construction{})));
+            auto m=v->displayMatrix()*QMatrix4x4(scene_.modelMatrix(id).data());
+            double best=2;
+            for(size_t i=0;i<g.faces.size();++i){
+                QPolygonF poly;QVector3D a,b,n;
+                for(auto j:g.faces[i].loop){
+                    auto x=g.vertices[j];auto q=m.map(QVector3D(x[0],x[1],x[2]));
+                    if(poly.isEmpty())a=q;
+                    else if(poly.size()>1)n+=QVector3D::crossProduct(b-a,q-a);
+                    b=q;poly<<QPointF((1+q.x())*v->width()/2,(1-q.y())*v->height()/2);
+                }
+                if(!n.z()||!poly.containsPoint(p,Qt::OddEvenFill))continue;
+                double z=a.z()-(n.x()*(2*p.x()/v->width()-1-a.x())+n.y()*(1-2*p.y()/v->height()-a.y()))/n.z();
+                if(z>=-1&&z<best){best=z;face=int(i);}
+            }
+            if(face<0)return;
+        }
+        applyTexture(id,pick,face);
+    };
     auto edit=menu->addMenu("Edición geométrica");
     auto stop=[this]{
         endGeometryTool(viewport_);
@@ -605,6 +758,7 @@ void MainWindow::constructionTools(){
 }
 
 void MainWindow::constructionDialog(Entity e,bool create){
+    if(create)TexturePanel::get(this)->seed(e);
     auto& piece=*e.building;
     bool wall=piece.wall;
     Scene preview(scene_.id(),{});
@@ -674,9 +828,10 @@ void MainWindow::constructionDialog(Entity e,bool create){
             add(asset.name+QString(" · %1").arg(i),encode(QImage(im.rgba.data(),im.width,im.height,QImage::Format_RGBA8888)));
         }
     }
-    auto browse=new QPushButton("Importar…");
+    auto browse=new QPushButton("Biblioteca…");browse->setObjectName("chooseTexture");
     auto row=new QHBoxLayout;
-    row->addWidget(image);row->addWidget(browse);
+    auto importImage=new QPushButton("Importar…");
+    row->addWidget(image);row->addWidget(browse);row->addWidget(importImage);
     form->addRow("Biblioteca",row);
     auto color=new QPushButton;
     form->addRow("Tinte",color);
@@ -685,6 +840,14 @@ void MainWindow::constructionDialog(Entity e,bool create){
     auto scale=number("Escala",1);
     auto rotation=number("Orientación (°)",0,-360,360);
     rotation->setSingleStep(15);
+    auto detail=new QLabel;detail->setWordWrap(true);detail->setMaximumWidth(345);form->addRow(detail);
+    auto scope=[&]{
+        if(side->currentIndex()==1&&piece.appearance){
+            int primary=wall?5:3;
+            if(piece.appearance->slotsByTarget.count(primary))return primary;
+        }
+        return side->currentIndex()-3;
+    };
     auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
     buttons->button(QDialogButtonBox::Ok)->setText(create?"Crear":"Aplicar");
     buttons->button(QDialogButtonBox::Cancel)->setText("Cancelar");
@@ -710,18 +873,39 @@ void MainWindow::constructionDialog(Entity e,bool create){
     };
     auto load=[&]{
         loading=true;
-        auto& m=piece.faces[side->currentIndex()==2];
+        int target=scope();
+        auto m=effective(piece,target);
+        auto p=binding(piece,target);
+        bool overridden=false,all=true;
+        for(int j=0;j<6;++j){
+            const bool primary=j==(wall?5:3);
+            if(side->currentIndex()&&primary!=(side->currentIndex()==1))continue;
+            auto effectiveApp=piece.appearance?piece.appearance->resolve(j,primary):nullptr;
+            if(effectiveApp!=p)overridden=true;
+            else all=false;
+        }
+        for(QWidget* c:std::initializer_list<QWidget*>{image,browse,importImage,color,repeat,scale,rotation})c->setEnabled(!all);
+        detail->setText(describe(piece,target)+(overridden?" · Hay caras sustituidas. Revisalas en Materiales y UV.":"")+
+            (p?" · Edición particular. Para compartir o separar U/V usá Materiales y UV.":""));
+        detail->setVisible(piece.appearance!=nullptr);
+        for(auto spin:{repeat,scale})spin->setRange(p?.0001:.01,p?10000:100);
+        rotation->setRange(p?-3600:-360,p?3600:360);
+        if(p){
+            repeat->setEnabled(!all&&p->projection.repeat[0]==p->projection.repeat[1]);
+            scale->setEnabled(!all&&p->projection.size[0]==p->projection.size[1]);
+        }
         image->setCurrentIndex(add(QString::fromStdString(m.label),m.png));
         color->setText(QString::fromStdString(m.tint));
         repeat->setValue(m.repeat);scale->setValue(m.scale);rotation->setValue(m.degrees);
         loading=false;
         updatePreview();
     };
+    std::shared_ptr<const mapping::Texture> picked;
     auto paint=[&]{
         if(loading)return;
-        for(int i=0;i<2;++i)if(!side->currentIndex()||side->currentIndex()==i+1)
-            piece.faces[i]={color->text().toStdString(),image->currentText().toStdString(),
-                images.at(image->currentIndex()),repeat->value(),scale->value(),rotation->value()};
+        revise(piece,scope(),{color->text().toStdString(),image->currentText().toStdString(),
+                images.at(image->currentIndex()),repeat->value(),scale->value(),rotation->value()},picked);
+        detail->setText(describe(piece,scope())+" · Aplicación particular. Las caras específicas conservan prioridad.");
         updatePreview();
     };
     connect(side,&QComboBox::currentIndexChanged,&d,load);
@@ -731,16 +915,28 @@ void MainWindow::constructionDialog(Entity e,bool create){
         auto c=QColorDialog::getColor(QColor(color->text()),&d,"Tinte");
         if(c.isValid()){color->setText(c.name());paint();}
     });
-    connect(browse,&QPushButton::clicked,&d,[&]{
+    connect(importImage,&QPushButton::clicked,&d,[&]{
         auto path=QFileDialog::getOpenFileName(&d,"Importar textura",{},"Imágenes (*.png *.jpg *.jpeg *.bmp)");
         if(path.isEmpty())return;
         QImageReader reader(path);
-        if(!reader.size().isValid()||reader.size().width()>2048||reader.size().height()>2048){
-            QMessageBox::warning(&d,"Textura","Elegí una imagen válida de hasta 2048 × 2048.");return;
+        auto format=reader.format().toLower();
+        auto size=reader.size();
+        if((format!="png"&&format!="jpeg"&&format!="bmp")||!size.isValid()||size.width()>2048||size.height()>2048){
+            QMessageBox::warning(&d,"Textura","Elegí PNG, JPEG o BMP de hasta 2048 × 2048.");return;
         }
         auto png=encode(reader.read());
         if(png.empty()){QMessageBox::warning(&d,"Textura","Imagen ilegible");return;}
+        TexturePanel::get(this)->includeFiles({path});
+        picked.reset();
         image->setCurrentIndex(add(QFileInfo(path).fileName(),png));
+        paint();
+    });
+    connect(browse,&QPushButton::clicked,&d,[&]{
+        auto chosen=TexturePanel::get(this)->choose(&d);
+        if(!chosen.material)return;
+        picked=chosen.material->texture;
+        auto src=picked->image;
+        image->setCurrentIndex(add(QString::fromStdString(src->label),src->png));
         paint();
     });
     for(auto spin:{x,y,z,length,height,depth,angle})

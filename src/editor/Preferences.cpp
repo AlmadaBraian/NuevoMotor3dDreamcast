@@ -1,4 +1,5 @@
 #include "Preferences.h"
+#include "TexturePanel.h"
 #include "MainWindow.h"
 #include "Viewport.h"
 #include "Tactical.h"
@@ -185,6 +186,52 @@ void configure(MainWindow& w,Viewport& view,Store& store){
     auto box=new QVBoxLayout(&d);auto tabs=new QTabWidget;box->addWidget(tabs);
     auto editor=form(personal),values=form(defaults);
     tabs->addTab(editor,"Editor y RUN GAME");tabs->addTab(values,"Proyectos nuevos");
+    auto library=new QWidget;
+    tabs->addTab(library,"Biblioteca de texturas");
+    QSettings global(QSettings::IniFormat,QSettings::UserScope,"EnlaceNocturno","Textures3");
+    auto column=new QVBoxLayout(library);
+    auto help=new QLabel("Ubicaciones globales para todos los proyectos. Las rutas relativas parten de la carpeta del ejecutable. Doble clic para escribir una ruta. Quitar no elimina archivos.");
+    help->setWordWrap(true);column->addWidget(help);
+    auto paths=new QListWidget;paths->setObjectName("textureFolders");column->addWidget(paths);
+    auto insert=[&](QString path){
+        auto item=new QListWidgetItem(path,paths);item->setFlags(item->flags()|Qt::ItemIsEditable);
+        paths->setCurrentItem(item);
+    };
+    auto locationButtons=new QHBoxLayout;column->addLayout(locationButtons);
+    auto command=[&](QString label,auto fn){
+        auto button=new QPushButton(label);locationButtons->addWidget(button);
+        QObject::connect(button,&QPushButton::clicked,&d,fn);
+    };
+    auto choose=[&](bool replace){
+        auto path=QFileDialog::getExistingDirectory(&d,"Buscar texturas",QCoreApplication::applicationDirPath());
+        if(path.isEmpty())return;
+        if(replace&&paths->currentItem())paths->currentItem()->setText(path);
+        else insert(path);
+    };
+    command("Agregar…",[&]{choose(false);});
+    command("Reemplazar…",[&]{choose(true);});
+    command("Escribir ruta…",[&]{insert("./textures");paths->editItem(paths->currentItem());});
+    command("Quitar",[&]{delete paths->takeItem(paths->currentRow());});
+    auto option=[&](QString key,QString label){
+        auto box=new QCheckBox(label);box->setObjectName(key);column->addWidget(box);return box;
+    };
+    auto recursive=option("textureRecursive","Incluir subcarpetas");
+    auto automatic=option("textureStartup","Cargar la biblioteca al iniciar");
+    auto monitor=option("textureMonitor","Detectar cambios mientras el selector está visible");
+    auto size=new QSpinBox;size->setObjectName("textureSize");size->setRange(40,144);size->setSuffix(" px");
+    auto sizeRow=new QFormLayout;sizeRow->addRow("Tamaño de miniatura",size);column->addLayout(sizeRow);
+    auto fillTextures=[&](bool factory){
+        paths->clear();
+        for(auto p:factory?QStringList{"./textures"}:global.value("roots",QStringList{"./textures"}).toStringList())insert(p);
+        recursive->setChecked(factory||global.value("recursive",true).toBool());
+        automatic->setChecked(factory||global.value("automatic",true).toBool());
+        monitor->setChecked(factory||global.value("monitor",true).toBool());
+        size->setValue(factory?64:global.value("size",64).toInt());
+    };
+    fillTextures(false);
+    auto refresh=new QPushButton("Actualizar ahora con la configuración guardada");
+    column->addWidget(refresh);
+    QObject::connect(refresh,&QPushButton::clicked,&d,[&]{TexturePanel::get(&w)->updateIndex();});
     auto tip=new QLabel("Los valores de creación solo se aplican a proyectos nuevos. Para copiar atajos y controles, usá los del proyecto activo.");
     tip->setWordWrap(true);box->addWidget(tip);
     auto buttons=new QHBoxLayout;box->addLayout(buttons);
@@ -233,7 +280,15 @@ void configure(MainWindow& w,Viewport& view,Store& store){
         QObject::connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
         if(dialog.exec()==QDialog::Accepted)draft["inputs"]=input::encode(settings.inputs);
     });
-    QObject::connect(reset,&QPushButton::clicked,&d,[&]{draft=initial();fill(draft);});
+    QObject::connect(tabs,&QTabWidget::currentChanged,&d,[&]{
+        bool texture=tabs->currentWidget()==library;
+        for(auto b:{bindings,open,save})b->setVisible(!texture);
+        tip->setVisible(!texture);use->setVisible(!texture);
+    });
+    QObject::connect(reset,&QPushButton::clicked,&d,[&]{
+        if(tabs->currentWidget()==library){fillTextures(true);return;}
+        draft=initial();fill(draft);
+    });
     QObject::connect(open,&QPushButton::clicked,&d,[&]{
         auto path=QFileDialog::getOpenFileName(&d,"Importar configuración",folder("config"),"Configuración (*.json)");
         if(path.isEmpty())return;
@@ -256,6 +311,16 @@ void configure(MainWindow& w,Viewport& view,Store& store){
             check(QFile::copy(location(),backup));
         }
         write(location(),draft);blocked=false;current=draft;
+        QStringList locations;
+        for(int i=0;i<paths->count();++i){
+            auto path=QDir::fromNativeSeparators(paths->item(i)->text().trimmed());
+            if(!path.isEmpty()&&!locations.contains(path,Qt::CaseInsensitive))locations<<path;
+        }
+        global.setValue("roots",locations);global.setValue("size",size->value());
+        global.setValue("recursive",recursive->isChecked());global.setValue("automatic",automatic->isChecked());
+        global.setValue("monitor",monitor->isChecked());global.sync();
+        if(global.status()!=QSettings::NoError)throw std::runtime_error("Preferencias de texturas");
+        TexturePanel::get(&w)->reloadPreferences();
         auto o=current["editor"].toObject();apply(&w,o);layout(w,o);
     }catch(...){QMessageBox::warning(&w,"Configuración","No se pudo guardar. Se conserva el archivo anterior.");}
 }

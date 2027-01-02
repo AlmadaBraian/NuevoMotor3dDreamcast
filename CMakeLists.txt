@@ -13,9 +13,12 @@ endif()
 add_library(en_scene src/scene/Placement.cpp src/scene/Spatial.cpp src/scene/Scene.cpp src/scene/SampleScene.cpp)
 target_include_directories(en_scene PUBLIC src)
 target_compile_features(en_scene PUBLIC cxx_std_17)
-target_sources(en_scene PRIVATE src/scene/Figures.cpp src/scene/Editable.cpp)
+target_sources(en_scene PRIVATE src/scene/Figures.cpp src/scene/Editable.cpp src/scene/Mapping.cpp)
 
 if(BUILD_TESTING)
+    add_executable(mapping_test tests/MappingTest.cpp)
+    target_link_libraries(mapping_test PRIVATE en_scene)
+    add_test(NAME mapping COMMAND mapping_test)
     add_executable(figures_test tests/FiguresTest.cpp)
     target_link_libraries(figures_test PRIVATE en_scene)
     add_test(NAME figures COMMAND figures_test)
@@ -56,6 +59,8 @@ if(EN_BUILD_EDITOR)
         src/editor/Sketch.cpp
         src/editor/Construction.cpp
         src/editor/GeometryTool.cpp
+        src/editor/MaterialStudio.cpp
+        src/editor/TexturePanel.cpp
         src/editor/RampInspector.cpp
         src/editor/Hierarchy.cpp
         src/editor/Entities.cpp
@@ -101,6 +106,9 @@ if(EN_BUILD_EDITOR)
         target_link_libraries(scene_ui_test PRIVATE en_editor Qt6::Test)
         add_test(NAME scene_ui COMMAND scene_ui_test)
         set_tests_properties(scene_ui PROPERTIES TIMEOUT 60)
+        add_executable(material_test tests/MaterialTest.cpp)
+        target_link_libraries(material_test PRIVATE en_editor Qt6::Test)
+        add_test(NAME materials COMMAND material_test)
         add_executable(figure_store_test tests/FigureStoreTest.cpp)
         target_link_libraries(figure_store_test PRIVATE en_import en_grid Qt6::Gui)
         add_test(NAME figure_store COMMAND figure_store_test)

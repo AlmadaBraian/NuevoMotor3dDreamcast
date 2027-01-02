@@ -27,6 +27,11 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 | CON-2 | Cerrada | [Figuras, extrusión y construcción](CON2.md). 38/38 manuales. A-148 parcial. |
 | CON-2.1 | Cerrada con Fix1 | [Edición directa y contactos](CON2_1.md). 25/34 iniciales. Nueve observaciones corregidas. |
 | CON-2.1 Fix1 | Cerrada | [Acta y pendientes](CIERRE_CON2.md). 19/19 manuales. Release 54/54 y 13/13. |
+| CON-3 · cierre | Aceptada hasta CON-3.3 | [Acta, evidencia y pendientes](CIERRE_CON3.md) |
+| CON-3.3 | Cerrada · 39/39 manuales | [Bibliotecas, sesión de edición y figuras nativas](CON3_3.md) |
+| CON-3.2 | 31/31 manuales del autor. Persistencia glTF, U01 y U02 aceptadas | [Materiales y UV por instancia glTF, U01 y U02](CON3_2.md) |
+| CON-3.1 | 34/34 manuales del autor. U01 y U02 pasan a CON-3.2 | [Integración de materiales y ampliación UV](CON3_1.md). Ensayo glTF temporal. |
+| CON-3 | Cerrada · 43/45 iniciales, observaciones atendidas en CON-3.1 | [Materiales, selector visual, proyecciones y UV](CON3.md). B01–B07, B11 y diagnóstico preliminar de B12. |
 | CAM-8 | Aceptado · 37/37 manuales · Release 44/44 ON y 10/10 OFF | A-147 C18 y C19 · perfiles, comparación y áreas seguras. A-147 sigue abierta. |
 | CAM-7 | Aceptado · 37/37 manuales · Release 43/43 ON y 10/10 OFF | A-147 C16 y C17 · plantillas y recuperación. Colecciones en bloque, capturas y preferencias temporales, regreso simulado. Pendientes partidas, eventos y verificación Dreamcast. |
 | CAM-6 | Aceptado · 43/43 manuales · Release 42/42 ON y 10/10 OFF | A-147 C07, C08 y C14 · recorridos, secuencias contextuales y efectos en el administrador y F5. |

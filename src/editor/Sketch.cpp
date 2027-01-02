@@ -1,4 +1,6 @@
 #include "MainWindow.h"
+#include "TexturePanel.h"
+#include "scene/SampleScene.h"
 #include "Viewport.h"
 #include "RampInspector.h"
 #include "scene/Spatial.h"
@@ -418,6 +420,8 @@ void MainWindow::spatialTools(){
     bar->setObjectName("spatialTools");
     auto tool=[&](QString text,B mode,QMenu* menu=nullptr){
         auto a=menu?menu->addAction(text):bar->addAction(text);
+        if(mode==B::Ramp)a->setObjectName("buildRamp");
+        if(mode==B::EdgeRamp)a->setObjectName("buildEdgeRamp");
         a->setCheckable(true);
         a->setChecked(v->brush_==mode);
         connect(a,&QAction::triggered,this,[=]{
@@ -497,7 +501,27 @@ void MainWindow::spatialTools(){
     connect(v,&Viewport::supportEdited,this,[this](Support edited){
         auto next=state();auto& data=next.scene.space.supports;
         auto it=std::find_if(data.begin(),data.end(),[&](auto& a){return a.id==edited.id;});
-        if(it==data.end())data.push_back(edited);else *it=edited;
+        if(it==data.end()){
+            data.push_back(edited);
+            auto panel=TexturePanel::get(this);
+            if(panel&&panel->active.material&&edited.anchor.empty()&&edited.cuts.empty()&&
+               QMessageBox::question(this,"Textura activa","¿Crear además una cara visual editable independiente en formato 2 con la textura activa? El apoyo seguirá siendo manual.",QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes){
+                try{
+                    figures::Definition d;d.direct.emplace();auto& g=*d.direct;
+                    g.vertices=edited.points;
+                    figures::Face f{figures::Region::End,{}};
+                    for(size_t i=0;i<g.vertices.size();++i){auto p=g.vertices[i];f.loop.push_back(i);f.uv.push_back({p[0],p[2]});}
+                    if(normal(g.vertices)[1]<0){std::reverse(f.loop.begin(),f.loop.end());std::reverse(f.uv.begin(),f.uv.end());}
+                    g.faces.push_back(f);figures::validateMesh(g);
+                    Entity e{fresh(),edited.name+" · visual",{},sample::cube,{}};
+                    e.building.emplace().figure=std::make_shared<const figures::Definition>(d);
+                    panel->seed(e);
+                    auto items=scene_.entities();items.push_back(e);
+                    Scene result(scene_.id(),std::move(items));result.space=next.scene.space;result.shows=scene_.shows;
+                    next.scene=std::move(result);
+                }catch(const std::exception& ex){QMessageBox::warning(this,"Cara visual",QString::fromUtf8(ex.what()));return;}
+            }
+        }else *it=edited;
         push(std::move(next));
     });
 }

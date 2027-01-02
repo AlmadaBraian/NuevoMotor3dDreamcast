@@ -1,6 +1,6 @@
 # Enlace Nocturno · Estado del proyecto
 
-Actualizado el 01/01/2027. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraian/NuevoMotor3dDreamcast](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast).
+Actualizado el 02/01/2027. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraian/NuevoMotor3dDreamcast](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast).
 
 **Antecedente técnico** — 7D.3c-II (C01–C02 de A-146), integrada y formalmente cerrada por el autor. El [dictamen independiente](DICTAMEN_AUDITORIA_7D3C_II.md) fue favorable con las limitaciones L01–L05 aceptadas. La rama `revision/7D3c-II` conserva el [commit auditado](https://github.com/AlmadaBraian/NuevoMotor3dDreamcast/commit/0bb60de260817185a949c7eb6bec7ff70e3e2f9b). Véanse [informe](INFORME_ETAPA7D3C_II.md), [matriz](MATRIZ_TRAZABILIDAD_7D3C_II.md) y [pruebas de Codex](PRUEBAS_7D3C_II.md).
 
@@ -42,6 +42,11 @@ Actualizado el 01/01/2027. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraia
 | CON-2 | Cerrada | [Figuras, extrusión y construcción](docs/CON2.md). 38/38 manuales. A-148 parcial. |
 | CON-2.1 | Cerrada con Fix1 | [Edición directa y contactos](docs/CON2_1.md). 25/34 iniciales. Nueve observaciones corregidas. |
 | CON-2.1 Fix1 | Cerrada | [Acta y pendientes](docs/CIERRE_CON2.md). 19/19 manuales. Release 54/54 y 13/13. |
+| CON-3 · cierre | Aceptada hasta CON-3.3 | [Acta, evidencia y pendientes](docs/CIERRE_CON3.md) |
+| CON-3.3 | Cerrada · 39/39 manuales | [Bibliotecas, sesión de edición y figuras nativas](docs/CON3_3.md) |
+| CON-3.2 | 31/31 manuales del autor. Persistencia glTF, U01 y U02 aceptadas | [Materiales y UV por instancia glTF, U01 y U02](docs/CON3_2.md) |
+| CON-3.1 | 34/34 manuales del autor. U01 y U02 pasan a CON-3.2 | [Integración de materiales y ampliación UV](docs/CON3_1.md). Ensayo glTF temporal. |
+| CON-3 | Cerrada · 43/45 iniciales, observaciones atendidas en CON-3.1 | [Materiales, selector visual, proyecciones y UV](docs/CON3.md). B01–B07, B11 y diagnóstico preliminar de B12. |
 | CAM-8 | Aceptado · 37/37 manuales · Release 44/44 ON y 10/10 OFF | A-147 C18 y C19 · perfiles, comparación y áreas seguras. A-147 sigue abierta. |
 | CAM-7 | Aceptado · 37/37 manuales · Release 43/43 ON y 10/10 OFF | A-147 C16 y C17 · plantillas y recuperación. Colecciones en bloque, capturas y preferencias temporales, regreso simulado. Pendientes partidas, eventos y verificación Dreamcast. |
 | CAM-6 | Aceptado · 43/43 manuales · Release 42/42 ON y 10/10 OFF | A-147 C07, C08 y C14 · recorridos, secuencias contextuales y efectos en el administrador y F5. |

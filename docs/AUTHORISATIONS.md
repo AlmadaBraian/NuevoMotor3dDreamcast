@@ -294,3 +294,30 @@ El autor solicita corregir contactos interiores y múltiples, precisión de ancl
 ## 01/01/2027 · Cierre y publicación de CON-2
 
 El autor confirma 19/19 comprobaciones de Fix1 sin observaciones y aprueba el [cierre de CON-2, CON-2.1 y Fix1](CIERRE_CON2.md) dentro del alcance implementado y validado. Autoriza commit y push ordinario de ese incremento a AlmadaBraian/NuevoMotor3dDreamcast, rama Interfaz_grafica, desde f4416e8e892117d9bcaf2f63d031696c524db6c4. Se preserva el portable validado sin recompilar ni cambiar funciones. Se excluyen binarios, configuraciones personales, proyectos particulares y experimentos ajenos. A-148 continúa parcial. No se autoriza iniciar CON-3 ni animaciones.
+
+## 01/01/2027 · CON-3
+
+El autor habilita los bloques A–D desde f1d94df5ac9601dd80a04eb04615276fb03a9750 y la incorporación del selector visual de Motor_rpg_3d al mismo incremento. Se aprueba el componente opcional versionado de apariencia en escena v5, con recursos locales UUID, referencias a catálogo, materiales compartidos, aplicaciones, proyección y UV por esquina. Se conserva la lectura anterior y se exige copia explícita al primer guardado ampliado sobre un proyecto existente. Los proyectos nuevos pueden iniciarse con el componente. Siguen intactos los esquemas de figure 1 y 2, project.json y catálogos. Sin commit, push, cierre, dependencias nuevas, exportador definitivo, animaciones ni adelantos de CON-4 o CON-8.
+
+El autor integra también en CON-3 la categoría global Biblioteca de texturas en Configuración de CON-1.1. Admite varias rutas absolutas y relativas, recursividad, carga al iniciar, seguimiento de cambios, actualización manual, tamaño de miniaturas y restablecimiento. Los archivos físicos y referencias de proyecto quedan intactos al quitar ubicaciones.
+
+
+### [CON-3.1](CON3_1.md) · Integración local
+
+Se autoriza la entrega conjunta de integración del inspector, selección por caras, edición UV y modelos compatibles. La persistencia de ajustes por instancia glTF requiere una decisión adicional. Se mantiene escena v5 con el componente autorizado de construcción. Sin commit, push, cierre, CON-4 ni animaciones.
+
+El autor confirma 34/34 comprobaciones manuales de CON-3.1 y solicita U01 y U02 para la próxima entrega conjunta con persistencia por instancia glTF. No se autoriza un paquete independiente. La extensión contractual glTF sigue pendiente de autorización. Sin publicación ni cierre.
+
+
+### CON-3.2 · Autorización del autor
+
+El autor autorizó appearance.format 2 dentro de escena v5 por instancia glTF o GLB conforme a la propuesta aprobada. Se exige compatibilidad independiente por propiedad, regiones conjuntas sin UV ambiguas, conservación de datos incompatibles y copia explícita para proyectos anteriores. U01 y U02 se integran en la misma entrega. Sin nuevas identidades de subrecurso, cambio de otros formatos, modificación de fuentes, commit, push, cierre, CON-4 ni animaciones.
+
+
+### [CON-3.3](CON3_3.md) · Bibliotecas y edición
+
+El autor acepta CON-3.2 con 31/31 comprobaciones manuales. Autoriza U03, U04, U05 y U06 en una única entrega local, sin cambios de formato, publicación, cierre, CON-4, CON-7 ni animaciones. La ampliación de U06 incluye acceso visual a suelos, paredes y rampas mediante las acciones actuales.
+
+### [Cierre de CON-3](CIERRE_CON3.md)
+
+El 02/01/2027 el autor confirma 39/39 en CON-3.3 y autoriza cierre, commit y push de CON-3 en Interfaz_grafica. La instrucción final conserva el código y portable validados. U07 queda pendiente. Sin autorización para iniciar CON-4 ni animaciones.

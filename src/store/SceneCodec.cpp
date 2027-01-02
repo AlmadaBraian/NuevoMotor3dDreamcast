@@ -13,6 +13,7 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QUuid>
+#include "AppearanceCodec.h"
 #include <cmath>
 #include <algorithm>
 
@@ -267,14 +268,23 @@ void parseSpace(Scene& scene,QJsonValue data){
 QByteArray serialize(const SceneDocument& d){
     check(d.version>=1&&d.version<=5&&(!constructedScene(d.scene)||d.version>=4),"Se requiere escena v4 para la posición construida");
     Arr entities;
+    appearance::Writer styles;
     for(const auto& e:d.scene.entities()){
         Obj components;
+        if(e.instance.appearance){
+            check(d.version==5&&!e.instance.id.empty()&&!e.building);
+            components["appearance"]=appearance::encodeInstance(styles,*e.instance.appearance);
+        }
         if(e.building){
             check(d.version>=3);
             auto& b=*e.building;
             if(b.figure){
                 check(d.version==5&&!b.wall&&b.exclusion.empty(),"La figura requiere escena v5");
                 components["figure"]=encodeFigure(*b.figure);
+            }
+            if(b.appearance){
+                check(d.version==5);
+                components["appearance"]=styles.encode(*b.appearance,*mapping::domain(b));
             }
             Arr faces;
             for(auto& m:b.faces)faces.append(Obj{{"tint",str(m.tint)},{"label",str(m.label)},
@@ -306,6 +316,7 @@ QByteArray serialize(const SceneDocument& d){
     }
     Obj out{{"type",d.type},{"version",d.version},{"project",str(d.project)},
         {"id",str(d.scene.id())},{"name",str(d.name)},{"entities",entities}};
+    if(!styles.materials.isEmpty())out["appearanceResources"]=styles.tables();
     if(!d.scene.shows.empty()){check(d.version>=3);out["presentations"]=show::save(d.scene.shows);}
     if(d.version>=3)out["gridMode"]="inherited";
     if(d.version==2||d.version>=3)out["space"]=encodeSpace(d.scene.space);
@@ -318,6 +329,8 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         uuid(o["project"])==project && uuid(o["id"])==expected && o["entities"].isArray(),
         "Escena incompatible o de otro proyecto");
     if((o["version"]==3||(o["version"]==4||o["version"]==5)))check(o["gridMode"]=="inherited","Declaración táctica v3 ausente o no compatible");
+    if(o.contains("appearanceResources"))check(o["version"]==5&&!o["appearanceResources"].toObject().isEmpty());
+    appearance::Reader styles(o["appearanceResources"].toObject());
     bool assigned[2]{};
     std::vector<Entity> items;
     std::unordered_set<Uuid> hidden,locked;
@@ -331,6 +344,9 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
         e.local=parseTransform(row["local"],(o["version"]==4||o["version"]==5));
         check(row["components"].isObject());
         auto c=row["components"].toObject();
+        auto style=c.take("appearance");
+        if(!style.isUndefined())check(o["version"]==5&&style.isObject()&&
+            ((c.contains("construction")&&style["format"]==1)||(c.contains("instance")&&style["format"]==2)));
         if(c.contains("figure"))check(o["version"]==5&&c.contains("construction"));
         if(c.contains("construction")){
             auto v=c["construction"].toObject();
@@ -343,6 +359,7 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
                 check(!b.wall);
                 b.figure=decodeFigure(c["figure"].toObject());
             }
+            if(!style.isUndefined())b.appearance=styles.decode(style.toObject(),*mapping::domain(b));
             if(v["exclusion"]!=""){check(b.wall);b.exclusion=uuid(v["exclusion"]);}
             auto a=v["faces"].toArray();
             check(a.size()==2);
@@ -381,6 +398,7 @@ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expec
             if(c.contains("instance")){
                 auto instance=c["instance"].toObject();
                 e.instance={uuid(instance["id"]),parseTransform(instance["offset"])};
+                if(!style.isUndefined())e.instance.appearance=appearance::decodeInstance(styles,style.toObject());
                 ref=instance["definition"];
             }
             e.mesh={uuid(ref["catalog"]),uuid(ref["resource"])};
@@ -620,6 +638,18 @@ Store Store::copyV4(const SceneDocument& document){
     }
 }
 void Store::saveScene(const SceneDocument& d,bool authorizeUpgrade){
+    auto imported=[](const SceneDocument& doc){
+        for(auto& e:doc.scene.entities())if(e.instance.appearance)return true;
+        return false;
+    };
+    if(!authorizeUpgrade&&!project.scenes.empty()&&imported(d))
+        check(std::any_of(project.scenes.begin(),project.scenes.end(),imported),"La primera apariencia glTF requiere una copia");
+    auto styled=[](const SceneDocument& doc){
+        for(auto& e:doc.scene.entities())if(e.building&&e.building->appearance)return true;
+        return false;
+    };
+    if(!authorizeUpgrade&&!project.scenes.empty()&&styled(d))
+        check(std::any_of(project.scenes.begin(),project.scenes.end(),styled),"La primera apariencia requiere guardar una copia del proyecto");
     for(auto& old:project.scenes)if(old.scene.id()==d.scene.id()&&old.version!=d.version){
         check(old.version<d.version&&d.version<=5&&authorizeUpgrade,"Cambio de versión no autorizado");
         check(manifest.state.writable,"Proyecto de solo lectura");
@@ -714,6 +744,15 @@ void Store::updateCameras(const std::vector<SceneDocument>& changes){
     checkpoint=previous;project.scenes=std::move(docs);
 }
 QString Store::issue(const Entity& e) const{
+    if(e.building&&e.building->appearance)for(auto& [target,app]:e.building->appearance->slotsByTarget){
+        auto t=app.material->texture;
+        if(!t||t->image->catalog.catalog.empty())continue;
+        bool found=false;
+        for(auto& c:project.catalogs)if(c.readable&&c.id==t->image->catalog.catalog)
+            for(auto& r:c.resources)if(r.ref==t->image->catalog&&r.preview)
+                for(auto& image:r.preview->images)found|=image.id.local==t->image->part;
+        if(!found)return "Imagen de catálogo ausente · se conserva la copia PNG";
+    }
     if(e.camera&&e.camera->link.version){
         auto& l=e.camera->link;
         for(auto& c:project.catalogs)if(c.id==l.catalog)for(auto& r:c.resources)
@@ -726,7 +765,23 @@ QString Store::issue(const Entity& e) const{
         if(c.id==sample::catalog){
             for(auto& b:basic)if(b.ref==e.mesh)return {};
         }else{
-            for(auto& r:c.resources)if(!r.blueprint&&r.ref==e.mesh)return {};
+            for(auto& r:c.resources)if(!r.blueprint&&r.ref==e.mesh){
+                if(e.instance.appearance&&r.preview){
+                    auto groups=mapping::regions(*r.preview);
+                    QStringList problems;
+                    for(auto& [key,b]:e.instance.appearance->bindings){
+                        if(key.whole())continue;
+                        auto found=groups.find(key);
+                        if(found==groups.end())problems<<"Región glTF ausente · ajustes conservados";
+                        else if(b.uv){
+                            auto why=mapping::incompatibility(found->second,*b.uv);
+                            if(!why.isEmpty())problems<<why+" · UV en pausa, datos conservados";
+                        }
+                    }
+                    problems.removeDuplicates();return problems.join(" · ");
+                }
+                return {};
+            }
             auto error=c.unavailable.find(e.mesh.resource);
             if(error!=c.unavailable.end())
                 return error->second=="Recurso incompatible"?"Recurso incompatible":"Modelo no reconstruible";

@@ -49,7 +49,33 @@ int main(int argc,char** argv)try{
         });
         config->trigger();REQUIRE(done);
     };
+    auto textures=[&](bool reset){
+        bool done=false;
+        QTimer::singleShot(100,&w,[&]{
+            auto d=w.findChild<QDialog*>("preferencesDialog");REQUIRE(d);
+            auto tabs=d->findChild<QTabWidget*>();REQUIRE(tabs->tabText(2)=="Biblioteca de texturas");tabs->setCurrentIndex(2);
+            auto paths=d->findChild<QListWidget*>("textureFolders");
+            auto size=d->findChild<QSpinBox*>("textureSize");
+            auto startup=d->findChild<QCheckBox*>("textureStartup");
+            auto deep=d->findChild<QCheckBox*>("textureRecursive");
+            auto watch=d->findChild<QCheckBox*>("textureMonitor");
+            REQUIRE(paths&&size&&startup&&deep&&watch);
+            if(!reset){
+                REQUIRE(paths->count()==1&&paths->item(0)->text()=="./textures");
+                paths->addItem(root+"/Prueba");
+                paths->addItem(root+"/SinConexion");
+                size->setValue(84);deep->setChecked(false);startup->setChecked(false);watch->setChecked(false);
+            }else{
+                REQUIRE(paths->count()==3&&size->value()==84&&!deep->isChecked()&&!startup->isChecked()&&!watch->isChecked());
+                for(auto b:d->findChildren<QPushButton*>())if(b->text()=="Restablecer")b->click();
+                REQUIRE(paths->count()==1&&size->value()==64&&deep->isChecked()&&startup->isChecked()&&watch->isChecked());
+            }
+            done=true;d->accept();
+        });
+        config->trigger();REQUIRE(done);
+    };
     if(stage=="write"){
+        textures(false);
         magnet->setChecked(true);radius->setValue(51);surfaces->trigger();
         prefs::create(root+"/Uno");REQUIRE(w.switchProject(root+"/Uno"));
         w.findChild<QToolButton*>("tacticalToggle")->click();
@@ -62,9 +88,13 @@ int main(int argc,char** argv)try{
         REQUIRE(prefs::project(&w)["tacticalSide"]==.625);
         REQUIRE(w.switchProject(root+"/Uno"));
         REQUIRE(prefs::project(&w)["tacticalSide"]==1);
+        textures(true);
         change("Restablecer");
         REQUIRE(w.switchProject({}));
     }else{
+        QSettings texturesSettings(QSettings::IniFormat,QSettings::UserScope,"EnlaceNocturno","Textures3");
+        REQUIRE(texturesSettings.value("roots").toStringList()==QStringList{"./textures"});
+        REQUIRE(texturesSettings.value("automatic").toBool());
         REQUIRE(!magnet->isChecked()&&radius->value()==10&&!surfaces->isChecked()&&!panel->isHidden());
         REQUIRE(w.switchProject(root+"/Dos")&&prefs::project(&w)["tacticalSide"]==.625);
     }

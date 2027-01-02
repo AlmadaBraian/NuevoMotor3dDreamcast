@@ -143,3 +143,7 @@ En Windows, elegí **Construcción → Piso rectangular** o **Pared recta** y ma
 ### CON-1.1 · Windows
 
 Archivo → Nuevo proyecto crea una escena v4, una cámara principal y el catálogo editable Recursos. Configuración… administra las preferencias personales y los valores iniciales de los proyectos nuevos. En RUN GAME, Visualización controla las capas de dibujo y Límites conserva la simulación de cámara. Consultá [la guía de validación](docs/CON1_1.md).
+
+## Materiales y UV
+
+[CON-3 cerrada hasta CON-3.3](docs/CIERRE_CON3.md). Ctrl+B abre recursos y construcción. Ctrl+Mayús+T abre texturas. Ctrl+U permite editar materiales y UV de figuras y modelos compatibles. La [guía](docs/CON3_3.md) explica cómo aplicar varios cambios juntos y organizar los paneles.

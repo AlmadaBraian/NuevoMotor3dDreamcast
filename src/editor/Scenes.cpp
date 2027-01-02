@@ -158,15 +158,30 @@ bool MainWindow::saveActive(){
         bool hasCamera=!scene_.shows.empty()||std::any_of(scene_.entities().begin(),scene_.entities().end(),[](auto& e){return bool(e.camera)||bool(e.zone)||bool(e.building);});
         int required=hasCamera?3:(!scene_.space.empty()?2:1);
         if(constructedScene(scene_))required=4;
-        for(auto& e:scene_.entities())if(e.building&&e.building->figure)required=5;
+        for(auto& e:scene_.entities())if(e.instance.appearance||(e.building&&(e.building->figure||e.building->appearance)))required=5;
         auto direct=[](const Scene& s){
             for(auto& e:s.entities())if(e.building&&e.building->figure&&e.building->figure->direct)return true;
             return false;
         };
-        bool firstEdit=direct(scene_)&&!std::any_of(store_.project.scenes.begin(),store_.project.scenes.end(),
+        bool firstEdit=!freshAppearanceProject_&&direct(scene_)&&!std::any_of(store_.project.scenes.begin(),store_.project.scenes.end(),
             [&](const auto& doc){return direct(doc.scene);});
-        if(firstEdit||(required>=4&&version<required&&!sceneName_.isEmpty())){
+        auto styled=[](const Scene& s){
+            for(auto& e:s.entities())if(e.building&&e.building->appearance)return true;
+            return false;
+        };
+        bool firstStyle=styled(scene_)&&!freshAppearanceProject_&&!store_.project.scenes.empty()&&
+            !std::any_of(store_.project.scenes.begin(),store_.project.scenes.end(),
+                [&](const auto& doc){return styled(doc.scene);});
+        auto imported=[](const Scene& s){
+            for(auto& e:s.entities())if(e.instance.appearance)return true;
+            return false;
+        };
+        bool firstImported=!freshAppearanceProject_&&imported(scene_)&&
+            !std::any_of(store_.project.scenes.begin(),store_.project.scenes.end(),[&](auto& doc){return imported(doc.scene);});
+        if(firstImported||firstStyle||firstEdit||(!freshAppearanceProject_&&required>=4&&version<required&&!sceneName_.isEmpty())){
             auto msg=QString("El contenido requiere escena v%2. Crear una copia del proyecto junto a %1 y continuar allí. El original queda intacto. Los catálogos externos siguen enlazados.").arg(text(store_.project.root)).arg(required);
+            if(firstImported)msg.prepend("Primera apariencia glTF por instancia. El editor anterior rechazará la copia. ");
+            if(firstStyle)msg.prepend("Primera apariencia de CON-3. El lector anterior rechazará la copia. ");
             if(firstEdit)msg.prepend("Primera geometría editable de formato 2. El editor anterior no podrá abrir la copia. ");
             if(QMessageBox::question(this,QString("Guardar copia v%1").arg(required),msg,QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return false;
             auto copy=store_.copyV4({store_.project.id,name.toStdString(),scene_,hidden_,locked_,required});
@@ -184,11 +199,11 @@ bool MainWindow::saveActive(){
             return true;
         }
         bool upgrade=version<required&&!sceneName_.isEmpty();
-        if(upgrade&&QMessageBox::question(this,required==3?"Actualizar a v3":"Actualizar a v2",
+        if(upgrade&&!(freshAppearanceProject_&&required==5)&&QMessageBox::question(this,required==3?"Actualizar a v3":"Actualizar a v2",
             required==3?"Las cámaras o la construcción requieren v3. ¿Respaldar y actualizar solo esta escena manteniendo la herencia táctica?":
             "El contenido espacial requiere v2. ¿Respaldar y actualizar solo esta escena?",
             QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return false;
-        store_.saveScene({store_.project.id,name.toStdString(),scene_,hidden_,locked_,std::max(required,version)},upgrade);
+        store_.saveScene({store_.project.id,name.toStdString(),scene_,hidden_,locked_,std::max(required,version)},upgrade||(freshAppearanceProject_&&(styled(scene_)||imported(scene_))));
         sceneName_=name;
         history_.setClean();
         refreshSceneStatus();

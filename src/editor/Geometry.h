@@ -23,10 +23,14 @@ struct Range {
     int count = 0;
 };
 
+namespace mapping {struct Surface;}
 struct Section {
     Range range;
     int material;
     QVector3D center;
+    bool reversed=false;
+    int uvFirst=-1;
+    std::shared_ptr<const mapping::Surface> overrideMaterial{};
 };
 
 struct ModelGeometry {
@@ -46,8 +50,15 @@ struct Geometry {
     struct Generated {
         std::shared_ptr<const figures::Definition> definition;
         Range all, top, rest;
+        std::shared_ptr<const mapping::Appearance> appearance;
+        Matrix model{};
+        std::vector<Range> faces;
+        std::vector<bool> caps;
     };
     std::map<Uuid,Generated> generated;
+    std::map<Uuid,std::shared_ptr<const mapping::InstanceStyle>> styles;
+    std::map<Uuid,std::vector<Section>> styledSections;
+    std::vector<QVector2D> instanceUV;
     bool syncFigures(const Scene&);
     Range entityMesh(const Entity&) const;
     std::vector<ModelGeometry> models;

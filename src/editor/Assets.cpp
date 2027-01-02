@@ -9,6 +9,11 @@
 #include "Viewport.h"
 #include "scene/SampleScene.h"
 #include <QButtonGroup>
+#include <QToolButton>
+#include <QGridLayout>
+#include <QDockWidget>
+#include <QScreen>
+#include <QAction>
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QDrag>
@@ -26,8 +31,8 @@ namespace en {
 const std::array<Asset, 4>& assets()
 {
     static const std::array<Asset, 4> registry{{
-        {"Cubo", "Volúmenes", basic[0].ref}, {"Esfera", "Volúmenes", basic[1].ref},
-        {"Cilindro", "Volúmenes", basic[2].ref}, {"Plano", "Superficies", basic[3].ref}
+        {"Cubo", "Figuras nativas · 3D", basic[0].ref}, {"Esfera", "Figuras nativas · 3D", basic[1].ref},
+        {"Cilindro", "Figuras nativas · 3D", basic[2].ref}, {"Plano", "Figuras nativas · 2D", basic[3].ref}
     }};
     return registry;
 }
@@ -69,9 +74,55 @@ QPixmap thumbnail(const MeshRef& mesh)
     return image;
 }
 
-class Library final : public QWidget {
+// The library presents existing editor actions. Only the illustration and search aliases belong here.
+struct ConstructionEntry {
+    const char* action;
+    const char* aliases;
+    enum Icon { Floor, Wall, Ramp, Edge } icon;
+};
+constexpr ConstructionEntry tools[]={
+    {"buildFloor","piso suelo pisos suelos rectangular",ConstructionEntry::Floor},
+    {"buildWall","pared paredes muro muros recta",ConstructionEntry::Wall},
+    {"buildRamp","rampa rampas inclinada pendiente libre",ConstructionEntry::Ramp},
+    {"buildEdgeRamp","rampa rampas borde anclaje",ConstructionEntry::Edge}
+};
+QIcon illustration(ConstructionEntry::Icon kind){
+    QPixmap image(124,82);image.fill(Qt::transparent);
+    QPainter p(&image);p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(QColor("#13223b"),1.6));
+    auto face=[&](QColor color,QPolygon shape){p.setBrush(color);p.drawPolygon(shape);};
+    if(kind==ConstructionEntry::Wall){
+        face("#da985f",{{18,11},{95,29},{95,76},{18,58}});
+        face("#ffe0a2",{{18,11},{32,5},{108,23},{95,29}});
+        face("#ae6746",{{95,29},{108,23},{108,70},{95,76}});
+        for(int i:{27,42})p.drawLine(18,i,95,i+18);
+        for(int i:{42,73})p.drawLine(i,17+(i-42)/4,i,32+(i-42)/4);
+        p.drawLine(57,36,57,51);
+    }else{
+        bool flat=kind==ConstructionEntry::Floor;
+        QPolygon top{{9,flat?38:51},{49,flat?13:73},{114,flat?38:29},{74,flat?63:7}};
+        if(flat){
+            face("#297d86",{{9,38},{74,63},{114,38},{114,48},{74,73},{9,48}});
+            face("#83dbcf",top);
+            p.drawLine(29,26,94,50);p.drawLine(41,51,81,26);
+        }else{
+            face("#456ea8",{{49,73},{114,29},{114,58}});
+            face("#91c6ff",top);
+            if(kind==ConstructionEntry::Edge){
+                p.setPen(QPen(QColor("#ffbc51"),5));p.drawLine(top[0],top[1]);
+                p.setBrush(Qt::white);for(int i:{0,1})p.drawEllipse(top[i],5,5);
+            }else{
+                p.setPen(QPen(Qt::white,3));p.drawLine(45,51,78,28);
+                p.drawLine(78,28,64,29);p.drawLine(78,28,74,41);
+            }
+        }
+    }
+    return QIcon(image);
+}
+
+class Library final : public QDockWidget {
 public:
-    explicit Library(MainWindow* owner, Viewport* view) : QWidget(owner, Qt::Tool), view_(view)
+    explicit Library(MainWindow* owner, Viewport* view) : QDockWidget(owner), view_(view)
     {
         qApp->installEventFilter(this);
     }
@@ -91,7 +142,7 @@ private:
     void closeEvent(QCloseEvent* event) override
     {
         view_->cancelPlacement();
-        QWidget::closeEvent(event);
+        QDockWidget::closeEvent(event);
     }
 };
 
@@ -167,7 +218,7 @@ QPixmap Viewport::registerModel(QString name, std::shared_ptr<const StaticModel>
         painter.drawPolygon(face.points);
     }
     painter.end();
-    catalog_.push_back({name,tr("Modelos"),model->ref});
+    catalog_.push_back({name,tr("Modelos importados"),model->ref});
     dirty_ = true;
     update();
     icons[catalog_.back().key()]=icon;
@@ -178,16 +229,26 @@ QPixmap Viewport::registerModel(QString name, std::shared_ptr<const StaticModel>
 void MainWindow::openLibrary()
 {
     if (library_) {
-        library_->showNormal();
+        library_->show();
         library_->raise();
         library_->activateWindow();
         return;
     }
-    auto* panel = library_ = new Library(this, viewport_);
-    panel->setWindowTitle(tr("Biblioteca de assets"));
+    auto* panel = new Library(this, viewport_);
+    library_=panel;
+    addDockWidget(Qt::LeftDockWidgetArea,panel);
+    panel->setFloating(true);
+    connect(panel,&QDockWidget::visibilityChanged,viewport_,[this](bool shown){
+        if(!shown)viewport_->cancelPlacement();
+    });
+    panel->setWindowTitle(tr("Biblioteca de recursos"));
     panel->setObjectName("library");
     panel->setStyleSheet(R"(
-        QWidget#library { background: #171c27; }
+        QDockWidget#library { background: #171c27; color: #edf1fc; }
+        QToolButton { background: #242e40; border: 1px solid #435776; border-radius: 5px; padding: 4px; color: #edf1fc; }
+        QToolButton:hover, QToolButton:checked { background: #324e73; border-color: #8dbfff; }
+        QLabel, QPushButton, QComboBox, QLineEdit, QListView { color: #edf1fc; }
+        QDoubleSpinBox { color: #edf1fc; background: #242e40; }
         QLineEdit, QComboBox, QListView, QPushButton {
             background: #242e40; border: 1px solid #414d60; padding: 6px; border-radius: 4px;
             selection-background-color: #365f96; selection-color: white;
@@ -202,10 +263,12 @@ void MainWindow::openLibrary()
         QLineEdit:focus, QComboBox:focus, QPushButton:focus { border-color: #90c2ff; }
         QDoubleSpinBox:disabled { color: #93a2ba; background: #222937; }
     )");
-    auto* layout = new QVBoxLayout(panel);
+    auto content=new QWidget;
+    panel->setWidget(content);
+    auto* layout = new QVBoxLayout(content);
     layout->setSpacing(9);
     auto* search = new QLineEdit;
-    search->setPlaceholderText(tr("Buscar recurso…"));
+    search->setPlaceholderText(tr("Buscar recurso o herramienta…"));
     search->setClearButtonEnabled(true);
     layout->addWidget(search);
     auto* category = new QComboBox;
@@ -232,7 +295,28 @@ void MainWindow::openLibrary()
         item->setToolTip(asset.name+" · "+QString::fromStdString(asset.mesh.catalog));
         item->setSizeHint({132, 96});
     }
+    category->addItem(tr("Construcción"),"construction");
     layout->addWidget(category);
+    auto construction=new QWidget;
+    auto cards=new QGridLayout(construction);cards->setContentsMargins(0,0,0,0);
+    auto heading=new QLabel("Construcción · Dibujar en el visor");
+    cards->addWidget(heading,0,0,1,2);
+    QList<QToolButton*> shortcuts;
+    for(auto& entry:tools){
+        auto action=findChild<QAction*>(entry.action);
+        if(!action)continue;
+        auto button=new QToolButton;
+        button->setObjectName(QString("shortcut_")+entry.action);
+        button->setDefaultAction(action);
+        auto icon=illustration(entry.icon);
+        button->setIcon(icon);
+        connect(action,&QAction::changed,button,[button,icon]{button->setIcon(icon);});
+        button->setProperty("aliases",QString::fromUtf8(entry.aliases));
+        button->setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Preferred);
+        shortcuts<<button;
+    }
+    layout->addWidget(construction);
+    layout->setStretchFactor(construction,0);
     layout->addWidget(tiles, 1);
     auto* status = new QLabel(tr("Elegí o arrastrá un recurso"));
     status->setObjectName("muted");
@@ -296,8 +380,31 @@ void MainWindow::openLibrary()
             tiles->setRowHidden(i, !match);
             count += match;
         }
-        status->setText(count ? tr("Elegí o arrastrá un recurso") : tr("Sin resultados"));
+        bool dedicated=category->currentData()=="construction";
+        auto needle=search->text().trimmed();
+        int shown=0;
+        for(auto button:shortcuts){
+            bool match=(dedicated||!category->currentIndex())&&
+                (button->text().contains(needle,Qt::CaseInsensitive)||
+                 button->property("aliases").toString().contains(needle,Qt::CaseInsensitive)||
+                 tr("Construcción").contains(needle,Qt::CaseInsensitive));
+            cards->removeWidget(button);
+            button->setVisible(match);
+            if(!match)continue;
+            auto large=dedicated||!count;
+            button->setToolButtonStyle(large?Qt::ToolButtonTextUnderIcon:Qt::ToolButtonTextBesideIcon);
+            button->setIconSize(large?QSize(116,78):QSize(33,24));
+            cards->addWidget(button,1+shown/2,shown%2);
+            ++shown;
+        }
+        construction->setVisible(shown>0);
+        bool resources=!dedicated&&(count||!shown);
+        tiles->setVisible(resources);
+        for(auto button:modes->buttons())button->setVisible(resources);
+        for(QWidget* field:std::initializer_list<QWidget*>{position,height,step})field->setVisible(resources);
+        status->setText(count?tr("Elegí o arrastrá un recurso"):shown?tr("Elegí la herramienta y dibujá en el visor"):tr("Sin resultados"));
     };
+    filter();
     connect(search, &QLineEdit::textChanged, panel, filter);
     connect(category, &QComboBox::currentIndexChanged, panel, filter);
     auto choose = [=](QListWidgetItem* item) {
@@ -351,7 +458,7 @@ void MainWindow::openLibrary()
             QMessageBox::critical(panel,tr("No se pudo importar el modelo"),QString::fromUtf8(error.what()));
         }
     });
-    panel->resize(336, 612);
+    panel->resize(360, 680);
     panel->move(mapToGlobal(QPoint(12, 84)));
     panel->show();
 }

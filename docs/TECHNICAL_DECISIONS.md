@@ -1090,3 +1090,7 @@ Decisiones provisionales de CON-1 en Windows. Eje central de pared, trazo horizo
 ## A-149 · Posiciones construidas por figura
 
 El autor aprueba la alternativa A de [Fix6](PROPUESTA_CON1_FIX6.md) para CON-1. La escena v4 admite una posición construida opcional con pivote local. Cada figura guarda valores independientes. El anclaje copia la construcción geométrica del punto de destino y conserva las transformaciones propias. No genera padres ni relaciones vivas. Se preservan las jerarquías anteriores, incluso los pivotes de procedencia incierta. Se mantienen las advertencias de pérdida de contactos de Fix5. Rigen el contrato de [formato](PROJECT_FORMAT.md), A-143 y A-148. A-149 implementada en Fix6 y validada en el [cierre posterior](CIERRE_CON1.md).
+
+### [Cierre de CON-3](CIERRE_CON3.md)
+
+A-148 sigue parcial. B01–B07 y B11 se aceptan en el alcance documentado, con B06 y B11 progresivos. B12 orienta el diagnóstico preliminar. No se fija exportación Dreamcast. B08–B10 se reservan para CON-8. La apariencia por instancia conserva identidad y fuente, con compatibilidad independiente por propiedad.

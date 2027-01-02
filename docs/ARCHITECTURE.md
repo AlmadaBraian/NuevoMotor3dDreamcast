@@ -732,3 +732,26 @@ scene/Figures evalúa perfiles y volúmenes sin Qt. El visor almacena tramos der
 ### CON-2.1 · Separación de responsabilidades
 
 GeometryTool proyecta los elementos de autoría sobre el visor. Editable valida y modifica una copia de la geometría, SceneCodec conserva el formato de cada entidad y Geometry deriva triángulos y UV. Motion recorta intervalos en coordenadas racionales, comprueba la igualdad de alturas y evalúa el paso por pares. La selección por distancia de pantalla no concede permisos de movimiento.
+
+### CON-3 · Apariencia y biblioteca
+
+TexturePanel indexa las carpetas en un hilo de trabajo y envía lotes de miniaturas al hilo de Qt. La caché en memoria compara ruta, tamaño y fecha de modificación. Una imagen indexada carece de autoridad sobre la escena. Al usarla se captura una fuente PNG con UUID. MaterialStudio trabaja sobre una escena de previsualización, aplica un cambio al historial y conserva espacio y presentaciones. Mapping calcula las coordenadas antes de triangular. Geometry mantiene los rangos por cara y Viewport usa el mismo shader para edición y juego. Las texturas OpenGL se crean según la demanda y se liberan al dejar de estar referenciadas. AppearanceCodec centraliza la representación de escena v5. El renderizado no altera el grafo de movimiento.
+
+
+### [CON-3.1](CON3_1.md) · Integración local
+
+El inspector y Construcción consultan la aplicación efectiva. El administrador prepara una escena temporal y publica un único cambio al aplicar. UVTools opera por esquina. El ensayo de importados trabaja sobre una copia aislada de StaticModel y descarta sus cambios al cerrar.
+
+
+### CON-3.2 · Instancias
+
+InstanceStyle resuelve las sustituciones por propiedad e InstanceCompatibility comprueba las huellas. Geometry conserva los rangos compartidos de posiciones y normales. Las secciones tienen sustituciones de material y, si procede, un flujo adicional de coordenadas UV. Para nodos reflejados se aplica la misma permutación de esquinas que al dibujar. Viewport usa este mecanismo en edición, previsualización y RUN GAME. No se cambian apoyos, movimiento ni geometría de colisión.
+
+
+### [CON-3.3](CON3_3.md) · Bibliotecas y edición
+
+El administrador usa una vista filtrada sobre el modelo de TexturePanel y su caché. El borrador reúne cambios de apariencia de varios objetos antes de generar un único comando de escena. La vista de edición se reconstruye al cambiar de objeto. La disposición de los dos QDockWidget vive en Editor6C, fuera de los proyectos. La colocación de las cuatro entradas integradas se resuelve mediante Definition y el generador de figuras existente. La importación temporal también puede usar el catálogo integrado y se identifica por la presencia de la malla importada. Construcción agrupa tarjetas con iconos y términos de búsqueda. Cada tarjeta usa la QAction original como acción predeterminada. Se conservan los controles y la lógica de dibujo del visor.
+
+### [Cierre de CON-3](CIERRE_CON3.md)
+
+La biblioteca central reutiliza las acciones de construcción y el índice de texturas. La disposición Qt pertenece al editor. El borrador de apariencia agrupa cambios entre objetos en una sola operación de historial.

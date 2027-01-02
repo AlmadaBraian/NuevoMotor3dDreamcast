@@ -1,5 +1,7 @@
 #include "Geometry.h"
+#include "store/InstanceCompatibility.h"
 #include "scene/Figures.h"
+#include "scene/AppearanceGeometry.h"
 #include "scene/SampleScene.h"
 
 #include <cmath>
@@ -96,7 +98,7 @@ const ModelGeometry* Geometry::find(const MeshRef& ref) const
 }
 
 Range Geometry::entityMesh(const Entity& e) const{
-    if(e.building&&e.building->figure){
+    if(e.building&&(e.building->figure||e.building->appearance)){
         auto it=generated.find(e.id);
         return it==generated.end()?Range{}:it->second.all;
     }
@@ -106,11 +108,42 @@ Range Geometry::entityMesh(const Entity& e) const{
 bool Geometry::syncFigures(const Scene& scene){
     std::map<Uuid,Generated> next;
     bool changed=false;
-    for(auto& e:scene.entities())if(e.building&&e.building->figure){
+    for(auto& e:scene.entities())if(e.building&&(e.building->figure||e.building->appearance)){
         auto& def=next[e.id].definition;
-        def=e.building->figure;
+        def=mapping::domain(*e.building);
         auto old=generated.find(e.id);
-        changed|=old==generated.end()||old->second.definition!=def;
+        auto& current=next[e.id];
+        current.appearance=e.building->appearance;
+        if(current.appearance)current.model=scene.modelMatrix(e.id);
+        changed|=old==generated.end()||old->second.definition!=def||
+            old->second.appearance!=current.appearance||old->second.model!=current.model;
+    }
+    decltype(styles) desired;
+    for(auto& e:scene.entities())if(e.instance.appearance)desired[e.id]=e.instance.appearance;
+    if(desired!=styles){
+        styles=std::move(desired);styledSections.clear();instanceUV.clear();changed=true;
+        for(auto& e:scene.entities())if(e.instance.appearance){
+            auto model=find(e.mesh);if(!model)continue;
+            auto& sections=styledSections[e.id];sections=model->sections;
+            for(auto& [key,region]:mapping::regions(*model->source)){
+                auto a=e.instance.appearance->resolve(key);
+                bool custom=a.uv&&mapping::incompatibility(region,*a.uv).isEmpty();
+                for(auto index:region.sections){
+                    auto& section=sections.at(index);
+                    section.overrideMaterial=a.material;
+                    if(!custom&&!a.transform)continue;
+                    section.uvFirst=int(instanceUV.size());
+                    for(int i=0;i<section.range.count;++i){
+                        auto q=data.at(section.range.first+i).uv;
+                        mapping::UV uv{q.x(),q.y()};
+                        int corner=i%3;
+                        if(custom)uv=a.uv->chart[i/3][section.reversed&&corner?3-corner:corner];
+                        if(a.transform)uv=mapping::transform(uv,*a.transform);
+                        instanceUV.emplace_back(float(uv[0]),float(uv[1]));
+                    }
+                }
+            }
+        }
     }
     if(!changed&&next.size()==generated.size())return false;
     if(!generated.empty())data.resize(generated.begin()->second.all.first);
@@ -122,6 +155,22 @@ bool Geometry::syncFigures(const Scene& scene){
             auto v=g.vertices[i];
             return QVector3D(v[0],v[1],v[2]);
         };
+        std::map<const mapping::Application*,mapping::Chart> charts;
+        if(out.appearance){
+            mapping::verify(*out.appearance,g);
+            out.faces.resize(g.faces.size());out.caps.resize(g.faces.size());
+            for(auto& [target,app]:out.appearance->slotsByTarget){
+                if(target>=0){
+                    auto row=app.manual.empty()?mapping::project({g.vertices,{g.faces.at(target)}},app.projection,out.model).front():app.manual.at(target);
+                    if(!app.manual.empty())for(auto& uv:row)uv=mapping::transform(uv,app.projection);
+                    charts[&app].push_back(std::move(row));
+                }else if(app.manual.empty())charts[&app]=mapping::project(g,app.projection,out.model);
+                else{
+                    auto& chart=charts[&app];chart=app.manual;
+                    for(auto& row:chart)for(auto& uv:row)uv=mapping::transform(uv,app.projection);
+                }
+            }
+        }
         std::map<size_t,QVector2D> custom;
         auto triangle=[&](size_t i,size_t j,size_t k){
             auto a=pos(i),b=pos(j),c=pos(k);
@@ -143,6 +192,15 @@ bool Geometry::syncFigures(const Scene& scene){
                 auto ids=f.loop;
                 custom.clear();
                 for(size_t i=0;i<f.uv.size();++i)custom[ids[i]]=QVector2D(f.uv[i][0],f.uv[i][1]);
+                size_t index=&f-g.faces.data();
+                if(out.appearance){
+                    out.faces[index].first=int(data.size());out.caps[index]=top;
+                    if(auto app=out.appearance->resolve(int(index),top)){
+                        auto& chart=charts.at(app);
+                        auto& row=chart.at(chart.size()==1?0:index);
+                        for(size_t k=0;k<ids.size();++k)custom[ids[k]]=QVector2D(row[k][0],row[k][1]);
+                    }
+                }
                 if(out.definition->direct||(f.region!=figures::Region::Side&&out.definition->base.shape==figures::Shape::Free)){
                     QVector3D n;
                     for(size_t j=2;j<ids.size();++j)n+=QVector3D::crossProduct(pos(ids[j-1])-pos(ids[0]),pos(ids[j])-pos(ids[0]));
@@ -173,6 +231,7 @@ bool Geometry::syncFigures(const Scene& scene){
                     }
                 }
                 for(size_t j=2;j<ids.size();++j)triangle(ids[0],ids[j-1],ids[j]);
+                if(out.appearance)out.faces[index].count=int(data.size())-out.faces[index].first;
             }
             range.count=int(data.size())-range.first;
         }
@@ -187,6 +246,7 @@ void Geometry::append(std::shared_ptr<const StaticModel> source)
         data.resize(generated.begin()->second.all.first);
         generated.clear();
     }
+    styles.clear();styledSections.clear();instanceUV.clear();
     ModelGeometry model;
     model.source = source;
     model.range.first = int(data.size());
@@ -204,6 +264,7 @@ void Geometry::append(std::shared_ptr<const StaticModel> source)
         const auto normals = world.inverted().transposed();
         for (const auto& part : source->meshes.at(node.mesh).primitives) {
             Section section{{model.range.first+int(staging.size()),int(part.indices.size())},part.material,{}};
+            section.reversed=det<0;
             for (size_t i=0;i<part.indices.size();i+=3) {
                 Vertex tri[3];
                 for (int j=0;j<3;++j) {

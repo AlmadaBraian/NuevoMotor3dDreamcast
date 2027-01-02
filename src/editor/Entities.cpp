@@ -1,4 +1,6 @@
 #include "MainWindow.h"
+#include "TexturePanel.h"
+#include "scene/AppearanceGeometry.h"
 #include "scene/Spatial.h"
 #include "Viewport.h"
 #include "scene/SampleScene.h"
@@ -39,7 +41,12 @@ MainWindow::State MainWindow::state() const
 
 void MainWindow::push(State next)
 {
-    try{refreshConstruction(next.scene);validate(next.scene);}catch(const std::exception& e){statusBar()->showMessage(e.what());return;}
+    try{
+        for(auto& e:next.scene.entities())if(e.building&&e.building->appearance){
+            mapping::verify(*e.building->appearance,figures::evaluate(*mapping::domain(*e.building)));
+        }
+        refreshConstruction(next.scene);validate(next.scene);
+    }catch(const std::exception& e){statusBar()->showMessage(e.what());return;}
     history_.push(new StateCommand(*this, std::move(next)));
 }
 
@@ -117,6 +124,18 @@ void MainWindow::instantiate(const QString& name, const MeshRef& mesh, Vec3 posi
     const auto id = freshId();
     items.push_back({id, name.toStdString(), {}, mesh, {position}});
     if(!mesh.resource.empty() && mesh.catalog!=sample::catalog)items.back().instance.id=freshId();
+    if(viewport_->placing()&&mesh.catalog==sample::catalog&&!viewport_->imported(mesh)){
+        using namespace figures;
+        auto definition=std::make_shared<Definition>();
+        if(mesh==sample::cube){definition->kind=Kind::Extruded;definition->base.shape=Shape::Square;}
+        else if(mesh==sample::sphere){definition->kind=Kind::Ellipsoid;definition->base.shape=Shape::Circle;}
+        else if(mesh==sample::cylinder){definition->kind=Kind::Extruded;definition->base.shape=Shape::Circle;}
+        else if(!(mesh==sample::plane)){statusBar()->showMessage("No hay generador compatible");return;}
+        auto& e=items.back();
+        e.mesh=sample::cube;
+        e.building.emplace().figure=definition;
+        TexturePanel::get(this)->seed(e);
+    }
     auto space=std::move(next.scene.space);
     next.scene = Scene(scene_.id(), std::move(items));
     next.scene.space=std::move(space);

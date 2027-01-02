@@ -1,5 +1,7 @@
+#include "scene/InstanceStyle.h"
 #include "Preferences.h"
 #include "Viewport.h"
+#include "scene/Mapping.h"
 #include "Tactical.h"
 #include "scene/Spatial.h"
 #include <QMenu>
@@ -53,6 +55,7 @@ uniform bool mapped;
 uniform bool outline;
 uniform float opacity;
 uniform float cutoff;
+uniform float glow;
 uniform float visibility;
 uniform vec3 aperture;
 in vec3 n;
@@ -73,6 +76,7 @@ void main() {
         float diffuse = dot(normalize(gl_FrontFacing ? n : -n), light);
         rgb *= 0.69 + 0.39 * diffuse;
     }
+    rgb += glow * color * texel.rgb;
     if (grid)
         rgb = mix(rgb, background, smoothstep(4.0, 28.0, length(ground)));
     pixel = outline ? vec4(1.0,.79,.45,1.0) : vec4(rgb, visibility*(cutoff<0.0 ? alpha : 1.0));
@@ -137,6 +141,7 @@ void Viewport::initializeGL()
     QOpenGLVertexArrayObject::Binder binder(&vao_);
     vertices_.bind();
     vertices_.allocate(data.data(), int(data.size() * sizeof(Vertex)));
+    dirty_=true;
     program_->enableAttributeArray(0);
     program_->enableAttributeArray(1);
     program_->setAttributeBuffer(0, GL_FLOAT, offsetof(Vertex, position), 3, sizeof(Vertex));
@@ -172,8 +177,59 @@ QMatrix4x4 Viewport::viewProjection() const
     return fit * camera_.projection(float(width()) / std::max(1,height())) * camera_.view();
 }
 
+template<class Program,class Cache>
+static void drawAppearance(QOpenGLFunctions& gl,Program& program_,Cache& finishes_,const mapping::Surface& m,Range range){
+    if(m.texture){
+        auto& t=*m.texture;auto& png=t.image->png;
+        auto& tex=finishes_[png];
+        if(!tex)tex=std::make_unique<QOpenGLTexture>(QImage::fromData(
+            QByteArray::fromBase64(QByteArray::fromStdString(png)),"PNG"));
+        tex->bind(0);
+        tex->setWrapMode(t.wrap==1?QOpenGLTexture::MirroredRepeat:t.wrap==2?
+            QOpenGLTexture::ClampToEdge:QOpenGLTexture::Repeat);
+        auto filter=t.smooth?QOpenGLTexture::Linear:QOpenGLTexture::Nearest;
+        tex->setMagnificationFilter(filter);
+        tex->setMinificationFilter(t.mips?(t.smooth?QOpenGLTexture::LinearMipMapLinear:
+            QOpenGLTexture::NearestMipMapNearest):filter);
+        program_->setUniformValue("mapped",true);
+    }
+    program_->setUniformValue("lit",!m.unlit);
+    program_->setUniformValue("glow",float(m.emission));
+    program_->setUniformValue("opacity",float(m.opacity));
+    program_->setUniformValue("cutoff",m.alpha==2?-1.f:m.alpha==1?float(m.threshold):0.f);
+    if(m.twoSided)gl.glDisable(GL_CULL_FACE);
+    program_->setUniformValue("color",rgb(QColor(QString::fromStdString(m.color))));
+    gl.glDrawArrays(GL_TRIANGLES,range.first,range.count);
+    if(m.twoSided)gl.glEnable(GL_CULL_FACE);
+    program_->setUniformValue("mapped",false);
+    program_->setUniformValue("glow",0.f);
+    program_->setUniformValue("lit",true);
+    program_->setUniformValue("cutoff",0.f);
+    program_->setUniformValue("opacity",1.f);
+}
+
 void Viewport::drawSection(const ModelGeometry& model, const Section& section, const QMatrix4x4& world)
 {
+    int first=section.range.first;
+    // Draw the same vertex range with a separate stream of UVs, then restore the VAO.
+    auto attributes=[&](bool custom){
+        vertices_.bind();
+        int off=custom?int(section.range.first*sizeof(Vertex)):0;
+        program_->setAttributeBuffer(0,GL_FLOAT,off+offsetof(Vertex,position),3,sizeof(Vertex));
+        program_->setAttributeBuffer(1,GL_FLOAT,off+offsetof(Vertex,normal),3,sizeof(Vertex));
+        if(custom)program_->setAttributeBuffer(2,GL_FLOAT,int(geometry_.data.size()*sizeof(Vertex)+section.uvFirst*sizeof(QVector2D)),2,sizeof(QVector2D));
+        else program_->setAttributeBuffer(2,GL_FLOAT,offsetof(Vertex,uv),2,sizeof(Vertex));
+        vertices_.release();
+    };
+    if(section.uvFirst>=0){attributes(true);first=0;}
+    if(section.overrideMaterial){
+        program_->setUniformValue("mvp",viewProjection()*world);
+        program_->setUniformValue("normals",world.normalMatrix());
+        auto& m=*section.overrideMaterial;
+        drawAppearance(*this,program_,finishes_,m,{first,section.range.count});
+        if(section.uvFirst>=0)attributes(false);
+        return;
+    }
     const auto& mat = model.source->materials.at(section.material);
     const auto& c = mat.color;
     program_->setUniformValue("mvp",viewProjection()*world);
@@ -200,7 +256,8 @@ void Viewport::drawSection(const ModelGeometry& model, const Section& section, c
         texture->setWrapMode(QOpenGLTexture::DirectionT,wrap(mat.wrapT));
     }
     if (mat.twoSided) glDisable(GL_CULL_FACE);
-    glDrawArrays(GL_TRIANGLES,section.range.first,section.range.count);
+    glDrawArrays(GL_TRIANGLES,first,section.range.count);
+    if(section.uvFirst>=0)attributes(false);
     if (mat.twoSided) glEnable(GL_CULL_FACE);
     program_->setUniformValue("mapped",false);
     program_->setUniformValue("cutoff",0.f);
@@ -231,7 +288,11 @@ void Viewport::paintGL()
     if(geometry_.syncFigures(scene_))dirty_=true;
     if (dirty_) {
         vertices_.bind();
-        vertices_.allocate(geometry_.data.data(),int(geometry_.data.size()*sizeof(Vertex)));
+        int base=int(geometry_.data.size()*sizeof(Vertex));
+        int extra=int(geometry_.instanceUV.size()*sizeof(QVector2D));
+        vertices_.allocate(base+extra);
+        vertices_.write(0,geometry_.data.data(),base);
+        if(extra)vertices_.write(base,geometry_.instanceUV.data(),extra);
         vertices_.release();
         dirty_ = false;
     }
@@ -292,18 +353,36 @@ void Viewport::paintGL()
     };
     for(auto it=finishes_.begin();it!=finishes_.end();){
         auto used=std::any_of(scene_.entities().begin(),scene_.entities().end(),[&](auto& e){
+            if(e.instance.appearance)for(auto& entry:e.instance.appearance->bindings){
+                auto m=entry.second.material;
+                if(m&&m->texture&&m->texture->image->png==it->first)return true;
+            }
+            if(e.building&&e.building->appearance)
+                for(auto& [target,app]:e.building->appearance->slotsByTarget)
+                    if(app.material->texture&&app.material->texture->image->png==it->first)return true;
             return e.building&&(e.building->faces[0].png==it->first||e.building->faces[1].png==it->first);
         });
         if(!used)it=finishes_.erase(it);
         else ++it;
     }
     // Geometry emits the unit cube in -X,+X,-Y,+Y,-Z,+Z order.
-    auto solid=[&](Range range,QColor color,const Construction* b){
+    auto solid=[&](Range range,QColor color,const Construction* b,bool blendPass=false,bool forced=false){
         if(!b){draw(range,GL_TRIANGLES,color);return;}
         const Geometry::Generated* shape=nullptr;
-        if(b->figure)for(auto& entry:geometry_.generated)
+        if(b->figure||b->appearance)for(auto& entry:geometry_.generated)
             if(entry.second.all.first==range.first)shape=&entry.second;
-        if(b->figure&&!shape)return;
+        if((b->figure||b->appearance)&&!shape)return;
+        if(shape&&b->appearance){
+            for(int i=0;i<int(shape->faces.size());++i){
+                bool cap=shape->caps[i];
+                auto app=b->appearance->resolve(i,cap);
+                if(!app)continue;
+                auto& m=*app->material;
+                if((forced||m.alpha==2)!=blendPass)continue;
+                drawAppearance(*this,program_,finishes_,m,shape->faces[i]);
+            }
+            if(blendPass&&!forced)return;
+        }
         for(int side=0;side<(shape?2:6);++side){
             auto& m=b->faces[shape?side:(side==(b->wall?5:3)?0:1)];
             if(!m.png.empty()){
@@ -314,21 +393,29 @@ void Viewport::paintGL()
                     tex->setWrapMode(QOpenGLTexture::Repeat);
                 }
                 tex->bind(0);
+                tex->setWrapMode(QOpenGLTexture::Repeat);
+                tex->setMagnificationFilter(QOpenGLTexture::Linear);
+                tex->setMinificationFilter(QOpenGLTexture::LinearMipMapLinear);
                 program_->setUniformValue("mapped",true);
                 program_->setUniformValue("tile",QVector2D(m.repeat/m.scale,qDegreesToRadians(m.degrees)));
             }
-            draw(shape?(side?shape->rest:shape->top):Range{range.first+side*6,6},GL_TRIANGLES,QColor(QString::fromStdString(m.tint)));
+            auto tint=QColor(QString::fromStdString(m.tint));
+            if(shape&&b->appearance){
+                for(int i=0;i<int(shape->faces.size());++i)
+                    if(shape->caps[i]==(side==0)&&!b->appearance->resolve(i,side==0))draw(shape->faces[i],GL_TRIANGLES,tint);
+            }else draw(shape?(side?shape->rest:shape->top):Range{range.first+side*6,6},GL_TRIANGLES,tint);
             program_->setUniformValue("mapped",false);
             program_->setUniformValue("tile",QVector2D());
         }
     };
     std::vector<Batch> transparent, selected;
-    auto submit=[&](const ModelGeometry& imported,const QMatrix4x4& model,bool highlight,VisualChange effect=VisualChange{}){
-        for(const auto& part:imported.sections){
+    auto submit=[&](const ModelGeometry& imported,const QMatrix4x4& model,bool highlight,VisualChange effect=VisualChange{},Uuid id={}){
+        auto it=geometry_.styledSections.find(id);
+        for(const auto& part:it==geometry_.styledSections.end()?imported.sections:it->second){
             Batch batch{&imported,&part,model,(camera_.view()*model).map(part.center).z()};
             batch.effect=effect;
             if(highlight)selected.push_back(batch);
-            if(effect.opacity<1||imported.source->materials[part.material].alpha==Alpha::Blend)
+            if(effect.opacity<1||(part.overrideMaterial?part.overrideMaterial->alpha==2:imported.source->materials[part.material].alpha==Alpha::Blend))
                 transparent.push_back(batch);
             else drawSection(imported,part,model);
         }
@@ -349,12 +436,15 @@ void Viewport::paintGL()
                            item.mesh == sample::sphere ? "#b69bf7" : "#61d5c7");
         QMatrix4x4 model(scene_.modelMatrix(item.id).data());
         if (auto* imported = geometry_.find(item.mesh)) {
-            submit(*imported,model,selection_.count(item.id),effect);
+            submit(*imported,model,selection_.count(item.id),effect,item.id);
             continue;
         }
-        if(effect.opacity<1){
+        bool needsBlend=false;
+        if(item.building&&item.building->appearance)
+            for(auto& [target,app]:item.building->appearance->slotsByTarget)needsBlend|=app.material->alpha==2;
+        if(effect.opacity<1||needsBlend){
             transparent.push_back({nullptr,nullptr,model,(camera_.view()*model).map(QVector3D{}).z(),effect,mesh,color,item.building?&*item.building:nullptr});
-            continue;
+            if(effect.opacity<1)continue;
         }
         program_->setUniformValue("mvp", vp * model);
         program_->setUniformValue("normals", model.normalMatrix());
@@ -415,7 +505,7 @@ void Viewport::paintGL()
                 program_->setUniformValue("mvp",vp*batch.world);
                 program_->setUniformValue("normals",batch.world.normalMatrix());
                 program_->setUniformValue("lit",true);
-                solid(batch.primitive,batch.color,batch.building);
+                solid(batch.primitive,batch.color,batch.building,true,batch.effect.opacity<1);
             }
         }
         treatment({});
@@ -434,7 +524,7 @@ void Viewport::paintGL()
             glDepthFunc(GL_GREATER);
             program_->setUniformValue("outline",true);
             if(auto imported=geometry_.find(subject->mesh)){
-                for(auto& section:imported->sections)drawSection(*imported,section,matrix);
+                for(auto& section:geometry_.styledSections.count(subject->id)?geometry_.styledSections.at(subject->id):imported->sections)drawSection(*imported,section,matrix);
             }else{
                 program_->setUniformValue("mvp",vp*matrix);
                 draw(geometry_.entityMesh(*subject),GL_TRIANGLES,Qt::white);
@@ -468,6 +558,8 @@ void Viewport::paintGL()
     if (preview) {
         QMatrix4x4 model;
         model.translate(*preview);
+        // Native unit extrusions start at their construction plane.
+        if(asset_->mesh==sample::cube||asset_->mesh==sample::cylinder)model.translate(0,.5f,0);
         program_->setUniformValue("mvp", vp * model);
         program_->setUniformValue("normals", model.normalMatrix());
         program_->setUniformValue("lit", true);

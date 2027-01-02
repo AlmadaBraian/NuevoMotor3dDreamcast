@@ -2,6 +2,13 @@
 #include "editor/Viewport.h"
 #include "editor/Style.h"
 #include "scene/SampleScene.h"
+#include "scene/Figures.h"
+#include "store/Store.h"
+#include <QDockWidget>
+#include <QToolButton>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QSettings>
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QLabel>
@@ -86,7 +93,8 @@ void run()
     choose(1);
     click(cursor);
     const auto first = scene.entities().back();
-    check(!view->placing() && first.mesh==sample::sphere && first.parent.empty()
+    check(!view->placing() && first.mesh==sample::cube && first.building&&first.building->figure&&
+          first.building->figure->kind==figures::Kind::Ellipsoid&&first.building->figure->base.shape==figures::Shape::Circle&&first.parent.empty()
           && !QUuid(QString::fromStdString(first.id)).isNull() && first.local.position[1]==.35f
           && std::abs(first.local.position[0]-std::round(first.local.position[0]))>.001f,"Libre");
     check(tree->topLevelItemCount()==4 && tree->selectedItems().size()==1
@@ -106,7 +114,7 @@ void run()
         if (x==55) capture(view,"cuadricula");
         click(pos);
         const auto& e = scene.entities().back();
-        check(e.mesh==first.mesh && e.id!=first.id && view->placing()
+        check(e.mesh==first.mesh && e.building&&e.building->figure&&e.building->figure->kind==figures::Kind::Ellipsoid&&e.id!=first.id && view->placing()
               && std::fmod(e.local.position[0],.5f)==0 && std::fmod(e.local.position[2],.5f)==0
               && e.local.position[1]==.35f,"Continua y ajuste");
     }
@@ -131,6 +139,8 @@ void run()
     capture(view,"superficie");
     click(center);
     check(std::abs(scene.entities().back().local.position[1]-1.5f)<.001f,"Cara superior");
+    auto cylinder=scene.entities().back().building->figure;
+    check(cylinder&&cylinder->kind==figures::Kind::Extruded&&cylinder->base.shape==figures::Shape::Circle,"Cilindro nativo");
     view->cancelPlacement();
     QMimeData data;
     data.setData(assetMime,assets()[3].key());
@@ -157,9 +167,81 @@ void run()
     check(!miss.isAccepted() && scene.entities().size()==8 && !view->placing(),"Soltar sin superficie");
     combos[1]->setCurrentIndex(0);
     drop(true);
-    check(scene.entities().size()==9 && scene.entities().back().mesh==sample::plane,"Plano");
+    check(scene.entities().size()==9 && scene.entities().back().mesh==sample::cube&&
+          scene.entities().back().building->figure->kind==figures::Kind::Flat&&
+          scene.entities().back().building->figure->base.shape==figures::Shape::Rectangle,"Plano nativo");
+    check(figures::evaluate(*scene.entities().back().building->figure).faces.size()==1,"Perfil editable");
     data.setData(assetMime,"otro/"+QByteArray::fromStdString(sample::plane.resource));
     drop(false);
+    choose(0);click(cursor);view->cancelPlacement();
+    auto cube=scene.entities().back().building->figure;
+    check(cube&&cube->kind==figures::Kind::Extruded&&cube->base.shape==figures::Shape::Square&&
+        figures::evaluate(*cube).faces.size()==6,"Cubo nativo");
+    // Keep the exact four definitions emitted by the library, arranged for inspection.
+    QTemporaryDir example;check(example.isValid(),"Carpeta de prueba");
+    auto folder=qEnvironmentVariable("EN_NATIVE_EXAMPLE",example.path()+"/Figuras");
+    Store::create(folder,"Figuras nativas");
+    std::vector<Entity> examples;
+    for(int i:{9,4,7,8}){
+        auto item=scene.entities().at(i);
+        item.local.position={float(examples.size())*1.8f-2.7f,i==4?.5f:0.f,0};
+        examples.push_back(item);
+    }
+    auto sceneId=QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
+    {
+        Store storage;storage.open(folder);
+        storage.saveScene({storage.project.id,"Desde la biblioteca",Scene(sceneId,examples),{},{},5});
+    }
+    Store reopened;reopened.open(folder,true);
+    for(auto& item:examples){
+        auto& saved=reopened.document(sceneId).scene.entity(item.id);
+        check(saved.mesh==sample::cube&&saved.building&&saved.building->figure&&
+            saved.building->figure->kind==item.building->figure->kind&&
+            saved.building->figure->base.shape==item.building->figure->base.shape&&
+            figures::evaluate(*saved.building->figure).vertices==figures::evaluate(*item.building->figure).vertices,
+            "Guardado y reapertura de figuras nativas");
+    }
+    auto construction=combos[0]->findData("construction");
+    check(construction>0,"Categoría de construcción");
+    combos[0]->setCurrentIndex(construction);QTest::qWait(80);
+    check(!tiles->isVisible(),"Herramientas separadas de recursos");
+    capture(panel,"Construccion");
+    for(QString key:{"buildFloor","buildWall","buildRamp","buildEdgeRamp"}){
+        auto tile=panel->findChild<QToolButton*>("shortcut_"+key);
+        auto original=window.findChild<QAction*>(key);
+        check(tile&&tile->isVisible()&&original&&tile->defaultAction()==original&&!tile->icon().isNull(),"Acceso visual a la acción existente");
+        QSignalSpy invoked(original,&QAction::triggered);
+        tile->click();
+        check(invoked.count()==1&&!view->placing()&&!tile->icon().isNull(),"Activación única de la herramienta");
+    }
+    action("Entidades")->trigger();
+    search->setText("suelo");
+    check(panel->findChild<QToolButton*>("shortcut_buildFloor")->isVisible()&&
+          !panel->findChild<QToolButton*>("shortcut_buildWall")->isVisible(),"Buscar suelo");
+    search->setText("RAMPA");
+    check(panel->findChild<QToolButton*>("shortcut_buildRamp")->isVisible()&&
+          panel->findChild<QToolButton*>("shortcut_buildEdgeRamp")->isVisible(),"Buscar rampas");
+    search->clear();
+    combos[0]->setCurrentIndex(0);
+    auto dock=window.findChild<QDockWidget*>("library");
+    auto textures=window.findChild<QDockWidget*>("texturePanel");
+    check(dock&&textures,"Paneles");
+    dock->setFloating(false);
+    window.addDockWidget(Qt::RightDockWidgetArea,dock);
+    textures->show();window.tabifyDockWidget(textures,dock);dock->raise();
+    QTest::qWait(250);check(window.tabifiedDockWidgets(dock).contains(textures),"Pestañas");
+    capture(&window,"Bibliotecas");
+    window.close();
+    MainWindow again(scene);again.show();check(QTest::qWaitForWindowExposed(&again),"Reinicio");
+    auto restored=again.findChild<QDockWidget*>("library");
+    check(restored&&!restored->isFloating()&&again.tabifiedDockWidgets(restored).contains(
+        again.findChild<QDockWidget*>("texturePanel")),"Disposición persistente");
+    restored->setFloating(true);restored->move(50000,50000);again.close();
+    MainWindow moved(scene);moved.show();QTest::qWait(150);
+    auto recovered=moved.findChild<QDockWidget*>("library");
+    check(recovered&&QGuiApplication::screenAt(recovered->frameGeometry().center()),"Recuperar panel flotante");
+    moved.findChild<QAction*>("resetLibraries")->trigger();
+    check(recovered->isHidden()&&recovered->isFloating()&&moved.findChild<QDockWidget*>("texturePanel")->isHidden(),"Restablecer bibliotecas");
     Scene platforms("s", {{"low","A",{},sample::plane,{{0,1,0}}},
                           {"high","B",{},sample::plane,{{0,3,0}}}});
     EditorCamera camera;
@@ -176,6 +258,8 @@ int main(int argc,char** argv)
 {
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
     QApplication app(argc,argv);
+    QTemporaryDir temp;check(temp.isValid(),"Preferencias aisladas");
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
     app.setStyleSheet(applicationStyle);
     try { run(); }
     catch (const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

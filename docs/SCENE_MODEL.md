@@ -439,3 +439,21 @@ Construction puede referenciar una definición inmutable de figura. Cada modific
 ### CON-2.1 · Autoría directa y movimiento
 
 El plano elegido es temporal. La figura creada mantiene una transformación independiente. La conversión explícita sustituye la fuente geométrica, conserva el UUID y los parámetros de origen y almacena la geometría local editada en la instantánea. Una cara renderizada puede incluir varios triángulos internos. Los apoyos derivados no editados pueden actualizarse al confirmar. Se protege el trabajo manual y se rechazan cambios incompatibles con referencias y restricciones. Los contactos interiores se derivan de la escena. No requieren cortar el suelo ni crear vínculos persistentes. Ver [CON-2.1](CON2_1.md).
+
+### CON-3 · Apariencia
+
+Cada entidad de construcción puede tener una apariencia. La aplicación específica de cara tiene prioridad sobre la de región, luego la general y por último el acabado de construcción. La configuración de aplicación incluye marco, proyección, transformación y, opcionalmente, UV por esquina. Una edición compartida explícita cambia el material con el mismo UUID en su escena. Una variante particular conserva el origen de imagen y recibe identidad de material independiente. Las UV explícitas de aplicación se superponen a las originales y se pueden quitar. Las caras y los índices internos de triangulación son independientes. Los cubos usan un adaptador de presentación que no convierte ni sustituye el componente de construcción. La transparencia no afecta restricciones, apoyos ni colisiones.
+
+
+### Apariencia de instancia glTF
+
+Los datos son opcionales e inmutables dentro de cada estado del historial. La región sustituye las propiedades indicadas y hereda las demás de la instancia o de la fuente. Las UV se resuelven por esquina antes de transformar la textura. Una región ambigua acepta material y transformación en conjunto, pero bloquea las UV particulares. Se permite descartar expresamente solo las UV, heredar la región o restablecer toda la instancia. El material compartido se modifica únicamente por operación explícita y las aplicaciones bloqueadas impiden la edición conjunta. Véase [formato de escena](PROJECT_FORMAT.md).
+
+
+### [CON-3.3](CON3_3.md) · Bibliotecas y edición
+
+Las colocaciones nuevas de cubo, esfera, cilindro y plano desde la biblioteca son figuras paramétricas de formato 1. Utilizan la referencia de cubo portadora establecida para figure. La lectura y la identidad de las antiguas primitivas permanecen intactas. Los modelos importados conservan su referencia original.
+
+### [Cierre de CON-3](CIERRE_CON3.md)
+
+Las personalizaciones viven en la escena. La resolución por instancia mantiene aislada la definición compartida. Cancelar conserva las aplicaciones ya confirmadas y descarta únicamente la sesión pendiente.

@@ -1858,3 +1858,45 @@ Se mantiene la versión de escena y de project.json. Cada componente figure pued
 - faces contiene de 1 a 65536 caras. Cada objeto guarda loop, una secuencia orientada de 3 a 1024 índices de base cero sin cierre repetido, region (0 inicio, 1 extremo, 2 lateral) y uv, una pareja por esquina en el orden de loop. Las dos tapas comparten el primer acabado y los laterales el segundo.
 
 Los bucles y sus coordenadas son la geometría autoritativa. Los parámetros de origen no se vuelven a evaluar para regenerar una edición. Se validan contornos, orientación y vecindades antes de escribir y al abrir. Se admiten superficies abiertas. No se almacena triangulación. El editor solicita copia explícita al guardar por primera vez geometría directa en un proyecto sin ella. Rechazar la copia deja los cambios sin guardar. El lector anterior de CON-2 compara la definición de formato 1 completa, por lo que rechaza el componente ampliado. Conservar el original para trabajar con ese lector.
+
+### Escena v5 · appearance.format = 1 (CON-3)
+
+El componente opcional `components.appearance` solo se admite con `construction` en v5. Los lectores v5 de CON-2 comprueban la cantidad exacta de componentes al leer construction y rechazan la entidad ampliada. Se mantienen las versiones de project.json, catálogos y figure. No se regeneran UV ni geometría de figuras editadas al abrir.
+
+La tabla de escena `appearanceResources` contiene tres diccionarios con claves UUID canónicas. Solo se escribe el cierre de dependencias de las asignaciones utilizadas. Dos definiciones diferentes bajo la misma clave son inválidas.
+
+- `images` guarda name, png en base64 (máximo 2048 × 2048) y catalog, resource, part. Las tres últimas cadenas están vacías para una fuente local. Para una imagen de catálogo identifican el catálogo, el modelo y su parte. Si falta el recurso externo se diagnostica la ausencia y se conserva la imagen PNG local.
+- `textures` referencia image y describe wrap (0 repetición, 1 espejo, 2 límite), smooth y mips.
+- `materials` guarda name, color, texture (vacío para color uniforme), alpha (0 opaco, 1 máscara, 2 mezcla), opacity y threshold entre 0 y 1, unlit, twoSided y emission de 0 a 10.
+
+Cada `binding` de la lista `bindings` identifica material y target. Los destinos son −3 para entidad, −2 para principal o tapas, −1 para resto o laterales y desde 0 para el índice de cara de autoría. Se resuelve cara, región, entidad y acabado previo, en ese orden. Un destino ausente hereda sin borrar el componente anterior. Los índices se verifican contra la figura evaluada o las seis caras del cubo en orden −X, +X, −Y, +Y, −Z, +Z.
+
+La aplicación guarda mode (0 original, 1 planar, 2 caja, 3 cilindro, 4 esfera), axis (0 X, 1 Y, 2 Z), world, stretch, origin XYZ, size, repeat, offset y pivot en pares UV, mirrorU, mirrorV y degrees. La lista manual vacía indica UV derivadas. Si tiene contenido hay una fila por cara y un par por esquina. Las UV manuales preceden al modo de proyección y reciben la transformación de aplicación. La lista loops del componente conserva los índices de autoría para asignaciones de cara o UV explícitas. Se rechazan topologías incompatibles y dependencias inválidas antes de publicar la revisión.
+
+El editor solicita una copia hermana v5 antes de introducir la primera apariencia en un proyecto existente con escenas. Cancelar conserva el original sin escribir. El proyecto recién creado en la sesión admite la ampliación directa. El lector anterior no debe usarse para editar la copia.
+
+Las preferencias globales de Biblioteca de texturas se conservan con QSettings de usuario, grupo de aplicación EnlaceNocturno/Textures3, independiente de la escena y de la configuración de proyecto. roots contiene rutas de búsqueda, size el tamaño de miniatura y recursive, automatic y monitor controlan subcarpetas, carga inicial y seguimiento. favorites y recent son rutas locales. Las ubicaciones se excluyen del archivo intercambiable de preferencias de creación.
+
+
+### Escena v5 · appearance de formato 2
+
+Se admite el componente opcional components.appearance con format 2 exclusivamente junto a instance, nunca con construction. Su ausencia conserva íntegro el aspecto importado. El formato 1 continúa reservado a construction. Los materiales locales comparten appearanceResources con las figuras. La identidad de entidad, instance.id y su definition de catálogo y recurso conservan el contrato anterior. No se modifican project.json, catálogos, figure ni el modelo fuente.
+
+Cada entrada de bindings tiene target. El objeto vacío representa la instancia. Una región utiliza node, mesh y material, UUID locales al mismo recurso padre, correspondientes al nodo, malla y material **originales**. Se agrupan todas las primitivas de esa combinación. El ordinal de sección solo existe en memoria. El orden de escritura es lexicográfico por esa terna de UUID, con la instancia primero. No se admiten duplicados, entradas sin propiedades, ni bindings vacíos.
+
+Cada entrada admite independientemente material (UUID de appearanceResources.materials), transform (size, repeat, offset, pivot, degrees, mirrorU y mirrorV según el orden de CON-3) y, solo en región, uv con channel 0 y corners, pares U/V en orden de esquina de triángulo. Las UV requieren compatibility con version 1, topologyHash y sourceUVHash. Ambos son SHA-256 en hexadecimal minúsculo con prefijo sha256:. Se conserva el límite de 16 MiB por escena. Los campos desconocidos, referencias locales inválidas y versiones incompatibles se rechazan. El lector anterior exige construction para appearance y rechaza la escena ampliada.
+
+#### Huellas de compatibilidad 1
+
+La entrada es la primitiva estática normalizada por el importador, antes de aplicar matrices de nodo, cambios de orientación del renderizador o modificaciones particulares. Los prefijos son bytes ASCII sin terminador. Todos los enteros son uint32 little endian. Los escalares se convierten a IEEE 754 binary32 little endian, con ambos ceros representados como +0. Se usan los datos finitos aceptados por el importador.
+
+- Topología. Prefijo EN-TOPO-1, cantidad de vértices, cantidad de índices, posiciones XYZ de todos los vértices en orden de almacenamiento y secuencia completa de índices de triángulos.
+- UV. Prefijo EN-UV0-1, las mismas dos cantidades y pares UV del canal 0 recorridos por índice, conservando repeticiones y costuras. Cuando falta el canal se usa el valor normalizado por el importador.
+
+Las huellas no identifican subrecursos. Cualquier diferencia de posición u orden se trata de forma conservadora. La resolución exige una única primitiva, la misma cantidad de esquinas y coincidencia de ambas huellas. Si falla, se conservan las UV persistidas, se muestran las de origen y se mantienen las otras propiedades compatibles. Una región ausente se conserva inactiva. Sin reasignación por semejanza ni por orden.
+
+Un proyecto anterior requiere copia explícita para la primera escritura de formato 2, incluso si ya contiene formato 1. Los proyectos nuevos del editor admiten directamente esta representación. Las revisiones y mecanismos de recuperación permanecen vigentes.
+
+### [Cierre de CON-3](CIERRE_CON3.md)
+
+Quedan aceptados los dos formatos de apariencia descritos arriba. CON-3.3 conserva escena v5, figuras, proyecto y catálogos. Las preferencias de biblioteca y la disposición no forman parte del proyecto.

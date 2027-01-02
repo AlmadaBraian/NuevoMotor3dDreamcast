@@ -58,9 +58,11 @@ struct MeshRef {
 };
 
 // La definición compartida se referencia mediante Entity::mesh.
+namespace mapping { struct InstanceStyle; }
 struct ImportedHierarchyInstance {
     Uuid id;
     Transform offset;
+    std::shared_ptr<const mapping::InstanceStyle> appearance{};
 };
 
 enum class CameraStyle { Fixed, Follow, Orbit };
@@ -105,10 +107,12 @@ struct Finish {
     double repeat=1, scale=1, degrees=0;
 };
 namespace figures { struct Definition; }
+namespace mapping { struct Appearance; }
 struct Construction {
     bool wall=false;
     Uuid exclusion;
     std::shared_ptr<const figures::Definition> figure;
+    std::shared_ptr<const mapping::Appearance> appearance;
     std::array<Finish,2> faces{}; // Principal y resto.
 };
 

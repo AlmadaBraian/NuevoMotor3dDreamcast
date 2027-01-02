@@ -77,6 +77,8 @@ private:
     void addCamera(bool demo);
     void createActions();
     void spatialTools();
+    void materialStudio();
+    bool freshAppearanceProject_=false;
     void constructionTools();
     void constructionDialog(Entity, bool);
     void figureDialog(Entity, bool);

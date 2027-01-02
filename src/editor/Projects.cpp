@@ -1,5 +1,7 @@
 #include "Preferences.h"
+#include "LibraryLayout.h"
 #include "MainWindow.h"
+#include "TexturePanel.h"
 #include "Viewport.h"
 #include <QtWidgets>
 namespace en {
@@ -13,14 +15,18 @@ static QStringList recent(){
 void MainWindow::closeEvent(QCloseEvent* e){
     if(store_.project.readable && !leaveScene()){e->ignore();return;}
     rememberView();
+    auto prefs=panels::preferences();
+    prefs.setValue("libraries33",saveState(33));prefs.setValue("hasResources33",library_!=nullptr);
     e->accept();
 }
 void MainWindow::reloadLibrary(){
     viewport_->cancelPlacement();
+    auto layout=library_?saveState(33):QByteArray{};
     delete library_;library_=nullptr;
     viewport_->resetModels();
     for(auto& c:store_.project.catalogs) for(auto& r:c.resources)if(r.preview)
         attempt(this,[&]{viewport_->registerModel(QFileInfo(str(r.source)).completeBaseName(),r.preview);});
+    if(!layout.isEmpty()){openLibrary();panels::restore(*this,layout);}
 }
 bool MainWindow::switchProject(QString root){
     if(viewport_->dragging()) return false;
@@ -35,6 +41,8 @@ bool MainWindow::switchProject(QString root){
     delete manager_; manager_=nullptr;
     rememberView();
     delete scenes_; scenes_=nullptr;
+    if(auto panel=TexturePanel::get(this))panel->collect({});
+    freshAppearanceProject_=false;
     store_=std::move(next);destination_.clear();
     auto& game=viewport_->gameSettings;
     game.inputs=input::decode(store_.manifest.json.value("designerInputs"));
@@ -68,7 +76,7 @@ void MainWindow::projectActions(QMenu* file){
     action("Nuevo proyecto…",[this]{
         auto path=QFileDialog::getSaveFileName(this,"Nombre de carpeta nueva para el proyecto",prefs::folder("projects"));
         if(path.isEmpty())return;
-        prefs::create(path);prefs::remember("projects",path);switchProject(path);
+        prefs::create(path);prefs::remember("projects",path);if(switchProject(path))freshAppearanceProject_=true;
     });
     action("Abrir proyecto…",[this]{
         auto path=QFileDialog::getOpenFileName(this,"Abrir manifiesto",prefs::folder("projects"),"Proyecto (project.json)");

@@ -418,7 +418,7 @@ public:
                    std::function<void(figures::Definition)> fn)
         :QWidget(v),view(v),def(*entity.building->figure),world(scene.modelMatrix(entity.id).data()),
          mode(m),apply(std::move(fn)){
-        setGeometry(v->rect());setFocusPolicy(Qt::StrongFocus);
+        setGeometry(v->property("editorArea").isValid()?v->property("editorArea").toRect():v->rect());setFocusPolicy(Qt::StrongFocus);
         setAttribute(Qt::WA_DeleteOnClose);
         if(mode==3){
             auto g=figures::evaluate(def);
@@ -526,10 +526,7 @@ void MainWindow::constructionTools(){
     auto library=new TexturePanel(this,viewport_);
     auto toggle=library->toggleViewAction();
     toggle->setShortcut(QKeySequence("Ctrl+Shift+T"));
-    menu->addAction(toggle);
-    menu->addAction("Asignar materiales por cara…",this,[this]{
-        setProperty("faceStudio",true);materialStudio();setProperty("faceStudio",false);
-    });
+    toggle->setObjectName("texturesAction");
     menu->addAction("Materiales y UV…",QKeySequence("Ctrl+U"),this,&MainWindow::materialStudio);
     auto applyTexture=[this,library](Uuid id,bool pick,int face){
         if(id.empty()||viewport_->dragging()||locked_.count(id))return;

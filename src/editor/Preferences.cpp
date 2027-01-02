@@ -80,15 +80,16 @@ Obj snapshot(QWidget* root,Obj o){
 QString projectPath(QString root){return root+"/configuracion-con1.json";}
 QString str(const std::string& v){return QString::fromStdString(v);}
 void layout(MainWindow& w,Obj o){
-    auto box=qobject_cast<QHBoxLayout*>(w.centralWidget()->layout());
-    auto left=w.findChild<QWidget*>("hierarchyPanel"),right=w.findChild<QWidget*>("propertyPanel");
-    if(!left||!right||!box)return;
-    box->removeWidget(left);box->removeWidget(right);
     bool swap=o["reversePanels"].toBool();
-    box->insertWidget(0,swap?right:left);box->addWidget(swap?left:right);
-    left->setVisible(o["leftPanel"].toBool());
-    right->setProperty("prefHidden",!o["rightPanel"].toBool());
-    right->setVisible(o["rightPanel"].toBool()&&!w.findChild<QToolButton*>("tacticalToggle")->isChecked());
+    for(bool left:{true,false}){
+        auto dock=w.findChild<QDockWidget*>(left?"hierarchyDock":"inspectorDock");
+        if(!dock)continue;
+        if(w.property("panelsReversed").toBool()!=swap)
+            w.addDockWidget(left!=swap?Qt::LeftDockWidgetArea:Qt::RightDockWidgetArea,dock);
+        bool visible=o[left?"leftPanel":"rightPanel"].toBool();
+        dock->setVisible(visible);dock->widget()->setVisible(visible);
+    }
+    w.setProperty("panelsReversed",swap);
 }
 }
 QString folder(QString key){return QSettings(QSettings::IniFormat,QSettings::UserScope,"EnlaceNocturno","Editor6C").value("folders/"+key).toString();}

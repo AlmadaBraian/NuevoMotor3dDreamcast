@@ -199,7 +199,11 @@ static void exercise(double shift,bool split,bool figures=false){
 }
 int main(int argc,char** argv)try{
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
-    QApplication app(argc,argv);app.setStyleSheet(applicationStyle);
+    QApplication app(argc,argv);
+    QTemporaryDir isolated;
+    if(!isolated.isValid())return 2;
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,isolated.path());
+    app.setStyleSheet(applicationStyle);
     exercise(0,false,true);exercise(0,true);exercise(.25,false);exercise(.5,false);
     return 0;
 }catch(const std::exception& e){std::cerr<<e.what()<<std::endl;return 1;}

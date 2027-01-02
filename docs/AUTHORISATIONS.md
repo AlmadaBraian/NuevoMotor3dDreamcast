@@ -321,3 +321,9 @@ El autor acepta CON-3.2 con 31/31 comprobaciones manuales. Autoriza U03, U04, U0
 ### [Cierre de CON-3](CIERRE_CON3.md)
 
 El 02/01/2027 el autor confirma 39/39 en CON-3.3 y autoriza cierre, commit y push de CON-3 en Interfaz_grafica. La instrucción final conserva el código y portable validados. U07 queda pendiente. Sin autorización para iniciar CON-4 ni animaciones.
+
+## UI-01 y UI-01.1 · Cierre conjunto del espacio multivista
+
+[Acta de cierre](CIERRE_UI01.md). Validación inicial 41/46 y final 34/34, con C01–C05 corregidos. Release 59/59 con editor y 14/14 sin editor. U07 y la reorganización de herramientas de superficies quedan completadas.
+
+El autor autoriza expresamente el cierre conjunto, commit y push a Interfaz_grafica sobre d8fee39d7ee82e368857d88ecc656f4961d7c363. Se conserva el ZIP aprobado sin recompilación. CON-4 y animaciones quedan fuera de esta autorización.

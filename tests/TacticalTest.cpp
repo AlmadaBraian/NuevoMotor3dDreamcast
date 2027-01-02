@@ -166,6 +166,9 @@ static void checkMovement(const QString& image){
 int main(int argc,char** argv)try{
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
     QApplication app(argc,argv);
+    QTemporaryDir isolated;
+    if(!isolated.isValid())return 2;
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,isolated.path());
     app.setStyleSheet(applicationStyle);
     checkMovement(argc>2?QString::fromLocal8Bit(argv[2]):QString());
     Scene scene=tacticalDemo(false); // Original overlapping-floor regression fixture
@@ -189,6 +192,11 @@ int main(int argc,char** argv)try{
     run();
     CHECK(status->text().startsWith("27 casillas · 1 descartada"));
     CHECK(filter->count()==4);
+    auto dock=w.findChild<QDockWidget*>("tacticalDock");CHECK(dock);
+    auto generated=status->text();
+    dock->toggleViewAction()->trigger();CHECK(dock->isHidden());
+    dock->toggleViewAction()->trigger();CHECK(!dock->isHidden());
+    CHECK(status->text()==generated&&filter->count()==4);
     view->setView(View::Top);
     auto click=[&](double x,double z){
         QTest::qWait(80);

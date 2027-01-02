@@ -54,6 +54,7 @@ void MainWindow::rememberView(){
     prefs.setValue("interval",findChild<QDoubleSpinBox*>("interval")->value());
 }
 void MainWindow::restoreView(){
+    auto layout01=viewport_->workspace();
     viewport_->resetCamera();
     auto prefs=settings();
     prefs.beginGroup(text(store_.project.id)+"/"+text(scene_.id()));
@@ -84,6 +85,7 @@ void MainWindow::restoreView(){
     camera.restore(values);
     camera.setMode(View(qBound(0,prefs.value("view",0).toInt(),3)));
     viewport_->restoreCamera(camera);
+    if(viewport_->viewCount()>1)viewport_->restoreWorkspace(layout01);
 }
 void MainWindow::activateScene(Uuid key){
     viewport_->filterLevel.clear();

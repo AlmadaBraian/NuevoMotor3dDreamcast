@@ -61,3 +61,9 @@ Actualizado el 02/01/2027. Rama de desarrollo `Interfaz_grafica` en [AlmadaBraia
 [Decisiones y pendientes](docs/TECHNICAL_DECISIONS.md) · [Hoja de ruta](docs/ROADMAP.md) · [Autorizaciones](docs/AUTHORISATIONS.md) · [Tareas](docs/TASKS.md) · [Metodología](docs/WORKFLOW.md)
 
 **Límites de CAM-1.** Vista previa estática, alineación de cámaras raíz, v3 con herencia táctica y respaldo al actualizar. La posición corresponde al pivote. El modelo del personaje es temporal. CAM-OBS-01 resuelta en CAM-3.
+
+## UI-01 y UI-01.1 · Cierre conjunto del espacio multivista
+
+[Acta de cierre](docs/CIERRE_UI01.md). Validación inicial 41/46 y final 34/34, con C01–C05 corregidos. Release 59/59 con editor y 14/14 sin editor. U07 y la reorganización de herramientas de superficies quedan completadas.
+
+Se completaron las vistas sincronizadas, los cinco paneles configurables y el dibujo de perfiles para apoyos, huecos y exclusiones. CON-4 y animaciones quedan fuera de esta autorización.

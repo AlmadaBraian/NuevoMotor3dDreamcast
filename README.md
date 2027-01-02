@@ -147,3 +147,7 @@ Archivo → Nuevo proyecto crea una escena v4, una cámara principal y el catál
 ## Materiales y UV
 
 [CON-3 cerrada hasta CON-3.3](docs/CIERRE_CON3.md). Ctrl+B abre recursos y construcción. Ctrl+Mayús+T abre texturas. Ctrl+U permite editar materiales y UV de figuras y modelos compatibles. La [guía](docs/CON3_3.md) explica cómo aplicar varios cambios juntos y organizar los paneles.
+
+## Espacio multivista del editor · Cierre integrado
+
+[UI-01 y UI-01.1 cerradas](docs/CIERRE_UI01.md). Desde Vista se organizan una, dos o cuatro vistas y los paneles. La [guía de herramientas](docs/UI01_1.md) explica cómo dibujar superficies, huecos y exclusiones.

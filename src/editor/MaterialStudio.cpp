@@ -848,7 +848,10 @@ void MainWindow::materialStudio(){
     connect(buttons->button(QDialogButtonBox::Apply),&QPushButton::clicked,&dlg,[&]{confirm(false);});
     connect(buttons,&QDialogButtonBox::accepted,&dlg,[&]{confirm(true);});
     loadTarget({Whole});
-    if(property("faceStudio").toBool())tabs->setCurrentIndex(3);
+    auto tabPrefs=[] {return QSettings(QSettings::IniFormat,QSettings::UserScope,"EnlaceNocturno","Editor6C");};
+    int last=tabPrefs().value("studio/lastTab",0).toInt();
+    if(last>=0&&last<tabs->count()&&tabs->isTabEnabled(last)&&tabs->widget(last)->isEnabled())tabs->setCurrentIndex(last);
+    connect(tabs,&QTabWidget::currentChanged,&dlg,[tabPrefs](int index){tabPrefs().setValue("studio/lastTab",index);});
     auto camera=view->camera();
     QVector3D low,high;bool first=true;
     for(auto p:mesh.vertices){

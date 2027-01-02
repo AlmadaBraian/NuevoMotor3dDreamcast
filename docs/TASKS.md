@@ -53,3 +53,9 @@ Consultar [autorizaciones](AUTHORISATIONS.md) antes de actuar. El estado describ
 - **Cerrada** — cierre formal expreso del alcance identificado.
 
 Las correcciones vuelven a ejecución solo dentro del permiso vigente. Los pendientes técnicos se mantienen en [su registro oficial](TECHNICAL_DECISIONS.md#aspectos-pendientes).
+
+## UI-01 y UI-01.1 · Cierre conjunto del espacio multivista
+
+[Acta de cierre](CIERRE_UI01.md). Validación inicial 41/46 y final 34/34, con C01–C05 corregidos. Release 59/59 con editor y 14/14 sin editor. U07 y la reorganización de herramientas de superficies quedan completadas.
+
+Se completaron las vistas sincronizadas, los cinco paneles configurables y el dibujo de perfiles para apoyos, huecos y exclusiones. CON-4 y animaciones quedan fuera de esta autorización.

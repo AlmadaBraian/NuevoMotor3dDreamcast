@@ -28,6 +28,7 @@ inline void restore(QMainWindow& window,const QByteArray& state){
 inline void reset(QMainWindow& window){
     for(auto dock:window.findChildren<QDockWidget*>(Qt::FindDirectChildrenOnly)){
         bool assets=dock->objectName()=="library";
+        if(!assets&&dock->objectName()!="texturePanel")continue;
         dock->hide();window.removeDockWidget(dock);
         window.addDockWidget(assets?Qt::LeftDockWidgetArea:Qt::RightDockWidgetArea,dock);
         dock->setFloating(assets);

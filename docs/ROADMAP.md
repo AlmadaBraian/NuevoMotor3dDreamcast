@@ -405,3 +405,9 @@ Integración de la biblioteca visible, borradores acumulativos, disposición de 
 ### [Cierre de CON-3](CIERRE_CON3.md)
 
 Biblioteca central de recursos y herramientas ampliable durante CON-4 a CON-7 conforme se validen las herramientas. No se inicia ninguna etapa posterior.
+
+## UI-01 y UI-01.1 · Cierre conjunto del espacio multivista
+
+[Acta de cierre](CIERRE_UI01.md). Validación inicial 41/46 y final 34/34, con C01–C05 corregidos. Release 59/59 con editor y 14/14 sin editor. U07 y la reorganización de herramientas de superficies quedan completadas.
+
+Se completa la etapa intermedia anterior a CON-4. Las uniones automáticas no destructivas corresponden a CON-6. La ampliación adaptativa de apoyos aún requiere aprobación completa. CON-4 y animaciones quedan fuera de esta autorización.

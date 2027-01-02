@@ -16,6 +16,7 @@ void MainWindow::closeEvent(QCloseEvent* e){
     if(store_.project.readable && !leaveScene()){e->ignore();return;}
     rememberView();
     auto prefs=panels::preferences();
+    prefs.setValue("views01",viewport_->workspace());
     prefs.setValue("libraries33",saveState(33));prefs.setValue("hasResources33",library_!=nullptr);
     e->accept();
 }

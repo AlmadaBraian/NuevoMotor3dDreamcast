@@ -139,11 +139,6 @@ private:
         }
         return false;
     }
-    void closeEvent(QCloseEvent* event) override
-    {
-        view_->cancelPlacement();
-        QDockWidget::closeEvent(event);
-    }
 };
 
 class Tiles final : public QListWidget {
@@ -236,11 +231,10 @@ void MainWindow::openLibrary()
     }
     auto* panel = new Library(this, viewport_);
     library_=panel;
+    auto action=findChild<QAction*>("resourcesAction");
+    connect(panel->toggleViewAction(),&QAction::toggled,action,&QAction::setChecked);
     addDockWidget(Qt::LeftDockWidgetArea,panel);
     panel->setFloating(true);
-    connect(panel,&QDockWidget::visibilityChanged,viewport_,[this](bool shown){
-        if(!shown)viewport_->cancelPlacement();
-    });
     panel->setWindowTitle(tr("Biblioteca de recursos"));
     panel->setObjectName("library");
     panel->setStyleSheet(R"(

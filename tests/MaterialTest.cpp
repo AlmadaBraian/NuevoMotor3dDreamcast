@@ -524,6 +524,9 @@ int main(int argc,char** argv)try{
     for(bool remove:{false,true}){
         QTimer::singleShot(500,&w,[&]{
             auto dlg=qobject_cast<QDialog*>(QApplication::activeModalWidget());CHECK(dlg);
+            auto faceTabs=dlg->findChild<QTabWidget*>("materialTabs");CHECK(faceTabs);
+            if(remove)CHECK(faceTabs->currentIndex()==3);
+            faceTabs->setCurrentIndex(3);
             auto list=dlg->findChild<QListWidget*>("materialFaces");CHECK(list&&list->count()>=5);
             auto map=static_cast<UVCanvas*>(dlg->findChild<QWidget*>("uvCanvas"));CHECK(map);
             auto initial=map->chart;map->change([](UV t){t[0]+=1;return t;});CHECK(initial==map->chart);
@@ -548,7 +551,7 @@ int main(int argc,char** argv)try{
             CHECK(scene.entity(id).building->appearance==committed);
             buttons->button(QDialogButtonBox::Ok)->click();
         });
-        action(w,"Asignar materiales por cara…");
+        action(w,"Materiales y UV…");
         for(int face:{0,2}){
             auto a=scene.entity(id).building->appearance;
             CHECK(a->slotsByTarget.count(face)==size_t(!remove));

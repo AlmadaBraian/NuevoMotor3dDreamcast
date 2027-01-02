@@ -98,7 +98,7 @@ class PointOverlay final:public QWidget {
 public:
     PointOverlay(Viewport* v,const Scene& scene,const Entity& e,std::function<void(Transform)> fn)
         :QWidget(v),view(v),scene(scene),source(e.id),apply(std::move(fn)){
-        setObjectName("anchorOverlay");setGeometry(v->rect());setFocusPolicy(Qt::StrongFocus);
+        setObjectName("anchorOverlay");setGeometry(v->property("editorArea").isValid()?v->property("editorArea").toRect():v->rect());setFocusPolicy(Qt::StrongFocus);
         setAttribute(Qt::WA_DeleteOnClose);collect();show();setFocus();
     }
     void paintEvent(QPaintEvent*)override{
@@ -320,7 +320,7 @@ public:
     GeometryOverlay(Viewport* v,const Scene& s,Entity e,int m,std::function<void(Entity,bool)> fn)
         :QWidget(v),view(v),entity(std::move(e)),world(s.modelMatrix(entity.id).data()),
          mesh(evaluate(*entity.building->figure)),mode(m),commit(std::move(fn)),worldMatrix(s.modelMatrix(entity.id)){
-        setObjectName("geometryOverlay");setGeometry(v->rect());setMouseTracking(true);
+        setObjectName("geometryOverlay");setGeometry(v->property("editorArea").isValid()?v->property("editorArea").toRect():v->rect());setMouseTracking(true);
         setAttribute(Qt::WA_DeleteOnClose);setFocusPolicy(Qt::StrongFocus);
         if(mode==1)for(size_t i=0;i<mesh.vertices.size();++i)elements.push_back({i});
         else if(mode==2){

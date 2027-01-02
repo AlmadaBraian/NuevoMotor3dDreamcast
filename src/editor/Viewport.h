@@ -2,6 +2,7 @@
 #include <map>
 
 #include "Assets.h"
+#include "scene/Figures.h"
 #include "GameCamera.h"
 #include "Guard.h"
 #include "Geometry.h"
@@ -117,7 +118,11 @@ private:
     int contour_=0,vertex_=0;
     QString conflict_;
     const Support* findSupport(const Uuid&) const;
-    void setBrush(Brush);
+    figures::Shape profile_=figures::Shape::Free;
+    void setBrush(Brush,figures::Shape profile=figures::Shape::Free);
+    bool cutting()const{return brush_==Brush::Hole||brush_==Brush::Exclusion;}
+    Support withCut(const Ring&,Uuid)const;
+    Ring profileRing(Point,Point,double,double,double,int,double,bool)const;
     void resetSketch();
     void drawSketch(QPainter&);
     void sketchPress(QPointF);
@@ -135,7 +140,7 @@ private:
     double drawingStep_=0;
     Point projectPoint(QPointF);
     void publishSupport(Support);
-    bool drawingFigure() const {return brush_==Brush::Figure||brush_==Brush::Slab||brush_==Brush::Wall||brush_==Brush::Rectangle||brush_==Brush::Square;}
+    bool drawingFigure() const {return profile_!=figures::Shape::Free||brush_==Brush::Figure||brush_==Brush::Slab||brush_==Brush::Wall||brush_==Brush::Rectangle||brush_==Brush::Square;}
     void confirmFigure(Point);
     void confirmRamp(double);
     void releaseResources();
@@ -149,6 +154,38 @@ private:
     Uuid selected_; // Único objetivo habilitado para el manipulador.
     std::unordered_set<Uuid> selection_, hidden_;
     EditorCamera camera_;
+    struct Pane {
+        EditorCamera camera;
+        bool grid=true, axes=true;
+        float snap=0;
+        int style=0, layers=31;
+        double level=0, pitch=1;
+    };
+    Pane panes_[4];
+    int countViews_=1, active_=0, current_=0, splitter_=0;
+    bool enlarged_=false, measuring_=false;
+    double splitX_=.5,splitY_=.5;
+    std::optional<QVector3D> ruler_;
+    QString distance_;
+    QRect area(int index) const;
+    void storePane();
+    void loadPane(int);
+    void paintPane();
+    bool route(QEvent*);
+    void viewportGL();
+    void clipPane(QPainter&);
+    QVector3D planePoint(QPointF)const;
+public:
+    void views(int count);
+    int viewCount()const{return countViews_;}
+    int activePane()const{return active_;}
+    QSize size()const{return area(current_).size();}
+    int width()const{return size().width();}
+    int height()const{return size().height();}
+    QRect rect()const{return QRect(QPoint(),size());}
+    QVariantMap workspace();
+    void restoreWorkspace(QVariantMap);
+private:
     enum class Gesture { Idle, Select, Orbit, Pan, Transform };
     Gesture gesture_ = Gesture::Idle;
     Qt::MouseButton button_ = Qt::NoButton;

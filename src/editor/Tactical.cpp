@@ -1169,7 +1169,7 @@ public:
             if(inGame&&prefs::layer(&view,"diagnostics"))freeGrid(p);
             drawWalk(p);return;
         }
-        if(presenting() && visible->isChecked() && current() && data){
+        if(visible->isChecked() && current() && data){
             if(!inGame||prefs::layer(&view,"diagnostics"))render(&p,{},nullptr);
             if(play->isChecked()&&pawn)drawWalk(p);
         }

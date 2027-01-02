@@ -457,3 +457,7 @@ Las colocaciones nuevas de cubo, esfera, cilindro y plano desde la biblioteca so
 ### [Cierre de CON-3](CIERRE_CON3.md)
 
 Las personalizaciones viven en la escena. La resolución por instancia mantiene aislada la definición compartida. Cancelar conserva las aplicaciones ya confirmadas y descarta únicamente la sesión pendiente.
+
+## Espacio multivista del editor · Cierre integrado
+
+Las vistas del [espacio multivista](CIERRE_UI01.md) comparten entidades, selección e historial. Ocultar una capa o el panel táctico conserva los datos de movimiento. Los perfiles de huecos y exclusiones producen contornos del apoyo y mantienen sus reglas diferenciadas.

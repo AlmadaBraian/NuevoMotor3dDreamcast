@@ -755,3 +755,17 @@ El administrador usa una vista filtrada sobre el modelo de TexturePanel y su cac
 ### [Cierre de CON-3](CIERRE_CON3.md)
 
 La biblioteca central reutiliza las acciones de construcción y el índice de texturas. La disposición Qt pertenece al editor. El borrador de apariencia agrupa cambios entre objetos en una sola operación de historial.
+
+## UI-01 · Áreas del editor
+
+Un QOpenGLWidget dibuja solo las áreas visibles mediante glViewport y glScissor. Las áreas usan la misma escena, geometría, buffers, texturas, historial y controladores. Cada una conserva cámara y opciones de visualización. Los eventos se expresan en coordenadas locales del área. La sesión de juego mantiene su visor propio.
+
+La disposición usa QMainWindow y QDockWidget con el estado Qt de versión 33. Se conservan las preferencias compatibles de CON-3.3 y se guardan por separado los datos de vistas y espacios personalizados en Editor6C. No se amplía ningún formato de proyecto. [Guía](UI01.md).
+
+### UI-01.1
+
+El mero tránsito del puntero no cambia la vista elegida. El rótulo y Vista activa comparten menú y acciones. El panel táctico, la visibilidad general de las casillas y la máscara de cada área se gestionan por separado. La barra Edición espacial usa QToolBar y se guarda junto con los paneles mediante saveState. Para huecos y exclusiones el perfil genera un anillo temporal en XZ sobre el plano del apoyo. El mismo camino que el dibujo libre transforma el contorno al espacio del soporte, valida y publica la edición en el historial. Se conservan los contratos de escena y las identidades existentes.
+
+## Espacio multivista del editor · Cierre integrado
+
+El [cierre multivista](CIERRE_UI01.md) incluye U07. Materiales y UV recuerda la pestaña en preferencias globales y recupera Material cuando la anterior es incompatible.

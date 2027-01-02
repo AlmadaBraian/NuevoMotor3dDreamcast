@@ -181,7 +181,7 @@ static void magnetic(bool reverse,bool paired,bool plane,bool rotate){
     auto v=w.findChild<Viewport*>();
     auto moving=reverse?a:b;
     action(w,"Superior")->trigger();emit v->selectionRequested(moving.id);
-    auto radius=w.findChild<QSpinBox*>("magnetRadius");REQUIRE(radius&&radius->isVisible());
+    auto radius=w.findChild<QSpinBox*>("magnetRadius");REQUIRE(radius&&!radius->isVisible());
     auto magnet=action(w,"Anclar");
     REQUIRE(!magnet->isChecked());
     auto drag=[&](bool expectDialog,bool accept){
@@ -213,6 +213,8 @@ static void magnetic(bool reverse,bool paired,bool plane,bool rotate){
         magnet->trigger();radius->setValue(2);
         drag(false,false);crossing(scene,false);action(w,"Deshacer")->trigger();
     }else magnet->trigger();
+    QApplication::processEvents();
+    REQUIRE(magnet->isChecked()&&radius->isVisible());
     radius->setValue(18);
     drag(false,true);
     auto verify=[&]{

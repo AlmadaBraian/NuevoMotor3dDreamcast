@@ -42,7 +42,11 @@ static void flatCases(const Scene& original){
 }
 int main(int argc,char** argv)try{
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
-    QApplication app(argc,argv);app.setStyleSheet(applicationStyle);
+    QApplication app(argc,argv);
+    QTemporaryDir isolated;
+    if(!isolated.isValid())return 2;
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,isolated.path());
+    app.setStyleSheet(applicationStyle);
     Scene scene(QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString(),{});
     MainWindow w(scene);w.resize(1380,850);w.show();
     CHECK(QTest::qWaitForWindowExposed(&w));

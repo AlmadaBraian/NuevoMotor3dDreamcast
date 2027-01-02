@@ -11,7 +11,12 @@ using namespace en::grid;
 #define CHECK(x) do{if(!(x))throw std::runtime_error(#x);}while(false)
 int main(int argc,char** argv)try{
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
-    QApplication app(argc,argv);app.setStyleSheet(applicationStyle);
+    QApplication app(argc,argv);
+    QTemporaryDir settingsDir;
+    if(!settingsDir.isValid())return 2;
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,settingsDir.path());
+    app.setStyleSheet(applicationStyle);
+
     auto scene=tacticalDemo();
     Walker w{.25,1.75,45,1,1.414,true,true,{}};
     auto prep=prepareCertified(scene,"test",{1,1});

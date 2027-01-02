@@ -13,6 +13,8 @@ using namespace en;
 int main(int argc,char** argv)try{
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
     QApplication app(argc,argv);app.setStyleSheet(applicationStyle);
+    QTemporaryDir isolated;CHECK(isolated.isValid());
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,isolated.path());
     auto scene=tacticalDemo();
     MainWindow w(scene);w.resize(1380,840);w.show();w.activateWindow();
     CHECK(QTest::qWaitForWindowExposed(&w));

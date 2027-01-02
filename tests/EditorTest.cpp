@@ -3,9 +3,12 @@
 #include "scene/SampleScene.h"
 
 #include <QApplication>
+#include <QSettings>
+#include <QTemporaryDir>
 #include <QDoubleSpinBox>
 #include <QLabel>
 #include <QPainter>
+#include <QMenu>
 #include <QSignalSpy>
 #include <QTest>
 #include <QToolBar>
@@ -113,16 +116,17 @@ void testEditor(const QString& screenshot)
     QWheelEvent wheel({}, {}, {}, {0,120}, {}, {}, Qt::NoScrollPhase, false);
     QApplication::sendEvent(view, &wheel);
     check(pan != view->grabFramebuffer(), "Zoom");
-    bar->actions().at(1)->trigger();
+    auto controls=window.findChild<QMenu*>("paneControls");check(controls,"Menú por vista");
+    window.findChild<QAction*>("resetPane")->trigger();
     check(base == view->grabFramebuffer(), "Vista inicial");
-    for (auto* action : bar->actions()) {
+    for (auto* action : controls->actions()) {
         if (action->objectName() == "grid" || action->objectName() == "axes") {
             action->trigger();
             check(base != view->grabFramebuffer(), "Visibilidad de las guías");
             action->trigger();
         }
     }
-    bar->actions().first()->trigger();
+    window.findChild<QAction*>("framePane")->trigger();
     check(base != view->grabFramebuffer() && world == scene.worldMatrix(cube.id),
           "Encuadre independiente de la escena");
     window.close();
@@ -345,8 +349,14 @@ int main(int argc, char** argv)
 {
     QSurfaceFormat::setDefaultFormat(en::Viewport::surfaceFormat());
     QApplication app(argc, argv);
+    QTemporaryDir isolated;
+    if(!isolated.isValid())return 2;
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,isolated.path());
     try {
         testEditor(app.arguments().value(1));
+        QTemporaryDir separate;
+        if(!separate.isValid())return 2;
+        QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,separate.path());
         testInteraction();
         return 0;
     } catch (const std::exception& error) {

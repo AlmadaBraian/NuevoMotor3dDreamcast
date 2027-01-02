@@ -1900,3 +1900,7 @@ Un proyecto anterior requiere copia explícita para la primera escritura de form
 ### [Cierre de CON-3](CIERRE_CON3.md)
 
 Quedan aceptados los dos formatos de apariencia descritos arriba. CON-3.3 conserva escena v5, figuras, proyecto y catálogos. Las preferencias de biblioteca y la disposición no forman parte del proyecto.
+
+## Espacio multivista del editor · Cierre integrado
+
+El [espacio multivista del editor](CIERRE_UI01.md) guarda paneles, barra, vistas y pestaña de materiales en preferencias globales. Se mantienen escena v5 y los formatos de proyecto, catálogo, figuras y apariencia.

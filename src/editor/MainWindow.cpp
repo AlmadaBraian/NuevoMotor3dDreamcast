@@ -177,9 +177,7 @@ QVBoxLayout* panel(const QString& title, QWidget* widget)
     auto* layout = new QVBoxLayout(widget);
     layout->setContentsMargins(0,0,0,0);
     layout->setSpacing(0);
-    auto* heading = new QLabel(title);
-    heading->setObjectName("heading");
-    layout->addWidget(heading);
+    widget->setAccessibleName(title);
     return layout;
 }
 
@@ -213,7 +211,17 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     auto* layout = new QHBoxLayout(panels);
     layout->setContentsMargins(0,1,0,1);
     layout->setSpacing(1);
-    auto hierarchy=createHierarchy();hierarchy->setObjectName("hierarchyPanel");layout->addWidget(hierarchy);
+    auto hierarchy=createHierarchy();hierarchy->setObjectName("hierarchyPanel");setDockOptions(AnimatedDocks|AllowNestedDocks|AllowTabbedDocks|GroupedDragging);
+    auto makeDock=[this](QString id,QString title,QWidget* widget,Qt::DockWidgetArea side){
+        auto dock=new QDockWidget(title,this);dock->setObjectName(id);
+        if(widget){
+            widget->setMaximumWidth(QWIDGETSIZE_MAX);widget->setMinimumWidth(id=="inspectorDock"?278:170);
+            dock->setWidget(widget);
+            connect(dock->toggleViewAction(),&QAction::toggled,widget,[widget](bool on){if(on)widget->show();});
+        }
+        addDockWidget(side,dock);return dock;
+    };
+    auto treeDock=makeDock("hierarchyDock","Jerarquía",hierarchy,Qt::LeftDockWidgetArea);
     auto* center = new QWidget;
     auto* centerLayout = new QVBoxLayout(center);
     centerLayout->setContentsMargins(0,0,0,0);
@@ -235,10 +243,12 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     centerLayout->addWidget(viewport_, 1);
     layout->addWidget(center, 1);
     auto* inspector=createInspector();
-    inspector->setObjectName("propertyPanel");layout->addWidget(inspector);
+    inspector->setObjectName("propertyPanel");auto inspectorDock=makeDock("inspectorDock","Inspector",inspector,Qt::RightDockWidgetArea);
+    auto tacticalDock=makeDock("tacticalDock","Cuadrícula táctica",nullptr,Qt::RightDockWidgetArea);
+    tacticalDock->hide();
     auto* toggle=new QToolButton;
     toggle->setObjectName("tacticalToggle");
-    toggle->setText(tr("Cuadrícula táctica"));
+    toggle->setText(tr("Panel táctico"));
     toggle->setCheckable(true);
     toggle->setToolTip(tr("Configuración e inspección temporal de casillas"));
     auto runGame=new QPushButton("▶  Ejecutar juego");
@@ -258,18 +268,31 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
         if(viewport_->dragging()){statusBar()->showMessage("Terminá el arrastre antes de ejecutar.");return;}
         openPlaytest(this,*viewport_,scene_,store_.project.id);
     });
-    connect(toggle,&QToolButton::toggled,this,[=](bool on){
-        if(on)viewport_->setBrush(Viewport::Brush::Entity);
-        inspector->setVisible(!on&&!inspector->property("prefHidden").toBool());
-        if(on && !viewport_->tactical){
+    auto ensureTactical=[=]{
+        if(!viewport_->tactical){
             viewport_->tactical=makeTactical(*viewport_,scene_,store_.project.id);
-            layout->addWidget(viewport_->tactical);
+            viewport_->tactical->setMaximumWidth(QWIDGETSIZE_MAX);
+            viewport_->tactical->setMinimumWidth(210);
+            tacticalDock->setWidget(viewport_->tactical);
+            // Opening the dock is passive. Explicit pawn selection owns the next click.
+            auto choose=viewport_->tactical->findChild<QPushButton*>("motionSelect");
+            connect(choose,&QPushButton::clicked,viewport_,[v=viewport_]{
+                if(v->brush_!=Viewport::Brush::Entity&&!v->dragging())v->setBrush(Viewport::Brush::Entity);
+            });
+            viewport_->tactical->show();
         }
-        if(viewport_->tactical)viewport_->tactical->setVisible(on);
+    };
+    connect(toggle,&QToolButton::toggled,this,[=](bool on){
+        if(on)ensureTactical();
+        tacticalDock->setVisible(on);if(on)tacticalDock->raise();
         viewport_->update();
     });
+    connect(tacticalDock->toggleViewAction(),&QAction::toggled,this,[=](bool on){
+        if(on)ensureTactical();
+        QSignalBlocker block(toggle);toggle->setChecked(on);viewport_->update();
+    });
     connect(viewport_,&Viewport::brushChanged,this,[=]{
-        if(viewport_->brush_!=Viewport::Brush::Entity)toggle->setChecked(false);
+
         bool edge=viewport_->brush_==Viewport::Brush::EdgeRamp;
         if(edge&&!viewport_->rampInspector_){
             viewport_->rampInspector_=new RampInspector(*viewport_);
@@ -279,7 +302,7 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
             panel->setVisible(edge);
             if(edge)panel->begin();
         }
-        inspector->setVisible(!edge&&!toggle->isChecked()&&!inspector->property("prefHidden").toBool());
+
     });
     setCentralWidget(panels);
     statusBar()->showMessage(tr("Clic para seleccionar    ·    Alt + izquierdo para girar    ·    Derecho o central para desplazar    ·    Rueda para zoom"));
@@ -328,10 +351,19 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     viewport_->setFocus();
     resize(QSize(1320, 800).boundedTo(screen()->availableGeometry().size() * 0.9));
     prefs::install(*this,*viewport_,store_);
+    #include "Workspace.inl"
     auto saved=panels::preferences().value("libraries33").toByteArray();
     if(!saved.isEmpty()){
-        if(panels::preferences().value("hasResources33").toBool()){openLibrary();library_->hide();}
+        if(panels::preferences().value("hasResources33").toBool()&&!library_){openLibrary();library_->hide();}
         panels::restore(*this,saved);
+        if(views01.isEmpty()){
+            // Older layouts contain libraries only. Avoid stacking two tall docks.
+            for(auto d:{textureDock,findChild<QDockWidget*>("library")}){
+                if(!d||d->isHidden()||d->isFloating())continue;
+                auto peer=dockWidgetArea(d)==Qt::LeftDockWidgetArea?treeDock:inspectorDock;
+                if(!peer->isHidden()&&tabifiedDockWidgets(d).isEmpty())tabifyDockWidget(peer,d);
+            }
+        }
     }
     connect(qApp,&QGuiApplication::screenRemoved,this,[this]{panels::recover(*this);});
     for(auto screen:QGuiApplication::screens())
@@ -344,8 +376,11 @@ void MainWindow::createActions()
     projectActions(file);
     sceneActions(file);
     entityActions(file);
-    auto* library = entities_->addAction(tr("Biblioteca"), QKeySequence("Ctrl+B"), this, &MainWindow::openLibrary);
-    entities_->addAction("Restablecer disposición de bibliotecas",this,[this]{panels::reset(*this);})
+    auto* library=new QAction(tr("Biblioteca"),this);
+    library->setObjectName("resourcesAction");library->setShortcut(QKeySequence("Ctrl+B"));
+    library->setCheckable(true);
+    connect(library,&QAction::triggered,this,[this](bool on){if(on)openLibrary();else if(library_)library_->hide();});
+    addAction("Restablecer disposición de bibliotecas",this,[this]{panels::reset(*this);})
         ->setObjectName("resetLibraries");
     connect(viewport_, &Viewport::placed, this, [this](const Asset& asset, QVector3D p) {
         instantiate(asset.name, asset.mesh, {p.x(), p.y(), p.z()});
@@ -367,8 +402,8 @@ void MainWindow::createActions()
     connect(&history_, &QUndoStack::canUndoChanged, undo, &QAction::setEnabled);
     connect(&history_, &QUndoStack::canRedoChanged, redo, &QAction::setEnabled);
     edit->addSeparator();
-    auto* view = menuBar()->addMenu(tr("&Vista"));
-    auto* bar = addToolBar(tr("Vista"));
+    auto* view = menuBar()->addMenu(tr("&Vista"));view->setObjectName("viewMenu");
+    auto* bar = addToolBar(tr("Vista"));bar->setObjectName("editorTools");
     bar->setMovable(false);
     bar->setFloatable(false);
     bar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -391,7 +426,9 @@ void MainWindow::createActions()
     }
     connect(grid, &QAction::toggled, viewport_, &Viewport::showGrid);
     connect(axes, &QAction::toggled, viewport_, &Viewport::showAxes);
-    view->addActions(bar->actions());
+    frame->setObjectName("framePane");reset->setObjectName("resetPane");
+    for(auto a:bar->actions())bar->removeAction(a);
+    bar->setIconSize(QSize(16,16));
 
     view->addSeparator();
     viewButton_ = new QToolButton;
@@ -419,7 +456,6 @@ void MainWindow::createActions()
     addView(View::Side, tr("Lateral"));
     viewport_->setView(View::Perspective);
 
-    bar->addSeparator();
     auto* tools = new QActionGroup(this);
     auto addTool = [&](Tool tool, Icon symbol, const QString& title, const QString& tip) {
         auto* action = bar->addAction(icon(symbol), title);
@@ -449,7 +485,12 @@ void MainWindow::createActions()
     interval->setValue(1);
     interval->setSuffix(tr(" m"));
     interval->setKeyboardTracking(false);
-    bar->addWidget(interval);
+    auto contextField=[bar](QWidget* field,QAction* action){
+        auto host=new QWidget;auto row=new QHBoxLayout(host);row->setContentsMargins(0,0,0,0);
+        row->addWidget(field);bar->addWidget(host);field->hide();
+        QObject::connect(action,&QAction::toggled,field,&QWidget::setVisible);
+    };
+    contextField(interval,snap);
     bar->addSeparator();
     auto attach=bar->addAction(icon(Icon::Snap),"Anclar");
     attach->setCheckable(true);attach->setObjectName("attachEdges");
@@ -460,7 +501,7 @@ void MainWindow::createActions()
     radius->setSuffix(" px");radius->setPrefix("Radio ");
     radius->setAccessibleName("Radio de atracción magnética en píxeles");
     radius->setToolTip("Distancia de atracción en pantalla. No modifica las reglas de movimiento.");
-    bar->addWidget(radius);
+    contextField(radius,attach);
     connect(radius,&QSpinBox::valueChanged,this,[this](int value){viewport_->attractionPixels_=value;});
     connect(attach,&QAction::toggled,this,[this](bool on){
         auto v=viewport_;
@@ -470,6 +511,7 @@ void MainWindow::createActions()
     bar->addSeparator();
     bar->addAction(library);
     auto updateSnap = [this, snap, interval] {
+        viewport_->panes_[viewport_->active_].pitch=interval->value();
         viewport_->setSnap(snap->isChecked() ? interval->value() : 0.);
     };
     connect(snap, &QAction::toggled, this, updateSnap);

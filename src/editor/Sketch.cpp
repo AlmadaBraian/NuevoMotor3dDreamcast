@@ -66,10 +66,10 @@ void Viewport::resetSketch(){
     moving_.reset();path_.clear();cursor3_.reset();conflict_.clear();attachedTo_.clear();update();
     if(brush_==Brush::EdgeRamp&&rampInspector_)rampInspector_->clear();
 }
-void Viewport::setBrush(Brush mode){
+void Viewport::setBrush(Brush mode,figures::Shape shape){
     if(drag_)return;
     cancelPlacement();resetSketch();highlight(-1);
-    brush_=mode;
+    brush_=mode;profile_=shape;
     if(mode==Brush::Entity||mode==Brush::Select)unsetCursor();
     else setCursor(Qt::CrossCursor);
     emit brushChanged();
@@ -411,55 +411,115 @@ Transform Viewport::dragTransform(QPointF point){
     return result;
 }
 
+static QString profileName(figures::Shape s){
+    return QStringList{"Rectángulo","Cuadrado","Triángulo","Círculo","Elipse","Polígono regular","Libre","Trapecio","Semicírculo"}.at(int(s));
+}
 void MainWindow::spatialTools(){
     using B=Viewport::Brush;
     auto v=viewport_;
     addToolBarBreak();
     auto bar=addToolBar("Edición espacial");
-    bar->setMovable(false);
+    bar->setMovable(true);bar->setFloatable(true);
+    bar->setAllowedAreas(Qt::AllToolBarAreas);
     bar->setObjectName("spatialTools");
-    auto tool=[&](QString text,B mode,QMenu* menu=nullptr){
-        auto a=menu?menu->addAction(text):bar->addAction(text);
+    bar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    auto badge=[](QString glyph,QColor color){
+        QPixmap pix(24,24);pix.fill(Qt::transparent);QPainter p(&pix);
+        p.setRenderHint(QPainter::Antialiasing);p.setPen(color);
+        auto font=p.font();font.setPixelSize(19);font.setBold(true);p.setFont(font);
+        p.drawText(pix.rect(),Qt::AlignCenter,glyph);return QIcon(pix);
+    };
+    auto active=new QLabel("Entidades");active->setObjectName("activeSpatial");
+    active->setStyleSheet("color:#83eadb;padding:4px 8px;background:#172532;border-radius:4px");
+    auto group=[=](QString title,QString symbol,QString color,QString id){
+        auto button=new QToolButton;button->setObjectName(id);button->setText(title);
+        button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        button->setIcon(badge(symbol,QColor(color)));
+        button->setPopupMode(QToolButton::MenuButtonPopup);
+        auto menu=new QMenu(button);button->setMenu(menu);bar->addWidget(button);
+        connect(button,&QToolButton::clicked,menu,[menu]{
+            auto a=menu->defaultAction();if(a&&a->isEnabled())a->trigger();
+        });
+        auto remember=[=](QAction* a){
+            menu->setDefaultAction(a);
+            button->setToolTip(title+" · "+a->text()+"\nClic para repetir. Flecha para elegir otra herramienta.");
+        };
+        connect(menu,&QMenu::triggered,button,remember);
+        button->setToolTip(title+" · Elegí una herramienta");
+        return menu;
+    };
+    using Shape=figures::Shape;
+    auto tool=[&](QString text,B mode,QMenu* menu=nullptr,Shape profile=Shape::Free){
+        auto a=menu?menu->addAction(text):bar->addAction(badge("↖",QColor("#b9e1ff")),text);
+        if(menu&&!menu->defaultAction())menu->setDefaultAction(a);
+        a->setToolTip(text+" · Dibujá o seleccioná en la vista activa");
         if(mode==B::Ramp)a->setObjectName("buildRamp");
         if(mode==B::EdgeRamp)a->setObjectName("buildEdgeRamp");
-        a->setCheckable(true);
-        a->setChecked(v->brush_==mode);
+        a->setCheckable(true);a->setChecked(v->brush_==mode&&v->profile_==profile);
         connect(a,&QAction::triggered,this,[=]{
+            if(menu){
+                menu->setDefaultAction(a);
+                menu->parentWidget()->setToolTip(text+" · Clic para repetir o flecha para cambiar");
+            }
             auto selected=v->findSupport(v->support_);
             if((mode==B::Hole||mode==B::Exclusion)&&(!selected||(!v->filterLevel.empty()&&selected->level!=v->filterLevel))){
                 v->setBrush(B::Select);
                 statusBar()->showMessage("Seleccioná primero el apoyo y después elegí la región");
-            }else v->setBrush(mode);
+            }else v->setBrush(mode,profile);
             v->setFocus();
         });
-        connect(v,&Viewport::brushChanged,this,[=]{a->setChecked(v->brush_==mode);});
+        connect(v,&Viewport::brushChanged,this,[=]{
+            bool on=v->brush_==mode&&v->profile_==profile;
+            a->setChecked(on);
+            if(on){
+                active->setText(text);
+                // Returning to selection after publishing a shape is not a tool choice.
+            }
+        });
     };
     tool("Entidades",B::Entity);
-    bar->addSeparator();
-    tool("Seleccionar superficies",B::Select);
-    tool("Dibujar superficie",B::Surface);
-    auto figures=new QToolButton;
-    figures->setText("Figuras");
-    figures->setPopupMode(QToolButton::InstantPopup);
-    auto shapes=new QMenu(figures);
-    figures->setMenu(shapes);bar->addWidget(figures);
-    tool("Rectángulo",B::Rectangle,shapes);
-    tool("Cuadrado",B::Square,shapes);
-    tool("Rampa por borde",B::EdgeRamp);
-    tool("Dibujar rampa",B::Ramp);
-    auto editRamp=bar->addAction("Editar rampa…");
+    auto shapes=group("Superficies","▱","#71dfca","surfaceTools");
+    tool("Seleccionar superficies",B::Select,shapes);
+    tool("Dibujar superficie",B::Surface,shapes);
+    auto profiles=[&](QMenu* m,B mode,QString prefix){
+        m->addSeparator();
+        for(int i=0;i<=int(Shape::Semicircle);i++){
+            auto shape=Shape(i);
+            if(shape==Shape::Free)continue;
+            auto b=mode;
+            if(mode==B::Surface)b=shape==Shape::Square?B::Square:B::Rectangle;
+            tool(prefix+profileName(shape),b,m,shape);
+        }
+    };
+    profiles(shapes,B::Surface,"");
+    auto ramps=group("Rampas","◢","#91c1ff","rampTools");
+    tool("Rampa por borde",B::EdgeRamp,ramps);
+    tool("Dibujar rampa",B::Ramp,ramps);
+    auto editRamp=ramps->addAction("Editar rampa…");
     editRamp->setObjectName("editExistingRamp");
     connect(editRamp,&QAction::triggered,this,[v]{RampInspector::editExisting(*v);});
-    tool("Dibujar hueco",B::Hole);
-    tool("Dibujar exclusión",B::Exclusion);
-    bar->addSeparator();
+    auto holes=group("Huecos","◯","#ff96b4","holeTools");
+    tool("Dibujar hueco",B::Hole,holes);profiles(holes,B::Hole,"Hueco · ");
+    auto excluded=group("Exclusiones","⊘","#ffbb79","exclusionTools");
+    tool("Dibujar exclusión",B::Exclusion,excluded);profiles(excluded,B::Exclusion,"Exclusión · ");
+    auto edit=group("Edición","✎","#cfbcff","editTools");
+    edit->setObjectName("spatialEdit");
+    bar->addSeparator();bar->addWidget(active);
+    connect(v,&Viewport::brushChanged,active,[=]{
+        if(v->brush_==B::Figure)active->setText("Figura visual");
+        if(v->brush_==B::Slab)active->setText("Piso");
+        if(v->brush_==B::Wall)active->setText("Pared");
+    });
     for(bool last:{false,true}){
         auto button=new QToolButton;
         auto menu=new QMenu(button);
         button->setMenu(menu);button->setPopupMode(QToolButton::InstantPopup);
-        bar->addWidget(button);
+        auto host=new QWidget;auto box=new QHBoxLayout(host);box->setContentsMargins(0,0,0,0);
+        box->addWidget(button);bar->addWidget(host);
         auto plane=last?&v->end_:&v->start_;
         auto sync=[=]{
+            bool ramp=v->brush_==B::Ramp||v->brush_==B::EdgeRamp;
+            button->setVisible(ramp||(!last&&!v->cutting()&&(v->drawingFigure()||v->brush_==B::Surface)));
             QString title=QString::number(plane->height,'g',8)+" m";
             if(!plane->level.empty())title="Sin nivel";
             if(!plane->surface.empty()){
@@ -558,7 +618,7 @@ Point Viewport::projectPoint(QPointF px){
         auto r=evaluated(scene_,*s).points;
         o=r.front();n=normal(r);
     }
-    if(drawingFigure()&&(n[0]!=0||n[2]!=0))throw std::invalid_argument("Elegí una cota horizontal para la figura");
+    if(drawingFigure()&&!cutting()&&(n[0]!=0||n[2]!=0))throw std::invalid_argument("Elegí una cota horizontal para la figura");
     double den=dot(n,d);
     if(std::abs(den)<=1e-10*std::sqrt(dot(n,n)*dot(d,d)))throw std::invalid_argument("Plano de canto · girá la cámara");
     double t=dot(n,diff(o,a))/den;
@@ -732,15 +792,7 @@ void Viewport::sketchFinish(){
         if(brush_==Brush::Surface){
             publishSupport({fresh(),{},start_.level,"Superficie","manual",path_,{}});
         }else{
-            auto s=findSupport(support_);
-            if(!s)throw std::invalid_argument("Seleccioná el apoyo");
-            auto world=evaluated(scene_,*s);world.anchor.clear();
-            world.cuts.push_back({fresh(),brush_==Brush::Hole,path_});
-            auto local=attached(scene_,world,s->anchor);
-            auto result=*s;
-            result.cuts.push_back(local.cuts.back());
-            result.edited=true;
-            publishSupport(result);
+            publishSupport(withCut(path_,fresh()));
         }
     }catch(const std::exception& e){conflict_=QString::fromUtf8(e.what());update();}
 }
@@ -798,19 +850,56 @@ Ring figure(Point a,Point corner,bool square,double w,double l,double degrees,bo
     auto b=shift(a,u*x,u*z),d=shift(a,-v*z,v*x);
     return {a,b,shift(b,-v*z,v*x),d};
 }
-Ring diagonal(Point a,Point b,bool square){
-    double w=std::abs(b[0]-a[0]),l=std::abs(b[2]-a[2]);
-    if(square)w=l=std::max(w,l);
-    return figure(a,b,square,w,l,0);
 }
+Support Viewport::withCut(const Ring& points,Uuid id)const{
+    auto s=findSupport(support_);
+    if(!s)throw std::invalid_argument("Seleccioná el apoyo");
+    auto world=evaluated(scene_,*s);world.anchor.clear();
+    world.cuts.push_back({id,brush_==Brush::Hole,points});
+    auto local=attached(scene_,world,s->anchor);
+    auto result=*s;
+    result.cuts.push_back(local.cuts.back());
+    result.edited=true;
+    return result;
+}
+Ring Viewport::profileRing(Point p,Point q,double w,double l,double degrees,int segments,double upper,bool align)const{
+    using S=figures::Shape;
+    Ring result;
+    if(profile_==S::Rectangle||profile_==S::Square||profile_==S::Free)
+        result=figure(p,q,profile_==S::Square,w,l,degrees,align);
+    else{
+        if(!(w>0&&l>0)||std::abs(degrees)>360)throw std::invalid_argument("Revisá dimensiones y giro");
+        figures::Definition def;
+        def.base={profile_,w,l,upper,segments,{}};
+        auto ring=figures::topFace(def);
+        double angle=degrees*std::acos(-1.)/180;
+        double c=std::cos(angle),s=std::sin(angle);
+        double sx=std::copysign(1.,q[0]-p[0]),sz=std::copysign(1.,q[2]-p[2]);
+        double half=(profile_==S::Circle||profile_==S::Regular)?w/2:l/2;
+        for(auto v:ring){
+            double x=sx*(v[0]+w/2),z=sz*(profile_==S::Semicircle?-v[2]:v[2]+half);
+            result.push_back({p[0]+x*c-z*s,p[1],p[2]+x*s+z*c});
+        }
+    }
+    if(cutting()){
+        auto support=findSupport(support_);
+        if(!support)throw std::invalid_argument("Seleccioná el apoyo");
+        auto loop=evaluated(scene_,*support).points;
+        auto n=normal(loop),o=loop.front();
+        if(n[1]==0)throw std::invalid_argument("El apoyo no admite proyección XZ");
+        for(auto& r:result)r[1]=o[1]-((r[0]-o[0])*n[0]+(r[2]-o[2])*n[2])/n[1];
+    }
+    return result;
 }
 void Viewport::confirmFigure(Point end){
     const auto a=path_.front();
-    bool square=brush_==Brush::Square;
+    using S=figures::Shape;
+    bool square=profile_==S::Square;
+    bool single=square||profile_==S::Circle||profile_==S::Regular||profile_==S::Semicircle;
     double w=std::abs(end[0]-a[0]),l=std::abs(end[2]-a[2]);
-    if(square)w=l=std::max(w,l);
+    if(single)w=l=std::max(w,l);
     double sx=std::copysign(1.,end[0]-a[0]),sz=std::copysign(1.,end[2]-a[2]);
-    QString name=square?"Cuadrado":"Rectángulo";
+    QString name=(cutting()?QString(brush_==Brush::Hole?"Hueco · ":"Exclusión · "):QString())+profileName(profile_);
     QDialog dialog(this);
     dialog.setWindowTitle(name);
     auto form=new QFormLayout(&dialog);
@@ -820,12 +909,20 @@ void Viewport::confirmFigure(Point end){
         e->setObjectName("figure"+key);form->addRow(title,e);return e;
     };
     auto x=field("X (m)","X",a[0]),z=field("Z (m)","Z",a[2]),y=field("Altura Y (m)","Y",a[1]);
-    auto width=field(square?"Lado (m)":"Ancho (m)","Width",w);
-    auto length=square?width:field("Longitud (m)","Length",l);
+    y->setEnabled(!cutting());
+    if(cutting())form->addRow(new QLabel("Contorno proyectado en XZ sobre el apoyo elegido"));
+    auto width=field(square?"Lado (m)":single?"Diámetro (m)":"Ancho (m)","Width",w);
+    auto length=single?width:field("Longitud (m)","Length",l);
+    auto upper=profile_==S::Trapezoid?field("Base menor (m)","Upper",w/2):nullptr;
+    QSpinBox* segments=nullptr;
+    if(profile_==S::Circle||profile_==S::Ellipse||profile_==S::Regular||profile_==S::Semicircle){
+        segments=new QSpinBox;segments->setRange(3,128);segments->setValue(profile_==S::Regular?6:24);
+        form->addRow("Segmentos",segments);
+    }
     auto angle=field("Giro (°)","Angle",0);
     auto align=new QCheckBox("Permitir ajuste binario de la primera esquina");
     align->setToolTip("Si la posición impide conservar ángulos rectos, permite redondear X y Z. Puede perderse el anclaje.");
-    form->addRow(align);
+    form->addRow(align);align->setVisible(square||profile_==S::Rectangle);
     auto note=new QLabel;note->setWordWrap(true);note->setMinimumWidth(290);form->addRow(note);
     auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
     buttons->button(QDialogButtonBox::Ok)->setText("Crear "+name.toLower());
@@ -846,9 +943,14 @@ void Viewport::confirmFigure(Point end){
             double dx=value(width),dz=value(length),turn=value(angle);
             Point q{p[0]==a[0]&&dx==w?end[0]:p[0]+sx*dx,p[1],p[2]==a[2]&&dz==l?end[2]:p[2]+sz*dz};
             if(square||turn!=0)q={p[0]+sx*dx,p[1],p[2]+sz*dz};
-            auto r=figure(p,q,square,dx,dz,turn,align->isChecked());
+            auto r=profileRing(p,q,dx,dz,turn,segments?segments->value():24,upper?value(upper):dx/2,align->isChecked());
             Support s{id,{},start_.level,name.toStdString(),"manual",r,{}};
-            validateShape(s,false);validateShape(s,true);draft=s;
+            if(cutting())s=withCut(r,id);
+            validateShape(s,false);validateShape(evaluated(scene_,s),true);draft=s;
+            if(!square&&profile_!=S::Rectangle){
+                note->setText(QString("Perfil válido · %1 vértices").arg(r.size()));
+                buttons->button(QDialogButtonBox::Ok)->setEnabled(true);update();return;
+            }
             auto size=[&](Point b){return std::hypot(b[0]-r[0][0],b[2]-r[0][2]);};
             QString info=QString("Medidas resultantes · %1 × %2 m").arg(size(r[1]),0,'g',12).arg(size(r[3]),0,'g',12);
             if(std::fmod(turn,90.)!=0){
@@ -862,6 +964,7 @@ void Viewport::confirmFigure(Point end){
         buttons->button(QDialogButtonBox::Ok)->setEnabled(bool(draft));update();
     };
     for(auto e:dialog.findChildren<QLineEdit*>())connect(e,&QLineEdit::textChanged,&dialog,refresh);
+    if(segments)connect(segments,&QSpinBox::valueChanged,&dialog,refresh);
     connect(align,&QCheckBox::toggled,&dialog,refresh);
     cursor3_.reset();refresh();dialog.adjustSize();
     auto area=screen()->availableGeometry();
@@ -946,8 +1049,8 @@ void Viewport::drawSketch(QPainter& painter){
         auto world=evaluated(scene_,*s);
         if(moving_&&cursor3_)contour(world,contour_).at(vertex_)=*cursor3_;
         if(brush_==Brush::Select){
-            line(world.points,true);
-            for(auto& c:world.cuts)line(c.points,true);
+            if(panes_[current_].layers&2)line(world.points,true);
+            if(panes_[current_].layers&4)for(auto& c:world.cuts)line(c.points,true);
         }else{
             painter.setPen(QPen(QColor("#8dbdff"),3));painter.setBrush(Qt::NoBrush);
             painter.drawPolygon(screenRing(world.points));
@@ -966,14 +1069,17 @@ void Viewport::drawSketch(QPainter& painter){
                 line(r,true);
             }
         }else if(drawingFigure()){
-            hint=brush_==Brush::Square?"Cuadrado · ":brush_==Brush::Slab?"Piso · ":"Rectángulo · ";
+            hint=profile_!=figures::Shape::Free?profileName(profile_)+" · ":brush_==Brush::Slab?"Piso · ":"Rectángulo · ";
             hint+=path_.empty()?"Primera esquina":"Esquina opuesta · Esc para cancelar";
             if(r.size()==2){
                 try{
-                    auto shape=diagonal(r[0],r[1],brush_==Brush::Square);
+                    double dx=std::abs(r[1][0]-r[0][0]),dz=std::abs(r[1][2]-r[0][2]);
+                    using S=figures::Shape;
+                    if(profile_==S::Square||profile_==S::Regular||profile_==S::Circle||profile_==S::Semicircle)dx=dz=std::max(dx,dz);
+                    auto shape=profileRing(r[0],r[1],dx,dz,0,profile_==S::Regular?6:24,dx/2,false);
                     line(shape,true);
-                    hint+=QString(" · %1 × %2 m").arg(std::abs(shape[2][0]-r[0][0])).arg(std::abs(shape[2][2]-r[0][2]));
-                    if(shape[2]!=r[1])hint+=" · lado ajustado";
+                    hint+=QString(" · %1 × %2 m").arg(dx).arg(dz);
+                    if(profile_==figures::Shape::Square&&shape[2]!=r[1])hint+=" · lado ajustado";
                 }catch(const std::exception& e){hint=QString::fromUtf8(e.what());}
             }else if(!draft)line(r,false);
         }else if(brush_==Brush::EdgeRamp){

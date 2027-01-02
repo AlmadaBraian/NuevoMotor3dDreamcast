@@ -180,7 +180,11 @@ static void draw(bool snap,int drift,bool anchor=false,bool gap=false,bool byEdg
 }
 int main(int argc,char** argv)try{
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
-    QApplication app(argc,argv);app.setStyleSheet(applicationStyle);
+    QApplication app(argc,argv);
+    QTemporaryDir isolated;
+    if(!isolated.isValid())return 2;
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,isolated.path());
+    app.setStyleSheet(applicationStyle);
     draw(true,0,true,false,true,argc>1?QString::fromLocal8Bit(argv[1]):QString());
     draw(false,2);draw(false,2,true);draw(true,2,true);draw(true,0,true,true);draw(false,2,true,true);
     return 0;

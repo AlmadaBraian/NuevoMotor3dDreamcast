@@ -1094,3 +1094,7 @@ El autor aprueba la alternativa A de [Fix6](PROPUESTA_CON1_FIX6.md) para CON-1. 
 ### [Cierre de CON-3](CIERRE_CON3.md)
 
 A-148 sigue parcial. B01–B07 y B11 se aceptan en el alcance documentado, con B06 y B11 progresivos. B12 orienta el diagnóstico preliminar. No se fija exportación Dreamcast. B08–B10 se reservan para CON-8. La apariencia por instancia conserva identidad y fuente, con compatibilidad independiente por propiedad.
+
+## Espacio multivista del editor · Cierre integrado
+
+El [cierre de UI-01 y UI-01.1](CIERRE_UI01.md) acredita el espacio de trabajo del editor, U07 y la barra de superficies. La denominación de la etapa no implica completar la decisión homónima de interfaces de juego de A-135 ni todo A-148.

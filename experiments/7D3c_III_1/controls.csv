@@ -1,0 +1,8 @@
+fault,witness
+equal_area_shift,1/4:1/2
+moved_hole,3/8:3/8
+missing_ulp,1/2:9007199254740993/18014398509481984
+filled_gap,1/2:1/2
+merged_pinch,components
+touchHoleEdge,closed hole intersects Q
+touchHoleVertex,closed hole intersects Q

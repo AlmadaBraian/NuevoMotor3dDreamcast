@@ -1,0 +1,1685 @@
+[
+  {
+    "case": "A01_edge_shared",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "0/1",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A02_point_only",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/2",
+      "restricted": "0/1",
+      "components": [
+        "1/4",
+        "1/4"
+      ],
+      "central_component": null,
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/2",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A03_line_zero_width",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "38942226439011211537434364744827/81129638414606681695789005144064",
+      "restricted": "0/1",
+      "components": [
+        "38942226439011211537434364744827/162259276829213363391578010288128",
+        "38942226439011211537434364744827/162259276829213363391578010288128"
+      ],
+      "central_component": null,
+      "surface_center": -1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "38942226439011211537434364744827/81129638414606681695789005144064",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A04_corridor_1e-1",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "33263151749988740936425372867625/40564819207303340847894502572032",
+      "restricted": "0/1",
+      "components": [
+        "33263151749988740936425372867625/40564819207303340847894502572032"
+      ],
+      "central_component": "33263151749988740936425372867625/40564819207303340847894502572032",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "33263151749988740936425372867625/40564819207303340847894502572032",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A05_corridor_1e-2",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "16266492502128640607747218769707/20282409603651670423947251286016",
+      "restricted": "0/1",
+      "components": [
+        "16266492502128640607747218769707/20282409603651670423947251286016"
+      ],
+      "central_component": "16266492502128640607747218769707/20282409603651670423947251286016",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "16266492502128640607747218769707/20282409603651670423947251286016",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A06_corridor_1e-3",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "32459968329684135153329351459183/40564819207303340847894502572032",
+      "restricted": "0/1",
+      "components": [
+        "32459968329684135153329351459183/40564819207303340847894502572032"
+      ],
+      "central_component": "32459968329684135153329351459183/40564819207303340847894502572032",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "32459968329684135153329351459183/40564819207303340847894502572032",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A07_corridor_2^-30",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "3868562623667533499282227/4835703278458516698824704",
+      "restricted": "0/1",
+      "components": [
+        "3868562623667533499282227/4835703278458516698824704"
+      ],
+      "central_component": "3868562623667533499282227/4835703278458516698824704",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "3868562623667533499282227/4835703278458516698824704",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A08_corridor_2^-40",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "3961408125714117819504997171/4951760157141521099596496896",
+      "restricted": "0/1",
+      "components": [
+        "3961408125714117819504997171/4951760157141521099596496896"
+      ],
+      "central_component": "3961408125714117819504997171/4951760157141521099596496896",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "3961408125714117819504997171/4951760157141521099596496896",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A09_corridor_one_ulp",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "32451855365842675380475378479923/40564819207303340847894502572032",
+      "restricted": "0/1",
+      "components": [
+        "32451855365842675380475378479923/40564819207303340847894502572032"
+      ],
+      "central_component": "32451855365842675380475378479923/40564819207303340847894502572032",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "32451855365842675380475378479923/40564819207303340847894502572032",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A10_partial_coincident_edge",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "3/4",
+      "restricted": "0/1",
+      "components": [
+        "3/4"
+      ],
+      "central_component": "3/4",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "3/4",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A11_positive_overlap",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "0/1",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A12_positive_gap_2^-40",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "549755813887/549755813888",
+      "restricted": "0/1",
+      "components": [
+        "549755813887/1099511627776",
+        "549755813887/1099511627776"
+      ],
+      "central_component": null,
+      "surface_center": -1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "549755813887/549755813888",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A13_U_polygon",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "5/8",
+      "restricted": "0/1",
+      "components": [
+        "5/8"
+      ],
+      "central_component": null,
+      "surface_center": -1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "5/8",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A14_U_triangulation_diag_a",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "5/8",
+      "restricted": "0/1",
+      "components": [
+        "5/8"
+      ],
+      "central_component": null,
+      "surface_center": -1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "5/8",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A15_U_triangulation_diag_b",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "5/8",
+      "restricted": "0/1",
+      "components": [
+        "5/8"
+      ],
+      "central_component": null,
+      "surface_center": -1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "5/8",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A16_U_fragment_order_reversed",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "5/8",
+      "restricted": "0/1",
+      "components": [
+        "5/8"
+      ],
+      "central_component": null,
+      "surface_center": -1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "5/8",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A17_same_fragment_vertices_reversed",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "5/8",
+      "restricted": "0/1",
+      "components": [
+        "5/8"
+      ],
+      "central_component": null,
+      "surface_center": -1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "5/8",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A18_hole_in_fragments",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "19471113219505603967277331424215/20282409603651670423947251286016",
+      "restricted": "0/1",
+      "components": [
+        "19471113219505603967277331424215/20282409603651670423947251286016"
+      ],
+      "central_component": null,
+      "surface_center": 1,
+      "hole_center": 1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "19471113219505603967277331424215/20282409603651670423947251286016",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A19_hole_splits_corridor",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "66364044223148269212020709594759/81129638414606681695789005144064",
+      "restricted": "0/1",
+      "components": [
+        "66364044223148269212020709594759/162259276829213363391578010288128",
+        "66364044223148269212020709594759/162259276829213363391578010288128"
+      ],
+      "central_component": null,
+      "surface_center": 1,
+      "hole_center": 1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "66364044223148269212020709594759/81129638414606681695789005144064",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "A20_concave_point_pinch",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "3/4",
+      "restricted": "0/1",
+      "components": [
+        "3/8",
+        "3/8"
+      ],
+      "central_component": null,
+      "surface_center": -1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "3/4",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C01_outer_edge_center",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/2",
+      "restricted": "0/1",
+      "components": [
+        "1/2"
+      ],
+      "central_component": "1/2",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/2",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C02_outer_vertex_center",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/4",
+      "restricted": "0/1",
+      "components": [
+        "1/4"
+      ],
+      "central_component": "1/4",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/4",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C03_hole_edge_center",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "7/8",
+      "restricted": "0/1",
+      "components": [
+        "7/8"
+      ],
+      "central_component": null,
+      "surface_center": 1,
+      "hole_center": 0,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "7/8",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C04_hole_vertex_center",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "31/32",
+      "restricted": "0/1",
+      "components": [
+        "31/32"
+      ],
+      "central_component": null,
+      "surface_center": 1,
+      "hole_center": 0,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "31/32",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C05_exclusion_edge_center",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "1/8",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": 0,
+      "exclusion_mask": 1,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C06_exclusion_vertex_center",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "1/32",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": 0,
+      "exclusion_mask": 1,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C07_outer_boundary_nextafter_low",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "9007199254740991/18014398509481984",
+      "restricted": "0/1",
+      "components": [
+        "9007199254740991/18014398509481984"
+      ],
+      "central_component": null,
+      "surface_center": -1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "9007199254740991/18014398509481984",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C08_outer_boundary_nextafter_high",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "4503599627370497/9007199254740992",
+      "restricted": "0/1",
+      "components": [
+        "4503599627370497/9007199254740992"
+      ],
+      "central_component": "4503599627370497/9007199254740992",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "4503599627370497/9007199254740992",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C09_coincident_exclusions",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "1/4",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": 1,
+      "exclusion_mask": 3,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C10_overlapping_exclusions",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "1/2",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": 1,
+      "exclusion_mask": 3,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C11_exclusion_nested",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "830767497365572455152524550880625/1298074214633706907132624082305024",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": 1,
+      "exclusion_mask": 3,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C12_hole_boundary_one_ulp_low",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "31525197391593471/36028797018963968",
+      "restricted": "0/1",
+      "components": [
+        "31525197391593471/36028797018963968"
+      ],
+      "central_component": null,
+      "surface_center": 1,
+      "hole_center": 1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "31525197391593471/36028797018963968",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C13_hole_boundary_one_ulp_high",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "15762598695796737/18014398509481984",
+      "restricted": "0/1",
+      "components": [
+        "15762598695796737/18014398509481984"
+      ],
+      "central_component": "15762598695796737/18014398509481984",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "15762598695796737/18014398509481984",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C14_exclusion_boundary_one_ulp_low",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "4503599627370497/36028797018963968",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": 1,
+      "exclusion_mask": 1,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C15_exclusion_boundary_one_ulp_high",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "2251799813685247/18014398509481984",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "C16_nearly_coincident_exclusion_edges",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "1/4",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": 1,
+      "exclusion_mask": 3,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "D01_full_coverage",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "0/1",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "D02_center_policy_partial",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/2",
+      "restricted": "0/1",
+      "components": [
+        "1/2"
+      ],
+      "central_component": "1/2",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/2",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "D03_threshold_exact_75",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "3/4",
+      "restricted": "0/1",
+      "components": [
+        "3/4"
+      ],
+      "central_component": "3/4",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "3/4",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "D04_threshold_one_ulp_below",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "6755399441055743/9007199254740992",
+      "restricted": "0/1",
+      "components": [
+        "6755399441055743/9007199254740992"
+      ],
+      "central_component": "6755399441055743/9007199254740992",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "6755399441055743/9007199254740992",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "D05_threshold_one_ulp_above",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "6755399441055745/9007199254740992",
+      "restricted": "0/1",
+      "components": [
+        "6755399441055745/9007199254740992"
+      ],
+      "central_component": "6755399441055745/9007199254740992",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "6755399441055745/9007199254740992",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "D06_tiny_positive_area",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1099511627776",
+      "restricted": "0/1",
+      "components": [
+        "1/1099511627776"
+      ],
+      "central_component": null,
+      "surface_center": -1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/1099511627776",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "D07_zero_area_contact",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "0/1",
+      "restricted": "0/1",
+      "components": [],
+      "central_component": null,
+      "surface_center": -1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "0/1",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "D08_exclusion_covers_support",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/4",
+      "restricted": "1/4",
+      "components": [
+        "1/4"
+      ],
+      "central_component": "1/4",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": 1,
+      "exclusion_mask": 1,
+      "coverage": "1/4",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "D09_exclusion_looks_like_split",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "1/1",
+      "restricted": "1801439850948199/18014398509481984",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": 1,
+      "exclusion_mask": 1,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "D10_exclusion_overlaps_hole",
+    "surface_id": "surface-a",
+    "observed": {
+      "area": "19471113219505603967277331424215/20282409603651670423947251286016",
+      "restricted": "38942226439011204331674960952033/324518553658426726783156020576256",
+      "components": [
+        "19471113219505603967277331424215/20282409603651670423947251286016"
+      ],
+      "central_component": null,
+      "surface_center": 1,
+      "hole_center": 1,
+      "exclusion_center": 1,
+      "exclusion_mask": 1,
+      "coverage": "19471113219505603967277331424215/20282409603651670423947251286016",
+      "policies": {
+        "complete": false,
+        "center": false,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": true,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "B01_different_uuid_shared_edge",
+    "surface_id": "00000000-0000-0000-0000-000000000001",
+    "observed": {
+      "area": "1/2",
+      "restricted": "0/1",
+      "components": [
+        "1/2"
+      ],
+      "central_component": "1/2",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/2",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": null,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "B01_different_uuid_shared_edge",
+    "surface_id": "00000000-0000-0000-0000-000000000002",
+    "observed": {
+      "area": "1/2",
+      "restricted": "0/1",
+      "components": [
+        "1/2"
+      ],
+      "central_component": "1/2",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/2",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": null,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "B02_different_uuid_same_projection",
+    "surface_id": "00000000-0000-0000-0000-000000000011",
+    "observed": {
+      "area": "1/1",
+      "restricted": "0/1",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": null,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "B02_different_uuid_same_projection",
+    "surface_id": "00000000-0000-0000-0000-000000000012",
+    "observed": {
+      "area": "1/1",
+      "restricted": "0/1",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": null,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "B03_different_heights",
+    "surface_id": "00000000-0000-0000-0000-000000000021",
+    "observed": {
+      "area": "1/1",
+      "restricted": "0/1",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": null,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "B03_different_heights",
+    "surface_id": "00000000-0000-0000-0000-000000000022",
+    "observed": {
+      "area": "1/1",
+      "restricted": "0/1",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": null,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "B03_different_heights",
+    "surface_id": "00000000-0000-0000-0000-000000000023",
+    "observed": {
+      "area": "1/1",
+      "restricted": "0/1",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": null,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "B04_fragmented_vs_independent",
+    "surface_id": "00000000-0000-0000-0000-000000000031",
+    "observed": {
+      "area": "1/1",
+      "restricted": "0/1",
+      "components": [
+        "1/1"
+      ],
+      "central_component": "1/1",
+      "surface_center": 1,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/1",
+      "policies": {
+        "complete": true,
+        "center": true,
+        "minimum_75": true
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": null,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "B04_fragmented_vs_independent",
+    "surface_id": "00000000-0000-0000-0000-000000000032",
+    "observed": {
+      "area": "1/2",
+      "restricted": "0/1",
+      "components": [
+        "1/2"
+      ],
+      "central_component": "1/2",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/2",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": null,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  },
+  {
+    "case": "B04_fragmented_vs_independent",
+    "surface_id": "00000000-0000-0000-0000-000000000033",
+    "observed": {
+      "area": "1/2",
+      "restricted": "0/1",
+      "components": [
+        "1/2"
+      ],
+      "central_component": "1/2",
+      "surface_center": 0,
+      "hole_center": -1,
+      "exclusion_center": -1,
+      "exclusion_mask": 0,
+      "coverage": "1/2",
+      "policies": {
+        "complete": false,
+        "center": true,
+        "minimum_75": false
+      }
+    },
+    "checks": {
+      "area_status": true,
+      "components_status": true,
+      "restricted_area_status": true,
+      "center_status": null,
+      "policy_status": true
+    },
+    "overall": "cumple"
+  }
+]

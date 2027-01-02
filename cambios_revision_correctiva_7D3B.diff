@@ -1,0 +1,700 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -26,7 +26,7 @@
+ 
+ El autor aprobó [A-145](docs/TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) y autorizó su implementación. La biblioteca C++17 `en_grid` resuelve configuraciones en memoria, proyecta coordenadas y representa identidades y referencias. Los contratos de entrada, resultados, proveedores, vigencia y consultas se comprobaron con datos sintéticos. El editor de 7C.1 conserva su interfaz y sus formatos.
+ 
+-Pasaron las dos [suites nuevas](PRUEBAS_7D3B.md) y las 17 regresiones Release. P-174 sigue abierto. El [informe](INFORME_ETAPA7D3B.md) detalla el alcance presentado al autor. Quedan pendientes la revisión y el cierre formal. No se inició 7D.3c.
++La [revisión correctiva](INFORME_REVISION_CORRECTIVA_7D3B.md) reprodujo siete fallos y verificó sus correcciones. Pasaron las tres [suites neutrales](PRUEBAS_7D3B.md) con y sin editor. Las 17 regresiones Release conservan sus condiciones. P-174 sigue abierto. El [informe](INFORME_ETAPA7D3B.md) detalla el alcance presentado al autor. Quedan pendientes la revisión y el cierre formal. No se inició 7D.3c.
+ 
+ ## Objetivos
+ 
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -655,10 +655,10 @@
+ 
+ [A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) se materializa en [en_grid](../src/grid/), destino C++17 sin dependencias de enlace con el editor. Reutiliza tipos de valor de Scene y Spatial. La resolución de configuración y las operaciones de coordenadas no consultan documentos, preferencias ni selección visual. La instantánea posee una copia constante de las entradas, separa geometría de definición y mundial e incluye procedencia, revisiones, transformaciones de ancestros y diagnósticos de pérdida previa.
+ 
+-[Contracts.h](../src/grid/Contracts.h) distingue validar, clasificar, intersectar, restar, unir, medir área, identificar componentes, evaluar altura y calcular envolvente. Cada solicitud contiene operación, instantánea, ejecución, opciones y cancelación. El coordinador comprueba capacidades y el tipo de respuesta. El proveedor de prueba se identifica como sintético y solo devuelve un área controlada. No hay backend productivo.
+-
+-Los estados de A-84 se separan de ejecución, completitud, vigencia y compatibilidad. Una propiedad sin evaluar o indeterminada no entrega valor. Las causas distinguen incertidumbre numérica, pérdida heredada, entrada inválida, datos insuficientes, operación no soportada, recursos, cancelación, error interno y origen desconocido. El contrato permite conservar evidencia parcial con diagnósticos enlazados.
+-
+-La comprobación de publicación compara ejecución, revisiones, contexto, orden y marcas conjuntas de registros e índice. Rechaza evidencia sintética para producto. La vista prevé vectores dispersos por superficie y continuación en la misma publicación. Las consultas distinguen centro nominal, apoyo puntual e intersección nominal o real. Se conservan empates y múltiples apoyos sin tope por columna. No se construyen índices ni se ejecutan consultas. La regeneración completa será la referencia (R04).
+-
+-Las dos [suites de fundamentos](../PRUEBAS_7D3B.md) verifican estos controles en memoria. La revisión del autor, P-45, P-162, P-164, P-171 y P-173 siguen pendientes.
++[Contracts.h](../src/grid/Contracts.h) distingue validar, clasificar, intersectar, restar, unir, medir área, identificar componentes, evaluar altura y calcular envolvente. Cada solicitud contiene operación, instantánea, ejecución, opciones y cancelación. El coordinador comprueba capacidades y el tipo de respuesta. Los dobles sintéticos ejercitan respuestas válidas y errores de contrato. El coordinador verifica el tipo antes de conservar una respuesta cancelada. Una respuesta incompatible se descarta y conserva el diagnóstico de contrato junto al de cancelación. No hay backend productivo.
++
++Los estados de A-84 se separan de ejecución, completitud, vigencia y compatibilidad. La ejecución distingue pendiente y en curso. Una propiedad sin evaluar, indeterminada, no evaluable o no aplicable carece de valor conocido. Las causas distinguen incertidumbre numérica, pérdida heredada, entrada inválida, datos insuficientes, operación no soportada, recursos, cancelación, error interno y origen desconocido. El contrato permite conservar evidencia parcial con diagnósticos enlazados.
++
++La comprobación de publicación compara ejecución, revisiones, contexto, orden y marcas conjuntas de registros e índice. El control estructural solo verifica los registros suministrados. Incluso una vista vacía puede ser coherente. Sin prueba independiente del alcance, inspectPublication mantiene la cobertura del trabajo sin verificar y publishable impide la publicación productiva. El modo de prueba solo ejercita la estructura. La vista prevé vectores dispersos por superficie y continuación en la misma publicación. Las consultas distinguen centro nominal, apoyo puntual e intersección nominal o real. El contrato expresa búsquedas por encima, por debajo o por proximidad a una altura, con empate o incertidumbre. Las consultas regionales distinguen área positiva y contacto sin área por punto o borde. La solicitud explicita si incluye esos contactos. No se impone un máximo de apoyos por columna. No se construyen índices ni se ejecutan consultas. La regeneración completa será la referencia (R04).
++
++Las tres [suites de fundamentos](../PRUEBAS_7D3B.md) verifican estos controles en memoria. La revisión del autor, P-45, P-162, P-164, P-171 y P-173 siguen pendientes.
+diff --git a/docs/PROJECT_FORMAT.md b/docs/PROJECT_FORMAT.md
+--- a/docs/PROJECT_FORMAT.md
++++ b/docs/PROJECT_FORMAT.md
+@@ -1755,4 +1755,4 @@
+ 
+ La resolución distingue configuración efectiva, ausencia deliberada, herencia sin resolver, entrada incompleta, inválida o no evaluable. La vista previa de retirada enumera dependencias y referencias heredadas suministradas, también de escenas cerradas. No modifica definiciones. Las [pruebas](../PRUEBAS_7D3B.md) usan objetos en memoria, sin abrir ni escribir documentos para resolverlos.
+ 
+-No cambian versiones, campos JSON, lectores ni escritores. Los identificadores de ejecución y publicación y los registros derivados no adquieren autoridad persistente. P-163 y H13 siguen abiertos. El historial y las modificaciones permanentes requieren coordinación recuperable posterior.
++No cambian versiones, campos JSON, lectores ni escritores. Los identificadores de ejecución y publicación y los registros derivados no adquieren autoridad persistente. La revisión correctiva conserva en memoria las causas de incertidumbre y los estados por propiedad. Una normalización angular no representable no sustituye la declaración original ni produce una clave efectiva. P-163 y H13 siguen abiertos. El historial y las modificaciones permanentes requieren coordinación recuperable posterior.
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -89,7 +89,7 @@
+ 2. [Ampliación experimental](../INFORME_AMPLIACION_7D3A.md) completada con 50 fixtures, 56 evaluaciones por superficie, sondas de incertidumbre y nueve escenarios de transformación. G01–G05 conservan los contratos y delimitan la evidencia.
+ 3. [Verificación complementaria](../INFORME_REGRESION_7D3A.md) con antecedente final Release de 17/17 en 253,29 s. P-174 permanece abierto y no bloquea el cierre. Mantener `import_model` en regresiones con 45 s.
+ 
+-**7D.3b — Fundamentos del modelo neutral.** [A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) aprobada. Implementación en memoria presentada para revisión del autor, sin cierre formal. Se verificaron configuración, coordenadas, identidad y comprobaciones de contratos con dos suites nuevas y 17 regresiones Release. La medición se limita a registros sintéticos. [Alcance y pruebas diferidas](../MATRIZ_TRAZABILIDAD_7D3B.md).
++**7D.3b — Fundamentos del modelo neutral.** [A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) aprobada. Implementación en memoria presentada para revisión del autor, sin cierre formal. Las dos suites iniciales se complementaron con una [suite correctiva](../tests/GridReviewTest.cpp) para precisión, coherencia de evidencia, cancelación y contratos. Las 17 regresiones Release se comprueban por separado. La revisión mantiene pendiente el cierre por el autor. La medición se limita a registros sintéticos. [Alcance y pruebas diferidas](../MATRIZ_TRAZABILIDAD_7D3B.md).
+ 
+ Los bloques siguientes requieren autorización y no se iniciaron.
+ 
+diff --git a/docs/SCENE_MODEL.md b/docs/SCENE_MODEL.md
+--- a/docs/SCENE_MODEL.md
++++ b/docs/SCENE_MODEL.md
+@@ -386,8 +386,8 @@
+ 
+ [A-145](TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) diferencia la definición en escena o en el marco local del anclaje y su evaluación mundial. El tipo mundial separado evita tratar un resultado ya transformado como otra definición. Los huecos y exclusiones conservan identidad y asociaciones. La instantánea admite plano mundial y pérdida de precisión heredada. No modifica Transform ni ejecuta transformaciones del editor.
+ 
+-[Grid.cpp](../src/grid/Grid.cpp) usa double para proyectar sobre los ejes de 7D-02 y piso matemático en índices de 64 bits con signo. La convención semiabierta de índices no sustituye 7D-04. Se normaliza a [0°, 360°) con bases cardinales exactas. Si la normalización negativa redondea sobre un cardinal distinto se informa que no es evaluable. Se rechazan conversiones fuera de rango y centros sin medio paso representable o cuya reproyección ya no está dentro de la casilla.
++[Grid.cpp](../src/grid/Grid.cpp) usa double para proyectar sobre los ejes de 7D-02 y piso matemático en índices de 64 bits con signo. La convención semiabierta de índices no sustituye 7D-04. Se normaliza a [0°, 360°) con bases cardinales exactas. Si el ángulo normalizado no recupera exactamente el resto negativo original, la resolución no es evaluable. Al proyectar sobre un índice entero se comprueban pérdidas en la resta del origen y la división. Se rechazan conversiones fuera de rango, medios pasos no representables y pérdidas detectadas al sumar el desplazamiento al origen. El mero hecho de que la reproyección quede dentro de la casilla no acredita el centro. En ejes cardinales se comprueba también el retorno exacto al medio paso. Son guardas conservadoras y no una prueba general de exactitud.
+ 
+ La clave conserva proyecto, escena, superficie, índices y contexto por valor, incluido el umbral solo para mínimo y la versión semántica. La altura, la evidencia, el proveedor y la revisión de ejecución quedan fuera. Una referencia conserva la clave original aunque no pueda probarse su continuidad.
+ 
+-[Model.h](../src/grid/Model.h) distingue candidata, existente, descartada, indeterminada y no evaluada. La altura del plano puede conocerse sobre un hueco sin acreditar posición apoyada. La cobertura sobre Q puede conocerse sin determinar componentes. R se expresa por separado respecto del área positiva de P. Las [pruebas sintéticas](../PRUEBAS_7D3B.md) contrastan invariantes con valores suministrados. Siguen pendientes el cálculo real de P, U y R, la precisión definitiva y la integración con escenas.
++[Model.h](../src/grid/Model.h) distingue candidata, existente, descartada, indeterminada y no evaluada. La altura del plano puede conocerse sobre un hueco sin acreditar posición apoyada. La cobertura sobre Q puede conocerse sin determinar componentes. R se expresa por separado respecto del área positiva de P. Sobre evidencia determinada, la cobertura completa contradice un centro dentro de un hueco y el apoyo nulo contradice un centro interior. Un centro interior requiere el área de su componente aun si hay varios. Si falta, la comprobación queda incompleta. La incertidumbre numérica se conserva en la propiedad afectada. Las [pruebas sintéticas](../PRUEBAS_7D3B.md) contrastan invariantes con valores suministrados. Siguen pendientes el cálculo real de P, U y R, la precisión definitiva y la integración con escenas.
+diff --git a/docs/TECHNICAL_DECISIONS.md b/docs/TECHNICAL_DECISIONS.md
+--- a/docs/TECHNICAL_DECISIONS.md
++++ b/docs/TECHNICAL_DECISIONS.md
+@@ -691,6 +691,17 @@
+ Se mantienen la persistencia recuperable de A-138, la separación funcional de A-139, las identidades y marcos de A-140 y A-141 y las versiones de A-142. A-143 y H01–H04 conservan sus 217 reglas. De A-144 siguen vigentes G01–G04 y el alcance experimental ya satisfecho de G05. Las comparaciones exactas de casos sintéticos no fijan tolerancias geométricas.
+ 
+ Las [pruebas](../PRUEBAS_7D3B.md) cubren las bases y los controles de contrato. Siguen abiertos P-45, P-162, P-163, P-164, P-171, P-173, P-174 y H13. Permanecen diferidos el backend, la generación, las consultas funcionales, la continuidad verificable, el historial integrado, la persistencia y la interfaz según la [hoja de ruta](ROADMAP.md#7d3--modelo-neutral-y-generación).
++
++#### Revisión correctiva de 7D.3b
++
++La [revisión](../INFORME_REVISION_CORRECTIVA_7D3B.md) precisa los controles de A-145 dentro del alcance aprobado. Los identificadores H01–H07 de la revisión nombran sondas locales independientes de las resoluciones normativas H01–H04 de A-143.
++
++- B02–B03. Cuando se detecta pérdida decisiva al proyectar en un límite o trasladar el centro, el cálculo no entrega coordenadas. Una normalización angular negativa que no conserva el resto original deja la configuración no evaluable. La identidad mantiene igualdad exacta.
++- B05–B06. Distinguir contradicción, comprobación incompleta y causa numérica localizada. Sin evaluar, indeterminado, no evaluable y no aplicable se representan por separado de un valor conocido. La ejecución puede estar en curso.
++- B07. Comprobar la respuesta incluso si se recibió cancelación durante la llamada. Un tipo incompatible no acredita evidencia parcial. Se conservan ambos diagnósticos.
++- B08. La coherencia de la vista no certifica el alcance de la evaluación. La publicación productiva permanece bloqueada sin esa evidencia.
++- B09. El contrato representa selección vertical superior, inferior y más próxima, empates, incertidumbre y contactos regionales sin área. No se implementan consultas funcionales.
++- B10. Se conserva la pareja de suites original y se suma [grid_review](../tests/GridReviewTest.cpp). Los resultados previos y posteriores constan en [Pruebas](../PRUEBAS_7D3B.md). Continúan abiertos los pendientes y la revisión del autor.
+ 
+ ## Aspectos pendientes
+ 
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -127,6 +127,10 @@
+     target_link_libraries(grid_contracts_test PRIVATE en_grid)
+     add_test(NAME grid_contracts COMMAND grid_contracts_test)
+ 
++    add_executable(grid_review_test tests/GridReviewTest.cpp)
++    target_link_libraries(grid_review_test PRIVATE en_grid)
++    add_test(NAME grid_review COMMAND grid_review_test)
++
+     if(WIN32)
+         add_executable(grid_bench tests/GridBench.cpp)
+         target_link_libraries(grid_bench PRIVATE en_grid psapi)
+diff --git a/src/grid/Contracts.cpp b/src/grid/Contracts.cpp
+--- a/src/grid/Contracts.cpp
++++ b/src/grid/Contracts.cpp
+@@ -39,13 +39,18 @@
+             return fail(Execution::Unsupported, Cause::Unsupported);
+         reply = provider.evaluate(request);
+         reply.origin = source;
+-        if (request.cancelled) return fail(Execution::Cancelled, Cause::Cancelled);
++        // Check the reply before deciding what survives cancellation.
+         const auto value = known(reply.property);
+         if ((value && !matches(request.operation, *value)) ||
+             (!value && reply.status.completeness == Completeness::Complete)) {
+-            reply.property = Indeterminate{Cause::Internal};
+-            return fail(Execution::Failed, Cause::Internal);
++            reply.property = Unevaluable{Cause::Internal};
++            reply.status.validation = Validation::Invalid;
++            reply.status.diagnostics.push_back({Cause::Internal, "provider contract",
++                                                "missing or incompatible result"});
++            reply.status.completeness = Completeness::None;
++            reply.status.execution = Execution::Failed;
+         }
++        if (request.cancelled) return fail(Execution::Cancelled, Cause::Cancelled);
+         return reply;
+     } catch (const std::bad_alloc&) {
+         return fail(Execution::Failed, Cause::Resources);
+@@ -74,10 +79,9 @@
+     return affected;
+ }
+ 
+-bool publishable(const View& view, const Run& expected, bool cancelled, Audience audience) {
++static bool coherentRecords(const View& view, const Run& expected, bool cancelled) {
+     const auto& scene = view.result;
+-    if ((scene.origin.synthetic && audience == Audience::Product) ||
+-        cancelled || !scene.status.ready() || !(scene.run == expected) ||
++    if (cancelled || !scene.status.ready() || !(scene.run == expected) ||
+         !(view.indexSource == expected) || view.indexPublication != view.publication ||
+         expected.project.empty() || expected.scene.empty()) return false;
+     const Uuid* previous = nullptr;
+@@ -100,7 +104,17 @@
+     return true;
+ }
+ 
++PublicationCheck inspectPublication(const View& view, const Run& expected, bool cancelled) {
++    return {coherentRecords(view,expected,cancelled), ScopeCoverage::Unverified};
++}
++
++bool publishable(const View& view, const Run& expected, bool cancelled, Audience audience) {
++    const auto check = inspectPublication(view,expected,cancelled);
++    return check.structurallyConsistent && (audience == Audience::Test ||
++           (!view.result.origin.synthetic && check.coverage == ScopeCoverage::Complete));
++}
++
+ bool Cursor::matches(const View& view) const {
+-    return publication == view.publication && publishable(view,run,false,Audience::Test);
++    return publication == view.publication && inspectPublication(view,run,false).structurallyConsistent;
+ }
+ } // namespace en::grid
+diff --git a/src/grid/Contracts.h b/src/grid/Contracts.h
+--- a/src/grid/Contracts.h
++++ b/src/grid/Contracts.h
+@@ -69,7 +69,15 @@
+     Run indexSource;
+     std::uint64_t indexPublication;
+ };
+-// Eligibility check only. No cache, scheduling or publication side effects.
++// Only the supplied records and revision stamps can be checked here.
++enum class ScopeCoverage { Unverified, Partial, Complete };
++struct PublicationCheck {
++    bool structurallyConsistent;
++    ScopeCoverage coverage = ScopeCoverage::Unverified;
++};
++PublicationCheck inspectPublication(const View&, const Run& expected, bool cancelled);
++// Synthetic tests may exercise structural eligibility. Production also needs
++// independent proof of scope, which this stage cannot supply.
+ enum class Audience { Product, Test };
+ bool publishable(const View&, const Run& expected, bool cancelled, Audience = Audience::Product);
+ 
+@@ -77,12 +85,22 @@
+ struct Column { Horizontal point; };
+ struct PointSupport { Horizontal point; };
+ struct HeightRange { double low, high; }; // Equality queries use low == high.
++struct Vertical {
++    enum class Direction { Above, Below, Nearest };
++    Horizontal point;
++    double referenceHeight;
++    Direction direction;
++};
++enum class VerticalOutcome { NoMatch, Unique, Tied };
++enum class RegionalContact { PositiveAreaOnly, IncludeZeroArea };
++enum class ContactKind { PositiveArea, EdgeOnly, PointOnly };
+ struct Within {
+     enum class Match { NominalCenter, NominalIntersection, SupportIntersection };
+     Region region;
+     Match match;
++    RegionalContact contacts;
+ };
+-using Selector = std::variant<CellKey, ByIndex, Column, PointSupport, HeightRange, Within>;
++using Selector = std::variant<CellKey, ByIndex, Column, PointSupport, HeightRange, Vertical, Within>;
+ struct Cursor {
+     Run run;
+     std::uint64_t publication;
+@@ -100,11 +118,13 @@
+     CellKey key;
+     Property<double> height;
+     Property<SupportClass> pointSupport;
++    Property<ContactKind> contact{};
+ };
+ struct Page {
+     Status status;
+     std::vector<Hit> hits; // Preserve all ties. Coverage never implies point support.
+     std::optional<Cursor> continuation;
++    Property<VerticalOutcome> vertical{}; // Entire selection, even across pages.
+ };
+ class Queries {
+ public:
+diff --git a/src/grid/Grid.cpp b/src/grid/Grid.cpp
+--- a/src/grid/Grid.cpp
++++ b/src/grid/Grid.cpp
+@@ -51,8 +51,8 @@
+     double d = std::fmod(*s.degrees, 360.);
+     if (d < 0) {
+         double normalized = d + 360.;
+-        // A tiny negative angle can round onto a cardinal during normalization.
+-        if (std::fmod(normalized, 90.) == 0 && std::fmod(d, 90.) != 0)
++        // The canonical value must recover the original signed remainder exactly.
++        if (normalized >= 360. || normalized - 360. != d)
+             return {Resolution::Unevaluable, {}};
+         d = normalized;
+     }
+@@ -69,6 +69,12 @@
+     return {std::cos(radians), std::sin(radians)};
+ }
+ 
++// TwoSum residual for finite operands under round-to-nearest.
++static double residual(double a, double b, double sum) {
++    const double part = sum - a;
++    return (a - (sum - part)) + (b - part);
++}
++
+ std::optional<Continuous> project(const Context& c, Horizontal p) {
+     const auto u = axis(c.degrees());
+     const double x = p.x - c.origin().x, z = p.z - c.origin().z;
+@@ -76,6 +82,16 @@
+     Continuous result{a / c.side(), b / c.side()};
+     if (!std::isfinite(result.u) || !std::isfinite(result.v) ||
+         (a != 0 && result.u == 0) || (b != 0 && result.v == 0)) return {};
++    // At an integer, a lost low part can change floor(). Do not nudge the point.
++    const double dx = residual(p.x, -c.origin().x, x);
++    const double dz = residual(p.z, -c.origin().z, z);
++    auto uncertainBoundary = [&](double coordinate, double numerator, double ux, double uz) {
++        if (std::floor(coordinate) != coordinate) return false;
++        return (ux != 0 && dx != 0) || (uz != 0 && dz != 0) ||
++               std::fma(-coordinate, c.side(), numerator) != 0;
++    };
++    if (uncertainBoundary(result.u,a,u.x,u.z) || uncertainBoundary(result.v,b,-u.z,u.x))
++        return {};
+     return result;
+ }
+ 
+@@ -92,12 +108,19 @@
+     if (k.i < -limit || k.i >= limit || k.j < -limit || k.j >= limit) return {};
+     const auto u = axis(c.degrees());
+     const double a = k.i + .5, b = k.j + .5;
+-    Horizontal p{c.origin().x + c.side()*(a*u.x - b*u.z),
+-                 c.origin().z + c.side()*(a*u.z + b*u.x)};
++    const double dx = c.side()*(a*u.x - b*u.z);
++    const double dz = c.side()*(a*u.z + b*u.x);
++    Horizontal p{c.origin().x + dx, c.origin().z + dz};
++    // An interior point is not necessarily the nominal center. A nonzero
++    // addition residual proves that translation changed the computed offset.
++    if (!std::isfinite(p.x) || !std::isfinite(p.z) ||
++        residual(c.origin().x, dx, p.x) != 0 || residual(c.origin().z, dz, p.z) != 0)
++        return {};
+     const auto back = project(c, p);
+     // Reject centers that collapsed onto a boundary or into another cell.
+     if (!back || !(back->u > k.i && back->u < k.i+1 &&
+                    back->v > k.j && back->v < k.j+1)) return {};
++    if (std::fmod(c.degrees(),90.) == 0 && (back->u != a || back->v != b)) return {};
+     return p;
+ }
+ 
+diff --git a/src/grid/Model.cpp b/src/grid/Model.cpp
+--- a/src/grid/Model.cpp
++++ b/src/grid/Model.cpp
+@@ -22,6 +22,7 @@
+     const auto h = known(planeHeight);
+     const auto classification = known(supportAtCenter);
+     if (!p || !h || !std::isfinite(*h) || !classification || !supported(*classification)) return {};
++    if (const auto area = known(supportArea); area && !(*area > 0)) return {};
+     const auto expected = center(key.context, key.index);
+     if (!expected || expected->x != p->x || expected->z != p->z) return {};
+     return Point{p->x, *h, p->z};
+@@ -47,9 +48,16 @@
+         (restricted && (!nonnegative(restricted->overPositiveSupport) ||
+                         restricted->overPositiveSupport > 1 ||
+                         (p && (!*p || (r && restricted->overPositiveSupport != *r / *p))))) ||
+-        (point && (!expected || point->x != expected->x || point->z != expected->z)) ||
++        (point && expected && (point->x != expected->x || point->z != expected->z)) ||
+         (height && !std::isfinite(*height))) return Validation::Invalid;
+ 
++    // For a valid positive square the nominal center is strictly inside Q.
++    // Only compare determined facts. Numeric doubt stays on the property.
++    if (classification) {
++        if (p && *p == 0 && supported(*classification)) return Validation::Invalid;
++        if (((p && q && *p == *q) || (fraction && *fraction == 1)) &&
++            *classification != SupportClass::Interior) return Validation::Invalid;
++    }
+     if (areas) {
+         double sum = 0;
+         for (double area : *areas) {
+@@ -73,6 +81,7 @@
+                 return Validation::Invalid;
+         }
+     }
++    if (!expected) return Validation::Unevaluable;
+     if (!q || !p || !fraction || !point || !classification ||
+         (c.existence != Existence::Exists && c.existence != Existence::Discarded))
+         return Validation::Incomplete;
+@@ -88,7 +97,9 @@
+     if (!areas || !count || !r || (*p > 0 && !restricted) || !height ||
+         !known(c.restrictionAtCenter) || !exclusions ||
+         std::holds_alternative<Indeterminate>(c.centralComponentArea) ||
+-        (supported(*classification) && *count == 1 && !central))
++        std::holds_alternative<Unevaluable>(c.centralComponentArea) ||
++        (supported(*classification) && !central &&
++         (*classification == SupportClass::Interior || *count == 1)))
+         return Validation::Incomplete;
+     return Validation::Valid;
+ }
+diff --git a/src/grid/Model.h b/src/grid/Model.h
+--- a/src/grid/Model.h
++++ b/src/grid/Model.h
+@@ -5,7 +5,7 @@
+ 
+ namespace en::grid {
+ enum class Validation { Valid, Invalid, Incomplete, Unevaluable, NotApplicable };
+-enum class Execution { Pending, Finished, Unsupported, Cancelled, Failed };
++enum class Execution { Pending, Running, Finished, Unsupported, Cancelled, Failed };
+ enum class Completeness { None, Partial, Complete };
+ enum class Currency { Current, Pending, Stale, Provisional, Unknown };
+ enum class Compatibility { Unchecked, Compatible, Incompatible, Unknown };
+@@ -42,7 +42,9 @@
+ // A missing or indeterminate property never contains a fallback value.
+ struct Unevaluated {};
+ struct Indeterminate { Cause cause; };
+-template<class T> using Property = std::variant<Unevaluated, Indeterminate, T>;
++struct Unevaluable { Cause cause; };
++struct NotApplicable {};
++template<class T> using Property = std::variant<Unevaluated, Indeterminate, Unevaluable, NotApplicable, T>;
+ template<class T> const T* known(const Property<T>& value) { return std::get_if<T>(&value); }
+ 
+ struct Revisions {
+diff --git a/INFORME_ETAPA7D3B.md b/INFORME_ETAPA7D3B.md
+--- a/INFORME_ETAPA7D3B.md
++++ b/INFORME_ETAPA7D3B.md
+@@ -1,6 +1,12 @@
+ # Enlace Nocturno · 7D.3b para revisión del autor
+ 
+ 26 de diciembre de 2026 · **Implementación del alcance autorizado presentada para revisión. Sin cierre formal.**
++
++## Actualización tras revisión independiente
++
++La [revisión correctiva](INFORME_REVISION_CORRECTIVA_7D3B.md) sustituye las conclusiones iniciales sobre precisión de límites, representabilidad del centro, identidad angular, validación de evidencia y tratamiento de respuestas canceladas. Se reprodujeron siete fallos y se añadió una tercera suite con esos casos. El control estructural de publicación no acredita por sí mismo que se haya evaluado todo el alcance.
++
++Los resultados y mediciones siguientes corresponden a la entrega original. Se mantienen el [parche anterior](cambios_7D3B.diff) y los registros originales. Véanse el [parche correctivo](cambios_revision_correctiva_7D3B.diff) y la [matriz actualizada](MATRIZ_TRAZABILIDAD_7D3B.md). El cierre formal sigue pendiente.
+ 
+ ## Autorización y trazabilidad
+ 
+@@ -24,7 +30,7 @@
+ 
+ El contexto se compara por sus valores y versión semántica. Las claves usan las identidades suministradas y comprueban presencia. La autenticidad del proyecto y la correspondencia de UUID dependen del origen. No se asigna UUID a cada casilla. La instantánea copia los datos para aislarlos durante la evaluación. La vista previa solo conoce las escenas y referencias suministradas por el llamador, incluidas las cerradas. El control de publicación comprueba marcas de índice y registros, orden, estados y evidencia. No existe un índice materializado ni publicación real. Los dobles se restringen a pruebas.
+ 
+-## Verificación y mediciones
++## Verificación y mediciones iniciales
+ 
+ | Grupo | Resultado |
+ |---|---|
+diff --git a/MATRIZ_TRAZABILIDAD_7D3B.md b/MATRIZ_TRAZABILIDAD_7D3B.md
+--- a/MATRIZ_TRAZABILIDAD_7D3B.md
++++ b/MATRIZ_TRAZABILIDAD_7D3B.md
+@@ -2,7 +2,23 @@
+ 
+ [A-145](docs/TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) registra 108 decisiones aprobadas. La fuente disponible es la síntesis operativa por bloques. Los enlaces temáticos a [A-143](docs/TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel) y [A-144](docs/TECHNICAL_DECISIONS.md#a-144--investigación-geométrica-de-7d3a) no reconstruyen textos ni asignaciones individuales ausentes.
+ 
+-## Evidencia por bloque
++## Revisión correctiva
++
++Las etiquetas locales de esta tabla no modifican H01–H04 de A-143. [Sondas anteriores](resultados_revision_7D3B/GridReviewTest_antes.cpp.txt), [pruebas actuales](tests/GridReviewTest.cpp), [fallos reproducidos](resultados_revision_7D3B/antes_ctest.log) y [verificación](resultados_revision_7D3B/editor_ctest.log).
++
++| Sonda | Bloque y fundamento | Antes | Corrección verificada |
++|---|---|---|---|
++| H01 | B02, 7D-02.02 y G03 | U redondeada a 1 | Grid.cpp detecta residuo en el límite y no entrega una coordenada insegura. |
++| H02 | B02, 7D-02.03 y R01 | Centro desplazado 0,5 en vez de 0,375 m | Grid.cpp rechaza la pérdida en la traslación. |
++| H03 | B03, 7D-08.03 y G03 | Dos ángulos distintos compartían contexto | Grid.cpp rechaza el segundo por pérdida del resto en la normalización. |
++| H04 | B05, 7D-03.02 y 7D-04.01 | Válido con cobertura completa y hueco central | Model.cpp detecta contradicción y devuelve Invalid. |
++| H05 | B05, 7D-03.03 y R01 | Válido con área cero y centro interior | Model.cpp devuelve Invalid y no ofrece posición apoyada. |
++| H06 | B05–B06, 7D-05.01 y R02 | Válido sin área del componente central | Model.cpp devuelve Incomplete y conserva cualquier causa numérica localizada. |
++| H07 | B07, G02 y R05 | Location conocida tras cancelar Area | Contracts.cpp retira la propiedad incompatible y conserva los diagnósticos del proveedor, contrato y cancelación. |
++
++**Contrato representado.** B06 incorpora cuatro variantes sin valor conocido y ejecución en curso en Model.h. B09 incorpora dirección vertical, multiplicidad, incertidumbre y contacto regional en Contracts.h. B08 distingue elegibilidad estructural de alcance sin verificar en Contracts.cpp. B10 comprueba estas distinciones en grid_review. La certificación del alcance, el cálculo geométrico y las consultas funcionales siguen diferidos por R06.
++
++## Evidencia por bloque de la entrega inicial
+ 
+ F corresponde a [grid_foundations](tests/GridTest.cpp) y C a [grid_contracts](tests/GridContractsTest.cpp). Véanse [CTest sin editor](resultados7D3B/neutral_final_ctest.log), [CTest con editor](resultados7D3B/release_grid.log) y [reproducción](PRUEBAS_7D3B.md).
+ 
+@@ -30,4 +46,4 @@
+ | R05 | C, providers y lifecycle impiden presentar como completa una ejecución parcial, cancelada o antigua. |
+ | R06 | Las interfaces no autorizan proveedores, consultas ni persistencia funcional. Véase [ROADMAP](docs/ROADMAP.md#7d3--modelo-neutral-y-generación). |
+ 
+-**Estados.** Implementado y verificado identifica código ejercitado. Contrato representado identifica tipos o controles parciales sin servicio real. Diferido identifica etapas posteriores. Implementado, pendiente de verificación, Bloqueado y Fallido se reservan para requisitos inmediatos sin verificar, impedidos o con resultado negativo. No aplicable corresponde, por ejemplo, a medir generación real en este incremento. No hay incumplimientos obligatorios conocidos dentro de la síntesis. La aceptación funcional requiere revisión del autor.
++**Estados.** Implementado y verificado identifica código ejercitado. Contrato representado identifica tipos o controles parciales sin servicio real. Diferido identifica etapas posteriores. Implementado, pendiente de verificación, Bloqueado y Fallido se reservan para requisitos inmediatos sin verificar, impedidos o con resultado negativo. No aplicable corresponde, por ejemplo, a medir generación real en este incremento. Las siete deficiencias reproducidas se detallan en la revisión correctiva. La aceptación funcional requiere revisión del autor.
+diff --git a/PRUEBAS_7D3B.md b/PRUEBAS_7D3B.md
+--- a/PRUEBAS_7D3B.md
++++ b/PRUEBAS_7D3B.md
+@@ -1,6 +1,18 @@
+ # Pruebas y reproducción de 7D.3b
+ 
+-## Resultados Release en Windows
++## Verificación correctiva en Release
++
++Se mantuvieron intactos GridTest.cpp y GridContractsTest.cpp. La [nueva suite](tests/GridReviewTest.cpp) registra todos los resultados sin interrumpirse ante el primer fallo. Los tres primeros casos admiten que una operación no entregue un valor si no puede conservar información. También se prueban vecinos representables, equivalencia angular exacta, evidencia completa e incierta, estados sin valor, ejecución en curso, empates, contacto regional y una vista vacía estructuralmente coherente sin comprobación de alcance.
++
++| Corrida | Resultado | Tiempo | Registro |
++|---|---|---:|---|
++| Antes de corregir, sin editor | 2/3. Ambas originales pasaron y las siete sondas fallaron | 0,06 s | [CTest](resultados_revision_7D3B/antes_ctest.log) |
++| Después, sin editor | 3/3 | 0,06 s | [CTest](resultados_revision_7D3B/neutral_ctest.log) |
++| Después, con editor | 3/3 | 0,14 s | [CTest](resultados_revision_7D3B/editor_ctest.log) |
++
++Las [17 regresiones Release](resultados_revision_7D3B/regresiones.log) pasaron en 152,81 s con import_model en 1,93 s y timeout de 45 s. P-174 sigue abierto. La [revisión](INFORME_REVISION_CORRECTIVA_7D3B.md) detalla los resultados. Los comandos de reproducción de abajo usan los mismos directorios de compilación. Para la comparación previa usar una copia de trabajo inicial de 7D.3b con el registro de grid_review de CMake y la [versión inicial del test](resultados_revision_7D3B/GridReviewTest_antes.cpp.txt) como tests/GridReviewTest.cpp. La suite actual añade controles que requieren los tipos nuevos. El [directorio de evidencia](resultados_revision_7D3B/) conserva los registros de compilación de ambas fases.
++
++## Resultados iniciales Release en Windows
+ 
+ | Configuración | Resultado de CTest | Tiempo real | Registro |
+ |---|---|---:|---|
+@@ -30,7 +42,7 @@
+ ctest --test-dir build/stage7D3b -C Release --output-on-failure -R '^grid_' -V
+ ctest --test-dir build/stage7D3b -C Release --output-on-failure -E '^grid_'
+ cmake -S . -B build/grid7D3b -G Ninja -DCMAKE_BUILD_TYPE=Release -DEN_BUILD_EDITOR=OFF
+-cmake --build build/grid7D3b -j 3 --target grid_test grid_contracts_test grid_bench
++cmake --build build/grid7D3b -j 3 --target grid_test grid_contracts_test grid_bench grid_review_test
+ ctest --test-dir build/grid7D3b -C Release -R '^grid_' -V
+ ```
+ 
+diff --git a/INVENTARIO_7D3B.md b/INVENTARIO_7D3B.md
+--- a/INVENTARIO_7D3B.md
++++ b/INVENTARIO_7D3B.md
+@@ -1,4 +1,54 @@
+-# Inventario de 7D.3b
++# Inventario de 7D.3b y revisión correctiva
++
++## Estado de la revisión correctiva
++
++Se compararon los 267 archivos no ignorados o rastreados de la [base correctiva](resultados_revision_7D3B/base.csv). Se preservaron 251, incluidas las pruebas originales, las copias anteriores, el banco experimental y el [parche inicial](cambios_7D3B.diff) con SHA-256 `4e6d03da34307b2e8cbdd48bb171dd6bc2acdaa5f3af8e4c273d52f9f258add4`. Los 16 modificados incluyen este inventario. El estado de Git se conserva en [inicial.txt](resultados_revision_7D3B/inicial.txt).
++
++El [parche de revisión](cambios_revision_correctiva_7D3B.diff) incluye esos 16 archivos y añade el informe correctivo y GridReviewTest.cpp. Se verifica mediante aplicación temporal sobre la base inicial local. Los registros y copias se entregan aparte. El [manifiesto actual](resultados_revision_7D3B/SHA256SUMS.txt) incluye también el inventario y ambos parches y excluye su propia huella. El manifiesto original queda como referencia histórica de las versiones previas. No aplicar sus hashes antiguos a los archivos actualizados.
++
++Las seis copias de COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B coinciden byte por byte con los originales actualizados. Los registros de consola de PowerShell usan UTF-16LE. Los archivos generados en build quedan fuera de la entrega.
++
++| Ruta | Estado | Bytes | SHA-256 |
++|---|---|---:|---|
++| [README.md](README.md) | Modificado | 20546 | `0bc8aa5a4847d7064750eb94ab189ce26a0c9004c51e4b518f24c7dde355b47f` |
++| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modificado | 126833 | `4986eae3fe9994abf1b85322486337d3c90d12d7dd3af441363b937a359b6a37` |
++| [docs/PROJECT_FORMAT.md](docs/PROJECT_FORMAT.md) | Modificado | 230018 | `a1d790acfa05fe9c38cc67a0e25f7d40e0e58eab754c9385d13f09ee7d0b2fc5` |
++| [docs/ROADMAP.md](docs/ROADMAP.md) | Modificado | 59266 | `9a631742d8813412a080fa9e8c1a5924028030739705bd531ba9b4b472d192b3` |
++| [docs/SCENE_MODEL.md](docs/SCENE_MODEL.md) | Modificado | 67464 | `63e6e6676f33e66ae3385f2e8e21bb86208034acd30642407c85f3a18e57ba97` |
++| [docs/TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md) | Modificado | 178318 | `696e3ee99a62a5b327b3c762c52bac85a86a1732396a580cf12261dd7dd49dea` |
++| [CMakeLists.txt](CMakeLists.txt) | Modificado | 6995 | `ec080cec22ae064fee8595b457d1d2ce0ed3b9faf32391ccc3172914aaf42d1d` |
++| [src/grid/Contracts.cpp](src/grid/Contracts.cpp) | Modificado | 5766 | `d07fd3bf08a88863bd2dedb8cc4e06742b2c2e5f4e4614d254a94f5d26f9dc6e` |
++| [src/grid/Contracts.h](src/grid/Contracts.h) | Modificado | 4629 | `c4c81c523152f53120eb46ce551b64082ee08b0d4320d8d4723a2c2b71e1c8ea` |
++| [src/grid/Grid.cpp](src/grid/Grid.cpp) | Modificado | 5995 | `3c113fc352d75c1c1a1fbc1afd0f2a355a34acf81d16590fcd695ffe3d0163da` |
++| [src/grid/Model.cpp](src/grid/Model.cpp) | Modificado | 5288 | `4601e57b1472ec92ff78641594dd4e6a9cb5a221a52370ab6b7889ba0e268111` |
++| [src/grid/Model.h](src/grid/Model.h) | Modificado | 4786 | `6a1cfa81297a884fe514819bfdea13a6a99e7ebc60437ccf12024874ea7de26c` |
++| [INFORME_ETAPA7D3B.md](INFORME_ETAPA7D3B.md) | Modificado | 6450 | `3c10cdb2b7b52aeb5ccba7bf7b1bed4bfbd39115660bc80646006134a6853c5c` |
++| [MATRIZ_TRAZABILIDAD_7D3B.md](MATRIZ_TRAZABILIDAD_7D3B.md) | Modificado | 7198 | `7f91675072a5da187d3beeb0148b8da22978b6deb2b0358b164b71c13df7e547` |
++| [PRUEBAS_7D3B.md](PRUEBAS_7D3B.md) | Modificado | 8038 | `839af0f1dd330b4cf8f74e0ca2e414f457a4cdecf2308bc14e4a652d53b72948` |
++| [tests/GridReviewTest.cpp](tests/GridReviewTest.cpp) | Nuevo | 7287 | `5557fd782629a46618b2978bec45ce5eda6dc93c985ff88cfe81594fd15108c0` |
++| [INFORME_REVISION_CORRECTIVA_7D3B.md](INFORME_REVISION_CORRECTIVA_7D3B.md) | Nuevo | 6669 | `615ef97fafa80bf4474cbe2f1e23e8b228741e3c547d741d93bd9fd7fc5c8a3e` |
++| [COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/ARCHITECTURE.md](COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/ARCHITECTURE.md) | Nuevo | 126833 | `4986eae3fe9994abf1b85322486337d3c90d12d7dd3af441363b937a359b6a37` |
++| [COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/PROJECT_FORMAT.md](COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/PROJECT_FORMAT.md) | Nuevo | 230018 | `a1d790acfa05fe9c38cc67a0e25f7d40e0e58eab754c9385d13f09ee7d0b2fc5` |
++| [COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/README.md](COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/README.md) | Nuevo | 20546 | `0bc8aa5a4847d7064750eb94ab189ce26a0c9004c51e4b518f24c7dde355b47f` |
++| [COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/ROADMAP.md](COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/ROADMAP.md) | Nuevo | 59266 | `9a631742d8813412a080fa9e8c1a5924028030739705bd531ba9b4b472d192b3` |
++| [COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/SCENE_MODEL.md](COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/SCENE_MODEL.md) | Nuevo | 67464 | `63e6e6676f33e66ae3385f2e8e21bb86208034acd30642407c85f3a18e57ba97` |
++| [COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/TECHNICAL_DECISIONS.md](COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/TECHNICAL_DECISIONS.md) | Nuevo | 178318 | `696e3ee99a62a5b327b3c762c52bac85a86a1732396a580cf12261dd7dd49dea` |
++| [resultados_revision_7D3B/antes_build.log](resultados_revision_7D3B/antes_build.log) | Nuevo | 672 | `42e3b1d03e6baa04f74c7be635847a20ffc2437305f649360161f398245dba1f` |
++| [resultados_revision_7D3B/antes_ctest.log](resultados_revision_7D3B/antes_ctest.log) | Nuevo | 6126 | `8773aee0edeba8bec9323dd9e9a370241e72d7f13b123b3138b0560a02ec9036` |
++| [resultados_revision_7D3B/antes_detalle.log](resultados_revision_7D3B/antes_detalle.log) | Nuevo | 2425 | `20764749b607452a43d052981e66955d54c9878ea919688f0eae30ac669dfc1d` |
++| [resultados_revision_7D3B/base.csv](resultados_revision_7D3B/base.csv) | Nuevo | 28115 | `c8b19a9660e766eafe17e07e374d703ce8be80c7a73c168294c0e541bdc49684` |
++| [resultados_revision_7D3B/editor_build.log](resultados_revision_7D3B/editor_build.log) | Nuevo | 2226 | `6ede48bb3e89aa97a569b30c9ae85ca925cf777cc2270e033739146d742538ed` |
++| [resultados_revision_7D3B/editor_ctest.log](resultados_revision_7D3B/editor_ctest.log) | Nuevo | 5896 | `ed36df2aba86a0d0fb059ad5967dc5f8e7b945871391f0f14d598ac8c5e1892a` |
++| [resultados_revision_7D3B/GridReviewTest_antes.cpp.txt](resultados_revision_7D3B/GridReviewTest_antes.cpp.txt) | Nuevo | 4108 | `0b0f64442f4809b64e31251aedf01fe834dcc7320dd6b0a5cdd3b545bbbee540` |
++| [resultados_revision_7D3B/inicial.txt](resultados_revision_7D3B/inicial.txt) | Nuevo | 1382 | `88856c4bd3f047bf16287f1aa3d3b2db497f8eae43e90d0c9fc96db0566857b1` |
++| [resultados_revision_7D3B/neutral_build.log](resultados_revision_7D3B/neutral_build.log) | Nuevo | 1202 | `e83b1f166f0fb4a440cae5e8b4d8daaa713b5fac3104ece7c0e77aa57d73c9cc` |
++| [resultados_revision_7D3B/neutral_ctest.log](resultados_revision_7D3B/neutral_ctest.log) | Nuevo | 5782 | `df81691f2f3c16ff63d6f684a71b67100e994003c4dc366eb69844818b842332` |
++| [resultados_revision_7D3B/neutral_detalle.log](resultados_revision_7D3B/neutral_detalle.log) | Nuevo | 2817 | `503913f1c303b582035bdc6d409cf061834f29633238a3375ffe63a7378d9953` |
++| [resultados_revision_7D3B/registro_ctest.txt](resultados_revision_7D3B/registro_ctest.txt) | Nuevo | 7784 | `cc3da20a22cda3a4ab3ca49775de23a6f90e4be88fdf8ce7199bf287c8de9c8a` |
++| [resultados_revision_7D3B/regresiones.log](resultados_revision_7D3B/regresiones.log) | Nuevo | 4000 | `718d6247600ed83e4b112e1c61505c0fb7256602903816b4743285d653ec0ad7` |
++| [resultados_revision_7D3B/regresiones_detalle.log](resultados_revision_7D3B/regresiones_detalle.log) | Nuevo | 18278 | `0d7bb22fa419781f931e6d23e240e8e5aaf68245066fa7974811a7cdad95258e` |
++
++## Inventario histórico de la primera entrega
+ 
+ La [base inicial](resultados7D3B/base.csv) registra tamaños y SHA-256 de los 228 archivos rastreados o no ignorados al comenzar. Los seis documentos ya tenían cambios previos. Se conservaron 221 archivos idénticos, incluidos todos los experimentos de 7D.3a. Los únicos siete modificados se indican abajo. Los directorios ignorados de compilación y de trabajo temporal en build no integran la entrega.
+ 
+diff --git a/tests/GridReviewTest.cpp b/tests/GridReviewTest.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/GridReviewTest.cpp
+@@ -0,0 +1,138 @@
++#include "grid/Contracts.h"
++#include <cmath>
++#include <iomanip>
++#include <iostream>
++
++using namespace en::grid;
++
++static Effective resolveFrame(double origin = 0, double side = 1, double degrees = 0) {
++    return resolve({Settings{side,origin,0,degrees,Policy::Minimum,.75}}, Declaration::inherited());
++}
++
++static Candidate evidence(double area, SupportClass classification, std::vector<double> components) {
++    Candidate c{{{"project","scene","support"},{0,0},resolveFrame().context.value()}};
++    c.existence = area > 0 ? Existence::Exists : Existence::Discarded;
++    c.horizontal = Horizontal{.5,.5};
++    c.planeHeight = 1.;
++    c.supportAtCenter = classification;
++    c.nominalArea = 1.;
++    c.supportArea = c.coverageOverNominal = area;
++    c.componentCount = components.size();
++    c.componentAreas = std::move(components);
++    c.restrictionAtCenter = Restriction::Outside;
++    c.restrictedArea = 0.;
++    if (area > 0) c.restrictedFraction = RestrictedFraction{0.};
++    c.responsible = std::vector<en::ExclusionRef>{};
++    return c;
++}
++
++class WrongAndCancelled final : public Provider {
++public:
++    explicit WrongAndCancelled(std::atomic_bool& flag) : cancel(flag) {}
++    Provenance origin() const override { return {"test",0,true}; }
++    bool supports(const Operation& op) const override { return std::holds_alternative<Area>(op); }
++    Reply evaluate(const Request&) const override {
++        cancel.store(true);
++        return {{Validation::Valid,Execution::Finished,Completeness::Complete,Currency::Current,
++                 {{Cause::Unknown,"provider","preserve"}}},origin(),Value{Location::Inside}};
++    }
++private:
++    std::atomic_bool& cancel;
++};
++
++int main() {
++    int failures = 0;
++    auto check = [&](const char* name, bool passed) {
++        std::cout << " " << name << (passed ? " PASS" : " FAIL") << '\n';
++        if (!passed) ++failures;
++    };
++    std::cout << std::setprecision(17);
++    const auto projection = project(resolveFrame(0x1p-54).context.value(),{1,0});
++    std::cout << "U=" << (projection ? std::to_string(projection->u) : "unevaluable");
++    check("H01", !projection || locate(*projection) == Index{0,0});
++
++    const auto point = center(resolveFrame(0x1p51,.75).context.value(),{0,0});
++    std::cout << "center known=" << bool(point);
++    if (point) std::cout << " dx=" << point->x - 0x1p51;
++    check("H02", !point || point->x - 0x1p51 == .375);
++
++    const auto first = resolveFrame(0,1,-1);
++    const auto second = resolveFrame(0,1,std::nextafter(-1.,0.));
++    std::cout << "same context=" << (first.context == second.context);
++    check("H03", first.context && first.context->degrees() == 359 &&
++          ((!second.context && second.state == Resolution::Unevaluable) ||
++           (second.context && !(second.context == first.context))));
++
++    auto assess = [&](const char* name, const Candidate& c, Validation expected) {
++        const auto result = checkEvidence(c);
++        std::cout << "valid=" << (result == Validation::Valid);
++        check(name,result == expected);
++    };
++    assess("H04",evidence(1,SupportClass::Hole,{1}),Validation::Invalid);
++    assess("H05",evidence(0,SupportClass::Interior,{}),Validation::Invalid);
++    assess("H06",evidence(.75,SupportClass::Interior,{.25,.5}),Validation::Incomplete);
++
++    std::atomic_bool flag{false};
++    const Snapshot snapshot({"project","scene",first.context.value(),Mode::Own,{1,1},
++                             {"test",0,true},{},{},Validation::Valid});
++    auto reply = dispatch(WrongAndCancelled(flag),{snapshot,1,Area{}, {},flag});
++    bool cancelled = false, mismatch = false, preserved = false;
++    for (const auto& d : reply.status.diagnostics) {
++        cancelled |= d.cause == Cause::Cancelled;
++        mismatch |= d.cause == Cause::Internal;
++        preserved |= d.scope == "provider";
++    }
++    std::cout << "known=" << bool(known(reply.property)) << " contract error=" << mismatch;
++    check("H07", cancelled && mismatch && preserved && reply.status.execution == Execution::Cancelled &&
++          !known(reply.property) && reply.status.completeness == Completeness::None);
++    // Independent controls for representable neighbors and exact equivalence.
++    const auto lower = project(resolveFrame(0x1p-53).context.value(),{1,0});
++    check("boundary neighbor",lower && lower->u == std::nextafter(1.,0.));
++    const auto exact = center(resolveFrame(0x1p51,1).context.value(),{0,0});
++    check("representable center",exact && exact->x - 0x1p51 == .5);
++    check("equivalent angle",first.context == resolveFrame(0,1,359).context);
++
++    auto c = evidence(.75,SupportClass::Interior,{.25,.5});
++    c.centralComponentArea = Indeterminate{Cause::Numeric};
++    check("numeric",!known(c.centralComponentArea) && checkEvidence(c) == Validation::Incomplete &&
++          std::get<Indeterminate>(c.centralComponentArea).cause == Cause::Numeric);
++    c.centralComponentArea = Unevaluable{Cause::InsufficientData};
++    check("unevaluable",!known(c.centralComponentArea) && checkEvidence(c) == Validation::Incomplete);
++    c.centralComponentArea = NotApplicable{};
++    check("required",!known(c.centralComponentArea) && checkEvidence(c) == Validation::Incomplete);
++    c.centralComponentArea = .25;
++    check("complete components",checkEvidence(c) == Validation::Valid);
++    c.supportAtCenter = SupportClass::Hole;
++    c.centralComponentArea = NotApplicable{};
++    check("not applicable",checkEvidence(c) == Validation::Valid);
++    c.supportAtCenter = Indeterminate{Cause::Numeric};
++    check("partial classification",checkEvidence(c) == Validation::Incomplete && known(c.supportArea));
++    check("zero area position",!evidence(0,SupportClass::Interior,{}).supportedPosition());
++
++    Status status{Validation::Valid,Execution::Running,Completeness::Complete,Currency::Current};
++    check("running",!status.ready());
++    status.execution = Execution::Finished;
++    Run run{"project","scene",c.key.context,{1,1},1};
++    View empty{{run,{},status,{"source",1,false}},1,run,1};
++    const auto inspection = inspectPublication(empty,run,false);
++    check("unverified scope",inspection.structurallyConsistent &&
++          inspection.coverage == ScopeCoverage::Unverified && !publishable(empty,run,false));
++    for (auto direction : {Vertical::Direction::Above, Vertical::Direction::Below,
++                           Vertical::Direction::Nearest}) {
++        Query query{Vertical{{.5,.5},1,direction}};
++        check("vertical request",std::get<Vertical>(query.selector).direction == direction);
++    }
++    auto other = c.key;
++    other.owner.surface = "second";
++    Page page{status,{{c.key,2.,Unevaluated{}},{other,2.,Unevaluated{}}},{},VerticalOutcome::Tied};
++    check("tie",page.hits.size() == 2 && *known(page.vertical) == VerticalOutcome::Tied);
++    page.vertical = Indeterminate{Cause::Numeric};
++    page.status.completeness = Completeness::Partial;
++    check("uncertain vertical",!known(page.vertical) && !page.status.ready());
++    Within region{{},Within::Match::SupportIntersection,RegionalContact::IncludeZeroArea};
++    page.hits[0].contact = ContactKind::PointOnly;
++    page.hits[1].contact = ContactKind::EdgeOnly;
++    check("contacts",region.contacts != RegionalContact::PositiveAreaOnly &&
++          *known(page.hits[0].contact) != *known(page.hits[1].contact));
++    return failures ? 1 : 0;
++}
+diff --git a/INFORME_REVISION_CORRECTIVA_7D3B.md b/INFORME_REVISION_CORRECTIVA_7D3B.md
+new file mode 100644
+--- /dev/null
++++ b/INFORME_REVISION_CORRECTIVA_7D3B.md
+@@ -0,0 +1,47 @@
++# Enlace Nocturno · Revisión correctiva de 7D.3b
++
++**Entrega para nueva revisión del autor. 7D.3b permanece abierta.** Se corrigieron los siete casos reproducidos y se completaron representaciones aisladas de contratos. Las etiquetas H01–H07 de este informe identifican las sondas del pedido correctivo. No renumeran ni modifican las resoluciones de A-143.
++
++## Comparación reproducible
++
++Se registraron la rama Interfaz_grafica, HEAD `4f8f43faa009b13eedce9dc003920d32b051b49f`, el índice, [estado](resultados_revision_7D3B/inicial.txt) y [267 archivos iniciales](resultados_revision_7D3B/base.csv). Se comprobaron las 45 entradas del manifiesto de la entrega original. Se agregó grid_review a CTest y se ejecutó contra el núcleo todavía sin corregir. Las dos suites originales pasaron y las siete sondas fallaron. Se conservaron el [test anterior](resultados_revision_7D3B/GridReviewTest_antes.cpp.txt), su [salida](resultados_revision_7D3B/antes_ctest.log) y el [detalle](resultados_revision_7D3B/antes_detalle.log). El [test actual](tests/GridReviewTest.cpp) conserva las siete comprobaciones y añade controles complementarios.
++
++| Sonda | Resultado anterior | Resultado corregido |
++|---|---|---|
++| H01 | Con X = 1 y origen 2⁻⁵⁴, la resta redondeó a 1 y el piso dio 1 en vez de 0. | La proyección devuelve ausencia de valor. No se publica un índice erróneo. Con origen 2⁻⁵³ se conserva el vecino representable inferior a 1. |
++| H02 | El desplazamiento 0,375 m se convirtió en 0,5 m al sumar 2⁵¹. | Centro no representable. Se conserva el control positivo con lado 1 m y desplazamiento 0,5 m. |
++| H03 | −1° y su vecino hacia cero compartían 359°. | −1° sigue equivaliendo a 359°. El vecino pierde información al normalizar y produce Unevaluable sin contexto. |
++| H04 | Se aceptaba apoyo completo con centro dentro del hueco. | Invalid por contradicción entre propiedades determinadas. |
++| H05 | Se aceptaba centro interior con apoyo nulo. | Invalid y sin posición apoyada. |
++| H06 | Dos componentes de 0,25 y 0,50 m² con centro interior y área central omitida daban Valid. | Incomplete. Aportar 0,25 m² coherentes satisface la comprobación. La incertidumbre numérica permanece identificable en la propiedad. |
++| H07 | Una respuesta Location a Area se retenía como dato conocido al cancelar. | Sin valor conocido ni evidencia parcial. Se conservan el diagnóstico inicial, el error interno de contrato y la cancelación. La ejecución queda cancelada con validación inválida. |
++
++## Criterio técnico y límites
++
++[Grid.cpp](src/grid/Grid.cpp) recupera el residuo de suma o resta mediante TwoSum y comprueba el residuo de la división en límites enteros mediante fma. No desplaza coordenadas. El cálculo del centro comprueba la traslación y exige recuperar el medio paso en ejes cardinales. La normalización negativa comprueba el retorno exacto al resto firmado. La ausencia de coordenadas en las interfaces opcionales significa cálculo no evaluable, sin diagnóstico específico de la operación aritmética.
++
++Son comprobaciones conservadoras bajo redondeo al más próximo, sin reasociación agresiva. Pueden rechazar casos cercanos aunque un cálculo más preciso pudiera resolverlos. No detectan toda pérdida previa, de productos, proyecciones oblicuas o trigonometría. No se introducen tolerancias de identidad ni un epsilon universal.
++
++[Model.cpp](src/grid/Model.cpp) contrasta datos sintéticos conocidos. Una contradicción demostrada es inválida. La falta de un dato necesario deja el control incompleto. Una propiedad indeterminada por causa numérica conserva su causa. No se han calculado áreas mediante booleanas ni se certifica la exactitud de la entrada.
++
++[Contratos](src/grid/Contracts.h) y [modelo](src/grid/Model.h) distinguen ejecución en curso y cuatro estados sin valor. La consulta vertical representa dirección, referencia, selección única, empate, ausencia o incertidumbre. La regional expresa si admite contactos sin área y distingue borde de punto. No hay selección funcional ni reglas nuevas de desempate. El [despacho](src/grid/Contracts.cpp) comprueba la respuesta antes de conservar datos al cancelar. Una cancelación con valor del tipo correcto sigue permitiendo conservar evidencia parcial según la prueba original.
++
++La inspección estructural solo alcanza los registros presentes y sus marcas. Una vista vacía coherente no acredita que se examinaron todas las candidatas. El alcance se mantiene sin verificar. El modo de prueba puede ejercitar el control estructural, pero no se habilita publicación productiva. No se ha implementado certificación de alcance.
++
++## Verificación Release
++
++| Grupo | Resultado | Registro |
++|---|---|---|
++| Neutral previo | 2/3 en 0,06 s, siete fallos en grid_review | [Antes](resultados_revision_7D3B/antes_ctest.log) |
++| Neutral corregido | 3/3 en 0,06 s | [Sin editor](resultados_revision_7D3B/neutral_ctest.log) |
++| Corregido con editor | 3/3 en 0,14 s | [Con editor](resultados_revision_7D3B/editor_ctest.log) |
++| Regresiones anteriores al pedido | 17/17 en 158,10 s, import_model en 2,08 s | [Entrega original](resultados7D3B/regression_final.log) |
++| Regresiones de la revisión | 17/17 en 152,81 s, import_model en 1,93 s | [Salida](resultados_revision_7D3B/regresiones.log) y [detalle](resultados_revision_7D3B/regresiones_detalle.log) |
++
++Se conserva el [límite de 45 s](resultados_revision_7D3B/registro_ctest.txt) y P-174 sigue abierto. Véanse las [instrucciones de reproducción](PRUEBAS_7D3B.md) y la [matriz de trazabilidad](MATRIZ_TRAZABILIDAD_7D3B.md). Las mediciones de estructuras de la primera entrega son históricas. No se repitieron ni se extrapolan al modelo revisado.
++
++## Integridad y alcance
++
++La [decisión A-145](docs/TECHNICAL_DECISIONS.md#a-145--fundamentos-neutrales-de-7d3b) recoge la revisión por bloques. Las secciones completas de A-143 y A-144 permanecen idénticas, incluidas las 217 reglas. Las dos pruebas anteriores y sus expectativas se preservan. El [inventario](INVENTARIO_7D3B.md) separa las dos entregas. El [parche correctivo](cambios_revision_correctiva_7D3B.diff) parte del estado local inicial. Se conserva el [parche original](cambios_7D3B.diff). Las [copias completas](COPIAS_REFERENCIA_CHATGPT_REVISION_7D3B/) y el [manifiesto](resultados_revision_7D3B/SHA256SUMS.txt) permiten comprobar los archivos.
++
++No se requirió otra decisión arquitectónica. Siguen abiertos el backend, la precisión definitiva, P-45, P-162, P-163, P-164, P-171, P-173, P-174 y H13. Sin cambios en Transform, persistencia, interfaz o navegación. No se inició 7D.3c ni otra etapa posterior. Sin commit ni push.

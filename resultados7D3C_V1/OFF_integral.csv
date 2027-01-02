@@ -1,0 +1,629 @@
+case,path,status,detail
+orig_01_0_0,planar,correcto,selected cell
+orig_01_0_0,base,correcto,inspection and all accepted keys
+orig_01_0_1,planar,correcto,selected cell
+orig_01_0_1,base,correcto,inspection and all accepted keys
+orig_01_0_2,planar,correcto,selected cell
+orig_01_0_2,base,correcto,inspection and all accepted keys
+orig_01_1_0,planar,correcto,selected cell
+orig_01_1_0,base,correcto,inspection and all accepted keys
+orig_01_1_1,planar,correcto,selected cell
+orig_01_1_1,base,correcto,inspection and all accepted keys
+orig_01_1_2,planar,correcto,selected cell
+orig_01_1_2,base,correcto,inspection and all accepted keys
+orig_02a,planar,correcto,selected cell
+orig_02a,base,correcto,inspection and all accepted keys
+orig_02b,planar,correcto,selected cell
+orig_02b,base,correcto,inspection and all accepted keys
+orig_03,planar,correcto,selected cell
+orig_03,base,correcto,inspection and all accepted keys
+orig_03b,planar,correcto,selected cell
+orig_03b,base,correcto,inspection and all accepted keys
+orig_04,planar,correcto,selected cell
+orig_04,base,correcto,inspection and all accepted keys
+orig_05,planar,correcto,selected cell
+orig_05,base,correcto,inspection and all accepted keys
+orig_06,planar,correcto,selected cell
+orig_06,base,correcto,inspection and all accepted keys
+orig_07,planar,correcto,selected cell
+orig_07,base,correcto,inspection and all accepted keys
+orig_08,planar,correcto,selected cell
+orig_08,base,correcto,inspection and all accepted keys
+orig_09,planar,correcto,selected cell
+orig_09,base,correcto,inspection and all accepted keys
+orig_10,planar,correcto,selected cell
+orig_10,base,indeterminado justificado,arithmetic loss
+orig_11,planar,correcto,selected cell
+orig_11,base,correcto,inspection and all accepted keys
+orig_39,planar,correcto,selected cell
+orig_39,base,correcto,inspection and all accepted keys
+orig_12,planar,correcto,selected cell
+orig_12,base,correcto,inspection and all accepted keys
+orig_13,planar,correcto,selected cell
+orig_13,base,correcto,inspection and all accepted keys
+orig_14,planar,correcto,selected cell
+orig_14,base,correcto,inspection and all accepted keys
+orig_15,planar,correcto,selected cell
+orig_15,base,correcto,inspection and all accepted keys
+orig_16,planar,correcto,selected cell
+orig_16,base,correcto,inspection and all accepted keys
+orig_17,planar,correcto,selected cell
+orig_17,base,correcto,inspection and all accepted keys
+orig_18,planar,correcto,selected cell
+orig_18,base,correcto,inspection and all accepted keys
+orig_19,planar,correcto,selected cell
+orig_19,base,indeterminado justificado,arithmetic loss
+orig_20,planar,correcto,selected cell
+orig_20,base,correcto,inspection and all accepted keys
+orig_21,planar,correcto,selected cell
+orig_21,base,correcto,inspection and all accepted keys
+orig_22,planar,correcto,selected cell
+orig_22,base,correcto,inspection and all accepted keys
+orig_23,planar,correcto,selected cell
+orig_23,base,no soportado,invalid input
+orig_24,planar,correcto,selected cell
+orig_24,base,no soportado,invalid input
+orig_25,planar,correcto,selected cell
+orig_25,base,no soportado,invalid input
+orig_26,planar,correcto,selected cell
+orig_26,base,no soportado,invalid input
+orig_26line,planar,correcto,selected cell
+orig_26line,base,no soportado,invalid input
+orig_26point,planar,correcto,selected cell
+orig_26point,base,no soportado,invalid input
+orig_27a,planar,correcto,selected cell
+orig_27a,base,no soportado,invalid input
+orig_27b,planar,correcto,selected cell
+orig_27b,base,no soportado,invalid input
+orig_28a,planar,correcto,selected cell
+orig_28a,base,correcto,inspection and all accepted keys
+orig_28b,planar,correcto,selected cell
+orig_28b,base,correcto,inspection and all accepted keys
+orig_29a,planar,correcto,selected cell
+orig_29a,base,correcto,inspection and all accepted keys
+orig_29b,planar,correcto,selected cell
+orig_29b,base,correcto,inspection and all accepted keys
+orig_30,planar,correcto,selected cell
+orig_30,base,correcto,inspection and all accepted keys
+orig_31,planar,correcto,selected cell
+orig_31,base,correcto,inspection and all accepted keys
+orig_32,planar,correcto,selected cell
+orig_32,base,correcto,inspection and all accepted keys
+orig_33,planar,correcto,selected cell
+orig_33,base,correcto,inspection and all accepted keys
+orig_34a,planar,correcto,selected cell
+orig_34a,base,indeterminado justificado,arithmetic loss
+orig_34b,planar,correcto,selected cell
+orig_34b,base,correcto,inspection and all accepted keys
+orig_35,planar,correcto,selected cell
+orig_35,base,no soportado,invalid input
+orig_38,planar,correcto,selected cell
+orig_38,base,correcto,inspection and all accepted keys
+orig_38b,planar,correcto,selected cell
+orig_38b,base,correcto,inspection and all accepted keys
+orig_38c,planar,correcto,selected cell
+orig_38c,base,correcto,inspection and all accepted keys
+orig_07central,planar,correcto,selected cell
+orig_07central,base,correcto,inspection and all accepted keys
+orig_04holevertex,planar,correcto,selected cell
+orig_04holevertex,base,correcto,inspection and all accepted keys
+orig_03angle,planar,no soportado,non-cardinal
+orig_03angle,base,no soportado,non-cardinal
+orig_random0f,planar,correcto,selected cell
+orig_random0f,base,no soportado,invalid input
+orig_random0r,planar,correcto,selected cell
+orig_random0r,base,no soportado,invalid input
+orig_random0d,planar,correcto,selected cell
+orig_random0d,base,no soportado,invalid input
+orig_random1f,planar,correcto,selected cell
+orig_random1f,base,no soportado,invalid input
+orig_random1r,planar,correcto,selected cell
+orig_random1r,base,no soportado,invalid input
+orig_random1d,planar,correcto,selected cell
+orig_random1d,base,no soportado,invalid input
+orig_random2f,planar,correcto,selected cell
+orig_random2f,base,no soportado,invalid input
+orig_random2r,planar,correcto,selected cell
+orig_random2r,base,no soportado,invalid input
+orig_random2d,planar,correcto,selected cell
+orig_random2d,base,no soportado,invalid input
+orig_random3f,planar,correcto,selected cell
+orig_random3f,base,no soportado,invalid input
+orig_random3r,planar,correcto,selected cell
+orig_random3r,base,no soportado,invalid input
+orig_random3d,planar,correcto,selected cell
+orig_random3d,base,no soportado,invalid input
+orig_random4f,planar,correcto,selected cell
+orig_random4f,base,no soportado,invalid input
+orig_random4r,planar,correcto,selected cell
+orig_random4r,base,no soportado,invalid input
+orig_random4d,planar,correcto,selected cell
+orig_random4d,base,no soportado,invalid input
+orig_random5f,planar,correcto,selected cell
+orig_random5f,base,no soportado,invalid input
+orig_random5r,planar,correcto,selected cell
+orig_random5r,base,no soportado,invalid input
+orig_random5d,planar,correcto,selected cell
+orig_random5d,base,no soportado,invalid input
+orig_random6f,planar,correcto,selected cell
+orig_random6f,base,no soportado,invalid input
+orig_random6r,planar,correcto,selected cell
+orig_random6r,base,no soportado,invalid input
+orig_random6d,planar,correcto,selected cell
+orig_random6d,base,no soportado,invalid input
+orig_random7f,planar,correcto,selected cell
+orig_random7f,base,no soportado,invalid input
+orig_random7r,planar,correcto,selected cell
+orig_random7r,base,no soportado,invalid input
+orig_random7d,planar,correcto,selected cell
+orig_random7d,base,no soportado,invalid input
+orig_random8f,planar,correcto,selected cell
+orig_random8f,base,no soportado,invalid input
+orig_random8r,planar,correcto,selected cell
+orig_random8r,base,no soportado,invalid input
+orig_random8d,planar,correcto,selected cell
+orig_random8d,base,no soportado,invalid input
+orig_random9f,planar,correcto,selected cell
+orig_random9f,base,no soportado,invalid input
+orig_random9r,planar,correcto,selected cell
+orig_random9r,base,no soportado,invalid input
+orig_random9d,planar,correcto,selected cell
+orig_random9d,base,no soportado,invalid input
+orig_random10f,planar,correcto,selected cell
+orig_random10f,base,no soportado,invalid input
+orig_random10r,planar,correcto,selected cell
+orig_random10r,base,no soportado,invalid input
+orig_random10d,planar,correcto,selected cell
+orig_random10d,base,no soportado,invalid input
+orig_random11f,planar,correcto,selected cell
+orig_random11f,base,no soportado,invalid input
+orig_random11r,planar,correcto,selected cell
+orig_random11r,base,no soportado,invalid input
+orig_random11d,planar,correcto,selected cell
+orig_random11d,base,no soportado,invalid input
+orig_random12f,planar,correcto,selected cell
+orig_random12f,base,no soportado,invalid input
+orig_random12r,planar,correcto,selected cell
+orig_random12r,base,no soportado,invalid input
+orig_random12d,planar,correcto,selected cell
+orig_random12d,base,no soportado,invalid input
+orig_random13f,planar,correcto,selected cell
+orig_random13f,base,no soportado,invalid input
+orig_random13r,planar,correcto,selected cell
+orig_random13r,base,no soportado,invalid input
+orig_random13d,planar,correcto,selected cell
+orig_random13d,base,no soportado,invalid input
+orig_random14f,planar,correcto,selected cell
+orig_random14f,base,no soportado,invalid input
+orig_random14r,planar,correcto,selected cell
+orig_random14r,base,no soportado,invalid input
+orig_random14d,planar,correcto,selected cell
+orig_random14d,base,no soportado,invalid input
+orig_random15f,planar,correcto,selected cell
+orig_random15f,base,no soportado,invalid input
+orig_random15r,planar,correcto,selected cell
+orig_random15r,base,no soportado,invalid input
+orig_random15d,planar,correcto,selected cell
+orig_random15d,base,no soportado,invalid input
+orig_random16f,planar,correcto,selected cell
+orig_random16f,base,no soportado,invalid input
+orig_random16r,planar,correcto,selected cell
+orig_random16r,base,no soportado,invalid input
+orig_random16d,planar,correcto,selected cell
+orig_random16d,base,no soportado,invalid input
+orig_random17f,planar,correcto,selected cell
+orig_random17f,base,no soportado,invalid input
+orig_random17r,planar,correcto,selected cell
+orig_random17r,base,no soportado,invalid input
+orig_random17d,planar,correcto,selected cell
+orig_random17d,base,no soportado,invalid input
+orig_random18f,planar,correcto,selected cell
+orig_random18f,base,no soportado,invalid input
+orig_random18r,planar,correcto,selected cell
+orig_random18r,base,no soportado,invalid input
+orig_random18d,planar,correcto,selected cell
+orig_random18d,base,no soportado,invalid input
+orig_random19f,planar,correcto,selected cell
+orig_random19f,base,no soportado,invalid input
+orig_random19r,planar,correcto,selected cell
+orig_random19r,base,no soportado,invalid input
+orig_random19d,planar,correcto,selected cell
+orig_random19d,base,no soportado,invalid input
+orig_random20f,planar,correcto,selected cell
+orig_random20f,base,no soportado,invalid input
+orig_random20r,planar,correcto,selected cell
+orig_random20r,base,no soportado,invalid input
+orig_random20d,planar,correcto,selected cell
+orig_random20d,base,no soportado,invalid input
+orig_random21f,planar,correcto,selected cell
+orig_random21f,base,no soportado,invalid input
+orig_random21r,planar,correcto,selected cell
+orig_random21r,base,no soportado,invalid input
+orig_random21d,planar,correcto,selected cell
+orig_random21d,base,no soportado,invalid input
+orig_random22f,planar,correcto,selected cell
+orig_random22f,base,correcto,inspection and all accepted keys
+orig_random22r,planar,correcto,selected cell
+orig_random22r,base,correcto,inspection and all accepted keys
+orig_random22d,planar,correcto,selected cell
+orig_random22d,base,no soportado,invalid input
+orig_random23f,planar,correcto,selected cell
+orig_random23f,base,no soportado,invalid input
+orig_random23r,planar,correcto,selected cell
+orig_random23r,base,no soportado,invalid input
+orig_random23d,planar,correcto,selected cell
+orig_random23d,base,no soportado,invalid input
+orig_random24f,planar,correcto,selected cell
+orig_random24f,base,correcto,inspection and all accepted keys
+orig_random24r,planar,correcto,selected cell
+orig_random24r,base,correcto,inspection and all accepted keys
+orig_random24d,planar,correcto,selected cell
+orig_random24d,base,no soportado,invalid input
+orig_random25f,planar,correcto,selected cell
+orig_random25f,base,no soportado,invalid input
+orig_random25r,planar,correcto,selected cell
+orig_random25r,base,no soportado,invalid input
+orig_random25d,planar,correcto,selected cell
+orig_random25d,base,no soportado,invalid input
+orig_random26f,planar,correcto,selected cell
+orig_random26f,base,no soportado,invalid input
+orig_random26r,planar,correcto,selected cell
+orig_random26r,base,no soportado,invalid input
+orig_random26d,planar,correcto,selected cell
+orig_random26d,base,no soportado,invalid input
+orig_random27f,planar,correcto,selected cell
+orig_random27f,base,no soportado,invalid input
+orig_random27r,planar,correcto,selected cell
+orig_random27r,base,no soportado,invalid input
+orig_random27d,planar,correcto,selected cell
+orig_random27d,base,no soportado,invalid input
+orig_random28f,planar,correcto,selected cell
+orig_random28f,base,no soportado,invalid input
+orig_random28r,planar,correcto,selected cell
+orig_random28r,base,no soportado,invalid input
+orig_random28d,planar,correcto,selected cell
+orig_random28d,base,no soportado,invalid input
+orig_random29f,planar,correcto,selected cell
+orig_random29f,base,no soportado,invalid input
+orig_random29r,planar,correcto,selected cell
+orig_random29r,base,no soportado,invalid input
+orig_random29d,planar,correcto,selected cell
+orig_random29d,base,no soportado,invalid input
+orig_random30f,planar,correcto,selected cell
+orig_random30f,base,no soportado,invalid input
+orig_random30r,planar,correcto,selected cell
+orig_random30r,base,no soportado,invalid input
+orig_random30d,planar,correcto,selected cell
+orig_random30d,base,no soportado,invalid input
+orig_random31f,planar,correcto,selected cell
+orig_random31f,base,no soportado,invalid input
+orig_random31r,planar,correcto,selected cell
+orig_random31r,base,no soportado,invalid input
+orig_random31d,planar,correcto,selected cell
+orig_random31d,base,no soportado,invalid input
+cb0_-10,planar,correcto,selected cell
+cb0_-10,base,correcto,inspection and all accepted keys
+cb0_-9,planar,correcto,selected cell
+cb0_-9,base,correcto,inspection and all accepted keys
+cb0_-8,planar,correcto,selected cell
+cb0_-8,base,correcto,inspection and all accepted keys
+cb0_-7,planar,correcto,selected cell
+cb0_-7,base,correcto,inspection and all accepted keys
+cb0_-6,planar,correcto,selected cell
+cb0_-6,base,correcto,inspection and all accepted keys
+cb0_-5,planar,correcto,selected cell
+cb0_-5,base,correcto,inspection and all accepted keys
+cb0_-4,planar,correcto,selected cell
+cb0_-4,base,correcto,inspection and all accepted keys
+cb0_-3,planar,correcto,selected cell
+cb0_-3,base,correcto,inspection and all accepted keys
+cb0_-2,planar,correcto,selected cell
+cb0_-2,base,correcto,inspection and all accepted keys
+cb0_-1,planar,correcto,selected cell
+cb0_-1,base,correcto,inspection and all accepted keys
+cb0_0,planar,correcto,selected cell
+cb0_0,base,correcto,inspection and all accepted keys
+cb0_1,planar,correcto,selected cell
+cb0_1,base,correcto,inspection and all accepted keys
+cb0_2,planar,correcto,selected cell
+cb0_2,base,correcto,inspection and all accepted keys
+cb0_3,planar,correcto,selected cell
+cb0_3,base,correcto,inspection and all accepted keys
+cb0_4,planar,correcto,selected cell
+cb0_4,base,correcto,inspection and all accepted keys
+cb0_5,planar,correcto,selected cell
+cb0_5,base,correcto,inspection and all accepted keys
+cb0_6,planar,correcto,selected cell
+cb0_6,base,correcto,inspection and all accepted keys
+cb0_7,planar,correcto,selected cell
+cb0_7,base,correcto,inspection and all accepted keys
+cb0_8,planar,correcto,selected cell
+cb0_8,base,correcto,inspection and all accepted keys
+cb0_9,planar,correcto,selected cell
+cb0_9,base,correcto,inspection and all accepted keys
+cb1_-10,planar,correcto,selected cell
+cb1_-10,base,correcto,inspection and all accepted keys
+cb1_-9,planar,correcto,selected cell
+cb1_-9,base,correcto,inspection and all accepted keys
+cb1_-8,planar,correcto,selected cell
+cb1_-8,base,correcto,inspection and all accepted keys
+cb1_-7,planar,correcto,selected cell
+cb1_-7,base,correcto,inspection and all accepted keys
+cb1_-6,planar,correcto,selected cell
+cb1_-6,base,correcto,inspection and all accepted keys
+cb1_-5,planar,correcto,selected cell
+cb1_-5,base,correcto,inspection and all accepted keys
+cb1_-4,planar,correcto,selected cell
+cb1_-4,base,correcto,inspection and all accepted keys
+cb1_-3,planar,correcto,selected cell
+cb1_-3,base,correcto,inspection and all accepted keys
+cb1_-2,planar,correcto,selected cell
+cb1_-2,base,correcto,inspection and all accepted keys
+cb1_-1,planar,correcto,selected cell
+cb1_-1,base,correcto,inspection and all accepted keys
+cb1_0,planar,correcto,selected cell
+cb1_0,base,correcto,inspection and all accepted keys
+cb1_1,planar,correcto,selected cell
+cb1_1,base,correcto,inspection and all accepted keys
+cb1_2,planar,correcto,selected cell
+cb1_2,base,correcto,inspection and all accepted keys
+cb1_3,planar,correcto,selected cell
+cb1_3,base,correcto,inspection and all accepted keys
+cb1_4,planar,correcto,selected cell
+cb1_4,base,correcto,inspection and all accepted keys
+cb1_5,planar,correcto,selected cell
+cb1_5,base,correcto,inspection and all accepted keys
+cb1_6,planar,correcto,selected cell
+cb1_6,base,correcto,inspection and all accepted keys
+cb1_7,planar,correcto,selected cell
+cb1_7,base,correcto,inspection and all accepted keys
+cb1_8,planar,correcto,selected cell
+cb1_8,base,correcto,inspection and all accepted keys
+cb1_9,planar,correcto,selected cell
+cb1_9,base,correcto,inspection and all accepted keys
+cb2_-10,planar,correcto,selected cell
+cb2_-10,base,correcto,inspection and all accepted keys
+cb2_-9,planar,correcto,selected cell
+cb2_-9,base,correcto,inspection and all accepted keys
+cb2_-8,planar,correcto,selected cell
+cb2_-8,base,correcto,inspection and all accepted keys
+cb2_-7,planar,correcto,selected cell
+cb2_-7,base,correcto,inspection and all accepted keys
+cb2_-6,planar,correcto,selected cell
+cb2_-6,base,correcto,inspection and all accepted keys
+cb2_-5,planar,correcto,selected cell
+cb2_-5,base,correcto,inspection and all accepted keys
+cb2_-4,planar,correcto,selected cell
+cb2_-4,base,correcto,inspection and all accepted keys
+cb2_-3,planar,correcto,selected cell
+cb2_-3,base,correcto,inspection and all accepted keys
+cb2_-2,planar,correcto,selected cell
+cb2_-2,base,correcto,inspection and all accepted keys
+cb2_-1,planar,correcto,selected cell
+cb2_-1,base,correcto,inspection and all accepted keys
+cb2_0,planar,correcto,selected cell
+cb2_0,base,correcto,inspection and all accepted keys
+cb2_1,planar,correcto,selected cell
+cb2_1,base,correcto,inspection and all accepted keys
+cb2_2,planar,correcto,selected cell
+cb2_2,base,correcto,inspection and all accepted keys
+cb2_3,planar,correcto,selected cell
+cb2_3,base,correcto,inspection and all accepted keys
+cb2_4,planar,correcto,selected cell
+cb2_4,base,correcto,inspection and all accepted keys
+cb2_5,planar,correcto,selected cell
+cb2_5,base,correcto,inspection and all accepted keys
+cb2_6,planar,correcto,selected cell
+cb2_6,base,correcto,inspection and all accepted keys
+cb2_7,planar,correcto,selected cell
+cb2_7,base,correcto,inspection and all accepted keys
+cb2_8,planar,correcto,selected cell
+cb2_8,base,correcto,inspection and all accepted keys
+cb2_9,planar,correcto,selected cell
+cb2_9,base,correcto,inspection and all accepted keys
+cb3_-10,planar,correcto,selected cell
+cb3_-10,base,correcto,inspection and all accepted keys
+cb3_-9,planar,correcto,selected cell
+cb3_-9,base,correcto,inspection and all accepted keys
+cb3_-8,planar,correcto,selected cell
+cb3_-8,base,correcto,inspection and all accepted keys
+cb3_-7,planar,correcto,selected cell
+cb3_-7,base,correcto,inspection and all accepted keys
+cb3_-6,planar,correcto,selected cell
+cb3_-6,base,correcto,inspection and all accepted keys
+cb3_-5,planar,correcto,selected cell
+cb3_-5,base,correcto,inspection and all accepted keys
+cb3_-4,planar,correcto,selected cell
+cb3_-4,base,correcto,inspection and all accepted keys
+cb3_-3,planar,correcto,selected cell
+cb3_-3,base,correcto,inspection and all accepted keys
+cb3_-2,planar,correcto,selected cell
+cb3_-2,base,correcto,inspection and all accepted keys
+cb3_-1,planar,correcto,selected cell
+cb3_-1,base,correcto,inspection and all accepted keys
+cb3_0,planar,correcto,selected cell
+cb3_0,base,correcto,inspection and all accepted keys
+cb3_1,planar,correcto,selected cell
+cb3_1,base,correcto,inspection and all accepted keys
+cb3_2,planar,correcto,selected cell
+cb3_2,base,correcto,inspection and all accepted keys
+cb3_3,planar,correcto,selected cell
+cb3_3,base,correcto,inspection and all accepted keys
+cb3_4,planar,correcto,selected cell
+cb3_4,base,correcto,inspection and all accepted keys
+cb3_5,planar,correcto,selected cell
+cb3_5,base,correcto,inspection and all accepted keys
+cb3_6,planar,correcto,selected cell
+cb3_6,base,correcto,inspection and all accepted keys
+cb3_7,planar,correcto,selected cell
+cb3_7,base,correcto,inspection and all accepted keys
+cb3_8,planar,correcto,selected cell
+cb3_8,base,correcto,inspection and all accepted keys
+cb3_9,planar,correcto,selected cell
+cb3_9,base,correcto,inspection and all accepted keys
+cb4_-10,planar,correcto,selected cell
+cb4_-10,base,correcto,inspection and all accepted keys
+cb4_-9,planar,correcto,selected cell
+cb4_-9,base,correcto,inspection and all accepted keys
+cb4_-8,planar,correcto,selected cell
+cb4_-8,base,correcto,inspection and all accepted keys
+cb4_-7,planar,correcto,selected cell
+cb4_-7,base,correcto,inspection and all accepted keys
+cb4_-6,planar,correcto,selected cell
+cb4_-6,base,correcto,inspection and all accepted keys
+cb4_-5,planar,correcto,selected cell
+cb4_-5,base,correcto,inspection and all accepted keys
+cb4_-4,planar,correcto,selected cell
+cb4_-4,base,correcto,inspection and all accepted keys
+cb4_-3,planar,correcto,selected cell
+cb4_-3,base,correcto,inspection and all accepted keys
+cb4_-2,planar,correcto,selected cell
+cb4_-2,base,correcto,inspection and all accepted keys
+cb4_-1,planar,correcto,selected cell
+cb4_-1,base,correcto,inspection and all accepted keys
+cb4_0,planar,correcto,selected cell
+cb4_0,base,correcto,inspection and all accepted keys
+cb4_1,planar,correcto,selected cell
+cb4_1,base,correcto,inspection and all accepted keys
+cb4_2,planar,correcto,selected cell
+cb4_2,base,correcto,inspection and all accepted keys
+cb4_3,planar,correcto,selected cell
+cb4_3,base,correcto,inspection and all accepted keys
+cb4_4,planar,correcto,selected cell
+cb4_4,base,correcto,inspection and all accepted keys
+cb4_5,planar,correcto,selected cell
+cb4_5,base,correcto,inspection and all accepted keys
+cb4_6,planar,correcto,selected cell
+cb4_6,base,correcto,inspection and all accepted keys
+cb4_7,planar,correcto,selected cell
+cb4_7,base,correcto,inspection and all accepted keys
+cb4_8,planar,correcto,selected cell
+cb4_8,base,correcto,inspection and all accepted keys
+cb4_9,planar,correcto,selected cell
+cb4_9,base,correcto,inspection and all accepted keys
+cb5_-10,planar,correcto,selected cell
+cb5_-10,base,correcto,inspection and all accepted keys
+cb5_-9,planar,correcto,selected cell
+cb5_-9,base,correcto,inspection and all accepted keys
+cb5_-8,planar,correcto,selected cell
+cb5_-8,base,correcto,inspection and all accepted keys
+cb5_-7,planar,correcto,selected cell
+cb5_-7,base,correcto,inspection and all accepted keys
+cb5_-6,planar,correcto,selected cell
+cb5_-6,base,correcto,inspection and all accepted keys
+cb5_-5,planar,correcto,selected cell
+cb5_-5,base,correcto,inspection and all accepted keys
+cb5_-4,planar,correcto,selected cell
+cb5_-4,base,correcto,inspection and all accepted keys
+cb5_-3,planar,correcto,selected cell
+cb5_-3,base,correcto,inspection and all accepted keys
+cb5_-2,planar,correcto,selected cell
+cb5_-2,base,correcto,inspection and all accepted keys
+cb5_-1,planar,correcto,selected cell
+cb5_-1,base,correcto,inspection and all accepted keys
+cb5_0,planar,correcto,selected cell
+cb5_0,base,correcto,inspection and all accepted keys
+cb5_1,planar,correcto,selected cell
+cb5_1,base,correcto,inspection and all accepted keys
+cb5_2,planar,correcto,selected cell
+cb5_2,base,correcto,inspection and all accepted keys
+cb5_3,planar,correcto,selected cell
+cb5_3,base,correcto,inspection and all accepted keys
+cb5_4,planar,correcto,selected cell
+cb5_4,base,correcto,inspection and all accepted keys
+cb5_5,planar,correcto,selected cell
+cb5_5,base,correcto,inspection and all accepted keys
+cb5_6,planar,correcto,selected cell
+cb5_6,base,correcto,inspection and all accepted keys
+cb5_7,planar,correcto,selected cell
+cb5_7,base,correcto,inspection and all accepted keys
+cb5_8,planar,correcto,selected cell
+cb5_8,base,correcto,inspection and all accepted keys
+cb5_9,planar,correcto,selected cell
+cb5_9,base,correcto,inspection and all accepted keys
+angle-0.1,planar,no soportado,non-cardinal
+angle-0.1,base,no soportado,non-cardinal
+angle-10.1,planar,no soportado,non-cardinal
+angle-10.1,base,no soportado,non-cardinal
+angle45,planar,no soportado,non-cardinal
+angle45,base,no soportado,non-cardinal
+angle90,planar,correcto,selected cell
+angle90,base,correcto,inspection and all accepted keys
+angle180,planar,correcto,selected cell
+angle180,base,correcto,inspection and all accepted keys
+angle270,planar,correcto,selected cell
+angle270,base,correcto,inspection and all accepted keys
+angle360,planar,correcto,selected cell
+angle360,base,correcto,inspection and all accepted keys
+threshold0_low,planar,correcto,selected cell
+threshold0_low,base,correcto,inspection and all accepted keys
+threshold0_equal,planar,correcto,selected cell
+threshold0_equal,base,correcto,inspection and all accepted keys
+threshold0_high,planar,correcto,selected cell
+threshold0_high,base,correcto,inspection and all accepted keys
+hole0_edge,planar,correcto,selected cell
+hole0_edge,base,correcto,inspection and all accepted keys
+hole0_vertex,planar,correcto,selected cell
+hole0_vertex,base,correcto,inspection and all accepted keys
+hole0_inside,planar,correcto,selected cell
+hole0_inside,base,correcto,inspection and all accepted keys
+hole0_boundary,planar,correcto,selected cell
+hole0_boundary,base,correcto,inspection and all accepted keys
+threshold1_low,planar,correcto,selected cell
+threshold1_low,base,correcto,inspection and all accepted keys
+threshold1_equal,planar,correcto,selected cell
+threshold1_equal,base,correcto,inspection and all accepted keys
+threshold1_high,planar,correcto,selected cell
+threshold1_high,base,correcto,inspection and all accepted keys
+hole1_edge,planar,correcto,selected cell
+hole1_edge,base,correcto,inspection and all accepted keys
+hole1_vertex,planar,correcto,selected cell
+hole1_vertex,base,correcto,inspection and all accepted keys
+hole1_inside,planar,correcto,selected cell
+hole1_inside,base,correcto,inspection and all accepted keys
+hole1_boundary,planar,correcto,selected cell
+hole1_boundary,base,correcto,inspection and all accepted keys
+threshold2_low,planar,correcto,selected cell
+threshold2_low,base,correcto,inspection and all accepted keys
+threshold2_equal,planar,correcto,selected cell
+threshold2_equal,base,correcto,inspection and all accepted keys
+threshold2_high,planar,correcto,selected cell
+threshold2_high,base,correcto,inspection and all accepted keys
+hole2_edge,planar,correcto,selected cell
+hole2_edge,base,correcto,inspection and all accepted keys
+hole2_vertex,planar,correcto,selected cell
+hole2_vertex,base,correcto,inspection and all accepted keys
+hole2_inside,planar,correcto,selected cell
+hole2_inside,base,correcto,inspection and all accepted keys
+hole2_boundary,planar,correcto,selected cell
+hole2_boundary,base,correcto,inspection and all accepted keys
+anchored,planar,correcto,selected cell
+anchored,base,correcto,inspection and all accepted keys
+tilted,planar,correcto,selected cell
+tilted,base,indeterminado justificado,uncertain
+regional,planar,correcto,selected cell
+regional,base,correcto,inspection and all accepted keys
+stack,planar,correcto,selected cell
+stack,base,correcto,inspection and all accepted keys
+stack,upper,correcto,inspection and all accepted keys
+partial,planar,correcto,selected cell
+partial,base,correcto,inspection and all accepted keys
+partial,upper,no soportado,invalid input
+bands,planar,correcto,selected cell
+bands,base,indeterminado justificado,components only
+budget,planar,correcto,selected cell
+budget,base,indeterminado justificado,enumeration blocked; inspection separate
+cancel,planar,correcto,selected cell
+cancel,run,indeterminado justificado,cancel
+range,planar,correcto,selected cell
+range,base,indeterminado justificado,enumeration blocked; inspection separate
+decimal,planar,correcto,selected cell
+decimal,base,indeterminado justificado,arithmetic loss
+corridor,planar,correcto,selected cell
+corridor,base,no soportado,invalid input
+excluded,planar,correcto,selected cell
+excluded,base,correcto,inspection and all accepted keys
+zeroMinimum,planar,correcto,selected cell
+zeroMinimum,base,correcto,inspection and all accepted keys
+largeCenter,planar,correcto,selected cell
+largeCenter,base,correcto,inspection and all accepted keys

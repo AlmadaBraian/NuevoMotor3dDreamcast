@@ -1,0 +1,13 @@
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CXX_COMPILER:FILEPATH=C:/Qt/Tools/mingw1510_64/bin/c++.exe
+CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG
+EN_BUILD_EDITOR:BOOL=OFF
+EN_GRID_BOOST_ARCHIVE:FILEPATH=C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/III/boost_1_93_0.zip
+grid_general_test.exe 30bb1c5c22d7cbf55086b93e3f5bdd75bcc5c605aa9bfe2b72442cd2fbae59c9 libgcc_s_seh-1.dll KERNEL32.dll msvcrt.dll libwinpthread-1.dll libstdc++-6.dll
+grid_generation_test.exe fd509b93b708edd916fd2f5cdc2247c42bda6b4caaffdd542989f409c264cbc9 libgcc_s_seh-1.dll KERNEL32.dll msvcrt.dll libstdc++-6.dll
+grid_precision_test.exe f900f37d8bf19647b7caa45fee4f026e89c4ff58f81a15ebbc719427173b5f5d libgcc_s_seh-1.dll KERNEL32.dll msvcrt.dll libstdc++-6.dll
+grid_certificate_test.exe 3b615f5e7f6a4f8a8c228fb208600b97e186d201ecb83cbbda52c895942215a4 libgcc_s_seh-1.dll KERNEL32.dll msvcrt.dll libstdc++-6.dll
+authoring_v4.exe 72c18b79d3103ad2a3416960932beee3eff3c2a9ba33ef43740a8a609d731b1b libgcc_s_seh-1.dll KERNEL32.dll msvcrt.dll libstdc++-6.dll
+reconstruct_v4.exe 9c9efd3c0546b5e27f9c64d52885214b74ba1afa8b251d1a7192d0dce75604aa libgcc_s_seh-1.dll KERNEL32.dll msvcrt.dll libstdc++-6.dll
+grid_generation_bench.exe 200d262d59dadbea2fde016b5088f4ea8b7a99ac5397912744a8a4eabb725f50 libgcc_s_seh-1.dll KERNEL32.dll msvcrt.dll libwinpthread-1.dll libstdc++-6.dll
+headers 2294 LICENSE_1_0.txt beb8e42e9d6b4284e03304d05a81a0755200a965fc8d0a5e0aea1e84cf805d6e

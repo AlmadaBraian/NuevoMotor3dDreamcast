@@ -1,0 +1,532 @@
+[
+  {
+    "case": "A01_edge_shared",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A02_point_only",
+    "surface_id": "surface-a",
+    "area": "1/2",
+    "components": 2,
+    "surface_center": 0,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A03_line_zero_width",
+    "surface_id": "surface-a",
+    "area": "38942226439011211537434364744827/81129638414606681695789005144064",
+    "components": 2,
+    "surface_center": -1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A04_corridor_1e-1",
+    "surface_id": "surface-a",
+    "area": "33263151749988740936425372867625/40564819207303340847894502572032",
+    "components": 1,
+    "surface_center": 0,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A05_corridor_1e-2",
+    "surface_id": "surface-a",
+    "area": "16266492502128640607747218769707/20282409603651670423947251286016",
+    "components": 1,
+    "surface_center": 0,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A06_corridor_1e-3",
+    "surface_id": "surface-a",
+    "area": "32459968329684135153329351459183/40564819207303340847894502572032",
+    "components": 1,
+    "surface_center": 0,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A07_corridor_2^-30",
+    "surface_id": "surface-a",
+    "area": "3868562623667533499282227/4835703278458516698824704",
+    "components": 1,
+    "surface_center": 0,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A08_corridor_2^-40",
+    "surface_id": "surface-a",
+    "area": "3961408125714117819504997171/4951760157141521099596496896",
+    "components": 1,
+    "surface_center": 0,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A09_corridor_one_ulp",
+    "surface_id": "surface-a",
+    "area": "32451855365842675380475378479923/40564819207303340847894502572032",
+    "components": 1,
+    "surface_center": 0,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A10_partial_coincident_edge",
+    "surface_id": "surface-a",
+    "area": "3/4",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A11_positive_overlap",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A12_positive_gap_2^-40",
+    "surface_id": "surface-a",
+    "area": "549755813887/549755813888",
+    "components": 2,
+    "surface_center": -1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A13_U_polygon",
+    "surface_id": "surface-a",
+    "area": "5/8",
+    "components": 1,
+    "surface_center": -1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A14_U_triangulation_diag_a",
+    "surface_id": "surface-a",
+    "area": "5/8",
+    "components": 1,
+    "surface_center": -1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A15_U_triangulation_diag_b",
+    "surface_id": "surface-a",
+    "area": "5/8",
+    "components": 1,
+    "surface_center": -1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A16_U_fragment_order_reversed",
+    "surface_id": "surface-a",
+    "area": "5/8",
+    "components": 1,
+    "surface_center": -1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A17_same_fragment_vertices_reversed",
+    "surface_id": "surface-a",
+    "area": "5/8",
+    "components": 1,
+    "surface_center": -1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A18_hole_in_fragments",
+    "surface_id": "surface-a",
+    "area": "19471113219505603967277331424215/20282409603651670423947251286016",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": 1,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A19_hole_splits_corridor",
+    "surface_id": "surface-a",
+    "area": "66364044223148269212020709594759/81129638414606681695789005144064",
+    "components": 2,
+    "surface_center": 1,
+    "hole_center": 1,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "A20_concave_point_pinch",
+    "surface_id": "surface-a",
+    "area": "3/4",
+    "components": 2,
+    "surface_center": -1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "C01_outer_edge_center",
+    "surface_id": "surface-a",
+    "area": "1/2",
+    "components": 1,
+    "surface_center": 0,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "C02_outer_vertex_center",
+    "surface_id": "surface-a",
+    "area": "1/4",
+    "components": 1,
+    "surface_center": 0,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "C03_hole_edge_center",
+    "surface_id": "surface-a",
+    "area": "7/8",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": 0,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "C04_hole_vertex_center",
+    "surface_id": "surface-a",
+    "area": "31/32",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": 0,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "C05_exclusion_edge_center",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": 0,
+    "restricted": "1/8"
+  },
+  {
+    "case": "C06_exclusion_vertex_center",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": 0,
+    "restricted": "1/32"
+  },
+  {
+    "case": "C07_outer_boundary_nextafter_low",
+    "surface_id": "surface-a",
+    "area": "9007199254740991/18014398509481984",
+    "components": 1,
+    "surface_center": -1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "C08_outer_boundary_nextafter_high",
+    "surface_id": "surface-a",
+    "area": "4503599627370497/9007199254740992",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "C09_coincident_exclusions",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": 1,
+    "restricted": "1/4"
+  },
+  {
+    "case": "C10_overlapping_exclusions",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": 1,
+    "restricted": "1/2"
+  },
+  {
+    "case": "C11_exclusion_nested",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": 1,
+    "restricted": "830767497365572455152524550880625/1298074214633706907132624082305024"
+  },
+  {
+    "case": "C12_hole_boundary_one_ulp_low",
+    "surface_id": "surface-a",
+    "area": "31525197391593471/36028797018963968",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": 1,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "C13_hole_boundary_one_ulp_high",
+    "surface_id": "surface-a",
+    "area": "15762598695796737/18014398509481984",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": -1,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "C14_exclusion_boundary_one_ulp_low",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": 1,
+    "restricted": "4503599627370497/36028797018963968"
+  },
+  {
+    "case": "C15_exclusion_boundary_one_ulp_high",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": -1,
+    "restricted": "2251799813685247/18014398509481984"
+  },
+  {
+    "case": "C16_nearly_coincident_exclusion_edges",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": 1,
+    "restricted": "1/4"
+  },
+  {
+    "case": "D01_full_coverage",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "D02_center_policy_partial",
+    "surface_id": "surface-a",
+    "area": "1/2",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "D03_threshold_exact_75",
+    "surface_id": "surface-a",
+    "area": "3/4",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "D04_threshold_one_ulp_below",
+    "surface_id": "surface-a",
+    "area": "6755399441055743/9007199254740992",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "D05_threshold_one_ulp_above",
+    "surface_id": "surface-a",
+    "area": "6755399441055745/9007199254740992",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "D06_tiny_positive_area",
+    "surface_id": "surface-a",
+    "area": "1/1099511627776",
+    "components": 1,
+    "surface_center": -1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "D07_zero_area_contact",
+    "surface_id": "surface-a",
+    "area": "0/1",
+    "components": 0,
+    "surface_center": -1,
+    "hole_center": null,
+    "exclusion_center": null,
+    "restricted": "0/1"
+  },
+  {
+    "case": "D08_exclusion_covers_support",
+    "surface_id": "surface-a",
+    "area": "1/4",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": 1,
+    "restricted": "1/4"
+  },
+  {
+    "case": "D09_exclusion_looks_like_split",
+    "surface_id": "surface-a",
+    "area": "1/1",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": null,
+    "exclusion_center": 1,
+    "restricted": "1801439850948199/18014398509481984"
+  },
+  {
+    "case": "D10_exclusion_overlaps_hole",
+    "surface_id": "surface-a",
+    "area": "19471113219505603967277331424215/20282409603651670423947251286016",
+    "components": 1,
+    "surface_center": 1,
+    "hole_center": 1,
+    "exclusion_center": 1,
+    "restricted": "38942226439011204331674960952033/324518553658426726783156020576256"
+  },
+  {
+    "case": "B01_different_uuid_shared_edge",
+    "surface_id": "00000000-0000-0000-0000-000000000001",
+    "area": "1/2",
+    "components": 1,
+    "height": 0.0
+  },
+  {
+    "case": "B01_different_uuid_shared_edge",
+    "surface_id": "00000000-0000-0000-0000-000000000002",
+    "area": "1/2",
+    "components": 1,
+    "height": 0.0
+  },
+  {
+    "case": "B02_different_uuid_same_projection",
+    "surface_id": "00000000-0000-0000-0000-000000000011",
+    "area": "1/1",
+    "components": 1,
+    "height": 0.0
+  },
+  {
+    "case": "B02_different_uuid_same_projection",
+    "surface_id": "00000000-0000-0000-0000-000000000012",
+    "area": "1/1",
+    "components": 1,
+    "height": 0.0
+  },
+  {
+    "case": "B03_different_heights",
+    "surface_id": "00000000-0000-0000-0000-000000000021",
+    "area": "1/1",
+    "components": 1,
+    "height": 0.0
+  },
+  {
+    "case": "B03_different_heights",
+    "surface_id": "00000000-0000-0000-0000-000000000022",
+    "area": "1/1",
+    "components": 1,
+    "height": 3.0
+  },
+  {
+    "case": "B03_different_heights",
+    "surface_id": "00000000-0000-0000-0000-000000000023",
+    "area": "1/1",
+    "components": 1,
+    "height": -2.0
+  },
+  {
+    "case": "B04_fragmented_vs_independent",
+    "surface_id": "00000000-0000-0000-0000-000000000031",
+    "area": "1/1",
+    "components": 1,
+    "height": 0.0
+  },
+  {
+    "case": "B04_fragmented_vs_independent",
+    "surface_id": "00000000-0000-0000-0000-000000000032",
+    "area": "1/2",
+    "components": 1,
+    "height": 0.0
+  },
+  {
+    "case": "B04_fragmented_vs_independent",
+    "surface_id": "00000000-0000-0000-0000-000000000033",
+    "area": "1/2",
+    "components": 1,
+    "height": 0.0
+  }
+]

@@ -1,0 +1,57 @@
+[OUTPUT] 
+Internal ctest changing into directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+
+[HANDLER_OUTPUT] 
+Test project C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+
+      Start  1: scene
+ 1/17 Test  #1: scene ............................   Passed   17.42 sec
+      Start  2: spatial
+ 2/17 Test  #2: spatial ..........................   Passed    0.01 sec
+      Start  3: manipulation
+ 3/17 Test  #3: manipulation .....................   Passed    1.42 sec
+      Start  4: sketch
+ 4/17 Test  #4: sketch ...........................***Failed   19.74 sec
+PASS invalid, cancel, concave, double click, backspace, history
+PASS snapped vertex, invalid drag, cancel, drag hole, UUID
+PASS ramp, numeric width, inclined exclusion, drag
+data[0].points[0][0]==-2&&data[3].points[0][0]==-3
+
+      Start  5: surface_ui
+ 5/17 Test  #5: surface_ui .......................   Passed    3.17 sec
+      Start  6: editor
+ 6/17 Test  #6: editor ...........................   Passed    2.71 sec
+      Start  7: entities
+ 7/17 Test  #7: entities .........................***Timeout  45.36 sec
+
+      Start  8: assets
+ 8/17 Test  #8: assets ...........................   Passed    4.69 sec
+      Start  9: project_ui
+ 9/17 Test  #9: project_ui .......................   Passed    8.14 sec
+      Start 10: scene_ui
+10/17 Test #10: scene_ui .........................   Passed   10.36 sec
+      Start 11: scene_store
+11/17 Test #11: scene_store ......................   Passed   14.54 sec
+      Start 12: space_store
+12/17 Test #12: space_store ......................   Passed   13.79 sec
+      Start 13: process_integrity
+13/17 Test #13: process_integrity ................   Passed  196.36 sec
+      Start 14: evidence
+14/17 Test #14: evidence .........................   Passed   25.67 sec
+      Start 15: integrity
+15/17 Test #15: integrity ........................   Passed    5.34 sec
+      Start 16: persistence
+16/17 Test #16: persistence ......................   Passed    9.25 sec
+      Start 17: import_model
+17/17 Test #17: import_model .....................   Passed    3.99 sec
+
+88% tests passed, 2 tests failed out of 17
+
+Total Test time (real) = 382.21 sec
+
+The following tests FAILED:
+	  4 - sketch (Failed)
+	  7 - entities (Timeout)
+[ERROR_MESSAGE] 
+Errors while running CTest
+

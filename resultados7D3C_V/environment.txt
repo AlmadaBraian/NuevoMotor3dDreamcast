@@ -1,0 +1,2 @@
+Windows-10-10.0.19045-SP0 AMD64 12 threads
+3.13.0 (tags/v3.13.0:60403a5, Oct  7 2024, 09:21:06) [MSC v.1941 32 bit (Intel)]

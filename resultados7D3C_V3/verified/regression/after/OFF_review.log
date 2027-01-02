@@ -1,0 +1,25 @@
+U=unevaluable H01 PASS
+center known=0 H02 PASS
+same context=0 H03 PASS
+valid=0 H04 PASS
+valid=0 H05 PASS
+valid=0 H06 PASS
+known=0 contract error=1 H07 PASS
+ boundary neighbor PASS
+ representable center PASS
+ equivalent angle PASS
+ numeric PASS
+ unevaluable PASS
+ required PASS
+ complete components PASS
+ not applicable PASS
+ partial classification PASS
+ zero area position PASS
+ running PASS
+ unverified scope PASS
+ vertical request PASS
+ vertical request PASS
+ vertical request PASS
+ tie PASS
+ uncertain vertical PASS
+ contacts PASS

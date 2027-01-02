@@ -1,0 +1,81 @@
+# Inventario de la entrega local de 7D.3c-III
+
+Base `11400d0ca0809cd9b4f48837d6f4b90c0a5f262f` en Interfaz_grafica. El [estado inicial](resultados7D3C_III/git_inicial.txt) conserva las tres referencias en orden HEAD, origin/Interfaz_grafica y origin/revision/7D3c-II, seguidas de las entradas del índice. Se verificaron [411 archivos iniciales](resultados7D3C_III/inicial.sha256), incluidos los dos documentos locales sin seguimiento. Se conservan 408 sin cambios. Solo se actualizan los tres registros de coordinación. Sin cambios de índice ni modificaciones de los contratos técnicos.
+
+El inventario inicial cubre rutas versionadas y locales no ignoradas. Se excluyen de la entrega los dos archivos sin seguimiento preexistentes, los binarios, fuentes de dependencias y árboles de compilación ignorados bajo build. El manifiesto incluye este inventario y todas las rutas de la tabla. Se excluye a sí mismo. Verificar en la raíz con `python -B experiments/7D3c_III/verify.py` antes de cualquier conversión de finales de línea. La revisión pública aún requiere autorización.
+
+| Estado | Ruta | Bytes |
+|---|---|---:|
+| Nuevo | [DEPENDENCIAS_7D3C_III.md](DEPENDENCIAS_7D3C_III.md) | 4104 |
+| Nuevo | [INFORME_ETAPA7D3C_III.md](INFORME_ETAPA7D3C_III.md) | 10603 |
+| Nuevo | [MATRIZ_CALIFICACION_BACKENDS_7D3C_III.md](MATRIZ_CALIFICACION_BACKENDS_7D3C_III.md) | 7519 |
+| Nuevo | [MATRIZ_TRAZABILIDAD_7D3C_III.md](MATRIZ_TRAZABILIDAD_7D3C_III.md) | 4595 |
+| Modificado | [PROJECT_STATUS.md](PROJECT_STATUS.md) | 2829 |
+| Nuevo | [PRUEBAS_7D3C_III.md](PRUEBAS_7D3C_III.md) | 8104 |
+| Modificado | [docs/AUTHORISATIONS.md](docs/AUTHORISATIONS.md) | 9075 |
+| Modificado | [docs/TASKS.md](docs/TASKS.md) | 2127 |
+| Nuevo | [experiments/7D3c_III/audit.py](experiments/7D3c_III/audit.py) | 3357 |
+| Nuevo | [experiments/7D3c_III/baseline.py](experiments/7D3c_III/baseline.py) | 1411 |
+| Nuevo | [experiments/7D3c_III/bench.py](experiments/7D3c_III/bench.py) | 1623 |
+| Nuevo | [experiments/7D3c_III/bridge.cpp](experiments/7D3c_III/bridge.cpp) | 2524 |
+| Nuevo | [experiments/7D3c_III/common.py](experiments/7D3c_III/common.py) | 1952 |
+| Nuevo | [experiments/7D3c_III/conversion.py](experiments/7D3c_III/conversion.py) | 2225 |
+| Nuevo | [experiments/7D3c_III/diagnostics.py](experiments/7D3c_III/diagnostics.py) | 1878 |
+| Nuevo | [experiments/7D3c_III/environment.py](experiments/7D3c_III/environment.py) | 1127 |
+| Nuevo | [experiments/7D3c_III/fetch.py](experiments/7D3c_III/fetch.py) | 1848 |
+| Nuevo | [experiments/7D3c_III/licenses.py](experiments/7D3c_III/licenses.py) | 1479 |
+| Nuevo | [experiments/7D3c_III/native.cpp](experiments/7D3c_III/native.cpp) | 3600 |
+| Nuevo | [experiments/7D3c_III/points.py](experiments/7D3c_III/points.py) | 2418 |
+| Nuevo | [experiments/7D3c_III/qualify.py](experiments/7D3c_III/qualify.py) | 7362 |
+| Nuevo | [experiments/7D3c_III/recover.py](experiments/7D3c_III/recover.py) | 1766 |
+| Nuevo | [experiments/7D3c_III/routing.py](experiments/7D3c_III/routing.py) | 2973 |
+| Nuevo | [experiments/7D3c_III/specialized.py](experiments/7D3c_III/specialized.py) | 2642 |
+| Nuevo | [experiments/7D3c_III/states.py](experiments/7D3c_III/states.py) | 1625 |
+| Nuevo | [experiments/7D3c_III/trace.cpp](experiments/7D3c_III/trace.cpp) | 2023 |
+| Nuevo | [experiments/7D3c_III/trace.py](experiments/7D3c_III/trace.py) | 1102 |
+| Nuevo | [experiments/7D3c_III/verify.py](experiments/7D3c_III/verify.py) | 579 |
+| Nuevo | [resultados7D3C_III/alternative_bench.csv](resultados7D3C_III/alternative_bench.csv) | 454 |
+| Nuevo | [resultados7D3C_III/bench.csv](resultados7D3C_III/bench.csv) | 9829 |
+| Nuevo | [resultados7D3C_III/bridge.log](resultados7D3C_III/bridge.log) | 10656 |
+| Nuevo | [resultados7D3C_III/commands.log](resultados7D3C_III/commands.log) | 4935 |
+| Nuevo | [resultados7D3C_III/compile.log](resultados7D3C_III/compile.log) | 3673 |
+| Nuevo | [resultados7D3C_III/compile_bridge.log](resultados7D3C_III/compile_bridge.log) | 1 |
+| Nuevo | [resultados7D3C_III/compile_native.log](resultados7D3C_III/compile_native.log) | 1 |
+| Nuevo | [resultados7D3C_III/compile_trace.log](resultados7D3C_III/compile_trace.log) | 1 |
+| Nuevo | [resultados7D3C_III/compiler.log](resultados7D3C_III/compiler.log) | 267 |
+| Nuevo | [resultados7D3C_III/configure.log](resultados7D3C_III/configure.log) | 720 |
+| Nuevo | [resultados7D3C_III/conversion.csv](resultados7D3C_III/conversion.csv) | 145724 |
+| Nuevo | [resultados7D3C_III/convex.csv](resultados7D3C_III/convex.csv) | 275 |
+| Nuevo | [resultados7D3C_III/diagnostics.csv](resultados7D3C_III/diagnostics.csv) | 58056 |
+| Nuevo | [resultados7D3C_III/editor_build.log](resultados7D3C_III/editor_build.log) | 1670 |
+| Nuevo | [resultados7D3C_III/editor_config.log](resultados7D3C_III/editor_config.log) | 979 |
+| Nuevo | [resultados7D3C_III/editor_ctest.log](resultados7D3C_III/editor_ctest.log) | 9680 |
+| Nuevo | [resultados7D3C_III/environment.txt](resultados7D3C_III/environment.txt) | 2028 |
+| Nuevo | [resultados7D3C_III/fetch.log](resultados7D3C_III/fetch.log) | 198 |
+| Nuevo | [resultados7D3C_III/fetch_ranges.log](resultados7D3C_III/fetch_ranges.log) | 198 |
+| Nuevo | [resultados7D3C_III/git_inicial.txt](resultados7D3C_III/git_inicial.txt) | 35017 |
+| Nuevo | [resultados7D3C_III/inicial.sha256](resultados7D3C_III/inicial.sha256) | 41640 |
+| Nuevo | [resultados7D3C_III/licenses.csv](resultados7D3C_III/licenses.csv) | 6879 |
+| Nuevo | [resultados7D3C_III/neutral_build.log](resultados7D3C_III/neutral_build.log) | 1671 |
+| Nuevo | [resultados7D3C_III/neutral_config.log](resultados7D3C_III/neutral_config.log) | 626 |
+| Nuevo | [resultados7D3C_III/neutral_ctest.log](resultados7D3C_III/neutral_ctest.log) | 9497 |
+| Nuevo | [resultados7D3C_III/overlay.csv](resultados7D3C_III/overlay.csv) | 69093 |
+| Nuevo | [resultados7D3C_III/points.csv](resultados7D3C_III/points.csv) | 8152 |
+| Nuevo | [resultados7D3C_III/post_editor_build.log](resultados7D3C_III/post_editor_build.log) | 1675 |
+| Nuevo | [resultados7D3C_III/post_editor_config.log](resultados7D3C_III/post_editor_config.log) | 987 |
+| Nuevo | [resultados7D3C_III/post_editor_ctest.log](resultados7D3C_III/post_editor_ctest.log) | 9775 |
+| Nuevo | [resultados7D3C_III/post_neutral_build.log](resultados7D3C_III/post_neutral_build.log) | 1676 |
+| Nuevo | [resultados7D3C_III/post_neutral_config.log](resultados7D3C_III/post_neutral_config.log) | 635 |
+| Nuevo | [resultados7D3C_III/post_neutral_ctest.log](resultados7D3C_III/post_neutral_ctest.log) | 9592 |
+| Nuevo | [resultados7D3C_III/predicate_route.csv](resultados7D3C_III/predicate_route.csv) | 4896 |
+| Nuevo | [resultados7D3C_III/recovered.csv](resultados7D3C_III/recovered.csv) | 822 |
+| Nuevo | [resultados7D3C_III/reference.csv](resultados7D3C_III/reference.csv) | 9897 |
+| Nuevo | [resultados7D3C_III/regression.log](resultados7D3C_III/regression.log) | 269 |
+| Nuevo | [resultados7D3C_III/regression_post.log](resultados7D3C_III/regression_post.log) | 269 |
+| Nuevo | [resultados7D3C_III/replay.csv](resultados7D3C_III/replay.csv) | 2106 |
+| Nuevo | [resultados7D3C_III/rotation.csv](resultados7D3C_III/rotation.csv) | 461 |
+| Nuevo | [resultados7D3C_III/routing.csv](resultados7D3C_III/routing.csv) | 22317 |
+| Nuevo | [resultados7D3C_III/states.csv](resultados7D3C_III/states.csv) | 686 |
+| Nuevo | [resultados7D3C_III/summary.csv](resultados7D3C_III/summary.csv) | 1224 |
+| Nuevo | [resultados7D3C_III/timing_summary.csv](resultados7D3C_III/timing_summary.csv) | 2252 |
+| Nuevo | [resultados7D3C_III/trace.csv](resultados7D3C_III/trace.csv) | 10166 |

@@ -2,6 +2,8 @@
 #include "editor/Viewport.h"
 #include "scene/SampleScene.h"
 #include <QCheckBox>
+#include <QSettings>
+#include <QTemporaryDir>
 #include <QDoubleSpinBox>
 #include <QInputDialog>
 #include <QLineEdit>
@@ -168,6 +170,9 @@ int main(int argc, char** argv)
 {
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
     QApplication app(argc, argv);
+    QTemporaryDir isolated;
+    if(!isolated.isValid())return 2;
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,isolated.path());
     try { hierarchy(); editor(); }
     catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
 }

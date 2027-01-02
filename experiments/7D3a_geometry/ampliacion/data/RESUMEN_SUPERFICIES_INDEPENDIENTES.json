@@ -1,0 +1,26 @@
+[
+  {
+    "case": "B01_different_uuid_shared_edge",
+    "separate_surface_area_sum": "1/1",
+    "must_not_be_used_as_cell_coverage": true,
+    "identity_and_order_check": true
+  },
+  {
+    "case": "B02_different_uuid_same_projection",
+    "separate_surface_area_sum": "2/1",
+    "must_not_be_used_as_cell_coverage": true,
+    "identity_and_order_check": true
+  },
+  {
+    "case": "B03_different_heights",
+    "separate_surface_area_sum": "3/1",
+    "must_not_be_used_as_cell_coverage": true,
+    "identity_and_order_check": true
+  },
+  {
+    "case": "B04_fragmented_vs_independent",
+    "separate_surface_area_sum": "2/1",
+    "must_not_be_used_as_cell_coverage": true,
+    "identity_and_order_check": true
+  }
+]

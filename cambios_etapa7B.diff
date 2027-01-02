@@ -1,0 +1,831 @@
+diff --git a/README.md b/README.md
+index f757c94..b8f333c 100644
+--- a/README.md
++++ b/README.md
+@@ -4,11 +4,15 @@ Enlace Nocturno Editor es una herramienta de autoría y previsualización en Win
+ 
+ ## Estado del prototipo de Windows
+ 
+-**La etapa 5 funciona en memoria.** El [prototipo](PROTOTIPO.md) permite [editar entidades, jerarquías y transformaciones](INFORME_ETAPA3.md), [colocar cubos, esferas, cilindros y planos](INFORME_ETAPA4.md) e [importar modelos estáticos glTF 2.0 y GLB](INFORME_ETAPA5.md). Al cerrar se pierden las ediciones. La biblioteca provisional, la escena y el historial todavía no permiten guardar y reabrir un proyecto.
++**El prototipo de Windows permite guardar y reabrir proyectos y escenas hasta la etapa 6E.** El [prototipo](PROTOTIPO.md) permite [editar entidades, jerarquías y transformaciones](INFORME_ETAPA3.md), [colocar cubos, esferas, cilindros y planos](INFORME_ETAPA4.md) e [importar modelos estáticos glTF 2.0 y GLB](INFORME_ETAPA5.md). El ensayo sin proyecto sigue siendo temporal.
+ 
+ **La etapa 6A de investigación concluyó y la 6B consolidó el diseño.** [A-138](docs/TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) aprueba diez decisiones de persistencia. El [contrato de autoría](docs/PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138) establece JSON versionado, documentos separados por escena y recurso, conservación de originales y guardado manual recuperable.
+ 
+-Las [próximas etapas del prototipo](docs/ROADMAP.md#persistencia-del-prototipo-de-windows) serán 6C para proyectos y catálogos, 6D para escenas y 6E para ampliar y probar la recuperación. **6C espera autorización expresa.** Esta numeración es independiente de la [etapa 6 del plan arquitectónico general](docs/ROADMAP.md#etapa-6--runtime-y-exportación-dreamcast), dedicada al runtime y la exportación a Dreamcast.
++- [6C](INFORME_ETAPA6C.md) incorporó proyectos, catálogos y reconstrucción de modelos estáticos a partir de originales conservados.
++- [6D](INFORME_ETAPA6D.md) incorporó varias escenas por proyecto, una activa a la vez, con entidades, relaciones, transformaciones, instancias, metadatos y referencias sin resolver. El historial de edición es de sesión.
++- [6E](INFORME_ETAPA6E.md) comprobó integridad, recuperación y concurrencia local y midió rendimiento en Windows. Registró [13/13 suites aprobadas](resultados6E/ctest.txt) y 126 interrupciones de operaciones. El alcance es guardado manual en disco fijo local, carpetas de confianza y escritores cooperantes. No se demostró durabilidad ante pérdida de energía.
++
++La [investigación 7A](docs/ARCHITECTURE.md#14-antecedentes-espaciales-y-de-combate) concluyó y **7B consolidó el diseño de A-139**. La selección geométrica y la guía de colocación del editor no implementan transitabilidad ni movimiento táctico. [7C, editor de superficies transitables](docs/ROADMAP.md#7c--editor-de-superficies-transitables), **no ha comenzado y espera autorización expresa del usuario**.
+ 
+ ## Objetivos
+ 
+@@ -20,8 +24,8 @@ Las [próximas etapas del prototipo](docs/ROADMAP.md#persistencia-del-prototipo-
+ - Detectar incompatibilidades con cada destino durante validación y exportación.
+ 
+ ## Alcance de esta fase
+-La etapa 6B es exclusivamente documental. Los esquemas físicos, los nombres de archivos y directorios, las extensiones y la biblioteca C++ de serialización permanecen abiertos.
+-Esta fase define arquitectura, formatos conceptuales, decisiones, riesgos y una hoja de ruta. No implementa código, no selecciona definitivamente tecnologías pendientes y no modifica los proyectos de referencia `VisualNovel_v6` y `Motor_rpg_3d`.
++
++La etapa 7B es exclusivamente documental. Las [propuestas técnicas previas a 7C](docs/TECHNICAL_DECISIONS.md#propuestas-previas-a-7c) requieren aprobación. Las [subetapas del prototipo](docs/ROADMAP.md#sistema-espacial-del-prototipo-de-windows) son independientes del plan general, cuya etapa 7 sigue dedicada a animación esquelética.
+ 
+ Los repositorios anteriores se conservan únicamente como referencias. Sus estructuras no son contratos para el proyecto nuevo.
+ 
+@@ -43,6 +47,8 @@ A-132 aprueba el diseño funcional de misiones: definiciones independientes de e
+ 
+ [A-137](docs/PROJECT_FORMAT.md#sistema-de-audio-a-137) reúne las 19 decisiones aprobadas sobre audio compartido por exploración, combate táctico, narrativa, interfaces, eventos y cinemáticas. Incluye mezcla por categorías, música contextual, ambientes, [emisores y superficies de contacto](docs/SCENE_MODEL.md#audio-en-la-escena), voces y sincronización audiovisual. El sistema sigue pendiente de implementación. La [investigación de diciembre de 2026](docs/ARCHITECTURE.md#13-antecedentes-e-investigación-de-audio) documenta ejecución parcial en Flycast con el volumen en cero. La [hoja de ruta](docs/ROADMAP.md#etapa-6--runtime-y-exportación-dreamcast) prevé comprobar la salida audible y el rendimiento en consola. Los [pendientes P-143 a P-153](docs/TECHNICAL_DECISIONS.md#aspectos-pendientes) mantienen abierta la elección técnica.
+ 
++[A-139 — Sistema espacial, transitabilidad y movimiento](docs/TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) reúne [40 decisiones funcionales](docs/PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139). Exploración libre y combate comparten [superficies explícitas de la escena](docs/SCENE_MODEL.md#espacio-transitable-de-la-escena). La cuadrícula táctica se deriva de ellas y permite distinguir recorridos superpuestos. El [modelo neutral](docs/ARCHITECTURE.md#sistema-espacial-en-el-modelo-neutral) integra conexiones, transporte, ocupación y despliegue. La implementación y las pruebas específicas en Dreamcast siguen pendientes.
++
+ La autoría contempla construir y editar visualmente escenarios 3D con una biblioteca de assets reutilizables: colocar múltiples instancias en escenas, organizar y transformar cada instancia, y conservar la composición para volver a editarla. Importar al catálogo, crear instancias, colocarlas y editar la composición son operaciones distintas. El usuario señaló `Motor_rpg_3d` como antecedente de composición. La [revisión estática de eventos y movimiento](docs/ARCHITECTURE.md#9-antecedentes-del-prototipo) identifica comportamientos aprovechables y límites de ese prototipo. El modelo neutral de escena, el renderer OpenGL de Windows y el backend/exportación Dreamcast se relacionan mediante contratos compartidos y capacidades por destino, sin fijar aquí herramientas ni integración definitiva.
+ 
+ Consulte [Decisiones técnicas](docs/TECHNICAL_DECISIONS.md) para el registro detallado y [Hoja de ruta](docs/ROADMAP.md) para las etapas y sus criterios de salida.
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+index 4763f90..86e7ee8 100644
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -75,7 +75,7 @@ Proyectos y catálogos tienen identidades persistentes independientes, cada una
+ 
+ ### Autoridades y persistencia de autoría
+ 
+-El [diseño de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138) se podrá usar sin ventana ni contexto gráfico. El [prototipo de la etapa 5](../INFORME_ETAPA5.md) todavía mantiene la biblioteca y la escena en memoria. La división siguiente describe responsabilidades futuras.
++El [diseño de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138) separa la persistencia del contexto gráfico. [6C](../INFORME_ETAPA6C.md) incorporó proyectos y catálogos, [6D](../INFORME_ETAPA6D.md) agregó escenas y [6E](../INFORME_ETAPA6E.md) comprobó recuperación y límites en Windows. Los ensayos de almacenamiento sin viewport usan adaptadores del prototipo. Las responsabilidades siguientes mantienen abierto el diseño definitivo.
+ 
+ | Responsable | Datos y operaciones |
+ |---|---|
+@@ -89,6 +89,26 @@ El [diseño de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-c
+ 
+ La posición física de un catálogo bajo la raíz del proyecto no concede permiso de escritura sobre él. Un proyecto editable puede usar una primitiva del catálogo básico o un recurso de un catálogo compartido de solo lectura. Si una operación además modifica el catálogo, requiere acceso de escritura en esa autoridad y coordinación con las demás.
+ 
++### Sistema espacial en el modelo neutral
++
++El [contrato funcional de A-139](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139) aplica a una [escena compartida](SCENE_MODEL.md#espacio-transitable-de-la-escena). El núcleo debe poder interpretar definiciones, evaluar apoyos y validar relaciones sin abrir un viewport ni depender de Qt, OpenGL, KOS, KGL o PVR. La distribución es conceptual. No elige bibliotecas, algoritmos de navegación, estructuras C++ ni un motor de físicas.
++
++| Responsabilidad | Entrada, resultado y límite |
++|---|---|
++| Autoría y recursos | Inspector y viewport proponen geometría, muestran conflictos y registran operaciones confirmadas en el historial. Las plantillas referencian recursos calificados. La escena posee las superficies instanciadas. Una nueva malla no reemplaza la autoría espacial. |
++| Evaluación espacial | Combina geometría, transformaciones y estado vigente para consultar apoyo, altura, restricciones de volumen y continuidad. Deriva casillas y accesos compatibles. Distingue destino inexistente, personaje incompatible y lugar temporalmente indisponible. Conserva evidencia de configuración y dependencias para invalidar derivados. |
++| Personajes y movimiento | El personaje aporta dimensiones, capacidades, patrón, ancla y orientación lógica. El movimiento comprueba recorrido, dirección, costo, ocupación y reservas. El transporte actualiza la posición mundial sin cambiar la identidad del pasajero. El permiso de paso y la admisión de destino se consultan por separado. |
++| Eventos y scripting (A-133) | Páginas, condiciones y zonas pueden cambiar accesos o solicitar encuentros. Las rutas D-46 a D-51 usan las mismas definiciones. D-21 a D-23 y D-27 rigen conflictos, cancelación, restricciones y contingencias. Una prioridad no concede un punto de interrupción nuevo. |
++| Habilidades e IA (A-119 a A-131) | Jugador, aliados y enemigos comparten las comprobaciones espaciales. La IA consulta alternativas admisibles antes de planificar y revalida al ejecutar. Las habilidades conservan costos, efectos y contextos propios. Cada ejecución iniciada termina en ambos modos. Una huella grande no multiplica ataques ni acciones adicionales. |
++| Combate | El encuentro decide participantes, regiones y colocación. Coordina acciones previas y reservas, valida de forma conjunta y solo inicia turnos e IA táctica tras confirmar. Los cambios de bando, refuerzos y actividad externa se coordinan en momentos compatibles. El cierre entrega a eventos un resultado único, sin turnos posteriores ni liberación de bloqueos ajenos. |
++| Animación y audio (A-137) | La trayectoria lógica establece desplazamiento y apoyo. Las fases sincronizan animación, eventos y sonido. AU-09 y AU-10 consultan el contacto real y los marcadores de cada instancia. El dibujo, el sonido y la cámara no deciden impactos ni transitabilidad. AU-15 conserva su política de continuidad. |
++| Interfaces y controles (A-135 y A-136) | El contexto interpreta dirección y foco. El cursor muestra candidatos y causas de rechazo. La confirmación de despliegue no debe activar también una orden del primer turno. IN-05, IN-08 e IN-09 coordinan entradas mantenidas, restricciones propias y orientación. |
++| Tiempo y partida | La suspensión de una entidad preserva su estado y puede mantener animación visual. Solo la pausa global detiene los plazos de A-132. D-28 a D-30 y D-44 coordinan restauración, temporizadores, versiones y resultados pendientes sin repetir efectos. |
++| Persistencia y diagnósticos | A-138 conserva definiciones, vínculos, ediciones y excepciones. A-73 a A-96 exigen verificar operación, alcance y vigencia, conservar información desconocida o impedir escrituras inseguras y presentar impacto antes de una corrección explícita. La simulación opera sobre estado aislado. |
++| Exportación | Validar el cierre de dependencias y capacidades del destino, preparar datos compactos y verificar el paquete y sus correspondencias. El runtime actualiza lo dinámico sin consumir el catálogo de autoría. Las mediciones distinguen estimación, exportación, Windows, emulador y hardware real. |
++
++El [antecedente de combate](#14-antecedentes-espaciales-y-de-combate) fundamenta casos de regresión. Las [propuestas de integración](TECHNICAL_DECISIONS.md#propuestas-previas-a-7c) requieren aprobación antes de 7C.
++
+ ### Eventos y scripting en el modelo neutral
+ 
+ El [contrato funcional A-133](PROJECT_FORMAT.md#eventos-y-scripting-a-133) distribuye responsabilidades entre autoría, servicios de juego y destino. Los detalles técnicos se registran en [P-95 a P-107](TECHNICAL_DECISIONS.md#aspectos-pendientes).
+@@ -543,3 +563,37 @@ Estas operaciones aportan evidencia parcial para AU-03, AU-04, AU-06 y AU-13 a A
+ 
+ Reutilizar el código y las señales del ensayo en la [comparación por destino](ROADMAP.md#pruebas-de-audio-en-flycast-y-dreamcast-física). OpenAL queda como candidato secundario si ofrece una ventaja medible en espacio o mezcla. La premezcla fuera de línea y la decodificación selectiva podrán estudiarse para casos concretos con diagnóstico y políticas de pérdida. No se elige arquitectura de producción ni se presupone la necesidad de escribir otro motor o extender KOS.
+ 
++## 14. Antecedentes espaciales y de combate
++
++**Alcance de las fuentes.** La investigación 7A (§§4–6 y 19.4) fue estática. La auditoría complementaria *Del evento al primer turno* (20/12/2026, §§2–10, pruebas T1–T10) añadió ejecuciones aisladas de `Motor_rpg_3d` en la [revisión histórica de la sección 9](#9-antecedentes-del-prototipo). Una consulta de código, una prueba lógica y una comprobación gráfica tienen alcances diferentes. Ninguna prueba histórica acredita una implementación en Enlace Nocturno.
++
++### Evidencia estática y limitación de altura
++
++`Tile` agrupa suelo, bloque opcional, paredes, objetos, actores y evento en una posición horizontal. `Toolkit.py` (2522–2538) y `RuntimeActor.py` (928–944) eligen la cota mayor entre suelo y techo del bloque. `RuntimeCombat.py` (5122–5131) usa el techo si hay bloque y el suelo en otro caso. Ambos enfoques producen **un solo apoyo efectivo**. La base del bloque interviene en el dibujo, pero la prueba de obstáculo por su techo impide deducir un paso inferior. La búsqueda y la ocupación tampoco distinguen dos apoyos en la misma columna.
++
++El prototipo representa desniveles mediante suelos de distinta cota, bloques, trepadas por fases, paredes segmentadas y objetos desplazados. También admite cambios de mapa y teletransportes. Esos recursos no resuelven una calle transitable bajo un puente en la misma escena. No se pudo identificar cuál usó el autor en cada caso. La posible doble suma de altura al dibujar un actor se dedujo de usos distintos de `offz`, sin reproducción visual. Las consultas de eventos, exploración y combate divergen en obstáculos, alturas y capacidades. Comprobar el centro de destino puede omitir una barrera en el recorrido.
++
++### Del evento al primer turno en Map001
++
++En `combate_test.json`, pisar (10,11) activa `testScene.json`. Su comando 34, `start_combat`, cierra el guion de entrada y configura ramas de resultado. La orden narrativa `deploy_party` mueve acompañantes automáticamente. La preparación táctica posterior ofrece una elección al jugador. También existe una entrada directa por datos de casilla. En la revisión examinada se recorre el mapa por equipos sin filtrar por `enemy_id`. Las posiciones enemigas proceden de las instancias presentes, sin una lista propia de apariciones del encuentro.
++
++Las versiones antiguas estudiadas incluyen inicios sin preparación y una colocación secuencial. En la revisión principal el jugador elige integrante y casilla. Se proponen hasta 15 lugares en un rectángulo de 5 × 3 alrededor del líder. Dos bloques dejan 13 candidatas en el ejemplo. No se encontró revisión de una colocación aceptada. La última abre automáticamente la iniciativa. El orden de colocación no determina quién comienza.
++
++### Pruebas aisladas y límites observados
++
++La auditoría ejecutó lógica original con un controlador en memoria, entradas y tiempo simulados, sustituyendo ventana, gráficos y audio. Las llamadas de dibujo registradas para zona y cursor no verifican los píxeles, la audibilidad, el rendimiento ni la consola.
++
++| Evidencia del informe de combate | Resultado y límite |
++|---|---|
++| T1–T4 y T6 | Tres integrantes elegibles, tres rivales presentes y ninguna unidad en turno durante la preparación. Se rechazó un bloque y el solapamiento con otro combatiente. Comenzó un enemigo o un aliado según la prueba. La última pulsación llegó a abrir también el menú del aliado. |
++| T5 y T7 | La derrota cargó `game_over.json` con una habilidad aún activa en memoria. En la victoria se registró otro turno durante el cierre. Tras `testScene2.json`, el líder conservó (15,15) y 3 HP. No se demostró continuidad equivalente de todos los acompañantes. |
++| T8 | El líder recuperó movimiento, pero al volver al disparador consumido quedó bloqueado sin evento activo. |
++| T9 y T10, variantes de borde | Sin candidatas hubo una excepción. Una sola plaza dejó dos pendientes. Se admitió compartir lugar con un neutral. También fallaron el centrado de cámara antes del turno y un cálculo de alcance en un borde. Una entrada directa con identificador inexistente reunió a los tres enemigos. |
++
++Las tres pruebas históricas de reglas de combate invocadas aparte fallaron en expectativas sobre tiradas, críticos y daño. La auditoría distingue esas llamadas del contexto real del atacante. No prueba un fallo universal de los ataques. Tampoco se ensayaron todas las ramas posteriores a la derrota.
++
++### Consecuencias para Enlace Nocturno
++
++El [contrato de A-139](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139) permite reproducir la elección previa al turno y conservar posiciones enemigas previstas. Exige apoyo contextual, validación conjunta y respuesta ante imposibilidad. La revisión y la confirmación configurables amplían el caso histórico. El cierre entrega un resultado único y libera las restricciones propias. Las pruebas futuras deben distinguir victoria de recuperación efectiva del control.
++
++No se adoptan por defecto el grupo fijo, el rectángulo, la incorporación de todo el mapa, la identificación por nombre, los umbrales, la iniciativa, las búsquedas históricas ni el cierre forzoso del guion. Los algoritmos y la coordinación técnica siguen abiertos. La [planificación del prototipo](ROADMAP.md#sistema-espacial-del-prototipo-de-windows) separa las pruebas espaciales del combate completo.
+diff --git a/docs/PROJECT_FORMAT.md b/docs/PROJECT_FORMAT.md
+index 880c261..08e2155 100644
+--- a/docs/PROJECT_FORMAT.md
++++ b/docs/PROJECT_FORMAT.md
+@@ -166,7 +166,7 @@ Las modificaciones relacionadas coordinan el estado lógico de los elementos afe
+ 
+ ## Sistema de persistencia de proyectos y catálogos (A-138)
+ 
+-Las diez decisiones de la etapa 6B del prototipo fijan el contrato inicial de autoría. El [registro de decisiones](TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) distingue requisitos y pendientes. La [hoja de ruta](ROADMAP.md#persistencia-del-prototipo-de-windows) describe la implementación futura.
++Las diez decisiones de la etapa 6B del prototipo fijan el contrato inicial de autoría. El [registro de decisiones](TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) distingue requisitos y pendientes. La [hoja de ruta](ROADMAP.md#persistencia-del-prototipo-de-windows) distingue el alcance comprobado en 6C–6E de las garantías aún pendientes.
+ 
+ ### PE-01. Formato de proyectos y escenas
+ 
+@@ -236,7 +236,7 @@ Se detectarán conflictos y modificaciones externas. Antes de publicar se volver
+ 
+ ### PE-10. Integridad y recuperación
+ 
+-El primer mecanismo de guardado será el **guardado manual seguro**. Desde la primera operación persistente de 6C se aplicará el siguiente ciclo, en coordinación con [A-39 y A-93 a A-96](#operaciones-y-consistencia-a-93a-96).
++El mecanismo inicial de guardado es el **guardado manual seguro**. Desde la primera operación persistente de 6C se aplica el siguiente ciclo, en coordinación con [A-39 y A-93 a A-96](#operaciones-y-consistencia-a-93a-96).
+ 
+ 1. **Planificación.** Identificar la operación, alcance, autoridades afectadas, entradas, precondiciones, conflictos, modificaciones y resultados previstos. Obtener las autorizaciones aplicables al plan.
+ 2. **Registro persistente previo.** Dejar en el *journal* evidencia suficiente del plan y del estado de partida antes de aplicar cambios. Registrar el progreso para poder distinguir lo pendiente de lo publicado.
+@@ -1251,3 +1251,395 @@ Se admitirán perfiles reutilizables por categoría o recurso y plataforma para
+ Los diagnósticos distinguirán estimaciones, capacidades verificadas y desconocidas. La falta de evidencia dará un resultado incompleto o no evaluable según corresponda. Se planificarán las conversiones, se aplicarán las políticas generales de aprobación y pérdidas pendientes en P-58 a P-60, se generarán y comprobarán los archivos y se verificará el paquete por separado. Un requisito obligatorio ausente o una conversión necesaria fallida impedirá declarar válido el resultado. Se informará cada conversión o pérdida. Se prohíbe degradar la calidad, quitar capas o efectos o sustituir sonidos silenciosamente.
+ 
+ La [evaluación de Dreamcast](ROADMAP.md#etapa-6--runtime-y-exportación-dreamcast) abarcará AICA, KallistiOS activo, formatos y conversores, memoria, canales, *streams* concurrentes, carga de E/S, posición, regiones, fundidos, filtros, reverberación y sincronización en Flycast y hardware real. El [entorno identificado en diciembre de 2026](ARCHITECTURE.md#entorno-y-fuentes-del-laboratorio) precisa la referencia histórica aproximada de UI-25. Cada prueba verificará su instalación efectiva. Siguen abiertos formatos, presupuestos y algoritmos.
++
++## Sistema espacial, transitabilidad y movimiento (A-139)
++
++Esta sección es la referencia funcional de las **40 decisiones aprobadas**. El [registro de A-139](TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) enlaza cada una con sus pendientes. El [modelo de escenas](SCENE_MODEL.md#espacio-transitable-de-la-escena) describe las relaciones y la [arquitectura](ARCHITECTURE.md#sistema-espacial-en-el-modelo-neutral) distribuye responsabilidades. La [hoja de ruta](ROADMAP.md#sistema-espacial-del-prototipo-de-windows) distingue el diseño de su futura comprobación.
++
++El texto principal y las precisiones fijan el contrato. Los ejemplos ilustran casos. El **alcance inicial sugerido** orienta la planificación y requiere autorización. **Por precisar** identifica cuestiones que deja cada decisión a las siguientes o al diseño técnico. Cuando otra decisión de este bloque resuelve una cuestión funcional, sigue abierta solo la parte restante. Las alternativas descartadas quedan excluidas.
++
++### Autoridad y ciclo de vida de los datos
++
++| Clase | Qué se conserva y quién lo usa |
++|---|---|
++| Definiciones autoritativas | Proyecto, escena y recursos aportan reglas, referencias y geometría editable. Confirmar una generación crea autoría con identidad, igual que dibujar a mano. Las excepciones y personalizaciones siguen siendo permanentes aunque se reconstruya todo lo derivado. |
++| Derivados y cachés | A partir de geometría, reglas y configuración verificables se obtienen casillas, alturas, contigüidad, conexiones ordinarias e índices. Una triangulación de consulta puede ser derivada aunque los triángulos que definan una superficie compleja sean autoritativos. Rigen [PE-03](#pe-03-originales-y-representaciones-derivadas) y 7B-33. |
++| Estado mutable de ejecución | El apoyo actual, las transformaciones en curso, los permisos vigentes, las ocupaciones, reservas y fases del encuentro pertenecen a las instancias en ejecución. Un cambio de estado conserva la identidad de la definición. |
++| Herramientas y preferencias de autoría | Inspector, edición gráfica, filtros, guías, selección, previsualización y simulación operan sobre el modelo. [PE-07](#pe-07-estado-del-editor) separa metadatos compartidos, preferencias personales y trabajo provisional. Una previsualización no publica contenido. |
++| Partida | Se conserva el estado lógico necesario para continuar en un punto admitido, incluidas las versiones y consecuencias aplicadas. Ni el historial de edición ni el registro de recuperación del proyecto cumplen esa función. |
++| Exportación | Se prepara una representación por destino, con correspondencias, precálculos y actualización dinámica. El paquete excluye herramientas y preferencias del editor. La validación previa, la generación y la verificación del paquete son operaciones distintas. |
++
++### Lectura por bloques
++
++- [I. Fundamentos espaciales](#i-fundamentos-espaciales) · 7B-01 a 7B-08
++- [II. Cuadrícula táctica](#ii-cuadrícula-táctica) · 7B-09 a 7B-17
++- [III. Movimiento y conexiones](#iii-movimiento-y-conexiones) · 7B-18 a 7B-25
++- [IV. Modos de juego y ocupación](#iv-modos-de-juego-y-ocupación) · 7B-26 a 7B-32
++- [V. Persistencia, validación y destino](#v-persistencia-validación-y-destino) · 7B-33 a 7B-40
++
++### I. Fundamentos espaciales
++
++#### 7B-01 — Superficies explícitas
++
++La unidad fundamental de transitabilidad es una superficie explícita, identificable e independiente de la geometría visual. Pueden coexistir superficies a distintas alturas y con proyecciones horizontales superpuestas. Exploración libre y combate táctico utilizan las mismas definiciones espaciales. La cuadrícula es derivada. La geometría visual por sí sola no implica transitabilidad ni bloqueo.
++
++- **Por precisar** — Representación geométrica, consultas y relaciones espaciales, desarrolladas en decisiones posteriores.
++
++#### 7B-02 — Identidad y asociación
++
++Las superficies pertenecen a la escena y tienen identidad persistente propia, independiente de las entidades. Pueden asociarse explícitamente a una entidad para evaluar posición y orientación según sus transformaciones. Una entidad puede tener varias superficies. La asociación no fusiona identidades. Modificar la geometría visual no modifica automáticamente la definición espacial.
++
++- **Por precisar** — Ámbito exacto de unicidad, referencias, composición matemática de transformaciones, eliminación de entidades asociadas y tratamiento de conexiones y ocupaciones móviles.
++
++#### 7B-03 — Geometría extensible
++
++La representación híbrida y extensible admite rectángulos, polígonos planos, inclinaciones y superficies tridimensionales complejas. La representación de autoría puede diferir de las derivadas para consultas, movimiento, validación y exportación. Cambiar la forma no implica automáticamente cambiar identidad. Las extensiones no deben invalidar innecesariamente las definiciones existentes.
++
++- **Alcance inicial sugerido** — Rectángulos horizontales, polígonos planos convexos y cóncavos, planos inclinados. Posteriormente superficies trianguladas de altura variable y terrenos.
++- **Por precisar** — Triangulación, tolerancias, límites, regiones compuestas y tratamiento de referencias afectadas.
++
++#### 7B-04 — Generación desde objetos
++
++El usuario puede seleccionar un objeto en el viewport y activar una casilla de verificación o control equivalente del inspector para generar automáticamente una superficie, por ejemplo sobre la cara superior de un cubo. Se admiten caras superiores, caras seleccionadas y detección de regiones candidatas. Un modelo complejo puede originar varias superficies independientes. La horizontalidad de una cara por sí sola no la hace transitable.
++
++Cada superficie generada tiene identidad persistente, asociación explícita y edición manual independiente. Sigue las transformaciones de la entidad con validación de rotaciones y escalas. Cambiar el modelo visual no la sustituye. Regenerar requiere una operación explícita con análisis de referencias. Desactivar el control solicita eliminar las superficies generadas correspondientes, previa comprobación de dependencias. Se integran deshacer y rehacer y se conserva la creación manual.
++
++- **Alcance inicial sugerido** — Cubos, planos y plataformas rectangulares. Ampliar luego a rampas, selección de caras y glTF complejo.
++- **Por precisar** — Detección, agrupación, tolerancia de pendiente y reconciliación al regenerar.
++
++#### 7B-05 — Huecos y exclusiones
++
++Un hueco elimina el apoyo. Una región de exclusión restringe su uso sin eliminarlo. Ambos se asocian explícitamente a superficies o entidades con contexto espacial y vertical. Se pueden editar manualmente o generar desde objetos seleccionados mediante controles diferenciados del inspector. Exploración y combate comparten estas definiciones. Un hueco no provoca una caída física automática. Las reglas de transición determinan si se produce una caída. Un escritorio puede excluir parte del suelo y ofrecer apoyo superior sin bloquear otros pisos.
++
++- **Alcance inicial sugerido** — Huecos poligonales, exclusiones rectangulares/poligonales, generación simple y visualización diferenciada.
++- **Por precisar** — Cobertura parcial, restricciones dinámicas, ocupación y algoritmos.
++
++#### 7B-06 — Niveles organizativos
++
++Los niveles son opcionales y tienen identidad persistente, nombre, altura de referencia y metadatos organizativos como orden y color. Entidades y superficies pueden pertenecer a un nivel o quedar sin asignar. La pertenencia no determina altura real, conectividad, transitabilidad ni ocupación. El editor permite seleccionar, mostrar, ocultar y aislar niveles y usar su altura como referencia de colocación. Cambiar esa referencia no desplaza automáticamente a sus miembros. Ocultar un nivel solo afecta a la vista editorial.
++
++- **Por precisar** — Operaciones colectivas de traslado, duplicación y eliminación.
++
++#### 7B-07 — Posición contextual
++
++Una posición apoyada identifica explícitamente la superficie y las coordenadas relativas a ella. La posición global se calcula a partir de la geometría y las transformaciones y conserva el contexto del apoyo. Se distinguen apoyo, transición, ausencia temporal de apoyo y ubicación inválida. La coincidencia horizontal por sí sola no implica conflicto de ocupación. Una referencia inválida se diagnostica sin reasignación automática. Un pasajero puede conservar su posición local mientras se mueve su plataforma.
++
++- **Alcance inicial sugerido** — Apoyos estáticos horizontales e inclinados. Móviles posteriormente.
++- **Por precisar** — Coordenadas exactas, ocupación y transferencia de apoyo.
++
++#### 7B-08 — Plantillas espaciales
++
++Los recursos de biblioteca pueden tener plantillas espaciales explícitas y reutilizables que incluyan superficies, huecos, restricciones, conexiones internas y puntos de conexión. Al colocar un recurso se pueden instanciar estas definiciones con identidad propia y procedencia explícita. Cada instancia admite personalizaciones independientes. Se permiten versiones, actualización explícita de todas las instancias o de una selección y desvinculación. Se preservan las personalizaciones y las referencias compatibles. También siguen disponibles la creación manual y la generación automática.
++
++- **Alcance inicial sugerido** — Plantillas simples de superficies, huecos y restricciones. Versionado avanzado y propagación de conexiones después.
++- **Por precisar** — Almacenamiento y reconciliación de versiones.
++
++### II. Cuadrícula táctica
++
++#### 7B-09 — Cuadrícula común
++
++La escena comparte una cuadrícula cuadrada horizontal X/Z. El proyecto determina su configuración predeterminada y cada escena puede establecer una excepción. Todas las superficies comparten origen, orientación y tamaño horizontal de casilla. Las casillas superpuestas se distinguen por su apoyo. Su altura se evalúa desde la geometría, sin exigir separación vertical uniforme. La cuadrícula de colocación del editor es independiente.
++
++- **Por precisar** — Tamaño predeterminado, cambios de configuración, cobertura e identidad.
++
++#### 7B-10 — Identidad contextual
++
++Una casilla derivada se identifica por el contexto de escena, la superficie, los índices horizontales enteros y la configuración verificable de cuadrícula. No se exige un UUID persistente por casilla. Altura efectiva, disponibilidad, ocupación y restricciones temporales quedan fuera de su identidad.
++
++Cambiar el nombre o la altura conservando el contexto horizontal puede preservar la identidad. Ampliar o reducir la superficie o crear huecos puede añadir o eliminar casillas. Duplicar crea un contexto nuevo. Cambiar la cuadrícula exige revisar las referencias. Los cambios que las invaliden se detectan y diagnostican sin remapeos ambiguos. La exportación puede usar una representación optimizada.
++
++- **Por precisar** — Regiones desconectadas dentro de una casilla, superficies móviles, versionado de configuración y representación de destino.
++
++#### 7B-11 — Cobertura geométrica
++
++El proyecto determina una política predeterminada de cobertura completa, inclusión del centro o porcentaje mínimo. Cada escena puede establecer una excepción. Se evalúan por separado existencia geométrica de la casilla, compatibilidad espacial del personaje y disponibilidad dinámica. Una casilla utilizable requiere apoyo válido y 7B-12 fija el centro como único punto táctico. Cambiar de política exige reevaluar referencias.
++
++- **Alcance inicial sugerido** — Superficies planas horizontales/inclinadas, huecos, visualización de casillas aceptadas/rechazadas y diagnósticos.
++- **Por precisar** — Porcentaje predeterminado, tolerancias, regiones desconectadas y dimensiones de personajes.
++
++#### 7B-12 — Centro obligatorio (alternativa A elegida)
++
++El personaje táctico se posiciona obligatoriamente en el centro horizontal de la casilla. La altura se evalúa sobre la superficie en ese punto. Si el centro carece de apoyo válido o resulta incompatible con las restricciones espaciales del personaje, la casilla no se puede utilizar aunque se cumpla la cobertura de 7B-11. Se excluyen los puntos alternativos y el posicionamiento manual dentro de la casilla. La exploración libre conserva la posición continua.
++
++- **Alternativa descartada** — Combinación de centros automáticos y puntos alternativos/manuales dentro de una casilla.
++- **Por precisar** — Dimensiones, ocupación múltiple y cambio de modalidad, precisados posteriormente.
++
++#### 7B-13 — Direcciones y adyacencia
++
++El proyecto configura el movimiento ortogonal de cuatro direcciones o el de ocho con diagonales, el costo diagonal y la regla de paso por esquinas. Se puede exigir que estén libres ambos vecinos ortogonales, exigir al menos uno o prescindir de una condición adicional sobre los vecinos. En todos los casos la trayectoria debe respetar las restricciones espaciales. El movimiento táctico ordinario va de centro a centro y considera superficies, capacidades y conexiones. La adyacencia horizontal por sí sola no acredita un movimiento válido ni forma parte de la identidad.
++
++- **Alcance inicial sugerido** — Adyacencias dentro de una superficie.
++- **Por precisar** — Valores predeterminados, algoritmos de búsqueda y conexión entre superficies.
++
++#### 7B-14 — Costo uniforme (alternativa A elegida)
++
++El costo base del movimiento táctico ordinario es uniforme, configurable por proyecto e independiente del terreno. Se excluyen modificadores contextuales de ese costo por equipamiento, estados, pasivas u otros factores y se descarta un editor de costos por terreno. Se conservan el costo diagonal de 7B-13 y los costos propios de las transiciones especiales. Capacidades y restricciones determinan si se permite el movimiento. Equipamiento, estados y habilidades pueden modificar la capacidad o la cantidad de movimiento disponible sin cambiar el costo base normal.
++
++- **Alternativa descartada** — Costos normales dependientes del terreno o modificadores contextuales.
++- **Por precisar** — Valor numérico, presupuesto de movimiento y unidades.
++
++#### 7B-15 — Patrones de ocupación
++
++Por defecto se ocupa una casilla. Las excepciones se configuran por definición de personaje, incluidos aliados y enemigos. El editor gráfico admite patrones rectangulares y personalizados. El patrón incluye una casilla ancla ocupada explícita cuyo centro fija la posición lógica. Para dimensiones pares se admite un desplazamiento visual opcional. Dimensión visual, dimensión espacial y patrón táctico son independientes. Todas las casillas pertenecen a una sola instancia. Se validan el patrón completo y la trayectoria. La cantidad de casillas no multiplica el costo normal de movimiento.
++
++- **Alcance inicial sugerido** — Representación por desplazamientos relativos. Considerar selección desde casillas ocupadas, evitar impactos múltiples automáticos por área, validar cambios de tamaño y liberar ocupación según reglas de derrota. Resolución detallada de combate pendiente.
++- **Por precisar** — Patrones desconectados, cambios de tamaño, orientación y ocupación multisuperficie.
++
++#### 7B-16 — Rotación de patrones
++
++Cada personaje puede tener un patrón fijo o giratorio. Las rotaciones lógicas se realizan en incrementos de 90 grados alrededor del centro del ancla. La orientación visual es independiente. El editor permite previsualizar el giro. Se validan el espacio necesario para rotar, las casillas resultantes y sus restricciones. Si el giro es inválido, se conserva la orientación anterior. La identidad y el patrón original se mantienen.
++
++- **Alcance inicial sugerido** — Orientación fija predeterminada (propuesta, no valor técnico cerrado).
++- **Por precisar** — Costo/acción de rotación, rotación automática durante movimiento y validación del volumen barrido.
++
++#### 7B-17 — Ocupación multisuperficie
++
++Se puede autorizar por personaje la ocupación de varias superficies. Se configura la diferencia máxima de altura entre casillas ocupadas, incluso sobre una misma superficie inclinada. Se exige conectividad verificable y compatibilidad espacial entre apoyos. Cada casilla conserva la identidad de su superficie. La coincidencia horizontal es insuficiente. El ancla mantiene la posición lógica principal. Tanto el movimiento como el giro exigen validar el patrón completo sin requerir simulación física.
++
++- **Alcance inicial sugerido** — Una superficie como comportamiento predeterminado. Sin adaptación visual avanzada/IK inicial.
++- **Por precisar** — Puntos de apoyo, adaptación visual, transiciones especiales y superficies móviles.
++
++### III. Movimiento y conexiones
++
++#### 7B-18 — Conectividad híbrida
++
++Las conexiones ordinarias se derivan automáticamente de la continuidad geométrica y las restricciones. El autor puede habilitar o deshabilitar la derivación por superficie y excluir conexiones individuales. Las transiciones especiales que requieran capacidades, acciones, animaciones o condiciones se definen explícitamente. La proximidad es insuficiente y no se infieren saltos, escaladas ni caídas. Ambos modos comparten la base espacial con reglas propias. El recálculo conserva conexiones explícitas y exclusiones del autor.
++
++- **Alcance inicial sugerido** — Uniones horizontales compatibles y suelo/rampa, conexiones manuales, exclusiones y visualización.
++- **Por precisar** — Tolerancias, identidad, direcciones y regiones de acceso.
++
++#### 7B-19 — Direcciones independientes
++
++Las conexiones pueden ser unidireccionales o bidireccionales. Cada dirección puede tener disponibilidad, tipo, requisitos, costos, animaciones y condiciones independientes. La ida válida no garantiza la vuelta. Solo se deriva una conexión ordinaria bidireccional si ambos sentidos son válidos. Se pueden excluir sentidos automáticos individuales. La búsqueda de recorridos respeta la dirección en ambos modos.
++
++- **Por precisar** — Identidad de conexiones y direcciones, accesos y condiciones dinámicas.
++
++#### 7B-20 — Accesos y destinos
++
++La entrada y la salida se definen por puntos, segmentos o regiones poligonales asociados a sus respectivas superficies, independientemente por dirección. Se admiten destino fijo, correspondencia espacial relativa y destinos alternativos explícitos, con selección automática o por el jugador conforme a las reglas anteriores. La exploración usa posiciones continuas. En táctica se derivan casillas compatibles con centro obligatorio. Se validan disponibilidad, dimensiones y patrón completo en entrada y destino. El editor visual permite previsualizar las casillas compatibles.
++
++- **Por precisar** — Tolerancias de punto/segmento frente a centros, correspondencia, destinos ocupados e identidad persistente de accesos.
++
++#### 7B-21 — Disponibilidad dinámica
++
++La disponibilidad se configura por dirección y alternativa mediante eventos, estados y condiciones globales o individuales del sistema general, incluidas combinaciones AND/OR. Se evalúa al planificar y al ejecutar sin cambiar la identidad de la conexión. Si la conexión no está disponible antes de empezar, se impide su uso. Si cambia durante la exploración, se aplican los tipos, puntos de interrupción y resultados definidos. La acción táctica se resuelve íntegramente según las reglas aprobadas. Una vez completada se impiden nuevos usos cuando corresponda. El cambio no provoca caídas, teletransportes ni reasignaciones automáticas.
++
++- **Alcance inicial sugerido** — Estado inicial, condiciones/eventos, visualización y actualización de recorridos afectados.
++- **Por precisar** — Persistencia, invalidación de rutas, prioridad de condiciones/eventos y conexiones móviles.
++
++#### 7B-22 — Superficies móviles
++
++Las superficies pueden ser estáticas o moverse mediante eventos, animaciones o trayectorias definidas. Se configura el transporte de los personajes apoyados y si pueden desplazarse durante el viaje. El pasajero transportado conserva su asociación y posición local salvo acción o evento explícito. La transformación actual determina su posición global. La disponibilidad de conexiones depende de la posición y del movimiento. Se mantiene la identidad y se aplican reglas e interrupciones explícitas sin exigir físicas.
++
++- **Alcance inicial sugerido** — Traslación horizontal/vertical, paradas, varios pasajeros, eventos, actualización de conexiones y previsualización. Rotación/inclinación después.
++- **Por precisar** — Orientación de pasajeros, criaturas multisuperficie y conflictos.
++
++#### 7B-23 — Transporte táctico
++
++Las superficies móviles pueden desplazarse durante el combate según configuración, manteniendo la cuadrícula global. Si un pasajero pierde compatibilidad con ella, entra en transporte espacial y conserva apoyo y posición local sin reasignación arbitraria de casilla. Pueden definirse paradas compatibles. La ocupación táctica solo se restaura al validar alineación con los centros, apoyo, patrón completo, restricciones y disponibilidad. Si conserva la compatibilidad, como puede ocurrir en un ascensor vertical, puede mantener la ocupación.
++
++Se configura si el pasajero puede atacar, recibir ataques, usar objetos o habilidades e interactuar durante el transporte. El desplazamiento táctico exige posiciones válidas y la salida requiere una transición válida. Se admite terminar el turno. Los conflictos se resuelven explícitamente sin exigir físicas ni cambiar la identidad.
++
++- **Alcance inicial sugerido** — Plataformas verticales/horizontales con paradas. Rotación/inclinación después.
++- **Por precisar** — Sincronización con turnos, reservas, alcance de objetivos y conflictos.
++
++#### 7B-24 — Trayectorias especiales
++
++Se admiten trayectorias parametrizadas de línea, arco o segmentos, trayectorias personalizadas y cambios directos de posición o teletransportes. Las plantillas reutilizables admiten parámetros particulares. La trayectoria espacial se define independientemente de la animación visual. Duración, orientación, eventos, interrupciones y costo se configuran por separado. Las fases pueden sincronizar animación, audio, eventos y puntos de interrupción.
++
++Se aplican reglas explícitas sin exigir físicas. Se validan el resultado final y el apoyo. En táctica se mantienen la ejecución íntegra y el centro final obligatorio. El viewport permite configurar y previsualizar la transición.
++
++- **Alcance inicial sugerido** — Líneas, arcos, segmentos, cambio directo y plantillas. Curvas complejas después.
++- **Por precisar** — Obstáculos en trayectoria, sincronización exacta, representación matemática, superficies móviles y optimización.
++
++#### 7B-25 — Validación espacial y excepciones
++
++Se validan las restricciones a lo largo de toda trayectoria normal o especial según las dimensiones espaciales del personaje, independientes del aspecto visual y del patrón táctico. Las excepciones deben ser explícitas y estar controladas por la transición especial. En un teletransporte o cambio directo se validan origen y destino sin evaluar recorrido intermedio.
++
++Los volúmenes 3D de restricción independientes complementan las exclusiones de superficie. La malla visual no bloquea automáticamente. Los volúmenes se crean manualmente o se generan desde la entidad seleccionada mediante el inspector. Tienen identidad y configuración propias y se editan independientemente. Ambos modos comparten las restricciones. No se requieren masa, gravedad, fuerzas ni respuesta física.
++
++- **Alcance inicial sugerido** — Volúmenes rectangulares, edición gráfica, generación, validación de recorridos, excepciones y visualización de conflictos. Cilindros/cápsulas son candidatos, no selección definitiva.
++- **Por precisar** — Intersecciones, tolerancias, volúmenes complejos, obstáculos dinámicos y rendimiento Dreamcast.
++
++### IV. Modos de juego y ocupación
++
++#### 7B-26 — Cambio de modalidad
++
++Exploración y combate comparten entidades, superficies y definiciones. Cada encuentro define participantes y políticas por bando y participante. Se pueden combinar la conservación de la posición actual con ajuste controlado, las posiciones predefinidas y el despliegue en regiones autorizadas.
++
++Antes del primer turno se resuelven las acciones previas incompatibles y se validan conjuntamente posiciones, apoyos, restricciones y patrones completos. Los desplazamientos necesarios respetan conexiones, trayectorias y capacidades. Ante imposibilidad se aplica una respuesta definida sin dejar la escena parcialmente modificada. Se conservan las identidades. Los turnos y la IA táctica esperan a que termine la preparación de 7B-27.
++
++Al finalizar, se aplican los resultados y consecuencias una sola vez y se comunican al sistema de eventos. El regreso a exploración conserva las posiciones finales de quienes permanezcan salvo cambio explícito. Solo se liberan las restricciones de control propias del encuentro.
++
++- **Por precisar** — Máximo ajuste, prioridad de asignación, coordinación exacta de fases. No imponer máquina de estados técnica particular.
++
++#### 7B-27 — Despliegue interactivo
++
++El despliegue puede ser manual, automático, predefinido o combinado. Se configura por encuentro, bando y participante. Se admiten una o varias regiones fijas o relativas a entidades, con diferentes alturas y superficies y formas que pueden ir más allá del rectángulo.
++
++Se configuran participantes obligatorios y opcionales, mínimo y máximo, permiso de reposicionar y retirar provisionalmente, rotación lógica según el personaje, confirmación manual o automática, visibilidad de los enemigos y autocompletado. En el despliegue manual el jugador elige integrante y ubicación entre las opciones habilitadas y puede revisar la formación según esa configuración.
++
++Se respetan centros, apoyos, huecos, restricciones, patrones y alturas. Antes de confirmar se validan conjuntamente todos los obligatorios y la ausencia de conflictos. Durante la preparación no se permiten acciones de combate, turnos ni IA táctica. Si no existe formación válida se informa y se aplica la respuesta configurada, sin bloqueos indefinidos ni omisiones silenciosas de integrantes obligatorios.
++
++- **Por precisar** — Cancelación, persistencia durante despliegue, refuerzos, cambios dinámicos y algoritmos.
++
++#### 7B-28 — Ocupación y paso
++
++Ocupar, atravesar y finalizar un movimiento son permisos distintos. Cada proyecto configura reglas dinámicas independientes por modo según relaciones entre aliados, enemigos y neutrales, estados, capacidades, habilidades y condiciones. El movimiento táctico ordinario no puede terminar en una ocupación incompatible de otro personaje. Durante el recorrido se validan dimensiones, patrón completo, superficie y restricciones. Permitir el paso mantiene las restricciones espaciales y el costo base uniforme. La ocupación conserva la identidad de superficie y casilla. Un cuerpo derrotado puede bloquear según la configuración.
++
++- **Por precisar** — Prioridad de reglas contradictorias, reservas simultáneas y ocupación compartida especial. Sin matriz de paso predeterminada fijada.
++
++#### 7B-29 — Reservas
++
++La reserva temporal se distingue de la ocupación efectiva. Se reservan el destino y las regiones necesarias, se actualizan las reservas progresivamente y se liberan cuando dejan de ser necesarias. Al coordinar movimientos simultáneos se detectan incompatibilidades con ocupaciones, restricciones y otras reservas considerando superficies, dimensiones y patrones completos. Una reserva puede permitir el paso conforme a 7B-28.
++
++Los conflictos pueden resolverse mediante espera, recálculo, destino alternativo autorizado, cancelación o evento explícito. Se excluyen desplazamientos arbitrarios, solapamientos incompatibles e interrupciones contrarias a las reglas previas. Las reservas no alteran la identidad persistente ni deben quedar obsoletas sin liberar.
++
++- **Alcance inicial sugerido** — Reserva de destino/patrón, coordinación, conflictos, espera/cancelación, liberación y visualización de depuración. Reservas espaciotemporales complejas después.
++- **Por precisar** — Prioridades, interbloqueos, espera máxima, representación continua y optimización.
++
++#### 7B-30 — Regiones de combate
++
++El encuentro puede abarcar toda la escena o regiones explícitas con múltiples alturas y superficies, independientes del despliegue y de la selección de participantes. En el límite se puede bloquear el paso, solicitar retirada, activar un evento explícito, ampliar la región o usar una transición especial autorizada. Cruzar el límite no implica retirada automática ni se requieren muros físicos.
++
++Las regiones se editan visualmente y pueden cambiar por eventos o condiciones. Al modificarlas se validan posiciones, ocupaciones y reservas existentes, sin desplazamientos arbitrarios ni estados incompatibles. Estar dentro no implica participar.
++
++- **Alcance inicial sugerido** — Escena completa, rectángulos/polígonos, alturas múltiples, restricción de movimiento, habilitación por eventos y validación.
++- **Por precisar** — Ataques a través de límites, reducción con personajes dentro, retirada individual/grupal y actividad externa.
++
++#### 7B-31 — Participación dinámica
++
++La selección inicial puede usar referencias, grupos, regiones mediante regla explícita, condiciones o creación de instancias. La participación es independiente de la existencia y la ubicación. Los eventos y condiciones pueden provocar refuerzos, retirada, suspensión temporal, reincorporación o cambio de bando. Toda incorporación respeta regiones autorizadas, apoyo, restricciones, ocupaciones y reservas. Si falta espacio se espera, se utiliza una alternativa o se cancela según las reglas.
++
++El orden de turnos es configurable, por ejemplo por iniciativa, en la siguiente ronda, al final de la ronda o en un momento explícito. Se respeta la acción táctica en curso. Se actualizan relaciones, objetivos, ocupación, IA y condiciones de victoria o derrota sin cambiar la identidad. Retirarse no implica eliminar la entidad de la escena. Se pueden distinguir los estados de no participante, pendiente, activo, temporalmente inactivo, retirado y derrotado sin exigir una enumeración única.
++
++- **Alcance inicial sugerido** — Selección explícita, refuerzos por evento existentes/nuevos, retirada, cambio de bando, validación y orden de turnos.
++- **Por precisar** — Recuperación de derrotados, prioridades, iniciativa, persistencia y victoria/derrota.
++
++#### 7B-32 — Actividad ajena al encuentro
++
++Se configura por entidad y sistema si la actividad se suspende, continúa en tiempo real, se sincroniza con turnos o rondas o queda bajo control de eventos. La actividad no implica participación automática. La presentación es independiente de la lógica. Por ejemplo, un comerciante suspendido puede mantener su animación de reposo. Se admiten política general y excepciones por contexto, con prioridad exacta pendiente.
++
++Las consecuencias espaciales respetan superficies, conexiones, restricciones, ocupaciones y reservas. Los cambios incompatibles esperan una resolución válida sin interrumpir arbitrariamente la acción táctica. Suspender conserva la identidad y el estado sin borrar, ocultar, reiniciar ni descargar la entidad de memoria. Al reanudar se conserva el estado sin ejecutar automáticamente todas las acciones acumuladas.
++
++- **Alcance inicial sugerido** — Suspensión/reanudación, separación visual/lógica, actividad continua, sincronización por turnos/rondas, eventos, conflictos y editor.
++- **Por precisar** — Prioridad de políticas, relojes lógicos, sincronización, persistencia y rendimiento Dreamcast.
++
++### V. Persistencia, validación y destino
++
++#### 7B-33 — Definiciones persistentes y caché
++
++Son autoritativas las definiciones creadas o modificadas por el autor. Se conservan superficies, geometría, asociaciones, huecos, restricciones, volúmenes, niveles, conexiones explícitas, exclusiones de conexiones automáticas, configuración de cuadrícula y regiones. Las casillas, conexiones automáticas, adyacencias e índices son derivados regenerables. Solo se descarta una caché si se acredita que puede reconstruirse sin pérdidas (PE-03).
++
++Se comprueban dependencias y configuración de generación. Si cambian, se invalidan y regeneran los derivados afectados antes de usarlos. Se preservan modificaciones autoritativas e identidades y se reevalúan las referencias con diagnósticos y sin remapeo ambiguo. La regeneración puede ser total o parcial. Se amplía su alcance ante dependencias inciertas. Se separan proyecto, caché editorial, partidas y exportación.
++
++- **Alcance inicial sugerido** — Persistencia, generación reproducible, exclusiones explícitas, detección de obsolescencia, regeneración total, referencias y guardado recuperable de etapa 6. Incremental después.
++- **Por precisar** — Formato de caché, versiones de generador, dependencias, invalidación y representación Dreamcast.
++
++#### 7B-34 — Estado espacial de partida
++
++La partida guarda lo necesario para reconstruir posiciones y apoyos, cambios, creaciones y eliminaciones, disponibilidad, identidades de instancia, transformaciones móviles, transporte y posiciones locales de pasajeros. Incluye conexiones, restricciones, regiones y participantes de combate, actividades suspendidas y estado de eventos necesario para evitar repeticiones. Se restaura sin volver a ejecutar eventos ni modificar las definiciones originales. Se permite regenerar derivados si se conserva el estado lógico.
++
++Las políticas de persistencia pueden abarcar toda la partida, un encuentro o un período temporal, o depender de la duración y existencia del elemento. El contrato debe representar estados estables y transitorios, entre ellos salto, escalada, ascensor en movimiento, habilidad y despliegue. Los puntos de guardado admitidos se definen por separado. Si se permite guardar durante una acción, la restauración evita duplicar costos, efectos, recompensas o eventos.
++
++- **Alcance inicial sugerido** — Posiciones/apoyos estables, cambios dinámicos, entidades creadas/eliminadas, plataformas en estados estables, regeneración y validación, separación proyecto/partida. Acciones parciales posteriormente según política de guardado.
++- **Por precisar** — Formato, compatibilidad entre versiones, restauración transitoria, reservas, compresión y VMU.
++
++#### 7B-35 — Impacto y referencias
++
++Antes de modificar, eliminar, dividir, unir o regenerar se analizan las dependencias directas e indirectas y se reevalúa la compatibilidad. Se conservan las identidades y referencias válidas. Las incompatibles mantienen información suficiente para identificarlas y diagnosticarlas, sin reasignación ambigua. El editor muestra impacto, dependencias y sugerencias. La resolución explícita y verificable permite conservar, reasignar, aplicar una correspondencia, eliminar cuando sea admisible, diferir o cancelar.
++
++Se admiten problemas funcionales pendientes durante la edición si se mantiene la integridad estructural. Los cambios relacionados se coordinan de forma coherente y recuperable con deshacer y rehacer. La regeneración respeta las decisiones de autoría. Una división puede conservar una identidad y crear otras. Una unión puede conservar una o crear otra explícitamente. El tamaño o la proximidad nunca deciden automáticamente esa continuidad. Los cambios simples compatibles no requieren un diálogo obligatorio.
++
++- **Alcance inicial sugerido** — Referencias afectadas, diagnósticos, localización, reasignación manual, confirmación destructiva, deshacer/rehacer y regeneración. División/unión y operaciones masivas avanzadas después.
++- **Por precisar** — Dependencias, correspondencias geométricas, identidad en división/unión, clasificación y rendimiento.
++
++#### 7B-36 — Validación contextual
++
++La validación progresiva integra los diagnósticos generales. Incluye comprobación rápida de lo afectado al editar, confirmación de operaciones, integridad estructural al guardar, validación completa explícita y controles previos a la simulación y a la exportación. También se valida en ejecución cuando corresponda.
++
++Se distinguen integridad estructural, compatibilidad funcional y compatibilidad de destino. Se identifican elementos, causas, consecuencias y acciones seguras considerando superficies, conexiones, restricciones, posiciones, ocupaciones, capacidades, regiones y condiciones. La información dinámica o no disponible se distingue de una incompatibilidad confirmada. Una región aislada intencionalmente puede ser válida. Se permiten pendientes funcionales durante la edición si se preserva la integridad. Se bloquean las operaciones cuyos requisitos obligatorios no se cumplan. El editor ofrece superposiciones visuales, navegación a los elementos afectados y sugerencias sin cambios automáticos.
++
++- **Alcance inicial sugerido** — Geometría/referencias, falta de apoyo, conexiones, ocupación, despliegue, diagnósticos, localización y preexportación. Accesibilidad avanzada multiestado después.
++- **Por precisar** — Algoritmos, tolerancias, validación incremental, severidades y límites comprobados del destino.
++
++#### 7B-37 — Simulación espacial
++
++La prueba espacial se distingue de la edición y de la ejecución completa del juego. Se pueden usar personajes existentes o perfiles temporales configurables sin exigir un recurso persistente. Los perfiles definen dimensiones, capacidades, patrón, orientación y ocupación multisuperficie. Se prueban ambos modos, conexiones, restricciones, ocupaciones y transiciones. La prueba admite una escena coherente sin guardar. Su estado mutable permanece aislado de las definiciones editables y persistentes y de la partida real, sin transferencia automática.
++
++Se permite iniciar, pausar, avanzar por pasos, reiniciar y detener. Se visualizan superficies, cuadrícula, restricciones, conexiones, rutas, ocupaciones, reservas, despliegue, límites de combate y diagnósticos. El contrato funcional debe ser equivalente en Windows y Dreamcast sin exigir el mismo código ni los mismos algoritmos. El éxito en Windows no garantiza el rendimiento en Dreamcast.
++
++- **Alcance inicial sugerido** — Personaje temporal, ambos modos, inicio desde viewport, validación de movimiento, rutas, inspección, reinicio y detención. Juego completo después.
++- **Por precisar** — Aislamiento técnico, sincronización, reutilización de código, controles y verificación de equivalencia.
++
++#### 7B-38 — Representación y exportación
++
++El modelo autoritativo es independiente de la plataforma. Se exportan representaciones híbridas optimizadas que combinan estructuras estáticas precalculadas cuando sea posible (superficies, casillas, alturas, adyacencias, índices, restricciones y trayectorias) con actualizaciones dinámicas de disponibilidad, posiciones, ocupación y configuración.
++
++Los identificadores compactos de ejecución mantienen una correspondencia verificable con la identidad original cuando sea necesaria. Las partidas no dependen de índices temporales sin correspondencia compatible. Se excluyen alteraciones silenciosas del comportamiento. La reducción de precisión se somete a la política de pérdidas. Se integran diagnósticos, validación y verificación del paquete.
++
++Se mantiene abierta la incorporación futura de sectorización, carga parcial y actualizaciones localizadas sin imponerlas inicialmente ni alterar la organización lógica. Los sectores técnicos son independientes de niveles, superficies y regiones de combate. Los límites se determinan mediante investigación y mediciones específicas del destino.
++
++- **Alcance inicial sugerido** — Separación modelo editable/ejecución, precálculo, correspondencias, ocupación/disponibilidad dinámica, validación, medición de memoria y equivalencia funcional. Compresión, sectorización e incremental después.
++- **Por precisar** — Binario, precisión, tamaños, compresión, navegación, memoria y rendimiento real.
++
++#### 7B-39 — Presupuestos y límites por plataforma
++
++El sistema permitirá establecer perfiles de capacidades, límites técnicos y presupuestos de recursos específicos para cada destino de ejecución.
++
++El modelo espacial autoritativo no estará restringido universalmente por las capacidades particulares de una plataforma.
++
++El editor podrá proporcionar estimaciones de consumo de memoria, almacenamiento, procesamiento y complejidad espacial durante la construcción de escenarios.
++
++Se distinguirá entre límites físicos, límites técnicos comprobados y presupuestos recomendados.
++
++Las estimaciones deberán diferenciarse de las mediciones efectivas obtenidas durante la exportación, la ejecución emulada y la ejecución en hardware real.
++
++La evaluación podrá considerar tanto el tamaño total de los recursos como su utilización simultánea, sus dependencias y los picos de consumo.
++
++Los límites técnicos y presupuestos deberán fundamentarse mediante investigaciones, pruebas y mediciones reproducibles.
++
++El sistema podrá ofrecer diagnósticos y propuestas de optimización, sin alterar automáticamente las definiciones originales ni las reglas funcionales del escenario.
++
++La exportación deberá impedirse cuando no puedan satisfacerse los requisitos obligatorios del destino seleccionado.
++
++- **Precisiones** — RAM, VRAM, memoria de sonido, procesamiento, renderizado, almacenamiento y carga son presupuestos diferenciados. Superar una recomendación puede generar una advertencia. Incumplir un requisito obligatorio bloquea la exportación si no hay representación compatible. No eliminar pisos, superficies o personajes ni aumentar tamaño de casilla automáticamente. Carga parcial opcional futura. Perfiles Windows/Dreamcast independientes del modelo lógico. No implica desarrollar otros destinos ahora.
++- **Alcance inicial sugerido** — Perfil Dreamcast, contadores espaciales, estimaciones de memoria, medición de estructuras exportadas, diagnósticos, escenarios reproducibles, comparación estimación/medición y validación previa. Monitor avanzado y optimización asistida después.
++- **Por precisar** — Instrumentación, mediciones en consola, presupuestos por subsistema, picos, tiempos y criterios de rendimiento. No fijar máximos ni FPS obligatorios.
++
++#### 7B-40 — Verificación y aceptación
++
++El desarrollo del modelo espacial deberá incorporar mecanismos de verificación funcional, integración, persistencia, regresión, exportación y rendimiento.
++
++Las funcionalidades implementadas deberán mantener trazabilidad con las decisiones aprobadas y sus criterios de aceptación.
++
++Se utilizarán escenarios reproducibles que permitan comprobar comportamientos normales, situaciones excepcionales, modificaciones dinámicas y recuperación de estados.
++
++La verificación combinará pruebas automatizadas, comprobaciones manuales y pruebas específicas para los destinos de ejecución correspondientes.
++
++Los resultados deberán distinguir entre funcionalidades aprobadas, documentadas, implementadas y verificadas, incluyendo implementaciones parciales y limitaciones conocidas.
++
++Las pruebas deberán contemplar la conservación de las funcionalidades existentes y detectar regresiones introducidas por nuevas implementaciones.
++
++Los resultados obtenidos en Windows, emuladores y hardware real deberán identificarse independientemente.
++
++La aprobación de una etapa no implicará considerar implementadas o verificadas aquellas funcionalidades que permanezcan fuera de su alcance.
++
++Los resultados, incidencias y limitaciones deberán documentarse mediante evidencia verificable.
++
++- **Precisiones** — Suites unitarias, integración, persistencia, regresión, manuales, exportación, rendimiento y hardware real, agrupables por costo/alcance. Los escenarios reproducibles incluyen edificio multinivel, circuito vertical, criaturas grandes, plataformas móviles, despliegue, escenario dinámico persistente. Registrar versiones, herramientas, entorno, escenarios y resultados. Emulador no prueba rendimiento real. No exigir implementar las 40 decisiones durante etapa 7.
++- **Alcance inicial sugerido** — Matriz de 40 decisiones, criterios de aceptación, escenarios, CTest, persistencia/recuperación, regresión, guías manuales, informes y pruebas Dreamcast cuando exista implementación correspondiente.
++- **Por precisar** — Suites definitivas, tolerancias, instrumentación, automatización gráfica y métricas cuantitativas.
++
++### Aplicación conjunta de las decisiones
++
++| Caso | Resultado exigido |
++|---|---|
++| Dos instancias de una pasarela (7B-01 a 7B-08, 7B-35) | Cambiar el contorno generado de una deja intactos el modelo y la otra instancia. Ocultar su nivel solo cambia la vista. Desactivar la generación requiere analizar el impacto y conserva las superficies manuales ajenas a la operación. |
++| Centro sobre un hueco (7B-09 a 7B-14) | Aunque la cobertura alcance el porcentaje requerido, no se puede ocupar el centro ni desplazarlo hacia un borde. Dos fragmentos desconectados que compartan índices no adquieren continuidad por compartir una casilla. |
++| Criatura en L (7B-15 a 7B-20, 7B-28) | Se valida cada apoyo y el trayecto de la huella. Un teletransporte entre plantas no demuestra compatibilidad para apoyarse simultáneamente en ellas. La huella pertenece a una instancia. Por sí sola no multiplica efectos, críticos ni acciones adicionales. A-105 y A-121 permiten como máximo una acción adicional por ejecución de ataque. |
++| Se cierra una puerta o se mueve un ascensor (7B-21 a 7B-25, 7B-29) | Reexaminar los recorridos afectados en los puntos admitidos. El pasajero sin casilla compatible conserva presencia y volumen. Un cambio directo comprueba sus extremos. En un recorrido se comprueban también ancho, altura y restricciones intermedias, con las excepciones autorizadas. |
++| Solicitud de combate durante otra acción (7B-26 a 7B-32) | El evento solicita el encuentro. Una propuesta de colocación provisional no equivale a traslado efectivo ni a turno. Se resuelven incompatibilidades, se proponen y reservan lugares y se revalida el conjunto al confirmar. Una obstrucción o transporte incompatible exige la contingencia definida. No se elige otro piso por proximidad. |
++| Guardado y prueba de una escena (7B-33 a 7B-40) | Una referencia funcional pendiente puede conservarse si la escritura es segura. Una operación que dependa de resolverla seguirá bloqueada. La simulación puede usar un estado coherente sin guardar. Una exportación exige evidencia vigente para el destino. |
++
++**Interrupciones y tiempo.** A-120 exige completar toda habilidad iniciada tanto en exploración como en combate. Una acción táctica iniciada se resuelve íntegramente. El movimiento libre respeta únicamente los tipos, puntos y resultados de interrupción aprobados. Los [conflictos entre eventos](#concurrencia-y-cancelación-d-21-a-d-23) y las [rutas programadas](#rutas-de-movimiento-programadas-d-46-a-d-51) conservan sus propias reglas. Reanudar una ruta por un punto permitido no autoriza reasignar el apoyo por cercanía. Suspender un sistema externo no pausa el juego ni detiene los [plazos de misión](#recompensas-y-plazos) de A-132. Rigen D-28 a D-30 para la [continuidad de la partida](#errores-y-continuidad-de-la-partida-d-27-a-d-30).
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+index a5a963e..8465b24 100644
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -12,9 +12,15 @@ La composición visual de escenarios 3D mediante assets reutilizables es un requ
+ 
+ ## Persistencia del prototipo de Windows
+ 
+-**La serie del prototipo y las etapas arquitectónicas 0 a 7 tienen numeraciones independientes.** El [prototipo de Windows](../PROTOTIPO.md) llegó en su etapa 5 a la importación estática en memoria. La investigación 6A concluyó y la etapa 6B consolidó [A-138](TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos). Las etapas 6C, 6D y 6E del prototipo están planificadas. La [etapa 6 general](#etapa-6--runtime-y-exportación-dreamcast) trata el runtime y la exportación a Dreamcast. El avance del prototipo no acredita la salida de ninguna etapa general.
++**La serie del prototipo y las etapas arquitectónicas 0 a 7 tienen numeraciones independientes.** El [prototipo de Windows](../PROTOTIPO.md) llegó en su etapa 5 a la importación estática en memoria. La investigación 6A concluyó y la etapa 6B consolidó [A-138](TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos). El prototipo ya cuenta con persistencia y pruebas locales hasta 6E. La [etapa 6 general](#etapa-6--runtime-y-exportación-dreamcast) trata el runtime y la exportación a Dreamcast. El avance del prototipo no acredita la salida de ninguna etapa general.
+ 
+-La implementación de 6C espera autorización expresa. Los criterios siguientes son comprobaciones propuestas para verificar el [contrato aprobado](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138). Las pruebas de 6E amplían las de cada entrega.
++Los criterios originales se conservan para contrastarlos con los resultados de alcance limitado del [contrato de persistencia](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138).
++
++| Entrega en Windows | Evidencia disponible | Límite |
++|---|---|---|
++| [6C](../INFORME_ETAPA6C.md) | Proyectos, catálogos, originales y reconstrucción de modelos estáticos. Revisión 1 con 8/8 suites. | El guardado de composición llegó en 6D. |
++| [6D](../INFORME_ETAPA6D.md) | Escenas, historial de sesión, referencias y reapertura. 10/10 suites. | Una composición activa. Las revisiones previas se acumulan. |
++| [6E](../INFORME_ETAPA6E.md) | 13/13 suites, 126 interrupciones en operaciones, seis adicionales durante recuperación, cinco defectos corregidos y mediciones locales. | Sin corte eléctrico físico, garantía distribuida ni validación en consola. Disco lleno y determinados errores de permisos se simularon. |
+ 
+ ### Etapa 6C — Proyectos y catálogos
+ 
+@@ -33,7 +39,7 @@ La implementación de 6C espera autorización expresa. Los criterios siguientes
+ 
+ ### Etapa 6E — Integridad y recuperación
+ 
+-Ampliar la recuperación de 6C y 6D y verificar sus límites. Se proponen las siguientes pruebas para PE-03 a PE-10.
++La campaña amplió la recuperación de 6C y 6D. Los criterios de PE-03 a PE-10 se contrastan con las muestras y limitaciones del informe 6E.
+ 
+ | Escenario | Qué comprobar |
+ |---|---|
+@@ -46,6 +52,48 @@ Ampliar la recuperación de 6C y 6D y verificar sus límites. Se proponen las si
+ 
+ **Criterio de salida propuesto.** Documentar para cada prueba el estado inicial, fallo, evidencia disponible, resultado verificado y operaciones bloqueadas. Registrar las limitaciones de recuperación y las mediciones de escalabilidad.
+ 
++## Sistema espacial del prototipo de Windows
++
++La serie 7A–7G desarrolla [A-139](TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) en el prototipo. La [etapa 7 arquitectónica](#etapa-7--animación-esquelética) continúa dedicada a animación esquelética. [7B-40](PROJECT_FORMAT.md#7b-40--verificación-y-aceptación) exige distinguir aprobación, documentación, implementación y verificación por entorno.
++
++**7A concluida y 7B consolidada documentalmente. 7C no ha comenzado y requiere autorización expresa del usuario.** Los criterios de 7C a 7G son propuestas de planificación, sujetas a aprobación del alcance de cada entrega. No obligan a implementar las 40 decisiones en esta serie ni incluyen por defecto combate completo, IA, animación, físicas o exportación definitiva.
++
++### 7A — Investigación y auditoría histórica
++
++- **Entrada** — Prototipo hasta 6E, contratos vigentes y repositorios históricos disponibles para consulta.
++- **Salida** — Identificar la limitación multialtura, contrastar alternativas, inventariar capacidades del editor y registrar riesgos, casos A–L y cuestiones para decisión. El informe 7A concluyó la investigación estática. La [auditoría complementaria](ARCHITECTURE.md#14-antecedentes-espaciales-y-de-combate) añadió después evidencia aislada de despliegue y combate.
++
++### 7B — Definición y consolidación documental
++
++- **Entrada** — Investigación 7A y, para consolidar, formulaciones ratificadas, auditoría de consistencia y contratos anteriores.
++- **Salida** — [Especificación de 40 decisiones](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139), trazabilidad individual en el registro y el informe, integración en los seis documentos y separación de propuestas técnicas. Los tres contratos siguientes se preparan para revisión. Esta salida no acredita ejecución.
++
++### 7C — Editor de superficies transitables
++
++- **Entrada** — Autorización expresa y aprobación de los [tres contratos mínimos](TECHNICAL_DECISIONS.md#propuestas-previas-a-7c) de identidad, transformaciones y evolución compatible de v1 (P-161 a P-163).
++- **Salida propuesta** — Crear, seleccionar y editar apoyos manuales y generados desde el inspector, niveles, huecos y exclusiones. Comprobar tres pisos superpuestos, cotas negativas y positivas, inclinación, escala, padres, independencia entre instancias y rechazo de degeneraciones. Verificar sin viewport y con editor la identidad, copia, historial, reapertura y recuperación sin sobrescribir extensiones. Diferir plantillas avanzadas (P-169), análisis complejo de mallas y transporte.
++
++### 7D — Cuadrícula táctica y ocupación
++
++- **Entrada** — Superficies editables persistentes con referencias comprobables. Precisar retícula, cobertura, huellas y ocupación para el alcance a probar (P-164 y P-165).
++- **Salida propuesta** — Visualizar candidatas y motivos de rechazo por apoyo. Ensayar centros sobre huecos, fragmentos desconectados, diagonales, esquinas y costo uniforme. Verificar una huella en L, giros, desniveles y permisos de paso frente a destino. Cambiar la retícula y regenerar sin perder excepciones. La guía personal del editor debe ser independiente.
++
++### 7E — Conexiones y transiciones
++
++- **Entrada** — Apoyos y casillas verificables, extremos y reglas de continuidad delimitados (P-166 y P-104). Recuperar o ratificar los puntos y resultados de interrupción antes de probar transiciones que dependan de ellos (P-79).
++- **Salida propuesta** — Contrastar suelo, rampa y escalera con salto, escalada y caída explícitos. Verificar sentidos, accesos, destinos alternativos, puerta dinámica y restricciones de volumen durante el recorrido. Distinguir un traslado directo. Reabrir tras excluir un sentido automático y comprobar que no reaparece. Precisar transporte y reservas con P-167.
++
++### 7F — Prototipo de exploración libre y movimiento táctico
++
++- **Entrada** — Conexiones validadas, perfiles de prueba y reglas aplicables a concurrencia, transporte y preparación delimitadas (P-167, P-168 y P-170).
++- **Salida propuesta** — En simulación aislada, cruzar sobre y bajo el mismo puente, cambiar de modalidad conservando entidades y apoyos, coordinar reservas y resolver un bloqueo sin ocupación parcial. Probar transporte con pérdida y recuperación de centro y una formación imposible dentro del alcance autorizado. Contrastar previsión y ejecución. Reiniciar y cerrar sin modificar escena ni partida. El encuentro de producción y su continuidad completa quedan para integración posterior.
++
++### 7G — Integración, validación y rendimiento
++
++- **Entrada** — Subconjuntos implementados identificados por decisión, escenarios reproducibles y base de regresión de 6E. Definir mediciones y correspondencias que puedan comprobarse (P-170 y P-171).
++- **Salida propuesta** — Registrar cobertura y faltantes de los casos A–L de 7A, además de criaturas grandes, plataformas, despliegue y estado dinámico persistente. Verificar historial, referencias, apertura en otro proceso, desconocidos, concurrencia, interrupciones, recuperación y regresión de las 13 suites de base. Medir tiempos, memoria, picos y volumen permanente y derivado. Documentar herramientas, versiones, entorno, resultados y límites por caso.
++- **Destino** — Cuando haya representación exportable, comparar equivalencia y verificar el paquete. Registrar por separado lo pendiente de la [etapa general 6](#etapa-6--runtime-y-exportación-dreamcast), las pruebas en Flycast y las de consola real. Una medición del editor no demuestra compatibilidad con Dreamcast.
++
+ ## Plan arquitectónico general
+ 
+ Las etapas 0 a 7 que siguen agrupan objetivos de arquitectura y validación por destino. Por ejemplo, el trabajo de persistencia del prototipo aporta casos para las etapas generales 2, 3 y 4.
+diff --git a/docs/SCENE_MODEL.md b/docs/SCENE_MODEL.md
+index bf064a4..892360b 100644
+--- a/docs/SCENE_MODEL.md
++++ b/docs/SCENE_MODEL.md
+@@ -8,7 +8,7 @@ Contenido conceptual: ID, nombre, configuración, entidades, jerarquía, referen
+ 
+ ### Persistencia de escenas
+ 
+-Según el [contrato de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138), cada escena tendrá un documento JSON versionado independiente del manifiesto. La [etapa 6D del prototipo](ROADMAP.md#etapa-6d--escenas) deberá comprobar que guardar, cerrar y reabrir conserva el mismo contenido editable.
++Según el [contrato de A-138](PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138), cada escena tiene un documento JSON versionado independiente del manifiesto. [6D](../INFORME_ETAPA6D.md) comprobó guardado y reapertura de composiciones y [6E](../INFORME_ETAPA6E.md) amplió las pruebas de integridad y recuperación. La v1 del prototipo admite varias escenas por proyecto y una activa a la vez. Aún carece de [definiciones de transitabilidad](#espacio-transitable-de-la-escena).
+ 
+ - Se restaurarán los UUID de escena y entidad, los vínculos padre/hijo, los componentes, las transformaciones locales y las referencias calificadas. La reapertura no duplicará entidades ni importará recursos de nuevo.
+ - La escena representará cada `ImportedHierarchyInstance` explícitamente, con su relación con la entidad contenedora, la definición compartida y el estado de autoría propio. El catálogo conservará la jerarquía interna completa y la identidad persistente de sus nodos. El nodo resuelto en una instancia seguirá siendo contextual (A-51).
+@@ -96,7 +96,7 @@ Debe poder describir entorno 3D, sprites superpuestos, texto/elementos narrativo
+ 
+ ### Composición visual de escenarios 3D mediante assets
+ 
+-El editor contempla una biblioteca de assets reutilizables, selección de assets para escenarios, colocación de instancias en una escena 3D, modificación de posición, rotación y escala, duplicación y organización, y edición visual de escenarios completos. La composición forma parte de los datos de autoría de la escena y deberá poder reabrirse para edición. El prototipo de la etapa 5 aún la mantiene en memoria. Un recurso puede tener múltiples instancias en una o varias escenas; cada instancia mantiene transformación y estado propios sin duplicar la identidad del recurso. Este requisito amplía la autoría de `Entity`, componentes, jerarquía y `Transform` ya descritos; no introduce un modelo paralelo ni implica que cada nodo importado sea una entidad.
++El editor contempla una biblioteca de assets reutilizables, selección de assets para escenarios, colocación de instancias en una escena 3D, modificación de posición, rotación y escala, duplicación y organización, y edición visual de escenarios completos. La composición forma parte de los datos de autoría de la escena y deberá poder reabrirse para edición. El prototipo permite guardarla desde 6D. El ensayo sin proyecto sigue siendo temporal. Un recurso puede tener múltiples instancias en una o varias escenas; cada instancia mantiene transformación y estado propios sin duplicar la identidad del recurso. Este requisito amplía la autoría de `Entity`, componentes, jerarquía y `Transform` ya descritos; no introduce un modelo paralelo ni implica que cada nodo importado sea una entidad.
+ 
+ Se distinguen cuatro operaciones: importar un asset al catálogo, crear una instancia, colocar y organizar esa instancia en una escena, y editar la composición del escenario. Importación y composición están relacionadas, pero no son la misma operación. Quedan por definir el esquema de instancias y la integración definitiva de las herramientas con el renderer. El usuario señaló `Motor_rpg_3d` como antecedente de composición. Los [hallazgos sobre eventos y movimiento](ARCHITECTURE.md#9-antecedentes-del-prototipo) se documentan por separado.
+ 
+@@ -118,11 +118,65 @@ La [clasificación de PE-07](PROJECT_FORMAT.md#pe-07-estado-del-editor) se aplic
+ |---|---|
+ | Editar una entidad, su transformación o una cámara del juego | Modifica datos de juego de la escena. |
+ | Ocultar o bloquear una entidad en el editor | Modifica metadatos compartidos persistentes. Se recuperan al reabrir. No afecta a la visibilidad, activación o interacción en el videojuego. |
+-| Mover la cámara de edición, seleccionar o ajustar la cuadrícula | Cambia preferencias personales locales. El proyecto conserva su estado de modificación. |
++| Mover la cámara de edición, seleccionar o ajustar la cuadrícula de edición | Cambia preferencias personales locales. El proyecto conserva su estado de modificación. |
+ | Previsualizar una colocación sin confirmarla | Es trabajo temporal. No añade una entidad al documento. |
+ 
+ Un cambio compartido marca el documento correspondiente como modificado. Los datos exclusivos de edición se excluyen de la exportación. La ubicación física de los metadatos queda abierta (P-06). El historial de deshacer y rehacer no persistirá inicialmente. El [registro de recuperación](PROJECT_FORMAT.md#pe-10-integridad-y-recuperación) debe sobrevivir a la interrupción de un guardado.
+ 
++## Espacio transitable de la escena
++
++[A-139](TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) amplía la escena común. El [contrato funcional](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139) distingue lo que el autor define, lo que se calcula y lo que sucede en una partida. Estos conceptos no prescriben componentes, estructuras de código ni campos del formato v1.
++
++### Propiedad, anclaje y apoyo
++
++La escena posee cada superficie con su identidad y contorno. Una superficie puede existir sin entidad asociada. Una misma entidad puede anclar varias. El recurso visual, la instancia importada, la entidad y cada superficie tienen funciones distintas. La asociación sigue la [jerarquía de transformaciones](#6-transformaciones), sin asignar un UUID genérico a cada componente ni cambiar la propiedad de los recursos.
++
++Al generar desde un objeto seleccionado en el viewport, el inspector permite elegir caras o candidatos. El resultado confirmado se edita y guarda independientemente del modelo. Otras instancias que comparten recurso permanecen intactas. Una plantilla de biblioteca permite instanciar definiciones con procedencia y personalizaciones propias. Regenerar, actualizar una plantilla, desactivar la generación o eliminar el anclaje requiere evaluar las referencias afectadas. Ocultar la capa de trabajo solo cambia la vista.
++
++| Elemento | Efecto espacial |
++|---|---|
++| Superficie | Aporta geometría de apoyo horizontal, inclinada o más compleja. Puede superponerse en X/Z con otras a distintas alturas. La selección visual del impacto más próximo no determina el piso del personaje. |
++| Hueco | Retira el apoyo en el contorno y contexto indicados. Una caída requiere una transición reglada. |
++| Exclusión | Conserva el apoyo y restringe su uso. Un escritorio puede excluir suelo y ofrecer otra superficie encima. |
++| Volumen de restricción | Limita el espacio tridimensional disponible para un cuerpo o recorrido. Se edita por separado aunque se genere desde una entidad. Ni una malla visible ni una zona de evento implican ese bloqueo. |
++| Nivel | Agrupa opcionalmente entidades y superficies con identidad de nivel, nombre, orden, color y altura de referencia. Aislarlo o cambiar la referencia de colocación no mueve a sus miembros ni crea conexiones. |
++
++Los huecos y exclusiones se vinculan a superficies o entidades con alcance vertical. Los controles distinguen creación manual, generación, visibilidad y eliminación. Los [contratos previos a 7C](TECHNICAL_DECISIONS.md#propuestas-previas-a-7c) deberán precisar ámbitos, transformaciones y persistencia.
++
++### Posición y cuadrícula táctica
++
++Una posición apoyada conserva la superficie y las coordenadas relativas. La geometría evaluada y las transformaciones permiten obtener la posición mundial. Se distinguen apoyo, transición, falta temporal de apoyo y posición inválida. Ante una referencia inválida se informa la causa. Las coordenadas mundiales por sí solas no autorizan cambiar de apoyo.
++
++La escena comparte una retícula cuadrada X/Z. Origen, orientación, tamaño y política de cobertura se configuran como datos de juego del proyecto con ajustes por escena. La retícula de colocación personal sigue bajo PE-07. La casilla se deriva para una superficie e índices enteros en el contexto verificable de escena y configuración. Un mismo par de índices admite calle y pasarela con alturas, ocupantes y accesos distintos.
++
++Para evaluar un destino se distinguen cuatro preguntas.
++
++1. ¿La cobertura completa, el centro incluido o el porcentaje configurado permiten crear la candidata?
++2. ¿Hay apoyo en el centro horizontal obligatorio y espacio para las dimensiones del personaje?
++3. ¿Son válidos el patrón completo, los desniveles permitidos, los giros y la continuidad entre apoyos?
++4. ¿Las restricciones actuales, las ocupaciones y las reservas permiten terminar allí?
++
++Un fallo de centrado no habilita puntos alternativos dentro de la casilla. En exploración la posición sigue siendo continua. Para una criatura de varias casillas, el ancla ocupada fija la posición lógica. Cada elemento conserva su apoyo. La orientación del dibujo y la cámara no giran la huella. Un giro lógico inválido conserva la orientación anterior.
++
++### Recorridos, ocupación y transporte
++
++La continuidad real y las restricciones generan conexiones ordinarias salvo exclusión de autoría. En una unión entre suelo y rampa se verifica cada sentido. Un salto, una escalada o una caída requieren transición explícita. Los accesos por punto, segmento o región pertenecen a los apoyos de entrada y salida. Las alternativas conservan sus condiciones, costos y destinos por sentido. La exploración usa el acceso continuo y la táctica deriva centros compatibles. En ambas se comprueban dimensiones, huella y recorrido, salvo las excepciones de [7B-25](PROJECT_FORMAT.md#7b-25--validación-espacial-y-excepciones).
++
++La ocupación describe presencia efectiva. Una reserva protege temporalmente un destino o parte del recorrido. Se actualiza durante el avance y se libera al terminar, fallar o cancelar cuando corresponda. Poder atravesar un lugar no autoriza terminar en él. Cerrar un acceso invalida planes afectados sin borrar la definición. Se respetan [las rutas y las ejecuciones activas](#eventos-en-la-escena).
++
++Un pasajero transportado conserva apoyo y posición relativa salvo movimiento autorizado. Esto no exige reparentarlo. Un ascensor vertical puede mantener centros compatibles. Si una plataforma lateral pierde alineación, se mantiene la presencia espacial del pasajero en transporte. Solo se recupera la ocupación táctica tras comprobar centros, altura, patrón, restricciones y disponibilidad en la misma retícula global. Las acciones permitidas durante el transporte y las salidas obedecen a [7B-23](PROJECT_FORMAT.md#7b-23--transporte-táctico).
++
++### Regiones y participantes
++
++| Concepto | Pregunta que resuelve |
++|---|---|
++| Zona de activación (D-31 y D-32) | ¿Qué presencia, entrada, salida o interacción puede solicitar el encuentro? |
++| Región de despliegue (7B-27) | ¿Dónde puede colocarse cada integrante antes de confirmar? Puede ser fija o relativa a una entidad y abarcar varios apoyos. |
++| Región de combate (7B-30) | ¿Dónde rigen los límites del encuentro y qué ocurre al alcanzarlos? Puede comprender toda la escena. |
++| Participación (7B-31) | ¿Quién interviene, en qué bando y cuándo? La presencia solo cuenta si la regla de incorporación lo establece. |
++
++Una región de acceso a una conexión cumple otra función. Las regiones pueden coincidir por configuración. Cambiarlas obliga a comprobar posiciones, ocupaciones y reservas. La preparación valida la formación completa antes del primer turno. Un refuerzo debe poder entrar de forma válida y una retirada puede dejar la entidad en escena. La actividad ajena al encuentro se configura aparte. El [estado de partida](PROJECT_FORMAT.md#7b-34--estado-espacial-de-partida) conserva los cambios necesarios sin sobrescribir las definiciones.
++
+ ## Integridad y disponibilidad de recursos
+ 
+ Los diagnósticos de escenas y entidades siguen el mismo contrato no propietario de A-77–A-84 que los diagnósticos de catálogo: identifican el objetivo y alcance sin alterar ni poseer sus datos, y se aplican también a componentes, recursos, subrecursos, importadores y exportadores. Severidad no equivale a impacto; se comunica por operación qué está afectado y qué permanece disponible, considerando dependencias (A-76–A-79). Validar escenas es no destructivo: no modifica datos ni ejecuta reparaciones, migraciones o normalizaciones implícitas o silenciosas. Una corrección exige acción explícita y precondiciones comprobadas, y si afecta varios archivos usa el mecanismo recuperable aprobado, preservando información desconocida (A-80).
+diff --git a/docs/TECHNICAL_DECISIONS.md b/docs/TECHNICAL_DECISIONS.md
+index aa9f9f6..67e68a8 100644
+--- a/docs/TECHNICAL_DECISIONS.md
++++ b/docs/TECHNICAL_DECISIONS.md
+@@ -162,7 +162,8 @@ La evidencia experimental y sus límites se documentan por separado en los infor
+ | A-135 | Sistema de interfaces de usuario, menús y HUD. | Se aprueban las [25 decisiones funcionales UI-01 a UI-25](PROJECT_FORMAT.md#interfaces-de-usuario-menús-y-hud-a-135) sobre autoría visual, composición, interacción con mando, datos, reutilización, personalización, simulación y validación. Se mantienen A-120, A-132, A-133 y las exclusiones de A-134. Los [antecedentes](ARCHITECTURE.md#11-antecedentes-de-interfaces-menús-y-hud) no acreditan implementación ni compatibilidad en consola. P-123 a P-133 reúnen los aspectos técnicos pendientes. |
+ | A-136 | Sistema de controles y dispositivos de entrada para un jugador. | El usuario aprobó expresamente las [16 decisiones funcionales IN-01 a IN-16](PROJECT_FORMAT.md#sistema-de-controles-y-dispositivos-de-entrada-a-136), sin rechazos en este bloque. Windows y Dreamcast comparten acciones lógicas. Se mantienen las reglas de ejecución de A-120 y la integración con A-133 a A-135. P-134 a P-142 agrupan el trabajo técnico pendiente. |
+ | A-137 | Sistema centralizado de audio. | El usuario aprobó las [19 decisiones funcionales AU-01 a AU-19](PROJECT_FORMAT.md#sistema-de-audio-a-137) sobre recursos, mezcla, reproducción, espacio, sincronización, autoría y validación. Se mantienen A-120, A-127, A-128 y A-132 a A-136, incluidas sus exclusiones. La [ejecución parcial en Flycast](ARCHITECTURE.md#ejecución-parcial-en-flycast) no cierra los pendientes técnicos P-143 a P-153 ni acredita implementación del sistema. |
+-| A-138 | Sistema de persistencia de proyectos y catálogos. | Se aprueban las [diez decisiones PE-01 a PE-10](#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) de la etapa 6B del prototipo. La implementación queda pendiente. |
++| A-138 | Sistema de persistencia de proyectos y catálogos. | Se aprueban las [diez decisiones PE-01 a PE-10](#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) de la etapa 6B del prototipo. [6C a 6E](ROADMAP.md#persistencia-del-prototipo-de-windows) aportan implementación y pruebas acotadas en Windows. P-154 a P-160 siguen abiertos. |
++| A-139 | Sistema espacial, transitabilidad y movimiento. | [7B-01 a 7B-40](#a-139--sistema-espacial-transitabilidad-y-movimiento) aprobadas y documentadas. Sin implementación. 7C requiere autorización expresa. |
+ 
+ ### Restricciones de alcance de A-134
+ 
+@@ -189,10 +190,63 @@ El [contrato de almacenamiento](PROJECT_FORMAT.md#sistema-de-persistencia-de-pro
+ | [PE-09. Acceso y concurrencia](PROJECT_FORMAT.md#pe-09-acceso-y-concurrencia) | Un escritor y múltiples lectores por autoridad, con detección de conflictos externos. |
+ | [PE-10. Integridad y recuperación](PROJECT_FORMAT.md#pe-10-integridad-y-recuperación) | Guardado manual seguro, registro previo, staging, publicación coordinada y recuperación verificable desde 6C. |
+ 
+-La [arquitectura](ARCHITECTURE.md#autoridades-y-persistencia-de-autoría) delimita responsabilidades y el [modelo de escenas](SCENE_MODEL.md#persistencia-de-escenas) aplica A-51 y A-52. Las [etapas 6C a 6E del prototipo](ROADMAP.md#persistencia-del-prototipo-de-windows) son futuras. Los esquemas físicos, las bibliotecas y los mecanismos concretos permanecen abiertos.
++La [arquitectura](ARCHITECTURE.md#autoridades-y-persistencia-de-autoría) delimita responsabilidades y el [modelo de escenas](SCENE_MODEL.md#persistencia-de-escenas) aplica A-51 y A-52. Las [etapas 6C a 6E del prototipo](ROADMAP.md#persistencia-del-prototipo-de-windows) documentan resultados en Windows. Los esquemas físicos, las bibliotecas y los mecanismos definitivos permanecen abiertos.
+ 
+ Los antecedentes sobre JSON de A-134 se refieren a las escenas históricas y al lenguaje de scripts. PE-01 no incorpora el importador rechazado en N-38 ni decide P-95.
+ 
++### A-139 — Sistema espacial, transitabilidad y movimiento
++
++Se aprueban las 40 decisiones funcionales del [contrato espacial](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139). Se conservan los identificadores individuales. La [escena](SCENE_MODEL.md#espacio-transitable-de-la-escena) es común a ambos modos y el [modelo neutral](ARCHITECTURE.md#sistema-espacial-en-el-modelo-neutral) separa autoría, evaluación y ejecución. Las recomendaciones de implementación y las [propuestas previas a 7C](#propuestas-previas-a-7c) siguen pendientes.
++
++| Decisión y contrato | Pendiente relacionado | Etapa de referencia |
++|---|---|---|
++| [7B-01 — Superficies explícitas](PROJECT_FORMAT.md#7b-01--superficies-explícitas) | P-161 | 7C |
++| [7B-02 — Identidad y asociación](PROJECT_FORMAT.md#7b-02--identidad-y-asociación) | P-161 | 7C |
++| [7B-03 — Geometría extensible](PROJECT_FORMAT.md#7b-03--geometría-extensible) | P-162 | 7C |
++| [7B-04 — Generación desde objetos](PROJECT_FORMAT.md#7b-04--generación-desde-objetos) | P-162 | 7C |
++| [7B-05 — Huecos y exclusiones](PROJECT_FORMAT.md#7b-05--huecos-y-exclusiones) | P-162 | 7C |
++| [7B-06 — Niveles organizativos](PROJECT_FORMAT.md#7b-06--niveles-organizativos) | P-169 | 7C y ampliaciones posteriores |
++| [7B-07 — Posición contextual](PROJECT_FORMAT.md#7b-07--posición-contextual) | P-162 | 7C |
++| [7B-08 — Plantillas espaciales](PROJECT_FORMAT.md#7b-08--plantillas-espaciales) | P-169 | 7C y ampliaciones posteriores |
++| [7B-09 — Cuadrícula común](PROJECT_FORMAT.md#7b-09--cuadrícula-común) | P-164 | 7D |
++| [7B-10 — Identidad contextual](PROJECT_FORMAT.md#7b-10--identidad-contextual) | P-164 | 7D |
++| [7B-11 — Cobertura geométrica](PROJECT_FORMAT.md#7b-11--cobertura-geométrica) | P-164 | 7D |
++| [7B-12 — Centro obligatorio (alternativa A elegida)](PROJECT_FORMAT.md#7b-12--centro-obligatorio-alternativa-a-elegida) | P-164 | 7D |
++| [7B-13 — Direcciones y adyacencia](PROJECT_FORMAT.md#7b-13--direcciones-y-adyacencia) | P-165 | 7D |
++| [7B-14 — Costo uniforme (alternativa A elegida)](PROJECT_FORMAT.md#7b-14--costo-uniforme-alternativa-a-elegida) | P-165 | 7D |
++| [7B-15 — Patrones de ocupación](PROJECT_FORMAT.md#7b-15--patrones-de-ocupación) | P-165 | 7D |
++| [7B-16 — Rotación de patrones](PROJECT_FORMAT.md#7b-16--rotación-de-patrones) | P-165 | 7D |
++| [7B-17 — Ocupación multisuperficie](PROJECT_FORMAT.md#7b-17--ocupación-multisuperficie) | P-165 | 7D |
++| [7B-18 — Conectividad híbrida](PROJECT_FORMAT.md#7b-18--conectividad-híbrida) | P-166 | 7E |
++| [7B-19 — Direcciones independientes](PROJECT_FORMAT.md#7b-19--direcciones-independientes) | P-166 | 7E |
++| [7B-20 — Accesos y destinos](PROJECT_FORMAT.md#7b-20--accesos-y-destinos) | P-166 | 7E |
++| [7B-21 — Disponibilidad dinámica](PROJECT_FORMAT.md#7b-21--disponibilidad-dinámica) | P-166 | 7E |
++| [7B-22 — Superficies móviles](PROJECT_FORMAT.md#7b-22--superficies-móviles) | P-167 | 7E–7F |
++| [7B-23 — Transporte táctico](PROJECT_FORMAT.md#7b-23--transporte-táctico) | P-167 | 7E–7F |
++| [7B-24 — Trayectorias especiales](PROJECT_FORMAT.md#7b-24--trayectorias-especiales) | P-166 | 7E |
++| [7B-25 — Validación espacial y excepciones](PROJECT_FORMAT.md#7b-25--validación-espacial-y-excepciones) | P-166 | 7E |
++| [7B-26 — Cambio de modalidad](PROJECT_FORMAT.md#7b-26--cambio-de-modalidad) | P-168 | 7F e integración posterior |
++| [7B-27 — Despliegue interactivo](PROJECT_FORMAT.md#7b-27--despliegue-interactivo) | P-168 | 7F e integración posterior |
++| [7B-28 — Ocupación y paso](PROJECT_FORMAT.md#7b-28--ocupación-y-paso) | P-165 | 7D |
++| [7B-29 — Reservas](PROJECT_FORMAT.md#7b-29--reservas) | P-167 | 7E–7F |
++| [7B-30 — Regiones de combate](PROJECT_FORMAT.md#7b-30--regiones-de-combate) | P-168 | 7F e integración posterior |
++| [7B-31 — Participación dinámica](PROJECT_FORMAT.md#7b-31--participación-dinámica) | P-168 | 7F e integración posterior |
++| [7B-32 — Actividad ajena al encuentro](PROJECT_FORMAT.md#7b-32--actividad-ajena-al-encuentro) | P-168 | 7F e integración posterior |
++| [7B-33 — Definiciones persistentes y caché](PROJECT_FORMAT.md#7b-33--definiciones-persistentes-y-caché) | P-163 | 7C |
++| [7B-34 — Estado espacial de partida](PROJECT_FORMAT.md#7b-34--estado-espacial-de-partida) | P-170 | 7F–7G |
++| [7B-35 — Impacto y referencias](PROJECT_FORMAT.md#7b-35--impacto-y-referencias) | P-161 | 7C |
++| [7B-36 — Validación contextual](PROJECT_FORMAT.md#7b-36--validación-contextual) | P-163 | 7C |
++| [7B-37 — Simulación espacial](PROJECT_FORMAT.md#7b-37--simulación-espacial) | P-170 | 7F–7G |
++| [7B-38 — Representación y exportación](PROJECT_FORMAT.md#7b-38--representación-y-exportación) | P-171 | 7G y destino |
++| [7B-39 — Presupuestos y límites por plataforma](PROJECT_FORMAT.md#7b-39--presupuestos-y-límites-por-plataforma) | P-171 | 7G y destino |
++| [7B-40 — Verificación y aceptación](PROJECT_FORMAT.md#7b-40--verificación-y-aceptación) | P-171 | 7G y destino |
++
++La tabla señala una relación principal por decisión. El detalle y las dependencias complementarias figuran en [Aspectos pendientes](#aspectos-pendientes). Las etapas indican cuándo revisar cada asunto y no comprometen la implementación completa. El [plan de Windows](ROADMAP.md#sistema-espacial-del-prototipo-de-windows) conserva la numeración arquitectónica independiente.
++
++**Elecciones y límites.** En 7B-12 y 7B-14 se eligió la alternativa A. Se excluyen destinos tácticos alternativos dentro de la casilla y modificadores contextuales del costo base ordinario. En 7B-26 se admite una combinación por encuentro, bando y participante. Una política exclusivamente automática o exclusivamente predefinida no cubre por sí sola el despliegue interactivo de 7B-27.
++
++El registro pasa de A-55 a A-60. No se reconstruyen ni reutilizan A-56 a A-59. Antes de implementar las transiciones afectadas, recuperar o ratificar el detalle de tipos, puntos y resultados de interrupción de exploración con P-79 y P-104. Se conserva A-120 en ambos modos.
++
+ ## Aspectos pendientes
+ 
+ Las cuestiones de la columna «Qué falta definir» permanecen abiertas. Cuando una decisión posterior precisa parte de un pendiente, se conserva su número y se indica el trabajo restante.
+@@ -355,10 +409,43 @@ Las cuestiones de la columna «Qué falta definir» permanecen abiertas. Cuando
+ | P-158 | Catálogo básico y generadores (PE-05). | Definir distribución, parámetros, disponibilidad y compatibilidad de versiones sin alterar recursos previos. Estudiar variantes independientes. |
+ | P-159 | Exclusividad y cambios externos (PE-09). | Evaluar mecanismos para verificar al escritor, detectar cambios, revalidar precondiciones y recuperar acceso tras interrupciones con P-19, P-42 y P-57. |
+ | P-160 | Guardado y continuidad de sesión (PE-10). | Precisar garantías de durabilidad, respaldo y verificación del guardado manual junto con P-61 a P-69. Diseñar por separado el autoguardado configurable y la recuperación de trabajo sin guardar. |
++| P-161 | Identidad de superficies y referencias espaciales. | Delimitar unicidad, referencias persistentes por clase, duplicación, división, unión, bajas de anclajes y dependencias cruzadas. Aplicar P-02 al contexto espacial sin ampliar P-28. |
++| P-162 | Evaluación de superficies asociadas. | Determinar cómo expresar el contorno respecto del anclaje, evaluar el apoyo y la cara superior con jerarquía, escalas e inclinación y diagnosticar degeneraciones. Coordinar P-03, P-04 y P-25. |
++| P-163 | Escena v1 y contenido espacial. | Definir la evolución del documento de 6E para guardar el subconjunto espacial, su validación, remapeo y publicación recuperable. Aplicar P-05, P-46, P-154, P-156, P-159 y P-160. |
++| P-164 | Casillas derivadas y cobertura. | Resolver revisión de retícula, bordes, tolerancias, fragmentos desconectados, cambios de cobertura y excepciones huérfanas. Conservar centro obligatorio y separar adyacencia de identidad. |
++| P-165 | Huella y ocupación compatible. | Precisar ancla, patrones desconectados, desniveles, giro y espacio barrido, dimensiones, cambios de tamaño, paso y ocupación especial. Determinar unidades de movimiento, costo del giro y reglas de esquinas sin modificar 7B-14. |
++| P-166 | Accesos y continuidad entre apoyos. | Especificar continuidad, extremos y sentidos identificables, correspondencia de destinos, tolerancias y pruebas de volumen y trayectoria. Tratar excepciones e invalidación de rutas con P-104 y P-14. |
++| P-167 | Transporte y reservas concurrentes. | Coordinar pasajeros, soportes múltiples, acciones admisibles, obstrucciones, reservas, prioridades, esperas, interbloqueos y retorno a centros válidos. Respetar P-79, P-99 y P-104. |
++| P-168 | Preparación y límites del encuentro. | Definir ajuste, desempate, consumo de activaciones únicas, contingencias, cambios de límites, iniciativa, bajas, reingreso, actividad externa y cierre único. Delimitar estados espaciales restaurables con P-99 y P-100. |
++| P-169 | Plantillas y operaciones espaciales colectivas. | Resolver procedencia y versiones por instancia, personalización, actualización y desvinculación, enlaces internos y operaciones sobre niveles sin confundir revisión de contenido con esquema. |
++| P-170 | Simulación y continuidad espacial. | Determinar aislamiento, perfiles de prueba, observación por pasos y equivalencia de consultas. Precisar qué estado espacial deben reconstruir los puntos seguros de P-100, incluidos pasajeros, transitorios y reservas, sin convertir la prueba en partida. |
++| P-171 | Equivalencia y medición espacial por destino. | Determinar trazabilidad de identificadores compactos, precálculos y actualizaciones, precisión, mediciones de picos e instrumentación de escenarios reproducibles. Aplicar P-13, P-20 y P-58 a P-60 al caso espacial. |
+ 
+ La aprobación de A-102–A-131 fija el comportamiento funcional descrito, pero no define esquemas de datos, fórmulas de evaluación, serialización, políticas temporales detalladas ni algoritmos de actualización de plantillas. Esos aspectos permanecen abiertos en P-70–P-88; no autorizan inferencias ni implementación por sí solos. A-132 aprueba el diseño funcional de misiones; los detalles técnicos permanecen abiertos en P-89–P-94 y tampoco autorizan inferencias de esquema o implementación.
+ 
+-La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdidas de exportación (P-58/P-59), las políticas de conversión o importación parcial aún no definidas para importación (P-09/P-15), la actualización o reemplazo de recursos (P-40/P-41), el tratamiento final de elementos desconocidos, los algoritmos de correspondencias ni las estrategias técnicas de importación. Para la composición visual de escenarios 3D siguen abiertos el esquema de instancias y el diseño definitivo de las herramientas de selección, ajuste, edición masiva e integración con el renderer. El prototipo ya ensaya parte de estas herramientas en memoria.
++La aprobación de A-97–A-101 no cierra las políticas de conversión y pérdidas de exportación (P-58/P-59), las políticas de conversión o importación parcial aún no definidas para importación (P-09/P-15), la actualización o reemplazo de recursos (P-40/P-41), el tratamiento final de elementos desconocidos, los algoritmos de correspondencias ni las estrategias técnicas de importación. Para la composición visual de escenarios 3D siguen abiertos el esquema de instancias y el diseño definitivo de las herramientas de selección, ajuste, edición masiva e integración con el renderer. Desde 6D, el prototipo puede guardar y reabrir composiciones en un proyecto.
++
++### Propuestas previas a 7C
++
++**Las tres propuestas requieren aprobación del autor antes de iniciar 7C.** Se limitan al subconjunto que se autorice. Ninguna decide una estructura C++, esquema JSON definitivo, algoritmo o biblioteca.
++
++#### P-161 — Identidad, ámbito y referencias
++
++Se propone que la escena sea la autoridad de las superficies y que cada identidad de superficie sea única dentro de ella. Una referencia conservaría clase, proyecto, escena e identificador persistente de superficie. El vínculo opcional a la entidad se resolvería por separado. Comparar este alcance con unicidad en todo el proyecto antes de elegir. Precisar qué huecos, exclusiones, volúmenes, niveles, conexiones, extremos y elementos de plantilla requieren referencia individual.
++
++La propuesta distingue editar de duplicar. Al duplicar, crear identidades nuevas para las copias, remapear solo los vínculos internos afectados y conservar los externos válidos. Al eliminar un anclaje, presentar las dependencias y exigir una resolución explícita o conservar el conflicto diagnosticable cuando sea seguro. Probar con dos instancias del mismo recurso, copia de escena, referencia ambigua, deshacer, rehacer y reapertura. Verificar que A-26 sigue sin exigir UUID a todo componente.
++
++#### P-162 — Transformación y evaluación del apoyo
++
++Se propone expresar una superficie independiente en el espacio de escena y la asociada en el espacio local de su entidad. Evaluar la cadena completa de padres. Para generar desde una instancia importada, considerar su desplazamiento y la jerarquía de nodos, incluida la raíz una sola vez, al llevar la geometría al espacio elegido. Evitar reaplicar el desplazamiento a los hijos de la entidad. Comparar la cara generada con el apoyo evaluado antes y después de mover el padre.
++
++Antes de aceptar, definir qué significa cara superior en objetos girados, cómo se valida la normal con escala no uniforme y qué se conserva al cambiar de padre. Ensayar inclinación, escala por eje, geometría degenerada, apoyo invalidado y dos instancias independientes. Exigir diagnóstico sin sustitución de piso. Las [convenciones de 6E](SCENE_MODEL.md#6-transformaciones) continúan siendo provisionales.
++
++#### P-163 — Evolución compatible de escenas
++
++Se propone mantener la lectura de v1 y evaluar una versión explícita del documento de escena para publicar contenido espacial. Compararla con una extensión compatible del códec antes de decidir. Abrir v1 conserva bytes e identidades, sin generación, migración ni escritura implícita. El lector de 6E coteja la proyección conocida con los bytes originales. Agregar campos sin ampliar el códec puede bloquear la escritura del proyecto. Ante información desconocida, preservar íntegramente o impedir la operación insegura. Permitir lectura solo si es segura.
++
++Toda migración requeriría autorización, respaldo y comprobación de referencias. Ensayar el [ciclo PE-10](PROJECT_FORMAT.md#pe-10-integridad-y-recuperación) con precondiciones revalidadas, registro previo, preparación, revisión independiente, manifiesto publicado al final, verificación y recuperación ante interrupciones. Probar también duplicación, documentos mixtos, cambios externos, extensiones, reapertura en otro proceso y tamaño cercano al límite provisional de 16 MiB. La evidencia ambigua se conserva y bloquea la escritura afectada. No se deduce un presupuesto para Dreamcast.
+ 
+ ## Investigación o pruebas requeridas
+ 

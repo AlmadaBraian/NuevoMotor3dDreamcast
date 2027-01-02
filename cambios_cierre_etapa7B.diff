@@ -1,0 +1,193 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -25,7 +25,7 @@
+ 
+ ## Alcance de esta fase
+ 
+-La etapa 7B es exclusivamente documental. Las [propuestas técnicas previas a 7C](docs/TECHNICAL_DECISIONS.md#propuestas-previas-a-7c) requieren aprobación. Las [subetapas del prototipo](docs/ROADMAP.md#sistema-espacial-del-prototipo-de-windows) son independientes del plan general, cuya etapa 7 sigue dedicada a animación esquelética.
++La etapa 7B es exclusivamente documental. El autor aprobó los [contratos técnicos previos a 7C](docs/TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c). La implementación sigue sin autorización. Las [subetapas del prototipo](docs/ROADMAP.md#sistema-espacial-del-prototipo-de-windows) son independientes del plan general, cuya etapa 7 sigue dedicada a animación esquelética.
+ 
+ Los repositorios anteriores se conservan únicamente como referencias. Sus estructuras no son contratos para el proyecto nuevo.
+ 
+@@ -48,6 +48,8 @@
+ [A-137](docs/PROJECT_FORMAT.md#sistema-de-audio-a-137) reúne las 19 decisiones aprobadas sobre audio compartido por exploración, combate táctico, narrativa, interfaces, eventos y cinemáticas. Incluye mezcla por categorías, música contextual, ambientes, [emisores y superficies de contacto](docs/SCENE_MODEL.md#audio-en-la-escena), voces y sincronización audiovisual. El sistema sigue pendiente de implementación. La [investigación de diciembre de 2026](docs/ARCHITECTURE.md#13-antecedentes-e-investigación-de-audio) documenta ejecución parcial en Flycast con el volumen en cero. La [hoja de ruta](docs/ROADMAP.md#etapa-6--runtime-y-exportación-dreamcast) prevé comprobar la salida audible y el rendimiento en consola. Los [pendientes P-143 a P-153](docs/TECHNICAL_DECISIONS.md#aspectos-pendientes) mantienen abierta la elección técnica.
+ 
+ [A-139 — Sistema espacial, transitabilidad y movimiento](docs/TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) reúne [40 decisiones funcionales](docs/PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139). Exploración libre y combate comparten [superficies explícitas de la escena](docs/SCENE_MODEL.md#espacio-transitable-de-la-escena). La cuadrícula táctica se deriva de ellas y permite distinguir recorridos superpuestos. El [modelo neutral](docs/ARCHITECTURE.md#sistema-espacial-en-el-modelo-neutral) integra conexiones, transporte, ocupación y despliegue. La implementación y las pruebas específicas en Dreamcast siguen pendientes.
++
++**A-140, A-141 y A-142** establecen UUID de superficie únicos en el proyecto, geometría de escena o local según la asociación y actualización explícita a [escena v2](docs/PROJECT_FORMAT.md#contratos-espaciales-de-escena). El prototipo 6E sigue usando v1. P-161 a P-163 continúan parcialmente abiertos. El [plan de 7C](PLAN_ETAPA7C.md) es una propuesta para revisión.
+ 
+ La autoría contempla construir y editar visualmente escenarios 3D con una biblioteca de assets reutilizables: colocar múltiples instancias en escenas, organizar y transformar cada instancia, y conservar la composición para volver a editarla. Importar al catálogo, crear instancias, colocarlas y editar la composición son operaciones distintas. El usuario señaló `Motor_rpg_3d` como antecedente de composición. La [revisión estática de eventos y movimiento](docs/ARCHITECTURE.md#9-antecedentes-del-prototipo) identifica comportamientos aprovechables y límites de ese prototipo. El modelo neutral de escena, el renderer OpenGL de Windows y el backend/exportación Dreamcast se relacionan mediante contratos compartidos y capacidades por destino, sin fijar aquí herramientas ni integración definitiva.
+ 
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -107,7 +107,15 @@
+ | Persistencia y diagnósticos | A-138 conserva definiciones, vínculos, ediciones y excepciones. A-73 a A-96 exigen verificar operación, alcance y vigencia, conservar información desconocida o impedir escrituras inseguras y presentar impacto antes de una corrección explícita. La simulación opera sobre estado aislado. |
+ | Exportación | Validar el cierre de dependencias y capacidades del destino, preparar datos compactos y verificar el paquete y sus correspondencias. El runtime actualiza lo dinámico sin consumir el catálogo de autoría. Las mediciones distinguen estimación, exportación, Windows, emulador y hardware real. |
+ 
+-El [antecedente de combate](#14-antecedentes-espaciales-y-de-combate) fundamenta casos de regresión. Las [propuestas de integración](TECHNICAL_DECISIONS.md#propuestas-previas-a-7c) requieren aprobación antes de 7C.
++El [antecedente de combate](#14-antecedentes-espaciales-y-de-combate) fundamenta casos de regresión. Los [contratos técnicos aprobados](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) distribuyen las responsabilidades siguientes para una implementación futura.
++
++| Contrato | Responsabilidad y frontera |
++|---|---|
++| A-140 | La escena posee las superficies y el proyecto comprueba la unicidad de sus UUID entre escenas. La resolución verifica clase y contexto. Editor, generador, duplicación, historial y almacenamiento comparten las mismas reglas de identidad e impacto. |
++| A-141 | El modelo neutral evalúa el apoyo desde el espacio de escena o el local de la entidad. El generador distingue la transformación de la fuente importada de la evaluación posterior del apoyo. Un cambio jerárquico exige reevaluación y diagnóstico. El viewport solo presenta el resultado. |
++| A-142 | El adaptador de persistencia distingue lectura v1, lectura v2 y actualización autorizada. La administración de proyectos comprueba el conjunto mixto. El guardado recuperable de A-138 protege el contenido anterior, verifica la publicación y conserva evidencia ante incertidumbre. |
++
++La [evolución del documento](PROJECT_FORMAT.md#contratos-espaciales-de-escena) no cambia el contrato de partida ni el formato de exportación. Quedan pendientes las pruebas con el lector de 6E y el [plan de 7C](../PLAN_ETAPA7C.md).
+ 
+ ### Eventos y scripting en el modelo neutral
+ 
+diff --git a/docs/SCENE_MODEL.md b/docs/SCENE_MODEL.md
+--- a/docs/SCENE_MODEL.md
++++ b/docs/SCENE_MODEL.md
+@@ -141,7 +141,17 @@
+ | Volumen de restricción | Limita el espacio tridimensional disponible para un cuerpo o recorrido. Se edita por separado aunque se genere desde una entidad. Ni una malla visible ni una zona de evento implican ese bloqueo. |
+ | Nivel | Agrupa opcionalmente entidades y superficies con identidad de nivel, nombre, orden, color y altura de referencia. Aislarlo o cambiar la referencia de colocación no mueve a sus miembros ni crea conexiones. |
+ 
+-Los huecos y exclusiones se vinculan a superficies o entidades con alcance vertical. Los controles distinguen creación manual, generación, visibilidad y eliminación. Los [contratos previos a 7C](TECHNICAL_DECISIONS.md#propuestas-previas-a-7c) deberán precisar ámbitos, transformaciones y persistencia.
++Los huecos y exclusiones se vinculan a superficies o entidades con alcance vertical. Los controles distinguen creación manual, generación, visibilidad y eliminación. Los [contratos aprobados](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) precisan la propiedad y la evaluación sin alterar las reglas funcionales de A-139.
++
++### Identidad y cambios de espacio
++
++**A-140.** Cada superficie pertenece a una escena y tiene UUID persistente único dentro del proyecto para su clase. Una referencia tipada conserva proyecto, escena y UUID de superficie. El anclaje opcional es independiente. Renombrar, editar dimensiones, transformar o reasociar conserva la identidad previa validación. Una copia obtiene nuevos UUID y remapea las referencias internas correspondientes sin cambiar las externas válidas. Eliminar o introducir incompatibilidades exige analizar dependencias y resolver explícitamente los conflictos, sin reasignaciones ambiguas ni reparaciones silenciosas.
++
++**A-141.** Las superficies independientes guardan geometría en coordenadas de escena. Las asociadas la guardan en coordenadas locales de entidad. Trasladar, rotar o escalar la entidad o sus padres modifica la geometría evaluada sin cambiar la identidad ni exigir reescribir el contorno local. La evaluación incorpora cada contribución aplicable una sola vez, incluidas las de entidad, instancia y jerarquía importada. Permanecen las [convenciones matemáticas provisionales](#6-transformaciones).
++
++Al asociar, desvincular o cambiar de anclaje se conserva por defecto la geometría global. Si la conversión no puede representarse correctamente se rechaza o se solicita resolución explícita, sin aproximación silenciosa. Todo cambio de transformación relevante exige reevaluar compatibilidad. Una incompatibilidad se diagnostica sin eliminar, regenerar ni reasignar automáticamente el apoyo. Cambiar el modelo visual tampoco lo regenera.
++
++Por ejemplo, al pasar una pasarela del espacio de escena al de una entidad, sus vértices mundiales deben coincidir antes y después. Si luego se mueve el padre, la pasarela acompaña al conjunto. Al desvincularla se conserva su ubicación global actual. El historial, el guardado y la recuperación deben mantener identidad, geometría y asociación según [A-142](PROJECT_FORMAT.md#contratos-espaciales-de-escena).
+ 
+ ### Posición y cuadrícula táctica
+ 
+diff --git a/docs/TECHNICAL_DECISIONS.md b/docs/TECHNICAL_DECISIONS.md
+--- a/docs/TECHNICAL_DECISIONS.md
++++ b/docs/TECHNICAL_DECISIONS.md
+@@ -164,6 +164,9 @@
+ | A-137 | Sistema centralizado de audio. | El usuario aprobó las [19 decisiones funcionales AU-01 a AU-19](PROJECT_FORMAT.md#sistema-de-audio-a-137) sobre recursos, mezcla, reproducción, espacio, sincronización, autoría y validación. Se mantienen A-120, A-127, A-128 y A-132 a A-136, incluidas sus exclusiones. La [ejecución parcial en Flycast](ARCHITECTURE.md#ejecución-parcial-en-flycast) no cierra los pendientes técnicos P-143 a P-153 ni acredita implementación del sistema. |
+ | A-138 | Sistema de persistencia de proyectos y catálogos. | Se aprueban las [diez decisiones PE-01 a PE-10](#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) de la etapa 6B del prototipo. [6C a 6E](ROADMAP.md#persistencia-del-prototipo-de-windows) aportan implementación y pruebas acotadas en Windows. P-154 a P-160 siguen abiertos. |
+ | A-139 | Sistema espacial, transitabilidad y movimiento. | [7B-01 a 7B-40](#a-139--sistema-espacial-transitabilidad-y-movimiento) aprobadas y documentadas. Sin implementación. 7C requiere autorización expresa. |
++| A-140 | Identidad de superficies. | [Alternativa B](PROJECT_FORMAT.md#a-140--identidad-persistente-de-superficies) de P-161. UUID único en el proyecto por clase y propiedad de escena. |
++| A-141 | Transformaciones de superficies. | [Alternativa C](PROJECT_FORMAT.md#a-141--geometría-persistente-y-evaluada) de P-162. Espacio según asociación y conservación global por defecto al cambiarla. |
++| A-142 | Evolución del documento de escena. | [Alternativa B](PROJECT_FORMAT.md#a-142--versión-explícita-v2-del-documento-de-escena) de P-163. v2 explícita con lectura v1 y actualización autorizada recuperable. |
+ 
+ ### Restricciones de alcance de A-134
+ 
+@@ -196,7 +199,7 @@
+ 
+ ### A-139 — Sistema espacial, transitabilidad y movimiento
+ 
+-Se aprueban las 40 decisiones funcionales del [contrato espacial](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139). Se conservan los identificadores individuales. La [escena](SCENE_MODEL.md#espacio-transitable-de-la-escena) es común a ambos modos y el [modelo neutral](ARCHITECTURE.md#sistema-espacial-en-el-modelo-neutral) separa autoría, evaluación y ejecución. Las recomendaciones de implementación y las [propuestas previas a 7C](#propuestas-previas-a-7c) siguen pendientes.
++Se aprueban las 40 decisiones funcionales del [contrato espacial](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139). Se conservan los identificadores individuales. La [escena](SCENE_MODEL.md#espacio-transitable-de-la-escena) es común a ambos modos y el [modelo neutral](ARCHITECTURE.md#sistema-espacial-en-el-modelo-neutral) separa autoría, evaluación y ejecución. Las recomendaciones de implementación siguen sujetas a autorización. Los [contratos previos a 7C](#contratos-técnicos-aprobados-para-7c) están aprobados.
+ 
+ | Decisión y contrato | Pendiente relacionado | Etapa de referencia |
+ |---|---|---|
+@@ -246,6 +249,10 @@
+ **Elecciones y límites.** En 7B-12 y 7B-14 se eligió la alternativa A. Se excluyen destinos tácticos alternativos dentro de la casilla y modificadores contextuales del costo base ordinario. En 7B-26 se admite una combinación por encuentro, bando y participante. Una política exclusivamente automática o exclusivamente predefinida no cubre por sí sola el despliegue interactivo de 7B-27.
+ 
+ El registro pasa de A-55 a A-60. No se reconstruyen ni reutilizan A-56 a A-59. Antes de implementar las transiciones afectadas, recuperar o ratificar el detalle de tipos, puntos y resultados de interrupción de exploración con P-79 y P-104. Se conserva A-120 en ambos modos.
++
++### Contratos técnicos aprobados para 7C
++
++El autor aprobó los [contratos de escena](PROJECT_FORMAT.md#contratos-espaciales-de-escena) sin autorizar su implementación. Se mantienen las 40 decisiones de A-139. Los pendientes siguientes conservan su numeración y se limitan en cada caso al trabajo restante.
+ 
+ ## Aspectos pendientes
+ 
+@@ -409,9 +416,9 @@
+ | P-158 | Catálogo básico y generadores (PE-05). | Definir distribución, parámetros, disponibilidad y compatibilidad de versiones sin alterar recursos previos. Estudiar variantes independientes. |
+ | P-159 | Exclusividad y cambios externos (PE-09). | Evaluar mecanismos para verificar al escritor, detectar cambios, revalidar precondiciones y recuperar acceso tras interrupciones con P-19, P-42 y P-57. |
+ | P-160 | Guardado y continuidad de sesión (PE-10). | Precisar garantías de durabilidad, respaldo y verificación del guardado manual junto con P-61 a P-69. Diseñar por separado el autoguardado configurable y la recuperación de trabajo sin guardar. |
+-| P-161 | Identidad de superficies y referencias espaciales. | Delimitar unicidad, referencias persistentes por clase, duplicación, división, unión, bajas de anclajes y dependencias cruzadas. Aplicar P-02 al contexto espacial sin ampliar P-28. |
+-| P-162 | Evaluación de superficies asociadas. | Determinar cómo expresar el contorno respecto del anclaje, evaluar el apoyo y la cara superior con jerarquía, escalas e inclinación y diagnosticar degeneraciones. Coordinar P-03, P-04 y P-25. |
+-| P-163 | Escena v1 y contenido espacial. | Definir la evolución del documento de 6E para guardar el subconjunto espacial, su validación, remapeo y publicación recuperable. Aplicar P-05, P-46, P-154, P-156, P-159 y P-160. |
++| P-161 | Identidad de superficies. Parcialmente abierto tras A-140. | Precisar comprobación entre escenas, referencias de elementos auxiliares, dependencias cruzadas, división, unión y resolución al perder el anclaje. Coordinar P-02 sin extender P-28. |
++| P-162 | Transformaciones. Parcialmente abierto tras A-141. | Precisar evaluación numérica, normales, cara superior, degeneraciones, tolerancias, representabilidad y pruebas con escalas no uniformes y reparentado. Coordinar P-03, P-04 y P-25. |
++| P-163 | Persistencia espacial. Parcialmente abierto tras A-142. | Precisar esquema v2, administración mixta, implementación de migración, conservación de respaldos y ensayos de recuperación y rechazo por 6E. Coordinar P-05, P-46, P-154, P-156, P-159 y P-160. |
+ | P-164 | Casillas derivadas y cobertura. | Resolver revisión de retícula, bordes, tolerancias, fragmentos desconectados, cambios de cobertura y excepciones huérfanas. Conservar centro obligatorio y separar adyacencia de identidad. |
+ | P-165 | Huella y ocupación compatible. | Precisar ancla, patrones desconectados, desniveles, giro y espacio barrido, dimensiones, cambios de tamaño, paso y ocupación especial. Determinar unidades de movimiento, costo del giro y reglas de esquinas sin modificar 7B-14. |
+ | P-166 | Accesos y continuidad entre apoyos. | Especificar continuidad, extremos y sentidos identificables, correspondencia de destinos, tolerancias y pruebas de volumen y trayectoria. Tratar excepciones e invalidación de rutas con P-104 y P-14. |
+@@ -427,25 +434,7 @@
+ 
+ ### Propuestas previas a 7C
+ 
+-**Las tres propuestas requieren aprobación del autor antes de iniciar 7C.** Se limitan al subconjunto que se autorice. Ninguna decide una estructura C++, esquema JSON definitivo, algoritmo o biblioteca.
+-
+-#### P-161 — Identidad, ámbito y referencias
+-
+-Se propone que la escena sea la autoridad de las superficies y que cada identidad de superficie sea única dentro de ella. Una referencia conservaría clase, proyecto, escena e identificador persistente de superficie. El vínculo opcional a la entidad se resolvería por separado. Comparar este alcance con unicidad en todo el proyecto antes de elegir. Precisar qué huecos, exclusiones, volúmenes, niveles, conexiones, extremos y elementos de plantilla requieren referencia individual.
+-
+-La propuesta distingue editar de duplicar. Al duplicar, crear identidades nuevas para las copias, remapear solo los vínculos internos afectados y conservar los externos válidos. Al eliminar un anclaje, presentar las dependencias y exigir una resolución explícita o conservar el conflicto diagnosticable cuando sea seguro. Probar con dos instancias del mismo recurso, copia de escena, referencia ambigua, deshacer, rehacer y reapertura. Verificar que A-26 sigue sin exigir UUID a todo componente.
+-
+-#### P-162 — Transformación y evaluación del apoyo
+-
+-Se propone expresar una superficie independiente en el espacio de escena y la asociada en el espacio local de su entidad. Evaluar la cadena completa de padres. Para generar desde una instancia importada, considerar su desplazamiento y la jerarquía de nodos, incluida la raíz una sola vez, al llevar la geometría al espacio elegido. Evitar reaplicar el desplazamiento a los hijos de la entidad. Comparar la cara generada con el apoyo evaluado antes y después de mover el padre.
+-
+-Antes de aceptar, definir qué significa cara superior en objetos girados, cómo se valida la normal con escala no uniforme y qué se conserva al cambiar de padre. Ensayar inclinación, escala por eje, geometría degenerada, apoyo invalidado y dos instancias independientes. Exigir diagnóstico sin sustitución de piso. Las [convenciones de 6E](SCENE_MODEL.md#6-transformaciones) continúan siendo provisionales.
+-
+-#### P-163 — Evolución compatible de escenas
+-
+-Se propone mantener la lectura de v1 y evaluar una versión explícita del documento de escena para publicar contenido espacial. Compararla con una extensión compatible del códec antes de decidir. Abrir v1 conserva bytes e identidades, sin generación, migración ni escritura implícita. El lector de 6E coteja la proyección conocida con los bytes originales. Agregar campos sin ampliar el códec puede bloquear la escritura del proyecto. Ante información desconocida, preservar íntegramente o impedir la operación insegura. Permitir lectura solo si es segura.
+-
+-Toda migración requeriría autorización, respaldo y comprobación de referencias. Ensayar el [ciclo PE-10](PROJECT_FORMAT.md#pe-10-integridad-y-recuperación) con precondiciones revalidadas, registro previo, preparación, revisión independiente, manifiesto publicado al final, verificación y recuperación ante interrupciones. Probar también duplicación, documentos mixtos, cambios externos, extensiones, reapertura en otro proceso y tamaño cercano al límite provisional de 16 MiB. La evidencia ambigua se conserva y bloquea la escritura afectada. No se deduce un presupuesto para Dreamcast.
++Se conserva este enlace para el informe original de 7B. Las propuestas fueron resueltas por los [acuerdos aprobados](#contratos-técnicos-aprobados-para-7c). Quedaron descartadas la unicidad limitada a la escena y la ampliación de v1 como alternativa a una versión explícita. El [plan de implementación](../PLAN_ETAPA7C.md) permanece en revisión.
+ 
+ ## Investigación o pruebas requeridas
+ 
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -66,12 +66,12 @@
+ ### 7B — Definición y consolidación documental
+ 
+ - **Entrada** — Investigación 7A y, para consolidar, formulaciones ratificadas, auditoría de consistencia y contratos anteriores.
+-- **Salida** — [Especificación de 40 decisiones](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139), trazabilidad individual en el registro y el informe, integración en los seis documentos y separación de propuestas técnicas. Los tres contratos siguientes se preparan para revisión. Esta salida no acredita ejecución.
++- **Salida** — [Especificación de 40 decisiones](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139), trazabilidad individual en el registro y el informe, integración en los seis documentos y separación de propuestas técnicas. El cierre documental registra A-140 a A-142 tras la aprobación del autor. Esta salida no acredita ejecución.
+ 
+ ### 7C — Editor de superficies transitables
+ 
+-- **Entrada** — Autorización expresa y aprobación de los [tres contratos mínimos](TECHNICAL_DECISIONS.md#propuestas-previas-a-7c) de identidad, transformaciones y evolución compatible de v1 (P-161 a P-163).
+-- **Salida propuesta** — Crear, seleccionar y editar apoyos manuales y generados desde el inspector, niveles, huecos y exclusiones. Comprobar tres pisos superpuestos, cotas negativas y positivas, inclinación, escala, padres, independencia entre instancias y rechazo de degeneraciones. Verificar sin viewport y con editor la identidad, copia, historial, reapertura y recuperación sin sobrescribir extensiones. Diferir plantillas avanzadas (P-169), análisis complejo de mallas y transporte.
++- **Entrada** — Los [tres contratos mínimos](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) están aprobados. Falta autorización expresa para implementar el [plan propuesto](../PLAN_ETAPA7C.md). P-161 a P-163 siguen parcialmente abiertos.
++- **Salida propuesta** — Crear, seleccionar y editar apoyos manuales y generados desde el inspector, niveles, huecos y exclusiones. Comprobar tres pisos superpuestos, cotas negativas y positivas, inclinación, escala, padres, independencia entre instancias y rechazo de degeneraciones. Verificar sin viewport y con editor la identidad, copia, historial, reapertura y recuperación sin sobrescribir extensiones. Comprobar UUID únicos entre escenas (A-140), conservación global al reasociar (A-141), coexistencia v1/v2, actualización autorizada recuperable y rechazo seguro por el editor anterior (A-142). Diferir plantillas avanzadas (P-169), análisis complejo de mallas y transporte.
+ 
+ ### 7D — Cuadrícula táctica y ocupación
+ 
+diff --git a/docs/PROJECT_FORMAT.md b/docs/PROJECT_FORMAT.md
+--- a/docs/PROJECT_FORMAT.md
++++ b/docs/PROJECT_FORMAT.md
+@@ -1643,3 +1643,34 @@
+ | Guardado y prueba de una escena (7B-33 a 7B-40) | Una referencia funcional pendiente puede conservarse si la escritura es segura. Una operación que dependa de resolverla seguirá bloqueada. La simulación puede usar un estado coherente sin guardar. Una exportación exige evidencia vigente para el destino. |
+ 
+ **Interrupciones y tiempo.** A-120 exige completar toda habilidad iniciada tanto en exploración como en combate. Una acción táctica iniciada se resuelve íntegramente. El movimiento libre respeta únicamente los tipos, puntos y resultados de interrupción aprobados. Los [conflictos entre eventos](#concurrencia-y-cancelación-d-21-a-d-23) y las [rutas programadas](#rutas-de-movimiento-programadas-d-46-a-d-51) conservan sus propias reglas. Reanudar una ruta por un punto permitido no autoriza reasignar el apoyo por cercanía. Suspender un sistema externo no pausa el juego ni detiene los [plazos de misión](#recompensas-y-plazos) de A-132. Rigen D-28 a D-30 para la [continuidad de la partida](#errores-y-continuidad-de-la-partida-d-27-a-d-30).
++
++## Contratos espaciales de escena
++
++Los [acuerdos A-140 a A-142](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) precisan A-139. El documento de escena v2 está aprobado para desarrollo futuro. El prototipo 6E solo implementa v1.
++
++### A-140 — Identidad persistente de superficies
++
++Cada superficie, manual o generada y confirmada, tiene un UUID persistente propio, único entre superficies del proyecto, y pertenece a una escena. La referencia conserva tipo, proyecto, escena y UUID de superficie. La entidad asociada es opcional y se refiere por separado. La generación, el historial y la persistencia respetan el mismo contrato.
++
++| Operación | Identidad y referencias |
++|---|---|
++| Renombrar, cambiar dimensiones, transformar o modificar la asociación | Conservar el UUID previa validación. |
++| Duplicar una superficie o una escena | Asignar nuevas identidades a las copias y remapear los vínculos internos correspondientes. Preservar las referencias externas válidas. |
++| Eliminar o modificar de forma incompatible | Analizar dependencias y exigir resolución explícita. Conservar la evidencia de referencias pendientes sin reasignación ambigua ni reparación silenciosa. |
++| Guardar, recuperar, reabrir o recorrer el historial | Conservar las identidades del estado correspondiente, sin volver a generarlas. |
++
++### A-141 — Geometría persistente y evaluada
++
++Guardar la geometría independiente en coordenadas de escena y la asociada en coordenadas locales de entidad. La [evaluación jerárquica](SCENE_MODEL.md#identidad-y-cambios-de-espacio) evita aplicar dos veces entidad, instancia o nodos importados. Las transformaciones de la entidad modifican el resultado global sin exigir reescritura local. Asociar, desvincular o reasociar preserva por defecto la geometría mundial. Ante conversión no representable, rechazar o solicitar resolución explícita sin aproximación silenciosa.
++
++Reevaluar la compatibilidad tras cambios relevantes. Diagnosticar incompatibilidades sin borrar, regenerar o reasignar automáticamente. Un cambio visual tampoco provoca regeneración. Historial, persistencia y recuperación conservan el espacio de definición y la asociación. Siguen vigentes las convenciones provisionales de PE-08.
++
++### A-142 — Versión explícita v2 del documento de escena
++
++1. **Lectura.** Mantener la lectura de v1 sin modificarla, migrarla ni generar superficies al abrir. Se admite la coexistencia de escenas v1 y v2 en el mismo proyecto con administración coherente de versiones, identidades y referencias. La versión corresponde al documento de escena.
++2. **Autorización.** Actualizar a v2 requiere autorización explícita. Se preservan UUID, jerarquías, transformaciones, configuraciones y referencias existentes. La actualización mantiene la escena original y su identidad. No es una duplicación.
++3. **Contenido.** Persistir en v2 las definiciones espaciales confirmadas, incluidas las generadas automáticamente. Separar las representaciones derivadas y regenerables según 7B-33 y PE-03. Ante versiones o información desconocidas, preservar los datos o impedir escrituras inseguras. Solo admitir lectura segura.
++4. **Publicación.** Aplicar validación, respaldo, preparación, guardado recuperable y recuperación de A-138 según [PE-08](#pe-08-versionado-y-compatibilidad) y [PE-10](#pe-10-integridad-y-recuperación). Verificar el resultado y no resolver evidencia ambigua automáticamente.
++5. **Comprobación futura.** Probar compatibilidad, persistencia, recuperación y ausencia de regresiones. Comprobar con el editor anterior que rechaza los documentos incompatibles sin dañarlos. El rechazo de una versión sintética en 6E no acredita la prueba de una escena v2 real.
++
++La aprobación no fija el esquema JSON definitivo ni la política de conservación de respaldos.

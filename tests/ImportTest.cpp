@@ -13,6 +13,8 @@
 #include <QMimeData>
 #include <QPushButton>
 #include <QTest>
+#include <QTemporaryDir>
+#include <QSettings>
 #include <QTimer>
 #include <QTreeWidget>
 #include <iostream>
@@ -92,11 +94,16 @@ void editor()
     auto* tiles = panel->findChild<QListWidget*>();
     auto* button = panel->findChild<QPushButton*>("importModel");
     auto load = [&](QString name) {
-        QTimer::singleShot(120,[=] {
+        // Observe readiness in the nested event loop. Submit each file exactly once.
+        QTimer ready;
+        QObject::connect(&ready,&QTimer::timeout,[&] {
             auto* dialog = qobject_cast<QFileDialog*>(QApplication::activeModalWidget());
-            if (!dialog) return;
+            if (!dialog || !dialog->isVisible()) return;
+            auto* field=dialog->findChild<QLineEdit*>("fileNameEdit");
+            if (!field || !field->isVisible()) return;
+            ready.stop();
             dialog->setDirectory(MODELS_DIR);
-            dialog->findChild<QLineEdit*>("fileNameEdit")->setText(name);
+            field->setText(name);
             std::cout << dialog->selectedFiles().join(",").toStdString() << std::endl;
             static_cast<QDialog*>(dialog)->accept();
         });
@@ -108,7 +115,9 @@ void editor()
             }
         });
         closeError.start(100);
+        ready.start(20);
         button->click();
+        check(!ready.isActive(),"Diálogo de importación sin confirmar");
     };
     load("SinTextura.gltf");
     check(tiles->count()==4 && view->catalog().size()==4 && scene.entities().empty(),"Publicación parcial");
@@ -166,7 +175,15 @@ void editor()
     capture("instancias");
     view->frameSelection();
     capture("encuadre");
+    int requests=0;
+    bool emptyHit=false;
+    auto connection=QObject::connect(view,&Viewport::selectionRequested,[&](const Uuid& id){
+        ++requests;emptyHit=id.empty();
+    });
     click({12,12});
+    QObject::disconnect(connection);
+    check(requests==1,"Clic de deselección no recibido exactamente una vez");
+    check(emptyHit,"El punto de deselección coincide con una entidad");
     check(window.findChild<QTreeWidget*>()->selectedItems().empty(),"Deselección");
     click(center);
     check(window.findChild<QTreeWidget*>()->selectedItems().size()==1,"Selección de instancia");
@@ -194,6 +211,8 @@ int main(int argc,char** argv)
     QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
     QApplication app(argc,argv);
+    QTemporaryDir isolated;check(isolated.isValid(),"Preferencias temporales");
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,isolated.path());
     app.setStyleSheet(applicationStyle);
     try { reader(); editor(); }
     catch (const std::exception& e) { std::cerr << e.what() << std::endl; return 1; }

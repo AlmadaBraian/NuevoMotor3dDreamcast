@@ -1,0 +1,39 @@
+oblique 1
+oblique 2
+oblique 3
+1 cancel 100000 195 cancelacion controlada
+1 flat 100 100 completo
+1 flat 1000 1000 completo
+1 flat 10000 10000 completo
+1 flat 100000 100000 completo
+1 complex 100 100 completo
+1 complex 1000 1000 completo
+1 complex 10000 10000 completo
+1 complex 100000 100000 completo
+1 offset 100 100 completo
+1 offset 1000 1000 completo
+1 decimal 100 100 completo
+2 cancel 100000 268 cancelacion controlada
+2 flat 100 100 completo
+2 flat 1000 1000 completo
+2 flat 10000 10000 completo
+2 flat 100000 100000 completo
+2 complex 100 100 completo
+2 complex 1000 1000 completo
+2 complex 10000 10000 completo
+2 complex 100000 100000 completo
+2 offset 100 100 completo
+2 offset 1000 1000 completo
+2 decimal 100 100 completo
+3 cancel 100000 162 cancelacion controlada
+3 flat 100 100 completo
+3 flat 1000 1000 completo
+3 flat 10000 10000 completo
+3 flat 100000 100000 completo
+3 complex 100 100 completo
+3 complex 1000 1000 completo
+3 complex 10000 10000 completo
+3 complex 100000 100000 completo
+3 offset 100 100 completo
+3 offset 1000 1000 completo
+3 decimal 100 100 completo

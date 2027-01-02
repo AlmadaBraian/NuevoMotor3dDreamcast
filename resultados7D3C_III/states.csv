@@ -1,0 +1,10 @@
+fixture,requested,observed,cause,verified_area,dependent_enabled
+synthetic_dispatch,correct,correct,unit height,3/4,True
+synthetic_dispatch,invalid,invalid,bad width,,False
+synthetic_dispatch,not_evaluated,not_evaluated,not requested,,False
+synthetic_dispatch,unsupported,unsupported,outside rectangle adapter,,False
+synthetic_dispatch,cancelled,cancelled,stop requested,,False
+synthetic_dispatch,resources,resources,work budget,,False
+synthetic_dispatch,internal_error,internal_error,injected provider fault,1/2,False
+synthetic_dispatch,uncertain,uncertain,classification interval straddles edge,1/2,False
+synthetic_dispatch,incorrect,incorrect,contradicts independent width,1/2,False

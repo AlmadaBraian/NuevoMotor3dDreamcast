@@ -1,0 +1,2857 @@
+[
+  {
+    "id": "A01_edge_shared",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.5,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.5,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "dos fragmentos; borde compartido de longitud 1"
+  },
+  {
+    "id": "A02_point_only",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0,
+          0.5
+        ]
+      ],
+      [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          1,
+          0.5
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.5,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "contacto puntual en el centro; componente central ambiguo"
+  },
+  {
+    "id": "A03_line_zero_width",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0.2
+        ],
+        [
+          0.4,
+          0.2
+        ],
+        [
+          0.4,
+          0.8
+        ],
+        [
+          0,
+          0.8
+        ]
+      ],
+      [
+        [
+          0.6,
+          0.2
+        ],
+        [
+          1,
+          0.2
+        ],
+        [
+          1,
+          0.8
+        ],
+        [
+          0.6,
+          0.8
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "segmento sintético de unión (0.4,0.5)-(0.6,0.5), área cero; bajo nivel"
+  },
+  {
+    "id": "A04_corridor_1e-1",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          0
+        ],
+        [
+          0.4,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.6,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.6,
+          1
+        ]
+      ],
+      [
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.6,
+          0.5
+        ],
+        [
+          0.6,
+          0.6
+        ],
+        [
+          0.4,
+          0.6
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "corredor con anchura positiva, menor que el anterior"
+  },
+  {
+    "id": "A05_corridor_1e-2",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          0
+        ],
+        [
+          0.4,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.6,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.6,
+          1
+        ]
+      ],
+      [
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.6,
+          0.5
+        ],
+        [
+          0.6,
+          0.51
+        ],
+        [
+          0.4,
+          0.51
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "corredor con anchura positiva, menor que el anterior"
+  },
+  {
+    "id": "A06_corridor_1e-3",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          0
+        ],
+        [
+          0.4,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.6,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.6,
+          1
+        ]
+      ],
+      [
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.6,
+          0.5
+        ],
+        [
+          0.6,
+          0.501
+        ],
+        [
+          0.4,
+          0.501
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "corredor con anchura positiva, menor que el anterior"
+  },
+  {
+    "id": "A07_corridor_2^-30",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          0
+        ],
+        [
+          0.4,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.6,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.6,
+          1
+        ]
+      ],
+      [
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.6,
+          0.5
+        ],
+        [
+          0.6,
+          0.5000000009313226
+        ],
+        [
+          0.4,
+          0.5000000009313226
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "corredor con anchura positiva, menor que el anterior"
+  },
+  {
+    "id": "A08_corridor_2^-40",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          0
+        ],
+        [
+          0.4,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.6,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.6,
+          1
+        ]
+      ],
+      [
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.6,
+          0.5
+        ],
+        [
+          0.6,
+          0.5000000000009095
+        ],
+        [
+          0.4,
+          0.5000000000009095
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "corredor con anchura positiva, menor que el anterior"
+  },
+  {
+    "id": "A09_corridor_one_ulp",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          0
+        ],
+        [
+          0.4,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.6,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.6,
+          1
+        ]
+      ],
+      [
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.6,
+          0.5
+        ],
+        [
+          0.6,
+          0.5000000000000001
+        ],
+        [
+          0.4,
+          0.5000000000000001
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "anchura vertical de un ulp; el centro queda sobre el borde del corredor"
+  },
+  {
+    "id": "A10_partial_coincident_edge",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0,
+          0.75
+        ]
+      ],
+      [
+        [
+          0.5,
+          0.25
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.5,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "borde compartido parcial, longitud 0.5"
+  },
+  {
+    "id": "A11_positive_overlap",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.6,
+          0
+        ],
+        [
+          0.6,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.4,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.4,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "intersección positiva de área; sin doble conteo"
+  },
+  {
+    "id": "A12_positive_gap_2^-40",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.4999999999990905,
+          0
+        ],
+        [
+          0.4999999999990905,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.5000000000009095,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.5000000000009095,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "distancia positiva exacta entre fragmentos"
+  },
+  {
+    "id": "A13_U_polygon",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          0,
+          0.25
+        ]
+      ],
+      [
+        [
+          0,
+          0.25
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.25,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.75,
+          0.25
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.75,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "polígono U expresado por tres partes de área"
+  },
+  {
+    "id": "A14_U_triangulation_diag_a",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          0,
+          0.25
+        ]
+      ],
+      [
+        [
+          0,
+          0.25
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.25,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0.25
+        ],
+        [
+          0.25,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.75,
+          0.25
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          0.75,
+          0.25
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.75,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "primera triangulación equivalente del polígono U"
+  },
+  {
+    "id": "A15_U_triangulation_diag_b",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0.25
+        ]
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          0,
+          0.25
+        ]
+      ],
+      [
+        [
+          0,
+          0.25
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.25,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.75,
+          0.25
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          0.75,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          0.25
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.75,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "segunda triangulación; las costuras no crean componentes"
+  },
+  {
+    "id": "A16_U_fragment_order_reversed",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.75,
+          0.25
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.75,
+          1
+        ]
+      ],
+      [
+        [
+          0.75,
+          0.25
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0.25
+        ],
+        [
+          0.25,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0.25
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.25,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          0,
+          0.25
+        ]
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0.25
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "permutación inversa del orden de fragmentos"
+  },
+  {
+    "id": "A17_same_fragment_vertices_reversed",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          1,
+          0.25
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          0.25
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          0.25,
+          1
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0,
+          0.25
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0.25,
+          1
+        ],
+        [
+          0,
+          0.25
+        ]
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ]
+      ],
+      [
+        [
+          0.75,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.75,
+          0.25
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "permutación de orientación y orden de vértices"
+  },
+  {
+    "id": "A18_hole_in_fragments",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.5,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.5,
+          1
+        ]
+      ]
+    ],
+    "holes": [
+      [
+        [
+          0.4,
+          0.4
+        ],
+        [
+          0.6,
+          0.4
+        ],
+        [
+          0.6,
+          0.6
+        ],
+        [
+          0.4,
+          0.6
+        ]
+      ]
+    ],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "unión de fragmentos y hueco interior; centro sin apoyo"
+  },
+  {
+    "id": "A19_hole_splits_corridor",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          0
+        ],
+        [
+          0.4,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0.6,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.6,
+          1
+        ]
+      ],
+      [
+        [
+          0.4,
+          0.45
+        ],
+        [
+          0.6,
+          0.45
+        ],
+        [
+          0.6,
+          0.55
+        ],
+        [
+          0.4,
+          0.55
+        ]
+      ]
+    ],
+    "holes": [
+      [
+        [
+          0.49,
+          0.44
+        ],
+        [
+          0.51,
+          0.44
+        ],
+        [
+          0.51,
+          0.56
+        ],
+        [
+          0.49,
+          0.56
+        ]
+      ]
+    ],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "hueco atraviesa el corredor y lo elimina; cada brazo queda separado"
+  },
+  {
+    "id": "A20_concave_point_pinch",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.75,
+          1
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.25,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "polígono cóncavo recortado a Q; dos lóbulos solo se tocan en un punto"
+  },
+  {
+    "id": "C01_outer_edge_center",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.5,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.5,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "centro en borde exterior: incluido"
+  },
+  {
+    "id": "C02_outer_vertex_center",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          1,
+          0.5
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.5,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "centro en vértice exterior: incluido"
+  },
+  {
+    "id": "C03_hole_edge_center",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [
+      [
+        [
+          0.5,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ],
+        [
+          0.75,
+          0.75
+        ],
+        [
+          0.5,
+          0.75
+        ]
+      ]
+    ],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "borde del hueco pertenece al hueco"
+  },
+  {
+    "id": "C04_hole_vertex_center",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [
+      [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.75,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ]
+      ]
+    ],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "vértice del hueco pertenece al hueco"
+  },
+  {
+    "id": "C05_exclusion_edge_center",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [
+      [
+        [
+          0.5,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ],
+        [
+          0.75,
+          0.75
+        ],
+        [
+          0.5,
+          0.75
+        ]
+      ]
+    ],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "borde de exclusión restringido; P no cambia"
+  },
+  {
+    "id": "C06_exclusion_vertex_center",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [
+      [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.75,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ]
+      ]
+    ],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "vértice de exclusión restringido; P no cambia"
+  },
+  {
+    "id": "C07_outer_boundary_nextafter_low",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.49999999999999994,
+          0
+        ],
+        [
+          0.49999999999999994,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "centro exactamente a un ulp fuera del límite"
+  },
+  {
+    "id": "C08_outer_boundary_nextafter_high",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.5000000000000001,
+          0
+        ],
+        [
+          0.5000000000000001,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "centro exactamente a un ulp dentro del límite"
+  },
+  {
+    "id": "C09_coincident_exclusions",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [
+      [
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ],
+        [
+          0.75,
+          0.75
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ],
+      [
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ],
+        [
+          0.75,
+          0.75
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ]
+    ],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "exclusiones coincidentes; unión cuenta una vez"
+  },
+  {
+    "id": "C10_overlapping_exclusions",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [
+      [
+        [
+          0,
+          0.25
+        ],
+        [
+          0.6,
+          0.25
+        ],
+        [
+          0.6,
+          0.75
+        ],
+        [
+          0,
+          0.75
+        ]
+      ],
+      [
+        [
+          0.4,
+          0.25
+        ],
+        [
+          1,
+          0.25
+        ],
+        [
+          1,
+          0.75
+        ],
+        [
+          0.4,
+          0.75
+        ]
+      ]
+    ],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "solapamiento parcial; R = 0.5, no 0.6"
+  },
+  {
+    "id": "C11_exclusion_nested",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [
+      [
+        [
+          0.1,
+          0.1
+        ],
+        [
+          0.9,
+          0.1
+        ],
+        [
+          0.9,
+          0.9
+        ],
+        [
+          0.1,
+          0.9
+        ]
+      ],
+      [
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ],
+        [
+          0.75,
+          0.75
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ]
+    ],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "exclusión anidada; R = área exterior"
+  },
+  {
+    "id": "C12_hole_boundary_one_ulp_low",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [
+      [
+        [
+          0.49999999999999994,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ],
+        [
+          0.75,
+          0.75
+        ],
+        [
+          0.49999999999999994,
+          0.75
+        ]
+      ]
+    ],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "centro un ulp hacia dentro del hueco"
+  },
+  {
+    "id": "C13_hole_boundary_one_ulp_high",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [
+      [
+        [
+          0.5000000000000001,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ],
+        [
+          0.75,
+          0.75
+        ],
+        [
+          0.5000000000000001,
+          0.75
+        ]
+      ]
+    ],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "centro un ulp fuera del hueco"
+  },
+  {
+    "id": "C14_exclusion_boundary_one_ulp_low",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [
+      [
+        [
+          0.49999999999999994,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ],
+        [
+          0.75,
+          0.75
+        ],
+        [
+          0.49999999999999994,
+          0.75
+        ]
+      ]
+    ],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "centro un ulp dentro de exclusión"
+  },
+  {
+    "id": "C15_exclusion_boundary_one_ulp_high",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [
+      [
+        [
+          0.5000000000000001,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ],
+        [
+          0.75,
+          0.75
+        ],
+        [
+          0.5000000000000001,
+          0.75
+        ]
+      ]
+    ],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "centro un ulp fuera de exclusión"
+  },
+  {
+    "id": "C16_nearly_coincident_exclusion_edges",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [
+      [
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.5,
+          0.25
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ],
+      [
+        [
+          0.49999999999999994,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ],
+        [
+          0.75,
+          0.75
+        ],
+        [
+          0.49999999999999994,
+          0.75
+        ]
+      ]
+    ],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "dos límites difieren por un ulp; solapamiento positivo"
+  },
+  {
+    "id": "D01_full_coverage",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "política completa aprobada"
+  },
+  {
+    "id": "D02_center_policy_partial",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.25,
+          0
+        ],
+        [
+          0.75,
+          0
+        ],
+        [
+          0.75,
+          1
+        ],
+        [
+          0.25,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "existencia por apoyo positivo y centro incluido"
+  },
+  {
+    "id": "D03_threshold_exact_75",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.75,
+          0
+        ],
+        [
+          0.75,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "umbral inclusivo exactamente alcanzado"
+  },
+  {
+    "id": "D04_threshold_one_ulp_below",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.7499999999999999,
+          0
+        ],
+        [
+          0.7499999999999999,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "umbral inmediatamente inferior; política 75% no cumple"
+  },
+  {
+    "id": "D05_threshold_one_ulp_above",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.7500000000000001,
+          0
+        ],
+        [
+          0.7500000000000001,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "umbral inmediatamente superior; política 75% cumple"
+  },
+  {
+    "id": "D06_tiny_positive_area",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          9.094947017729282e-13,
+          0
+        ],
+        [
+          9.094947017729282e-13,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "área positiva; política mínima 0% permite existencia"
+  },
+  {
+    "id": "D07_zero_area_contact",
+    "group": "A_componentes",
+    "support": [],
+    "holes": [],
+    "exclusions": [],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "contacto sintético de área cero; no genera casilla"
+  },
+  {
+    "id": "D08_exclusion_covers_support",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.75,
+          0.25
+        ],
+        [
+          0.75,
+          0.75
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "exclusión completa; cobertura y componente de P permanecen"
+  },
+  {
+    "id": "D09_exclusion_looks_like_split",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [],
+    "exclusions": [
+      [
+        [
+          0.45,
+          0
+        ],
+        [
+          0.55,
+          0
+        ],
+        [
+          0.55,
+          1
+        ],
+        [
+          0.45,
+          1
+        ]
+      ]
+    ],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "exclusión atraviesa Q pero no fragmenta P; R = 0.1"
+  },
+  {
+    "id": "D10_exclusion_overlaps_hole",
+    "group": "A_componentes",
+    "support": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    ],
+    "holes": [
+      [
+        [
+          0.4,
+          0.4
+        ],
+        [
+          0.6,
+          0.4
+        ],
+        [
+          0.6,
+          0.6
+        ],
+        [
+          0.4,
+          0.6
+        ]
+      ]
+    ],
+    "exclusions": [
+      [
+        [
+          0.3,
+          0.3
+        ],
+        [
+          0.7,
+          0.3
+        ],
+        [
+          0.7,
+          0.7
+        ],
+        [
+          0.3,
+          0.7
+        ]
+      ]
+    ],
+    "center": [
+      0.5,
+      0.5
+    ],
+    "surface_id": "surface-a",
+    "note": "R se limita a P; E no incluye área del hueco"
+  },
+  {
+    "id": "B01_different_uuid_shared_edge",
+    "group": "B_superficies_independientes",
+    "surfaces": [
+      {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "support": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0
+            ],
+            [
+              0.5,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "height": 0.0,
+        "area": "1/2",
+        "components": 1
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "support": [
+          [
+            [
+              0.5,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0.5,
+              1
+            ]
+          ]
+        ],
+        "height": 0.0,
+        "area": "1/2",
+        "components": 1
+      }
+    ],
+    "note": "proyección planar contigua; UUID distintos"
+  },
+  {
+    "id": "B02_different_uuid_same_projection",
+    "group": "B_superficies_independientes",
+    "surfaces": [
+      {
+        "id": "00000000-0000-0000-0000-000000000011",
+        "support": [
+          [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        ],
+        "height": 0.0,
+        "area": "1/1",
+        "components": 1
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000012",
+        "support": [
+          [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        ],
+        "height": 0.0,
+        "area": "1/1",
+        "components": 1
+      }
+    ],
+    "note": "identical projection and height; identities remain distinct"
+  },
+  {
+    "id": "B03_different_heights",
+    "group": "B_superficies_independientes",
+    "surfaces": [
+      {
+        "id": "00000000-0000-0000-0000-000000000021",
+        "support": [
+          [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        ],
+        "height": 0.0,
+        "area": "1/1",
+        "components": 1
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000022",
+        "support": [
+          [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        ],
+        "height": 3.0,
+        "area": "1/1",
+        "components": 1
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000023",
+        "support": [
+          [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ]
+        ],
+        "height": -2.0,
+        "area": "1/1",
+        "components": 1
+      }
+    ],
+    "note": "tres niveles; evaluación plana y altura contextual registradas aparte"
+  },
+  {
+    "id": "B04_fragmented_vs_independent",
+    "group": "B_superficies_independientes",
+    "surfaces": [
+      {
+        "id": "00000000-0000-0000-0000-000000000031",
+        "support": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0
+            ],
+            [
+              0.5,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              0.5,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0.5,
+              1
+            ]
+          ]
+        ],
+        "height": 0.0,
+        "area": "1/1",
+        "components": 1
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000032",
+        "support": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0
+            ],
+            [
+              0.5,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "height": 0.0,
+        "area": "1/2",
+        "components": 1
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000033",
+        "support": [
+          [
+            [
+              0.5,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0.5,
+              1
+            ]
+          ]
+        ],
+        "height": 0.0,
+        "area": "1/2",
+        "components": 1
+      }
+    ],
+    "note": "una superficie fragmentada comparada con dos superficies independientes"
+  }
+]

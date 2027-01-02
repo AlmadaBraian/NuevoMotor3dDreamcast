@@ -1,0 +1,33 @@
+[1/33] Building CXX object CMakeFiles/en_scene.dir/src/scene/SampleScene.cpp.obj
+[2/33] Building CXX object CMakeFiles/en_scene.dir/src/scene/Scene.cpp.obj
+[3/33] Building CXX object CMakeFiles/en_scene.dir/src/scene/Spatial.cpp.obj
+[4/33] Building CXX object CMakeFiles/en_grid.dir/src/grid/Grid.cpp.obj
+[5/33] Building CXX object CMakeFiles/en_grid.dir/src/grid/Model.cpp.obj
+[6/33] Linking CXX static library liben_scene.a
+[7/33] Building CXX object CMakeFiles/en_grid.dir/src/grid/Precision.cpp.obj
+[8/33] Building CXX object CMakeFiles/en_grid.dir/src/grid/Contracts.cpp.obj
+[9/33] Building CXX object CMakeFiles/en_grid.dir/src/grid/Preparation.cpp.obj
+[10/33] Building CXX object CMakeFiles/en_grid.dir/src/grid/detail/Certificate.cpp.obj
+[11/33] Building CXX object CMakeFiles/scene_test.dir/tests/SceneTest.cpp.obj
+[12/33] Building CXX object CMakeFiles/en_grid.dir/src/grid/Generation.cpp.obj
+[13/33] Building CXX object CMakeFiles/grid_test.dir/tests/GridTest.cpp.obj
+[14/33] Building CXX object CMakeFiles/spatial_test.dir/tests/SpatialTest.cpp.obj
+[15/33] Building CXX object CMakeFiles/grid_review_test.dir/tests/GridReviewTest.cpp.obj
+[16/33] Building CXX object CMakeFiles/grid_contracts_test.dir/tests/GridContractsTest.cpp.obj
+[17/33] Building CXX object CMakeFiles/grid_precision_test.dir/tests/GridPrecisionTest.cpp.obj
+[18/33] Building CXX object CMakeFiles/grid_generation_test.dir/tests/GridGenerationTest.cpp.obj
+[19/33] Building CXX object CMakeFiles/grid_certificate_test.dir/tests/GridCertificateTest.cpp.obj
+[20/33] Building CXX object CMakeFiles/grid_bench.dir/tests/GridBench.cpp.obj
+[21/33] Building CXX object CMakeFiles/grid_generation_bench.dir/tests/GridGenerationBench.cpp.obj
+[22/33] Linking CXX executable scene_test.exe
+[23/33] Linking CXX executable spatial_test.exe
+[24/33] Building CXX object CMakeFiles/en_grid.dir/src/grid/detail/Overlay.cpp.obj
+[25/33] Linking CXX static library liben_grid.a
+[26/33] Linking CXX executable grid_test.exe
+[27/33] Linking CXX executable grid_contracts_test.exe
+[28/33] Linking CXX executable grid_review_test.exe
+[29/33] Linking CXX executable grid_precision_test.exe
+[30/33] Linking CXX executable grid_certificate_test.exe
+[31/33] Linking CXX executable grid_generation_test.exe
+[32/33] Linking CXX executable grid_bench.exe
+[33/33] Linking CXX executable grid_generation_bench.exe

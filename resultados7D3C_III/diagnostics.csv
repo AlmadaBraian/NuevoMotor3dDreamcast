@@ -1,0 +1,414 @@
+source,case,backend,property,state,cause,consequence,alternative
+overlay,A03_line_zero_width,Boost,reported_ok,incorrect,scalar differs despite matching reconstructed area,block dependent use only,retain verified area separately
+overlay,A04_corridor_1e-1,Boost,reported_ok,incorrect,scalar differs despite matching reconstructed area,block dependent use only,retain verified area separately
+overlay,A05_corridor_1e-2,Boost,reported_ok,incorrect,scalar differs despite matching reconstructed area,block dependent use only,retain verified area separately
+overlay,A06_corridor_1e-3,Boost,reported_ok,incorrect,scalar differs despite matching reconstructed area,block dependent use only,retain verified area separately
+overlay,A07_corridor_2^-30,Boost,reported_ok,incorrect,scalar differs despite matching reconstructed area,block dependent use only,retain verified area separately
+overlay,A08_corridor_2^-40,Boost,reported_ok,incorrect,scalar differs despite matching reconstructed area,block dependent use only,retain verified area separately
+overlay,A09_corridor_one_ulp,Boost,reported_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_corridor_one_ulp,Boost,area_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_corridor_one_ulp,Boost,count_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_corridor_one_ulp,Boost,components_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_corridor_one_ulp,Boost,min75_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_corridor_one_ulp,Boost,positive_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_corridor_one_ulp,Boost,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A18_hole_in_fragments,Boost,reported_ok,incorrect,scalar differs despite matching reconstructed area,block dependent use only,retain verified area separately
+overlay,A19_hole_splits_corridor,Boost,reported_ok,incorrect,scalar differs despite matching reconstructed area,block dependent use only,retain verified area separately
+overlay,C11_exclusion_nested,Boost,restricted_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,C12_hole_boundary_one_ulp_low,Boost,reported_ok,incorrect,scalar differs despite matching reconstructed area,block dependent use only,retain verified area separately
+overlay,C13_hole_boundary_one_ulp_high,Boost,reported_ok,incorrect,scalar differs despite matching reconstructed area,block dependent use only,retain verified area separately
+overlay,D10_exclusion_overlaps_hole,Boost,reported_ok,incorrect,scalar differs despite matching reconstructed area,block dependent use only,retain verified area separately
+overlay,D10_exclusion_overlaps_hole,Boost,restricted_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_reverse,Boost,reported_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_reverse,Boost,area_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_reverse,Boost,components_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_reverse,Boost,min75_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_reverse,Boost,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A09_cycle,Boost,reported_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_cycle,Boost,area_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_cycle,Boost,components_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_cycle,Boost,min75_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_cycle,Boost,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A09_flipXZ,Boost,reported_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_flipXZ,Boost,area_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_flipXZ,Boost,components_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_flipXZ,Boost,min75_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,A09_flipXZ,Boost,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,clipSlope,Boost,area_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,clipSlope,Boost,components_ok,incorrect,native pipeline differs from reference,block dependent use only,independent exact evaluation
+overlay,clipSlope,Boost,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A03_line_zero_width,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A03_line_zero_width,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A03_line_zero_width,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A04_corridor_1e-1,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A04_corridor_1e-1,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A04_corridor_1e-1,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A05_corridor_1e-2,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A05_corridor_1e-2,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A05_corridor_1e-2,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A06_corridor_1e-3,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A06_corridor_1e-3,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A06_corridor_1e-3,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C6,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A08_corridor_2^-40,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C6,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A09_corridor_one_ulp,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C6,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A12_positive_gap_2^-40,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_positive_gap_2^-40,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_positive_gap_2^-40,C6,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_positive_gap_2^-40,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_positive_gap_2^-40,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A18_hole_in_fragments,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A18_hole_in_fragments,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A18_hole_in_fragments,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A19_hole_splits_corridor,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A19_hole_splits_corridor,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A19_hole_splits_corridor,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A20_concave_point_pinch,C6,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,C07_outer_boundary_nextafter_low,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C07_outer_boundary_nextafter_low,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C07_outer_boundary_nextafter_low,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C07_outer_boundary_nextafter_low,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,C08_outer_boundary_nextafter_high,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C08_outer_boundary_nextafter_high,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C08_outer_boundary_nextafter_high,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C11_exclusion_nested,C6,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C12_hole_boundary_one_ulp_low,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C12_hole_boundary_one_ulp_low,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C12_hole_boundary_one_ulp_low,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,C14_exclusion_boundary_one_ulp_low,C6,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C15_exclusion_boundary_one_ulp_high,C6,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C6,min75_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D05_threshold_one_ulp_above,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D05_threshold_one_ulp_above,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D05_threshold_one_ulp_above,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D06_tiny_positive_area,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D06_tiny_positive_area,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D06_tiny_positive_area,C6,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D06_tiny_positive_area,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D06_tiny_positive_area,C6,positive_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D09_exclusion_looks_like_split,C6,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C6,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C6,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A09_cycle,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C6,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A09_flipXZ,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C6,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A12_reverse,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_reverse,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_reverse,C6,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_reverse,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_reverse,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A12_cycle,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_cycle,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_cycle,C6,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_cycle,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_cycle,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A12_flipXZ,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_flipXZ,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_flipXZ,C6,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_flipXZ,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_flipXZ,C6,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A20_reverse,C6,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,A20_cycle,C6,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,A20_flipXZ,C6,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,threshold_below,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_below,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_below,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_below,C6,min75_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_above,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_above,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_above,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,corridor16,C6,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,corridor16,C6,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,corridor16,C6,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A03_line_zero_width,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A03_line_zero_width,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A03_line_zero_width,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A04_corridor_1e-1,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A04_corridor_1e-1,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A04_corridor_1e-1,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A05_corridor_1e-2,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A05_corridor_1e-2,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A05_corridor_1e-2,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A06_corridor_1e-3,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A06_corridor_1e-3,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A06_corridor_1e-3,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C9,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C9,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C9,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A09_corridor_one_ulp,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C9,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C9,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A12_positive_gap_2^-40,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_positive_gap_2^-40,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_positive_gap_2^-40,C9,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_positive_gap_2^-40,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_positive_gap_2^-40,C9,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A18_hole_in_fragments,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A18_hole_in_fragments,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A18_hole_in_fragments,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A19_hole_splits_corridor,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A19_hole_splits_corridor,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A19_hole_splits_corridor,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A20_concave_point_pinch,C9,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,C07_outer_boundary_nextafter_low,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C07_outer_boundary_nextafter_low,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C07_outer_boundary_nextafter_low,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C07_outer_boundary_nextafter_low,C9,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,C08_outer_boundary_nextafter_high,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C08_outer_boundary_nextafter_high,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C08_outer_boundary_nextafter_high,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C11_exclusion_nested,C9,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C12_hole_boundary_one_ulp_low,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C12_hole_boundary_one_ulp_low,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C12_hole_boundary_one_ulp_low,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C9,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,C14_exclusion_boundary_one_ulp_low,C9,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C15_exclusion_boundary_one_ulp_high,C9,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C9,min75_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D05_threshold_one_ulp_above,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D05_threshold_one_ulp_above,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D05_threshold_one_ulp_above,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D06_tiny_positive_area,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D06_tiny_positive_area,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D06_tiny_positive_area,C9,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D06_tiny_positive_area,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D06_tiny_positive_area,C9,positive_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D09_exclusion_looks_like_split,C9,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C9,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C9,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C9,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A09_cycle,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C9,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C9,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A09_flipXZ,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C9,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C9,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A12_reverse,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_reverse,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_reverse,C9,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_reverse,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_reverse,C9,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A12_cycle,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_cycle,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_cycle,C9,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_cycle,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_cycle,C9,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A12_flipXZ,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_flipXZ,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_flipXZ,C9,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_flipXZ,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A12_flipXZ,C9,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A20_reverse,C9,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,A20_cycle,C9,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,A20_flipXZ,C9,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,threshold_below,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_below,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_below,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_below,C9,min75_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_above,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_above,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_above,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,corridor16,C9,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,corridor16,C9,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,corridor16,C9,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,largeClip,C9,conversion,unevaluable,quantization_range,block dependent use only,try verified local frame
+overlay,A03_line_zero_width,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A03_line_zero_width,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A03_line_zero_width,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A04_corridor_1e-1,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A04_corridor_1e-1,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A04_corridor_1e-1,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A05_corridor_1e-2,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A05_corridor_1e-2,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A05_corridor_1e-2,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A06_corridor_1e-3,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A06_corridor_1e-3,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A06_corridor_1e-3,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A07_corridor_2^-30,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A08_corridor_2^-40,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C42,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_corridor_one_ulp,C42,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A18_hole_in_fragments,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A18_hole_in_fragments,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A18_hole_in_fragments,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A19_hole_splits_corridor,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A19_hole_splits_corridor,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A19_hole_splits_corridor,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A20_concave_point_pinch,C42,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,C07_outer_boundary_nextafter_low,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C07_outer_boundary_nextafter_low,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C07_outer_boundary_nextafter_low,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C07_outer_boundary_nextafter_low,C42,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,C08_outer_boundary_nextafter_high,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C08_outer_boundary_nextafter_high,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C08_outer_boundary_nextafter_high,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C11_exclusion_nested,C42,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C12_hole_boundary_one_ulp_low,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C12_hole_boundary_one_ulp_low,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C12_hole_boundary_one_ulp_low,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C13_hole_boundary_one_ulp_high,C42,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,C14_exclusion_boundary_one_ulp_low,C42,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,C15_exclusion_boundary_one_ulp_high,C42,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D04_threshold_one_ulp_below,C42,min75_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D05_threshold_one_ulp_above,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D05_threshold_one_ulp_above,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D05_threshold_one_ulp_above,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D09_exclusion_looks_like_split,C42,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,D10_exclusion_overlaps_hole,C42,restricted_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C42,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_reverse,C42,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A09_cycle,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C42,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_cycle,C42,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A09_flipXZ,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C42,count_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,A09_flipXZ,C42,output_support_ok,incorrect,output membership differs from source,block dependent use only,classify on original boundaries
+overlay,A20_reverse,C42,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,A20_cycle,C42,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,A20_flipXZ,C42,count_ok,incorrect,native paths are not semantic components,block dependent use only,reconstruct connectivity
+overlay,threshold_below,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_below,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_below,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_below,C42,min75_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_above,C42,reported_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_above,C42,area_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,threshold_above,C42,components_ok,incorrect,conversion differs; later loss also possible,block dependent use only,return to source
+overlay,largeClip,C42,conversion,unevaluable,quantization_range,block dependent use only,try verified local frame
+points,outer_low,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_high,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_diagonalLow,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_diagonalHigh,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_low,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_high,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_diagonalLow,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_diagonalHigh,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_low,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_high,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_diagonalLow,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_diagonalHigh,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,neighbor_below,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,neighbor_above,Boost,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_low,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_high,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_diagonalLow,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_diagonalHigh,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_low,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_high,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_diagonalLow,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_diagonalHigh,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_low,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_high,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_diagonalLow,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_diagonalHigh,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,neighbor_below,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,neighbor_above,C6,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_low,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_high,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_diagonalLow,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_diagonalHigh,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_low,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_high,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_diagonalLow,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_diagonalHigh,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_low,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_high,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_diagonalLow,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_diagonalHigh,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,neighbor_below,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,neighbor_above,C9,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,world,C9,location,blocked,quantization_range,block dependent use only,convex halfspaces within domain
+points,outer_low,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_high,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_diagonalLow,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,outer_diagonalHigh,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_low,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_high,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_diagonalLow,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,hole_diagonalHigh,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_low,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_high,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_diagonalLow,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,exclusion_diagonalHigh,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,neighbor_below,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,neighbor_above,C42,location,incorrect,class differs on source ring,block dependent use only,convex halfspaces within domain
+points,world,C42,location,blocked,quantization_range,block dependent use only,convex halfspaces within domain

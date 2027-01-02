@@ -3,6 +3,7 @@
 #include "scene/StaticModel.h"
 #include <QVector2D>
 #include <memory>
+#include <map>
 #include <QMatrix4x4>
 #include <QPointF>
 #include <array>
@@ -22,10 +23,14 @@ struct Range {
     int count = 0;
 };
 
+namespace mapping {struct Surface;}
 struct Section {
     Range range;
     int material;
     QVector3D center;
+    bool reversed=false;
+    int uvFirst=-1;
+    std::shared_ptr<const mapping::Surface> overrideMaterial{};
 };
 
 struct ModelGeometry {
@@ -42,12 +47,27 @@ struct Geometry {
     std::array<Range, 3> axes;
     std::vector<Vertex> data;
     Geometry();
+    struct Generated {
+        std::shared_ptr<const figures::Definition> definition;
+        Range all, top, rest;
+        std::shared_ptr<const mapping::Appearance> appearance;
+        Matrix model{};
+        std::vector<Range> faces;
+        std::vector<bool> caps;
+    };
+    std::map<Uuid,Generated> generated;
+    std::map<Uuid,std::shared_ptr<const mapping::InstanceStyle>> styles;
+    std::map<Uuid,std::vector<Section>> styledSections;
+    std::vector<QVector2D> instanceUV;
+    bool syncFigures(const Scene&);
+    Range entityMesh(const Entity&) const;
     std::vector<ModelGeometry> models;
     const ModelGeometry* find(const MeshRef& ref) const;
     void append(std::shared_ptr<const StaticModel> source);
     Range mesh(const MeshRef& ref) const;
     Uuid pick(const Scene& scene, const QMatrix4x4& vp, QPointF ndc,
-              const std::unordered_set<Uuid>& hidden = {}, QVector3D* point = nullptr) const;
+              const std::unordered_set<Uuid>& hidden = {}, QVector3D* point = nullptr,
+              bool includeMarkers = false, const Entity* preview = nullptr) const;
 };
 
 } // namespace en

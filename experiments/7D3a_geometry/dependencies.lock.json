@@ -1,0 +1,34 @@
+{
+  "clipper2": {
+    "version": "3.0.0",
+    "url": "https://github.com/PolyClipping/Clipper2/archive/refs/tags/Clipper2_3.0.0.zip",
+    "file": "Clipper2_3.0.0.zip",
+    "size_bytes": 3235141,
+    "sha256": "CA07BFF8BCF8700C6A41E388B969F32BE2392826EB61B72489577D677F299252",
+    "expanded": "deps/Clipper2-Clipper2_3.0.0"
+  },
+  "boost": {
+    "version": "1.93.0",
+    "url": "https://archives.boost.io/release/1.93.0/source/boost_1_93_0.zip",
+    "file": "boost_1_93_0.zip",
+    "size_bytes": 372499527,
+    "sha256": "BBD41BCCCA000A50CB1B7AD0CD62A852978EDBB851A222A613601B2D35092B6C",
+    "expanded": "deps/boost_1_93_0/boost"
+  },
+  "cgal": {
+    "version": "6.2.1",
+    "url": "https://github.com/CGAL/cgal/releases/download/v6.2.1/CGAL-6.2.1.zip",
+    "file": "CGAL-6.2.1.zip",
+    "size_bytes": 41102950,
+    "sha256": "EEBD737D9B7F0199647BA5C1F9F6C7A3D0651AACEF9C2FD4DEDC52DA6C25EDBE",
+    "expanded": "deps/CGAL-6.2.1"
+  },
+  "geos": {
+    "version": "3.15.1",
+    "url": "https://github.com/libgeos/geos/releases/download/3.15.1/geos-3.15.1.tar.bz2",
+    "file": "geos-3.15.1.tar.bz2",
+    "size_bytes": 7085971,
+    "sha256": "8EB6DC2EA78B00C2F5109C6B0DBA9E028C60BAD42D7B1B0CC9952B12DC71F571",
+    "expanded": "deps/geos-3.15.1"
+  }
+}

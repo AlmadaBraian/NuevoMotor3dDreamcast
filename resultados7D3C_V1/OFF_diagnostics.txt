@@ -1,0 +1,223 @@
+orig_10 base 0 Projected area unresolved
+orig_10 base 0 preparation unresolved
+orig_19 base 0 Plane arithmetic unresolved
+orig_19 base 0 preparation unresolved
+orig_23 base 2 Cruce o contacto de contornos
+orig_23 base 2 preparation unresolved
+orig_24 base 2 Cruce o contacto de contornos
+orig_24 base 2 preparation unresolved
+orig_25 base 2 Regiones anidadas
+orig_25 base 2 preparation unresolved
+orig_26 base 2 Cruce o contacto de contornos
+orig_26 base 2 preparation unresolved
+orig_26line base 2 Cruce o contacto de contornos
+orig_26line base 2 preparation unresolved
+orig_26point base 2 Cruce o contacto de contornos
+orig_26point base 2 preparation unresolved
+orig_27a base 2 Cruce o contacto de contornos
+orig_27a base 2 preparation unresolved
+orig_27b base 2 Cruce o contacto de contornos
+orig_27b base 2 preparation unresolved
+orig_34a base 0 Plane arithmetic unresolved
+orig_34a base 0 preparation unresolved
+orig_35 base 2 Área degenerada o contorno cruzado
+orig_35 base 2 preparation unresolved
+orig_03angle base 4 uncertified orientation
+orig_random0f base 2 Cruce o contacto de contornos
+orig_random0f base 2 preparation unresolved
+orig_random0r base 2 Cruce o contacto de contornos
+orig_random0r base 2 preparation unresolved
+orig_random0d base 2 Cruce o contacto de contornos
+orig_random0d base 2 preparation unresolved
+orig_random1f base 2 Cruce o contacto de contornos
+orig_random1f base 2 preparation unresolved
+orig_random1r base 2 Cruce o contacto de contornos
+orig_random1r base 2 preparation unresolved
+orig_random1d base 2 Cruce o contacto de contornos
+orig_random1d base 2 preparation unresolved
+orig_random2f base 2 Cruce o contacto de contornos
+orig_random2f base 2 preparation unresolved
+orig_random2r base 2 Cruce o contacto de contornos
+orig_random2r base 2 preparation unresolved
+orig_random2d base 2 Cruce o contacto de contornos
+orig_random2d base 2 preparation unresolved
+orig_random3f base 2 Cruce o contacto de contornos
+orig_random3f base 2 preparation unresolved
+orig_random3r base 2 Cruce o contacto de contornos
+orig_random3r base 2 preparation unresolved
+orig_random3d base 2 Cruce o contacto de contornos
+orig_random3d base 2 preparation unresolved
+orig_random4f base 2 Cruce o contacto de contornos
+orig_random4f base 2 preparation unresolved
+orig_random4r base 2 Cruce o contacto de contornos
+orig_random4r base 2 preparation unresolved
+orig_random4d base 2 Cruce o contacto de contornos
+orig_random4d base 2 preparation unresolved
+orig_random5f base 2 Cruce o contacto de contornos
+orig_random5f base 2 preparation unresolved
+orig_random5r base 2 Cruce o contacto de contornos
+orig_random5r base 2 preparation unresolved
+orig_random5d base 2 Cruce o contacto de contornos
+orig_random5d base 2 preparation unresolved
+orig_random6f base 2 Cruce o contacto de contornos
+orig_random6f base 2 preparation unresolved
+orig_random6r base 2 Cruce o contacto de contornos
+orig_random6r base 2 preparation unresolved
+orig_random6d base 2 Cruce o contacto de contornos
+orig_random6d base 2 preparation unresolved
+orig_random7f base 2 Cruce o contacto de contornos
+orig_random7f base 2 preparation unresolved
+orig_random7r base 2 Cruce o contacto de contornos
+orig_random7r base 2 preparation unresolved
+orig_random7d base 2 Cruce o contacto de contornos
+orig_random7d base 2 preparation unresolved
+orig_random8f base 2 Cruce o contacto de contornos
+orig_random8f base 2 preparation unresolved
+orig_random8r base 2 Cruce o contacto de contornos
+orig_random8r base 2 preparation unresolved
+orig_random8d base 2 Cruce o contacto de contornos
+orig_random8d base 2 preparation unresolved
+orig_random9f base 2 Cruce o contacto de contornos
+orig_random9f base 2 preparation unresolved
+orig_random9r base 2 Cruce o contacto de contornos
+orig_random9r base 2 preparation unresolved
+orig_random9d base 2 Cruce o contacto de contornos
+orig_random9d base 2 preparation unresolved
+orig_random10f base 2 Cruce o contacto de contornos
+orig_random10f base 2 preparation unresolved
+orig_random10r base 2 Cruce o contacto de contornos
+orig_random10r base 2 preparation unresolved
+orig_random10d base 2 Cruce o contacto de contornos
+orig_random10d base 2 preparation unresolved
+orig_random11f base 2 Cruce o contacto de contornos
+orig_random11f base 2 preparation unresolved
+orig_random11r base 2 Cruce o contacto de contornos
+orig_random11r base 2 preparation unresolved
+orig_random11d base 2 Cruce o contacto de contornos
+orig_random11d base 2 preparation unresolved
+orig_random12f base 2 Regiones anidadas
+orig_random12f base 2 preparation unresolved
+orig_random12r base 2 Regiones anidadas
+orig_random12r base 2 preparation unresolved
+orig_random12d base 2 Regiones anidadas
+orig_random12d base 2 preparation unresolved
+orig_random13f base 2 Cruce o contacto de contornos
+orig_random13f base 2 preparation unresolved
+orig_random13r base 2 Cruce o contacto de contornos
+orig_random13r base 2 preparation unresolved
+orig_random13d base 2 Cruce o contacto de contornos
+orig_random13d base 2 preparation unresolved
+orig_random14f base 2 Cruce o contacto de contornos
+orig_random14f base 2 preparation unresolved
+orig_random14r base 2 Cruce o contacto de contornos
+orig_random14r base 2 preparation unresolved
+orig_random14d base 2 Cruce o contacto de contornos
+orig_random14d base 2 preparation unresolved
+orig_random15f base 2 Cruce o contacto de contornos
+orig_random15f base 2 preparation unresolved
+orig_random15r base 2 Cruce o contacto de contornos
+orig_random15r base 2 preparation unresolved
+orig_random15d base 2 Cruce o contacto de contornos
+orig_random15d base 2 preparation unresolved
+orig_random16f base 2 Cruce o contacto de contornos
+orig_random16f base 2 preparation unresolved
+orig_random16r base 2 Cruce o contacto de contornos
+orig_random16r base 2 preparation unresolved
+orig_random16d base 2 Cruce o contacto de contornos
+orig_random16d base 2 preparation unresolved
+orig_random17f base 2 Cruce o contacto de contornos
+orig_random17f base 2 preparation unresolved
+orig_random17r base 2 Cruce o contacto de contornos
+orig_random17r base 2 preparation unresolved
+orig_random17d base 2 Cruce o contacto de contornos
+orig_random17d base 2 preparation unresolved
+orig_random18f base 2 Cruce o contacto de contornos
+orig_random18f base 2 preparation unresolved
+orig_random18r base 2 Cruce o contacto de contornos
+orig_random18r base 2 preparation unresolved
+orig_random18d base 2 Cruce o contacto de contornos
+orig_random18d base 2 preparation unresolved
+orig_random19f base 2 Cruce o contacto de contornos
+orig_random19f base 2 preparation unresolved
+orig_random19r base 2 Cruce o contacto de contornos
+orig_random19r base 2 preparation unresolved
+orig_random19d base 2 Cruce o contacto de contornos
+orig_random19d base 2 preparation unresolved
+orig_random20f base 2 Cruce o contacto de contornos
+orig_random20f base 2 preparation unresolved
+orig_random20r base 2 Cruce o contacto de contornos
+orig_random20r base 2 preparation unresolved
+orig_random20d base 2 Cruce o contacto de contornos
+orig_random20d base 2 preparation unresolved
+orig_random21f base 2 Cruce o contacto de contornos
+orig_random21f base 2 preparation unresolved
+orig_random21r base 2 Cruce o contacto de contornos
+orig_random21r base 2 preparation unresolved
+orig_random21d base 2 Cruce o contacto de contornos
+orig_random21d base 2 preparation unresolved
+orig_random22d base 2 Cruce o contacto de contornos
+orig_random22d base 2 preparation unresolved
+orig_random23f base 2 Cruce o contacto de contornos
+orig_random23f base 2 preparation unresolved
+orig_random23r base 2 Cruce o contacto de contornos
+orig_random23r base 2 preparation unresolved
+orig_random23d base 2 Cruce o contacto de contornos
+orig_random23d base 2 preparation unresolved
+orig_random24d base 2 Cruce o contacto de contornos
+orig_random24d base 2 preparation unresolved
+orig_random25f base 2 Cruce o contacto de contornos
+orig_random25f base 2 preparation unresolved
+orig_random25r base 2 Cruce o contacto de contornos
+orig_random25r base 2 preparation unresolved
+orig_random25d base 2 Cruce o contacto de contornos
+orig_random25d base 2 preparation unresolved
+orig_random26f base 2 Cruce o contacto de contornos
+orig_random26f base 2 preparation unresolved
+orig_random26r base 2 Cruce o contacto de contornos
+orig_random26r base 2 preparation unresolved
+orig_random26d base 2 Cruce o contacto de contornos
+orig_random26d base 2 preparation unresolved
+orig_random27f base 2 Cruce o contacto de contornos
+orig_random27f base 2 preparation unresolved
+orig_random27r base 2 Cruce o contacto de contornos
+orig_random27r base 2 preparation unresolved
+orig_random27d base 2 Cruce o contacto de contornos
+orig_random27d base 2 preparation unresolved
+orig_random28f base 2 Cruce o contacto de contornos
+orig_random28f base 2 preparation unresolved
+orig_random28r base 2 Cruce o contacto de contornos
+orig_random28r base 2 preparation unresolved
+orig_random28d base 2 Cruce o contacto de contornos
+orig_random28d base 2 preparation unresolved
+orig_random29f base 2 Cruce o contacto de contornos
+orig_random29f base 2 preparation unresolved
+orig_random29r base 2 Cruce o contacto de contornos
+orig_random29r base 2 preparation unresolved
+orig_random29d base 2 Cruce o contacto de contornos
+orig_random29d base 2 preparation unresolved
+orig_random30f base 2 Cruce o contacto de contornos
+orig_random30f base 2 preparation unresolved
+orig_random30r base 2 Cruce o contacto de contornos
+orig_random30r base 2 preparation unresolved
+orig_random30d base 2 Cruce o contacto de contornos
+orig_random30d base 2 preparation unresolved
+orig_random31f base 2 Cruce o contacto de contornos
+orig_random31f base 2 preparation unresolved
+orig_random31r base 2 Cruce o contacto de contornos
+orig_random31r base 2 preparation unresolved
+orig_random31d base 2 Cruce o contacto de contornos
+orig_random31d base 2 preparation unresolved
+angle-0.1 base 4 uncertified orientation
+angle-10.1 base 4 uncertified orientation
+angle45 base 4 uncertified orientation
+tilted base 0 World estimates only; transform not certified
+tilted base 0 preparation unresolved
+partial upper 2 Arista degenerada
+partial upper 2 preparation unresolved
+bands base 5 partial cell evidence
+budget base 5 surface budget exceeded
+range base 0 index outside int64
+decimal base 0 Projected area unresolved
+decimal base 0 preparation unresolved
+corridor base 2 Cruce o contacto de contornos
+corridor base 2 preparation unresolved

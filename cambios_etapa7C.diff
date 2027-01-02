@@ -1,0 +1,1555 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ ## Estado del prototipo de Windows
+ 
+-**El prototipo de Windows permite guardar y reabrir proyectos y escenas hasta la etapa 6E.** El [prototipo](PROTOTIPO.md) permite [editar entidades, jerarquías y transformaciones](INFORME_ETAPA3.md), [colocar cubos, esferas, cilindros y planos](INFORME_ETAPA4.md) e [importar modelos estáticos glTF 2.0 y GLB](INFORME_ETAPA5.md). El ensayo sin proyecto sigue siendo temporal.
++**El prototipo de Windows permite guardar y reabrir proyectos y escenas y editar superficies en 7C.** El [prototipo](PROTOTIPO.md) permite [editar entidades, jerarquías y transformaciones](INFORME_ETAPA3.md), [colocar cubos, esferas, cilindros y planos](INFORME_ETAPA4.md) e [importar modelos estáticos glTF 2.0 y GLB](INFORME_ETAPA5.md). El ensayo sin proyecto sigue siendo temporal.
+ 
+ **La etapa 6A de investigación concluyó y la 6B consolidó el diseño.** [A-138](docs/TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) aprueba diez decisiones de persistencia. El [contrato de autoría](docs/PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138) establece JSON versionado, documentos separados por escena y recurso, conservación de originales y guardado manual recuperable.
+ 
+@@ -12,7 +12,7 @@
+ - [6D](INFORME_ETAPA6D.md) incorporó varias escenas por proyecto, una activa a la vez, con entidades, relaciones, transformaciones, instancias, metadatos y referencias sin resolver. El historial de edición es de sesión.
+ - [6E](INFORME_ETAPA6E.md) comprobó integridad, recuperación y concurrencia local y midió rendimiento en Windows. Registró [13/13 suites aprobadas](resultados6E/ctest.txt) y 126 interrupciones de operaciones. El alcance es guardado manual en disco fijo local, carpetas de confianza y escritores cooperantes. No se demostró durabilidad ante pérdida de energía.
+ 
+-La [investigación 7A](docs/ARCHITECTURE.md#14-antecedentes-espaciales-y-de-combate) concluyó y **7B consolidó el diseño de A-139**. La selección geométrica y la guía de colocación del editor no implementan transitabilidad ni movimiento táctico. [7C, editor de superficies transitables](docs/ROADMAP.md#7c--editor-de-superficies-transitables), **no ha comenzado y espera autorización expresa del usuario**.
++La [investigación 7A](docs/ARCHITECTURE.md#14-antecedentes-espaciales-y-de-combate) concluyó y **7B consolidó el diseño de A-139**. La selección geométrica y la guía de colocación del editor no implementan transitabilidad ni movimiento táctico. [7C, editor de superficies transitables](docs/ROADMAP.md#7c--editor-de-superficies-transitables) incorpora autoría, previsualización y persistencia. **Aceptación pendiente de revisión manual.**
+ 
+ ## Objetivos
+ 
+@@ -25,7 +25,7 @@
+ 
+ ## Alcance de esta fase
+ 
+-La etapa 7B es exclusivamente documental. El autor aprobó los [contratos técnicos previos a 7C](docs/TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c). La implementación sigue sin autorización. Las [subetapas del prototipo](docs/ROADMAP.md#sistema-espacial-del-prototipo-de-windows) son independientes del plan general, cuya etapa 7 sigue dedicada a animación esquelética.
++La etapa 7B es exclusivamente documental. El autor aprobó los [contratos técnicos previos a 7C](docs/TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c). Se autorizó exclusivamente la implementación de 7C según [7C-01 a 7C-06](docs/PROJECT_FORMAT.md#decisiones-de-autoría-7c). Las [subetapas del prototipo](docs/ROADMAP.md#sistema-espacial-del-prototipo-de-windows) son independientes del plan general, cuya etapa 7 sigue dedicada a animación esquelética.
+ 
+ Los repositorios anteriores se conservan únicamente como referencias. Sus estructuras no son contratos para el proyecto nuevo.
+ 
+@@ -49,7 +49,7 @@
+ 
+ [A-139 — Sistema espacial, transitabilidad y movimiento](docs/TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) reúne [40 decisiones funcionales](docs/PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139). Exploración libre y combate comparten [superficies explícitas de la escena](docs/SCENE_MODEL.md#espacio-transitable-de-la-escena). La cuadrícula táctica se deriva de ellas y permite distinguir recorridos superpuestos. El [modelo neutral](docs/ARCHITECTURE.md#sistema-espacial-en-el-modelo-neutral) integra conexiones, transporte, ocupación y despliegue. La implementación y las pruebas específicas en Dreamcast siguen pendientes.
+ 
+-**A-140, A-141 y A-142** establecen UUID de superficie únicos en el proyecto, geometría de escena o local según la asociación y actualización explícita a [escena v2](docs/PROJECT_FORMAT.md#contratos-espaciales-de-escena). El prototipo 6E sigue usando v1. P-161 a P-163 continúan parcialmente abiertos. El [plan de 7C](PLAN_ETAPA7C.md) es una propuesta para revisión.
++**A-140, A-141 y A-142** establecen UUID de superficie únicos en el proyecto, geometría de escena o local según la asociación y actualización explícita a [escena v2](docs/PROJECT_FORMAT.md#contratos-espaciales-de-escena). El prototipo 6E sigue usando v1. P-161 a P-163 continúan parcialmente abiertos. El [plan de 7C](PLAN_ETAPA7C.md) se concreta en cuatro incrementos. Consultá el [informe de pruebas](INFORME_ETAPA7C.md) y la [guía manual](PROTOTIPO.md#verificación-manual-de-7c).
+ 
+ La autoría contempla construir y editar visualmente escenarios 3D con una biblioteca de assets reutilizables: colocar múltiples instancias en escenas, organizar y transformar cada instancia, y conservar la composición para volver a editarla. Importar al catálogo, crear instancias, colocarlas y editar la composición son operaciones distintas. El usuario señaló `Motor_rpg_3d` como antecedente de composición. La [revisión estática de eventos y movimiento](docs/ARCHITECTURE.md#9-antecedentes-del-prototipo) identifica comportamientos aprovechables y límites de ese prototipo. El modelo neutral de escena, el renderer OpenGL de Windows y el backend/exportación Dreamcast se relacionan mediante contratos compartidos y capacidades por destino, sin fijar aquí herramientas ni integración definitiva.
+ 
+diff --git a/PROTOTIPO.md b/PROTOTIPO.md
+--- a/PROTOTIPO.md
++++ b/PROTOTIPO.md
+@@ -1,4 +1,61 @@
+ # Enlace Nocturno Editor para Windows
++
++## Verificación manual de 7C
++
++Extraé el [ZIP completo de 7C](build/EnlaceNocturnoEditor-etapa7C.zip) en una carpeta local nueva con permiso de escritura. Abrí [EnlaceNocturnoEditor.exe](build/portable-etapa7C/EnlaceNocturnoEditor.exe). Requiere Windows x64 y OpenGL 3.3. Usá copias de los proyectos para las pruebas. El ensayo sin proyecto es temporal.
++
++### Explorar el ejemplo
++
++1. En **Archivo → Abrir proyecto** elegí `Ejemplo7C/project.json`. Con Ctrl+O buscá **Puente y calle**, v2. La escena contiene exclusivamente definiciones espaciales. Deben verse tres apoyos a −2, 1 y 4 m y una rampa.
++2. Desde arriba, usá **Shift+clic** sobre el cruce. Elegí por nombre y UUID. Las superficies se dibujan en turquesa, el hueco en rosa y la exclusión en naranja. El menú considera el contorno exterior para permitir editar incluso desde el hueco.
++3. En **Superficies y niveles…** elegí Nivel 2 y **Aislar / todos**. Debe quedar el contorno del puente con su exclusión. Repetí con el mismo nivel para volver. El filtro afecta a los apoyos del visor. Editar la cota del nivel conserva la geometría existente.
++
++### Crear, validar y guardar
++
++1. Con Ctrl+clic en el visor iniciá un rectángulo en Y=0, o elegí **Nueva** desde el inspector. Escribí el nombre y un vértice por línea en metros, con punto decimal. Para probar un contorno cóncavo usá este ejemplo sin repetir el primer punto.
++
++   ```text
++   -3 6 -2
++   3 6 -2
++   3 6 2
++   0 6 1
++   -3 6 2
++   ```
++
++2. Usá **+ Hueco** e ingresá las siguientes tres líneas. Previsualizá en amarillo y confirmá. Para probar una exclusión repetí con **+ Exclusión** en el lado opuesto cambiando el signo de las X.
++
++   ```text
++   -2 6 -1
++   -1 6 -1
++   -1 6 0
++   ```
++
++3. Mové un punto fuera del plano o repetí dos vértices. La operación debe mostrar un diagnóstico sin publicar la edición. Cancelá. Verificá deshacer y rehacer, guardá con Ctrl+S, cerrá y reabrí en otra ejecución. Compará UUID y coordenadas.
++4. Para crear un nivel elegí **Sin nivel → Nivel + / editar**. Es una operación independiente. Volvé a abrir el panel y asignalo a un apoyo. **Usar cota** solo coloca un contorno nuevo. Eliminar un nivel pide confirmación y conserva entidades y superficies.
++
++### Generación y dependencias
++
++1. En una escena de prueba seleccioná el cubo en el visor. Abrí **Superficies y niveles… → Nueva → Generar cara**. Cancelá y comprobá que no apareció un apoyo. Repetí y confirmá. Mové, girá y escalá la entidad, también bajo un padre. Compará los vértices locales antes y después.
++2. Editá una esquina y confirmá. Volvé a elegir el mismo apoyo y método. Revisá la advertencia de regeneración, cancelá y luego repetí confirmando. El UUID debe mantenerse. Probá **Aproximar caja** sobre la esfera. La caja puede incluir espacios vacíos.
++3. Asociá también una superficie manual. **Desactivar** debe enumerar solo las generadas de la entidad. Cancelá o deshacé la eliminación. Duplicá la rama y comprobá UUID distintos. Al eliminar la entidad probá por separado cancelar, desvincular, reasociar y eliminar, deshaciendo entre ensayos. Al cambiar de marco deben mantenerse las posiciones globales y el nivel.
++4. Confirmá la edición del apoyo antes de cambiar de superficie o administrar niveles. Los cambios sin confirmar pertenecen al borrador. El historial de edición se conserva durante la sesión de escena.
++
++### Compatibilidad y recuperación
++
++En una copia completa de un proyecto 6E abrí una escena v1 y guardá una edición de nombre o transformación. Verificá que siga en v1. Agregá un apoyo e intentá guardar. Cancelar debe conservar tanto v1 en disco como los cambios pendientes en memoria. Autorizá después la actualización. En Ctrl+O comprobá que solo la escena elegida cambió a v2. En otra copia usá **Actualizar a v2** desde Ctrl+O para convertir la revisión guardada. Conservá el archivo `backup-*.json` junto con todas las revisiones. Ante un diagnóstico de recuperación conservá la carpeta entera y seguí las precauciones de 6E.
++
++### Reproducir las pruebas Release
++
++Con Qt 6.12.1 MinGW x64, su compilador, Ninja y CMake en PATH, desde la raíz y en una sesión gráfica con OpenGL ejecutá lo siguiente.
++
++```powershell
++cmake -S . -B build/stage7C -G Ninja -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64 -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
++cmake --build build/stage7C --parallel 4
++ctest --test-dir build/stage7C -C Release --output-on-failure
++build/stage7C/space_store_test.exe
++```
++
++La [evaluación de 7C](INFORME_ETAPA7C.md) sigue pendiente de revisión manual. Las secciones que siguen documentan entregas anteriores.
+ 
+ ## Etapa 6E · Integridad, recuperación y escalabilidad
+ 
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -10,7 +10,7 @@
+     add_compile_options(-Wall -Wextra -Wpedantic)
+ endif()
+ 
+-add_library(en_scene src/scene/Scene.cpp src/scene/SampleScene.cpp)
++add_library(en_scene src/scene/Spatial.cpp src/scene/Scene.cpp src/scene/SampleScene.cpp)
+ target_include_directories(en_scene PUBLIC src)
+ target_compile_features(en_scene PUBLIC cxx_std_17)
+ 
+@@ -18,6 +18,9 @@
+     add_executable(scene_test tests/SceneTest.cpp)
+     target_link_libraries(scene_test PRIVATE en_scene)
+     add_test(NAME scene COMMAND scene_test)
++    add_executable(spatial_test tests/SpatialTest.cpp)
++    target_link_libraries(spatial_test PRIVATE en_scene)
++    add_test(NAME spatial COMMAND spatial_test)
+ endif()
+ 
+ if(EN_BUILD_EDITOR)
+@@ -30,6 +33,7 @@
+         src/editor/Projects.cpp
+         src/editor/Scenes.cpp
+         src/editor/MainWindow.cpp
++        src/editor/Surfaces.cpp
+         src/editor/Hierarchy.cpp
+         src/editor/Entities.cpp
+         src/editor/Viewport.cpp
+@@ -49,6 +53,10 @@
+         add_test(NAME manipulation COMMAND manipulation_test)
+ 
+         find_package(Qt6 6.4 REQUIRED COMPONENTS Test)
++        add_executable(surface_ui_test tests/SurfaceUiTest.cpp)
++        target_link_libraries(surface_ui_test PRIVATE en_editor Qt6::Test)
++        add_test(NAME surface_ui COMMAND surface_ui_test)
++        set_tests_properties(surface_ui PROPERTIES TIMEOUT 45)
+         add_executable(editor_test tests/EditorTest.cpp)
+         target_link_libraries(editor_test PRIVATE en_editor Qt6::Test)
+         add_test(NAME editor COMMAND editor_test)
+@@ -69,6 +77,9 @@
+         target_compile_definitions(scene_store_test PRIVATE MODELS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/models")
+         target_link_libraries(scene_store_test PRIVATE en_import Qt6::Gui)
+         add_test(NAME scene_store COMMAND scene_store_test)
++        add_executable(space_store_test tests/SpaceStoreTest.cpp)
++        target_link_libraries(space_store_test PRIVATE en_import Qt6::Gui psapi)
++        add_test(NAME space_store COMMAND space_store_test)
+         add_executable(persistence_bench tests/PersistenceBench.cpp)
+         target_compile_definitions(persistence_bench PRIVATE MODELS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/models")
+         target_link_libraries(persistence_bench PRIVATE en_import Qt6::Gui psapi)
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -107,7 +107,7 @@
+ | Persistencia y diagnósticos | A-138 conserva definiciones, vínculos, ediciones y excepciones. A-73 a A-96 exigen verificar operación, alcance y vigencia, conservar información desconocida o impedir escrituras inseguras y presentar impacto antes de una corrección explícita. La simulación opera sobre estado aislado. |
+ | Exportación | Validar el cierre de dependencias y capacidades del destino, preparar datos compactos y verificar el paquete y sus correspondencias. El runtime actualiza lo dinámico sin consumir el catálogo de autoría. Las mediciones distinguen estimación, exportación, Windows, emulador y hardware real. |
+ 
+-El [antecedente de combate](#14-antecedentes-espaciales-y-de-combate) fundamenta casos de regresión. Los [contratos técnicos aprobados](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) distribuyen las responsabilidades siguientes para una implementación futura.
++El [antecedente de combate](#14-antecedentes-espaciales-y-de-combate) fundamenta casos de regresión. Los [contratos técnicos aprobados](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) distribuyen las responsabilidades siguientes para la autoría de 7C y la ejecución futura.
+ 
+ | Contrato | Responsabilidad y frontera |
+ |---|---|
+@@ -115,7 +115,7 @@
+ | A-141 | El modelo neutral evalúa el apoyo desde el espacio de escena o el local de la entidad. El generador distingue la transformación de la fuente importada de la evaluación posterior del apoyo. Un cambio jerárquico exige reevaluación y diagnóstico. El viewport solo presenta el resultado. |
+ | A-142 | El adaptador de persistencia distingue lectura v1, lectura v2 y actualización autorizada. La administración de proyectos comprueba el conjunto mixto. El guardado recuperable de A-138 protege el contenido anterior, verifica la publicación y conserva evidencia ante incertidumbre. |
+ 
+-La [evolución del documento](PROJECT_FORMAT.md#contratos-espaciales-de-escena) no cambia el contrato de partida ni el formato de exportación. Quedan pendientes las pruebas con el lector de 6E y el [plan de 7C](../PLAN_ETAPA7C.md).
++La [evolución del documento](PROJECT_FORMAT.md#contratos-espaciales-de-escena) no cambia el contrato de partida ni el formato de exportación. El [ensayo con el lector 6E](../resultados7C/lector6E.txt) cubre una copia v2 generada por 7C.
+ 
+ ### Eventos y scripting en el modelo neutral
+ 
+@@ -605,3 +605,9 @@
+ El [contrato de A-139](PROJECT_FORMAT.md#sistema-espacial-transitabilidad-y-movimiento-a-139) permite reproducir la elección previa al turno y conservar posiciones enemigas previstas. Exige apoyo contextual, validación conjunta y respuesta ante imposibilidad. La revisión y la confirmación configurables amplían el caso histórico. El cierre entrega un resultado único y libera las restricciones propias. Las pruebas futuras deben distinguir victoria de recuperación efectiva del control.
+ 
+ No se adoptan por defecto el grupo fijo, el rectángulo, la incorporación de todo el mapa, la identificación por nombre, los umbrales, la iniciativa, las búsquedas históricas ni el cierre forzoso del guion. Los algoritmos y la coordinación técnica siguen abiertos. La [planificación del prototipo](ROADMAP.md#sistema-espacial-del-prototipo-de-windows) separa las pruebas espaciales del combate completo.
++
++## Alcance implementado en 7C
++
++[7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c) amplían A-139 a A-142. El módulo neutral de escena valida contornos, referencias y cambios de marco sin Qt ni OpenGL. La ventana prepara una copia completa, valida y publica una orden de historial. El visor proyecta contornos para selección y previsualización. La generación lee los vértices con la jerarquía importada ya aplicada, suma una vez la transformación de instancia y deja la evaluación de la entidad y sus padres al modelo.
++
++El gestor de escenas solicita consentimiento para pasar de v1 a v2. El almacén comprueba las identidades de todas las escenas y reutiliza la publicación por revisiones de A-138. El respaldo de actualización identifica las revisiones anteriores mediante una copia del manifiesto. Deben conservarse juntas. Ningún cambio incorpora simulación, navegación ni exportación.
+diff --git a/docs/PROJECT_FORMAT.md b/docs/PROJECT_FORMAT.md
+--- a/docs/PROJECT_FORMAT.md
++++ b/docs/PROJECT_FORMAT.md
+@@ -1646,7 +1646,7 @@
+ 
+ ## Contratos espaciales de escena
+ 
+-Los [acuerdos A-140 a A-142](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) precisan A-139. El documento de escena v2 está aprobado para desarrollo futuro. El prototipo 6E solo implementa v1.
++Los [acuerdos A-140 a A-142](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) precisan A-139. El prototipo 7C implementa escena v2. El prototipo 6E solo implementa v1.
+ 
+ ### A-140 — Identidad persistente de superficies
+ 
+@@ -1671,6 +1671,40 @@
+ 2. **Autorización.** Actualizar a v2 requiere autorización explícita. Se preservan UUID, jerarquías, transformaciones, configuraciones y referencias existentes. La actualización mantiene la escena original y su identidad. No es una duplicación.
+ 3. **Contenido.** Persistir en v2 las definiciones espaciales confirmadas, incluidas las generadas automáticamente. Separar las representaciones derivadas y regenerables según 7B-33 y PE-03. Ante versiones o información desconocidas, preservar los datos o impedir escrituras inseguras. Solo admitir lectura segura.
+ 4. **Publicación.** Aplicar validación, respaldo, preparación, guardado recuperable y recuperación de A-138 según [PE-08](#pe-08-versionado-y-compatibilidad) y [PE-10](#pe-10-integridad-y-recuperación). Verificar el resultado y no resolver evidencia ambigua automáticamente.
+-5. **Comprobación futura.** Probar compatibilidad, persistencia, recuperación y ausencia de regresiones. Comprobar con el editor anterior que rechaza los documentos incompatibles sin dañarlos. El rechazo de una versión sintética en 6E no acredita la prueba de una escena v2 real.
++5. **Comprobación por versión.** Probar compatibilidad, persistencia, recuperación y ausencia de regresiones. Comprobar con el editor anterior que rechaza los documentos incompatibles sin dañarlos. El rechazo de una versión sintética en 6E no acredita la prueba de una escena v2 real.
+ 
+ La aprobación no fija el esquema JSON definitivo ni la política de conservación de respaldos.
++
++## Decisiones de autoría 7C
++
++El autor aprobó estas seis decisiones para el editor de superficies. Se conservan A-138, A-139 con sus cuarenta decisiones y A-140 a A-142. La verificación de este incremento se limita a la autoría en Windows.
++
++### 7C-01 — Geometrías admitidas
++
++Rectángulos horizontales, polígonos planos convexos o cóncavos y planos inclinados admiten edición con identidad persistente. También los huecos poligonales y las exclusiones rectangulares o poligonales. Validar degeneraciones, cruces propios e incompatibilidades entre contornos. Separar definición confirmada, geometría evaluada y representaciones derivadas. Quedan diferidos los terrenos complejos, las superficies no planas y la detección avanzada en mallas arbitrarias.
++
++### 7C-02 — Generación híbrida y extensible
++
++El inspector ofrece generación desde la selección del viewport y creación manual. Priorizar la cara real comprobable de cubos, planos y plataformas rectangulares. Una aproximación requiere elección y advertencia de limitaciones. Mostrar previsualización y permitir cancelar o confirmar. Cada resultado confirmado tiene UUID propio, asociación explícita y geometría editable. Cambiar la transformación actualiza la evaluación sin sobrescribir la definición local. Sustituir el modelo visual tampoco la regenera.
++
++Regenerar exige acción explícita, análisis de ediciones manuales y referencias, y correspondencia verificable para retener UUID. Ante ambigüedad detener la operación. Desactivar requiere solicitar la eliminación de los resultados correspondientes y conservar las superficies manuales. Las operaciones confirmadas admiten deshacer y rehacer. Se difieren caras circulares automáticas y reconocimiento avanzado en glTF complejos.
++
++### 7C-03 — Identidades auxiliares
++
++Huecos, exclusiones, volúmenes de restricción y niveles tienen UUID persistente único por clase en el proyecto. El contrato de identidad de volúmenes queda definido para futuro uso. Su implementación tridimensional está excluida. Separar propiedad, asociación, geometría, ubicación y orden de la identidad. Usar referencias tipadas con contexto verificable. Editar conserva UUID. Duplicar crea UUID y remapea enlaces internos. Eliminar o introducir incompatibilidades exige revisar dependencias y resolver explícitamente. Los derivados regenerables pueden carecer de UUID.
++
++### 7C-04 — Eliminación de entidades asociadas
++
++Antes de eliminar revisar toda la rama y las referencias de los sistemas implementados. Ofrecer eliminación, desvinculación o reasociación válida. Para las dos últimas opciones conservar por defecto geometría global e identidad. Tratar los dependientes conforme a la elección y mantener el nivel organizativo. Rechazar cascadas silenciosas, destinos ambiguos o cambios parciales. Integrar diagnóstico, historial, guardado y recuperación.
++
++### 7C-05 — Versiones de escenas
++
++Las nuevas usan v2. Abrir conserva la versión y los datos sin escritura, migración ni generación de contenido. Solo se admite reescritura v1 compatible cuando su conservación esté probada. El contenido incompatible exige autorización explícita desde el administrador o al guardar. Cancelar conserva el original y la edición en memoria. Actualizar una escena mantiene sus referencias e identidad, valida, respalda y publica de forma recuperable según A-138 y A-142. No migra otros documentos, escenas o catálogos. Se excluyen conversiones descendentes y limpieza automática de revisiones o respaldos.
++
++### 7C-06 — Representabilidad y tolerancias
++
++Admitir resultados fielmente representables aunque cambie la forma evaluada. Mantener identidad, definición original y convenciones matemáticas. Diagnosticar y rechazar incompatibilidades o exigir resolución expresa. Mantener la restricción de escalas negativas, rechazar escala cero y bloquear inversiones imposibles. Diferenciar validez matemática, aptitud espacial y capacidad de movimiento. Probar por separado posición, ángulo, coplanaridad, área mínima, intersección y equivalencia. Ningún umbral autoriza corregir silenciosamente vértices.
++
++### Representación provisional del prototipo
++
++El objeto de escena v2 agrega `space`. Sus listas `levels` y `surfaces` contienen UUID y nombres. El nivel registra cota de referencia y entidades miembros. El apoyo indica entidad opcional, nivel opcional, procedencia manual, cara o caja, marca de edición, vértices XYZ y regiones con identidad, distinción de hueco y vértices. Proyecto y escena aportan el contexto de las referencias locales. Los contornos omiten el vértice de cierre repetido. Las coordenadas se guardan en metros en el marco de A-141. Se excluyen proyecciones, filtros de vista, borradores, historial y evaluaciones globales. El [informe](../INFORME_ETAPA7C.md) detalla precisión, umbrales y límites experimentales. Este esquema del prototipo puede evolucionar.
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -56,7 +56,7 @@
+ 
+ La serie 7A–7G desarrolla [A-139](TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) en el prototipo. La [etapa 7 arquitectónica](#etapa-7--animación-esquelética) continúa dedicada a animación esquelética. [7B-40](PROJECT_FORMAT.md#7b-40--verificación-y-aceptación) exige distinguir aprobación, documentación, implementación y verificación por entorno.
+ 
+-**7A concluida y 7B consolidada documentalmente. 7C no ha comenzado y requiere autorización expresa del usuario.** Los criterios de 7C a 7G son propuestas de planificación, sujetas a aprobación del alcance de cada entrega. No obligan a implementar las 40 decisiones en esta serie ni incluyen por defecto combate completo, IA, animación, físicas o exportación definitiva.
++**7A concluida y 7B consolidada documentalmente. 7C implementada en prototipo, pendiente de aceptación.** Los criterios de 7D a 7G son propuestas de planificación, sujetas a aprobación del alcance de cada entrega. No obligan a implementar las 40 decisiones en esta serie ni incluyen por defecto combate completo, IA, animación, físicas o exportación definitiva.
+ 
+ ### 7A — Investigación y auditoría histórica
+ 
+@@ -70,7 +70,7 @@
+ 
+ ### 7C — Editor de superficies transitables
+ 
+-- **Entrada** — Los [tres contratos mínimos](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) están aprobados. Falta autorización expresa para implementar el [plan propuesto](../PLAN_ETAPA7C.md). P-161 a P-163 siguen parcialmente abiertos.
++- **Entrada** — Los [tres contratos mínimos](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) están aprobados. El autor autorizó el [plan](../PLAN_ETAPA7C.md) con [7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c). La revisión cubre modelo neutral (7C.1), transformaciones e historial (7C.2), persistencia mixta (7C.3) y edición visual (7C.4). Ver [resultados y límites](../INFORME_ETAPA7C.md). 7D permanece sin iniciar. P-161 a P-163 siguen parcialmente abiertos.
+ - **Salida propuesta** — Crear, seleccionar y editar apoyos manuales y generados desde el inspector, niveles, huecos y exclusiones. Comprobar tres pisos superpuestos, cotas negativas y positivas, inclinación, escala, padres, independencia entre instancias y rechazo de degeneraciones. Verificar sin viewport y con editor la identidad, copia, historial, reapertura y recuperación sin sobrescribir extensiones. Comprobar UUID únicos entre escenas (A-140), conservación global al reasociar (A-141), coexistencia v1/v2, actualización autorizada recuperable y rechazo seguro por el editor anterior (A-142). Diferir plantillas avanzadas (P-169), análisis complejo de mallas y transporte.
+ 
+ ### 7D — Cuadrícula táctica y ocupación
+diff --git a/docs/SCENE_MODEL.md b/docs/SCENE_MODEL.md
+--- a/docs/SCENE_MODEL.md
++++ b/docs/SCENE_MODEL.md
+@@ -327,3 +327,9 @@
+ Los resultados del combate determinan qué se representa. Un sonido de impacto no decide el acierto ni aplica daño. Un cambio de página, el bloqueo del movimiento manual o una desconexión mantienen las reglas de las rutas programadas y de las habilidades iniciadas (A-120, A-127, A-128 y A-136).
+ 
+ Al destruir una entidad o descargar el escenario se distinguirán la disponibilidad de la referencia, la duración de la reproducción y la conservación de los datos compartidos. La [política de ciclo de vida](PROJECT_FORMAT.md#au-15-ciclo-de-vida) podrá mantener música independiente aunque desaparezca el emisor de un efecto. Las esperas, las pausas concurrentes y la restauración por contexto se coordinarán con D-28 a D-30, P-99, P-100, P-115 y P-145.
++
++## Autoría espacial en 7C
++
++Las [decisiones 7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c) concretan A-139 a A-142. Cada apoyo guarda su contorno y los de sus huecos y exclusiones. Un hueco retira geometría de apoyo. Una exclusión restringe su uso. La superposición en planta conserva cada UUID, incluso al cruzar una rampa. El nivel agrupa entidades y superficies con una altura de referencia opcional para colocar. Aislar los contornos de un nivel es una preferencia de vista.
++
++El anclaje determina el marco de todos los vértices del apoyo. La geometría global se evalúa a demanda. Al cambiar el anclaje se convierte también cada región. Al duplicar una rama se remapean sus apoyos y regiones, conservando las referencias válidas a niveles. Al duplicar la escena se remapean también los niveles. Antes de quitar la rama se enumeran apoyos, regiones afectadas y pertenencias. El autor elige desvincular, reasociar o eliminar con sus regiones, o cancela la operación completa. Se conserva el nivel.
+diff --git a/docs/TECHNICAL_DECISIONS.md b/docs/TECHNICAL_DECISIONS.md
+--- a/docs/TECHNICAL_DECISIONS.md
++++ b/docs/TECHNICAL_DECISIONS.md
+@@ -163,7 +163,7 @@
+ | A-136 | Sistema de controles y dispositivos de entrada para un jugador. | El usuario aprobó expresamente las [16 decisiones funcionales IN-01 a IN-16](PROJECT_FORMAT.md#sistema-de-controles-y-dispositivos-de-entrada-a-136), sin rechazos en este bloque. Windows y Dreamcast comparten acciones lógicas. Se mantienen las reglas de ejecución de A-120 y la integración con A-133 a A-135. P-134 a P-142 agrupan el trabajo técnico pendiente. |
+ | A-137 | Sistema centralizado de audio. | El usuario aprobó las [19 decisiones funcionales AU-01 a AU-19](PROJECT_FORMAT.md#sistema-de-audio-a-137) sobre recursos, mezcla, reproducción, espacio, sincronización, autoría y validación. Se mantienen A-120, A-127, A-128 y A-132 a A-136, incluidas sus exclusiones. La [ejecución parcial en Flycast](ARCHITECTURE.md#ejecución-parcial-en-flycast) no cierra los pendientes técnicos P-143 a P-153 ni acredita implementación del sistema. |
+ | A-138 | Sistema de persistencia de proyectos y catálogos. | Se aprueban las [diez decisiones PE-01 a PE-10](#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) de la etapa 6B del prototipo. [6C a 6E](ROADMAP.md#persistencia-del-prototipo-de-windows) aportan implementación y pruebas acotadas en Windows. P-154 a P-160 siguen abiertos. |
+-| A-139 | Sistema espacial, transitabilidad y movimiento. | [7B-01 a 7B-40](#a-139--sistema-espacial-transitabilidad-y-movimiento) aprobadas y documentadas. Sin implementación. 7C requiere autorización expresa. |
++| A-139 | Sistema espacial, transitabilidad y movimiento. | [7B-01 a 7B-40](#a-139--sistema-espacial-transitabilidad-y-movimiento) aprobadas y documentadas. Autoría parcial en 7C. Aceptación pendiente. |
+ | A-140 | Identidad de superficies. | [Alternativa B](PROJECT_FORMAT.md#a-140--identidad-persistente-de-superficies) de P-161. UUID único en el proyecto por clase y propiedad de escena. |
+ | A-141 | Transformaciones de superficies. | [Alternativa C](PROJECT_FORMAT.md#a-141--geometría-persistente-y-evaluada) de P-162. Espacio según asociación y conservación global por defecto al cambiarla. |
+ | A-142 | Evolución del documento de escena. | [Alternativa B](PROJECT_FORMAT.md#a-142--versión-explícita-v2-del-documento-de-escena) de P-163. v2 explícita con lectura v1 y actualización autorizada recuperable. |
+@@ -434,7 +434,7 @@
+ 
+ ### Propuestas previas a 7C
+ 
+-Se conserva este enlace para el informe original de 7B. Las propuestas fueron resueltas por los [acuerdos aprobados](#contratos-técnicos-aprobados-para-7c). Quedaron descartadas la unicidad limitada a la escena y la ampliación de v1 como alternativa a una versión explícita. El [plan de implementación](../PLAN_ETAPA7C.md) permanece en revisión.
++Se conserva este enlace para el informe original de 7B. Las propuestas fueron resueltas por los [acuerdos aprobados](#contratos-técnicos-aprobados-para-7c). Quedaron descartadas la unicidad limitada a la escena y la ampliación de v1 como alternativa a una versión explícita. El [plan de implementación](../PLAN_ETAPA7C.md) fue autorizado dentro del alcance de 7C.
+ 
+ ## Investigación o pruebas requeridas
+ 
+@@ -492,3 +492,17 @@
+ 5. Ampliar pruebas Blender/GLTF/GLB de identidad y reconciliación; investigar DMS, OpenGL, KGL/PVR, animación y composición 2D/3D.
+ 6. Definir física y colisiones, y el formato/pipeline de exportación Dreamcast con base en capacidades verificadas.
+ 
++### Decisiones adicionales aprobadas de 7C
++
++Se mantiene la numeración funcional del autor. El [contrato completo](PROJECT_FORMAT.md#decisiones-de-autoría-7c) y el [informe](../INFORME_ETAPA7C.md) distinguen alcance, pruebas y técnicas provisionales.
++
++| Decisión | Alcance | Contratos y pendientes |
++|---|---|---|
++| 7C-01 | Geometrías planas, huecos y exclusiones | A-139, A-141 · P-162 |
++| 7C-02 | Generación híbrida confirmada y reversible | A-139 a A-141 · P-161, P-162, P-169 |
++| 7C-03 | UUID auxiliares y referencias tipadas | A-140 · P-161, P-169 |
++| 7C-04 | Resolución de dependencias al eliminar | A-140, A-141 · P-161, P-162 |
++| 7C-05 | Escenas nuevas v2 y actualización voluntaria | A-138, A-142 · P-163 |
++| 7C-06 | Representabilidad y tolerancias por operación | A-141 · P-162, P-171 |
++
++P-161 a P-163 siguen abiertos para dependencias futuras, precisión y evolución del esquema y los respaldos. P-164 a P-168 y P-170 quedan diferidos. Las operaciones básicas de nivel y las mediciones locales dejan abiertos P-169 y P-171.
+diff --git a/src/editor/Entities.cpp b/src/editor/Entities.cpp
+--- a/src/editor/Entities.cpp
++++ b/src/editor/Entities.cpp
+@@ -1,4 +1,5 @@
+ #include "MainWindow.h"
++#include "scene/Spatial.h"
+ #include "Viewport.h"
+ #include "scene/SampleScene.h"
+ 
+@@ -38,6 +39,7 @@
+ 
+ void MainWindow::push(State next)
+ {
++    try{validate(next.scene);}catch(const std::exception& e){statusBar()->showMessage(e.what());return;}
+     history_.push(new StateCommand(*this, std::move(next)));
+ }
+ 
+@@ -46,6 +48,9 @@
+     const QSignalBlocker block(search_);
+     search_->clear();
+     scene_ = value.scene;
++    auto& levels=scene_.space.floors;
++    if(std::none_of(levels.begin(),levels.end(),[&](auto& f){return f.id==viewport_->filterLevel;}))
++        viewport_->filterLevel.clear();
+     selection_ = value.selection;
+     hidden_ = value.hidden;
+     locked_ = value.locked;
+@@ -105,7 +110,9 @@
+     const auto id = freshId();
+     items.push_back({id, name.toStdString(), {}, mesh, {position}});
+     if(!mesh.resource.empty() && mesh.catalog!=sample::catalog)items.back().instance.id=freshId();
++    auto space=std::move(next.scene.space);
+     next.scene = Scene(scene_.id(), std::move(items));
++    next.scene.space=std::move(space);
+     next.selection = {id};
+     push(std::move(next));
+ }
+@@ -177,6 +184,15 @@
+             if(!e.instance.id.empty())e.instance.id=freshId();
+             items.push_back(std::move(e));
+         }
++        for(auto v:scene_.space.supports)if(copies.count(v.anchor)){
++            v.id=freshId();v.anchor=copies.at(v.anchor);
++            for(auto& c:v.cuts)c.id=freshId();
++            next.scene.space.supports.push_back(v);
++        }
++        for(auto& f:next.scene.space.floors){
++            auto members=f.members;
++            for(auto& id:members)if(copies.count(id))f.members.push_back(copies.at(id));
++        }
+         next.selection = {copies.at(selected_)};
+     } else if (op == "delete") {
+         for (const auto& id : branch)
+@@ -187,12 +203,34 @@
+         if (branch.size() > 1 && QMessageBox::question(this, tr("Eliminar jerarquía"),
+             tr("¿Eliminar la entidad y sus %1 descendientes?").arg(branch.size()-1),
+             QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
++        auto& space=next.scene.space;
++        QStringList affected,choices{"Desvincular","Eliminar superficies y regiones"};
++        for(auto& v:space.supports)if(branch.count(v.anchor))
++            affected<<QString::fromStdString(v.name+" "+v.id)+" · regiones "+QString::number(v.cuts.size());
++        for(auto& f:space.floors)for(auto& member:f.members)if(branch.count(member))
++            affected<<"Se quita la pertenencia de "+QString::fromStdString(member+" a "+f.name)+" (se conserva el nivel)";
++        if(!affected.empty()){
++            for(auto& e:items)if(!branch.count(e.id))choices<<"Asociar a "+QString::fromStdString(e.id);
++            auto choice=QInputDialog::getItem(this,"Resolver dependencias",affected.join("\n"),choices,0,false);
++            if(choice.isEmpty())return;
++            auto& list=space.supports;
++            if(choice==choices[1])list.erase(std::remove_if(list.begin(),list.end(),
++                [&](auto& v){return branch.count(v.anchor);}),list.end());
++            else try{
++                for(auto& v:list)if(branch.count(v.anchor))
++                    v=attached(scene_,v,choice==choices[0]?Uuid{}:choice.right(36).toStdString());
++            }catch(const std::exception& e){QMessageBox::warning(this,"Asociación",e.what());return;}
++        }
++        for(auto& f:space.floors)f.members.erase(std::remove_if(f.members.begin(),f.members.end(),
++            [&](auto& id){return branch.count(id);}),f.members.end());
+         items.erase(std::remove_if(items.begin(), items.end(),
+             [&](const Entity& item) { return branch.count(item.id); }), items.end());
+         for (const auto& id : branch) next.hidden.erase(id);
+         next.selection.clear();
+     }
++    auto space=std::move(next.scene.space);
+     next.scene = Scene(scene_.id(), std::move(items));
++    next.scene.space=std::move(space);
+     push(std::move(next));
+ }
+ 
+diff --git a/src/editor/Hierarchy.cpp b/src/editor/Hierarchy.cpp
+--- a/src/editor/Hierarchy.cpp
++++ b/src/editor/Hierarchy.cpp
+@@ -68,6 +68,7 @@
+     for (const auto& e : scene.entities())
+         if (branch.count(e.id) && e.id != root) items.push_back(e);
+     Scene result(scene.id(), std::move(items));
++    result.space=scene.space;
+     for (const auto& id : branch) {
+         const auto a = scene.worldMatrix(id), b = result.worldMatrix(id);
+         for (size_t i = 0; i < a.size(); ++i)
+diff --git a/src/editor/MainWindow.cpp b/src/editor/MainWindow.cpp
+--- a/src/editor/MainWindow.cpp
++++ b/src/editor/MainWindow.cpp
+@@ -1,4 +1,5 @@
+ #include "MainWindow.h"
++#include "scene/Spatial.h"
+ #include "Viewport.h"
+ #include "scene/SampleScene.h"
+ 
+@@ -501,6 +502,13 @@
+     connect(visible_, &QCheckBox::clicked, this, [this] { manage("visible"); });
+     connect(lock_, &QCheckBox::clicked, this, [this] { manage("lock"); });
+     layout->addLayout(form);
++    auto spatial=new QToolButton;
++    spatial->setObjectName("spatial");
++    spatial->setText("Superficies y niveles…");
++    layout->addWidget(spatial);
++    connect(spatial,&QToolButton::clicked,this,[this]{spatialEditor();});
++    connect(viewport_,&Viewport::surfaceRequested,this,[this](Uuid id){spatialEditor(id);});
++    connect(viewport_,&Viewport::supportAt,this,[this](Point p){spatialEditor({},p);});
+     layout->addStretch();
+     return pane;
+ }
+@@ -618,6 +626,9 @@
+     if (before.position == after.position && before.rotationDegrees == after.rotationDegrees &&
+         before.scale == after.scale)
+         return;
++    if(!scene_.space.empty())try{
++        Scene candidate=scene_;candidate.setTransform(id,after);validate(candidate);
++    }catch(const std::exception& e){apply(id,before);statusBar()->showMessage(e.what());return;}
+     history_.push(new TransformCommand(*this, id, before, after));
+ }
+ 
+diff --git a/src/editor/MainWindow.h b/src/editor/MainWindow.h
+--- a/src/editor/MainWindow.h
++++ b/src/editor/MainWindow.h
+@@ -5,6 +5,7 @@
+ class QLineEdit;
+ class QCheckBox;
+ #include <QMainWindow>
++#include <optional>
+ #include <QUndoStack>
+ 
+ class QDoubleSpinBox;
+@@ -67,6 +68,7 @@
+     QWidget* library_ = nullptr;
+     void openLibrary();
+     void instantiate(const QString& name, const MeshRef& mesh, Vec3 position);
++    void spatialEditor(Uuid id={},std::optional<Point> point={});
+     void createActions();
+     QWidget* createHierarchy();
+     QWidget* createInspector();
+diff --git a/src/editor/Scenes.cpp b/src/editor/Scenes.cpp
+--- a/src/editor/Scenes.cpp
++++ b/src/editor/Scenes.cpp
+@@ -54,6 +54,7 @@
+     viewport_->restoreCamera(camera);
+ }
+ void MainWindow::activateScene(Uuid key){
++    viewport_->filterLevel.clear();
+     viewport_->cancelPlacement();
+     history_.clear();
+     sceneName_.clear();
+@@ -99,7 +100,7 @@
+     for(auto& d:store_.project.scenes){
+         bool active=d.scene.id()==scene_.id();
+         auto* row=new QTreeWidgetItem(tree,{text(d.name),active?"Activa":"",active?state:"Guardada",
+-                                           text(d.scene.id()),QString::number(d.scene.entities().size())});
++                                           text(d.scene.id()),QString::number(d.scene.entities().size()),QString("v%1").arg(d.version)});
+         if(active)row->setForeground(1,QColor("#80dfc8"));
+         if(selected==row->text(3)||(selected.isEmpty()&&active))tree->setCurrentItem(row);
+     }
+@@ -120,7 +121,12 @@
+     auto name=sceneName_.isEmpty()?title(this,"Guardar escena"):sceneName_;
+     if(name.isEmpty())return false;
+     try{
+-        store_.saveScene({store_.project.id,name.toStdString(),scene_,hidden_,locked_});
++        int version=sceneName_.isEmpty()?2:store_.document(scene_.id()).version;
++        bool upgrade=version==1&&!scene_.space.empty();
++        if(upgrade&&QMessageBox::question(this,"Actualizar a v2",
++            "El contenido espacial requiere v2. ¿Respaldar y actualizar solo esta escena?",
++            QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return false;
++        store_.saveScene({store_.project.id,name.toStdString(),scene_,hidden_,locked_,upgrade?2:version},upgrade);
+         sceneName_=name;
+         history_.setClean();
+         refreshSceneStatus();
+@@ -211,7 +217,7 @@
+     heading->setTextFormat(Qt::PlainText);
+     layout->addWidget(heading);
+     auto* tree=new QTreeWidget;
+-    tree->setHeaderLabels({"Escena","Vista","Estado","UUID","Entidades"});
++    tree->setHeaderLabels({"Escena","Vista","Estado","UUID","Entidades","Versión"});
+     tree->setRootIsDecorated(false);
+     tree->setAlternatingRowColors(true);
+     tree->header()->setStretchLastSection(false);
+@@ -231,6 +237,15 @@
+             auto key=row->text(3).toStdString();
+             auto d=store_.document(key);
+             bool active=key==scene_.id();
++            if(op=="Actualizar a v2"){
++                if(d.version==2){QMessageBox::information(w,"Versión","La escena ya usa v2.");return;}
++                if(QMessageBox::question(w,"Actualizar a v2","¿Respaldar y actualizar la revisión guardada? Los cambios en memoria seguirán pendientes.",
++                    QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes)return;
++                d.version=2;
++                store_.saveScene(d,true);
++                refreshSceneStatus();
++                return;
++            }
+             if(op=="Abrir"){
+                 if(!active){
+                     if(!leaveScene())return;
+@@ -268,7 +283,7 @@
+             QMessageBox::warning(w,"Escenas",QString::fromUtf8(e.what()));
+         }
+     };
+-    for(QString label:{"Nueva","Abrir","Renombrar","Duplicar","Eliminar"}){
++    for(QString label:{"Nueva","Abrir","Renombrar","Duplicar","Eliminar","Actualizar a v2"}){
+         auto* b=new QPushButton(label);
+         b->setProperty("writes",label!="Abrir");
+         if(label=="Abrir")b->setObjectName("openScene");
+diff --git a/src/editor/Surfaces.cpp b/src/editor/Surfaces.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/editor/Surfaces.cpp
+@@ -0,0 +1,274 @@
++#include "MainWindow.h"
++#include "Viewport.h"
++#include "scene/Spatial.h"
++#include <QtWidgets>
++#include <sstream>
++#include <set>
++#include <iomanip>
++
++namespace en {
++namespace {
++Uuid fresh(){return QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();}
++QString qs(const std::string& s){return QString::fromStdString(s);}
++QString ringText(const Ring& r){
++    std::ostringstream out;out<<std::setprecision(17);
++    for(auto p:r)out<<p[0]<<" "<<p[1]<<" "<<p[2]<<"\n";
++    return qs(out.str());
++}
++Ring parse(QString text){
++    Ring result;
++    for(auto line:text.split('\n')){
++        if(line.trimmed().isEmpty())continue;
++        std::istringstream in(line.toStdString());
++        Point p;std::string extra;
++        if(!(in>>p[0]>>p[1]>>p[2])||(in>>extra))throw std::runtime_error("Usá tres números X Y Z por línea");
++        result.push_back(p);
++    }
++    return result;
++}
++}
++QPolygonF Viewport::screenRing(const Ring& r)const{
++    QPolygonF poly;
++    auto vp=viewProjection();
++    for(auto p:r){
++        auto q=vp*QVector4D(p[0],p[1],p[2],1);
++        if(q.w()<=0)return {};
++        poly<<QPointF((1+q.x()/q.w())*width()/2,(1-q.y()/q.w())*height()/2);
++    }
++    return poly;
++}
++Ring Viewport::candidate(const Entity& e,bool approximate)const{
++    auto range=geometry_.mesh(e.mesh);
++    if(auto model=geometry_.find(e.mesh))range=model->range;
++    if(!range.count)throw std::runtime_error("Geometría no disponible");
++    // La geometría del visor ya incluye los nodos importados. Aplicar solo el offset.
++    Matrix offset=Scene("offset",{{"e","",{}, {},e.instance.offset,{}}}).worldMatrix("e");
++    Point lo{},hi{};
++    Ring vertices;
++    for(int i=0;i<range.count;i++){
++        auto p=geometry_.data.at(range.first+i).position;
++        Point v{p.x(),p.y(),p.z()};
++        if(approximate)v=mapped(offset,v);
++        vertices.push_back(v);
++        if(!i)lo=hi=v;
++        for(int j=0;j<3;j++){lo[j]=std::min(lo[j],v[j]);hi[j]=std::max(hi[j],v[j]);}
++    }
++    double y=hi[1];
++    Ring top{{lo[0],y,lo[2]},{lo[0],y,hi[2]},{hi[0],y,hi[2]},{hi[0],y,lo[2]}};
++    if(!approximate){
++        // Dos triángulos de esquinas con diagonal común cubren el rectángulo.
++        std::set<int> triangles;
++        for(size_t i=0;i+2<vertices.size();i+=3){
++            int mask=0;
++            for(int j=0;j<3;j++)for(int k=0;k<4;k++)if(vertices[i+j]==top[k])mask|=1<<k;
++            triangles.insert(mask);
++        }
++        if(!(triangles.count(7)&&triangles.count(13))&&!(triangles.count(11)&&triangles.count(14)))
++            throw std::runtime_error("No se comprobó una cara rectangular superior local");
++        for(auto& p:top)p=mapped(offset,p);
++    }
++    return top;
++}
++
++void MainWindow::spatialEditor(Uuid id,std::optional<Point> point){
++    if(viewport_->dragging())return;
++    QDialog dlg(this);
++    dlg.setWindowTitle("Superficies · Shift+clic selecciona · Ctrl+clic crea en Y=0");
++    dlg.resize(475,530);
++    auto bounds=screen()->availableGeometry();
++    auto pos=viewport_->mapToGlobal(QPoint(viewport_->width()-80,0));
++    dlg.move(std::min(pos.x(),bounds.right()-500),std::min(pos.y(),bounds.bottom()-590));
++    auto layout=new QVBoxLayout(&dlg);
++    auto form=new QFormLayout;
++    layout->addLayout(form);
++    auto combo=[&](QString label){
++        auto c=new QComboBox;c->setMinimumWidth(220);c->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
++        form->addRow(label,c);return c;
++    };
++    auto list=combo("Superficie");
++    list->addItem("Nueva");
++    for(auto& v:scene_.space.supports)list->addItem(qs(v.name+" · "+v.id));
++    auto name=new QLineEdit;
++    form->addRow("Nombre",name);
++    auto anchor=combo("Asociación");
++    anchor->addItem("Escena","");
++    for(auto& e:scene_.entities())anchor->addItem(qs(e.name+" · "+e.id),qs(e.id));
++    auto level=combo("Nivel");
++    level->addItem("Sin nivel","");
++    for(auto& f:scene_.space.floors)level->addItem(qs(f.name+" · "+f.id),qs(f.id));
++    auto region=combo("Contorno");
++    auto info=new QLabel;
++    info->setWordWrap(true);layout->addWidget(info);
++    auto coords=new QPlainTextEdit;coords->setObjectName("supportPoints");
++    layout->addWidget(coords);
++    auto error=new QLabel;error->setWordWrap(true);error->setStyleSheet("color:#ffbf80");
++    layout->addWidget(error);
++    auto buttons=new QGridLayout;layout->addLayout(buttons);
++    Support current;
++    bool generated=false;
++    auto loadRing=[&]{
++        auto i=region->currentIndex();
++        if(i<0)return;
++        coords->setPlainText(ringText(i?current.cuts.at(i-1).points:current.points));
++        info->setText("X Y Z en metros por línea · "+(current.anchor.empty()?QString("escena"):QString("local de entidad"))+
++            " · "+qs(current.source)+(current.edited?" · editada":""));
++    };
++    auto refresh=[&]{
++        name->setText(qs(current.name));
++        anchor->setCurrentIndex(anchor->findData(qs(current.anchor)));
++        level->setCurrentIndex(level->findData(qs(current.level)));
++        region->clear();region->addItem("Superficie");
++        for(auto& c:current.cuts)region->addItem((c.hole?"Hueco · ":"Exclusión · ")+qs(c.id));
++        loadRing();
++    };
++    auto load=[&]{
++        generated=false;
++        viewport_->draft.reset();viewport_->update();error->clear();
++        double x=point?(*point)[0]:0,z=point?(*point)[2]:0;
++        current=list->currentIndex()?scene_.space.supports.at(list->currentIndex()-1):
++            Support{fresh(),"","","Superficie","manual",{{x-1,0,z-1},{x+1,0,z-1},{x+1,0,z+1},{x-1,0,z+1}},{}};
++        refresh();
++    };
++    connect(list,&QComboBox::currentIndexChanged,&dlg,load);
++    int previous=-1;
++    connect(region,&QComboBox::currentIndexChanged,&dlg,[&](int index){
++        if(index>=0&&previous>=0){
++            try{
++                auto r=parse(coords->toPlainText());
++                auto& old=previous?current.cuts.at(previous-1).points:current.points;
++                if(old!=r){old=r;current.edited=true;}
++            }catch(const std::exception& ex){
++                QSignalBlocker block(region);region->setCurrentIndex(previous);
++                error->setText(ex.what());return;
++            }
++        }
++        previous=index;loadRing();
++    });
++    load();
++    for(int i=1;i<list->count();++i)if(scene_.space.supports[i-1].id==id)list->setCurrentIndex(i);
++    auto candidate=[&]{
++        auto v=current;
++        auto i=region->currentIndex();
++        auto& r=i?v.cuts.at(i-1).points:v.points;
++        auto changed=parse(coords->toPlainText());
++        if(changed!=r)v.edited=true;
++        r=changed;
++        v.name=name->text().trimmed().toStdString();
++        v.level=level->currentData().toString().toStdString();
++        auto to=anchor->currentData().toString().toStdString();
++        if(v.anchor!=to)v=attached(scene_,v,to);
++        validateShape(v,false);validateShape(evaluated(scene_,v),true);
++        return v;
++    };
++    auto accept=[&](State next){validate(next.scene);push(std::move(next));dlg.accept();};
++    auto confirm=[&](QString msg){
++        return QMessageBox::question(&dlg,"Revisar impacto",msg,QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)==QMessageBox::Yes;
++    };
++    int count=0;
++    auto action=[&](QString label,auto fn){
++        auto b=new QPushButton(label);b->setAutoDefault(false);
++        buttons->addWidget(b,count/3,count%3);++count;
++        connect(b,&QPushButton::clicked,&dlg,[&,fn]{
++            try{error->clear();fn();}catch(const std::exception& ex){error->setText(ex.what());}
++        });
++    };
++    for(bool approx:{false,true})action(approx?"Aproximar caja":"Generar cara",[&,approx]{
++        if(selected_.empty())throw std::runtime_error("Seleccioná antes una entidad en el visor");
++        auto r=viewport_->candidate(scene_.entity(selected_),approx);
++        if(approx&&!confirm("La caja local puede cubrir huecos o zonas sin geometría real. ¿Previsualizar igualmente?"))return;
++        if(list->currentIndex()){
++            if(current.source=="manual"||current.anchor!=selected_||current.source!=(approx?"bounds":"face"))
++                throw std::runtime_error("Para generar elegí Nueva o regenerá sobre el mismo anclaje y método");
++            if(!confirm("Regenerar "+qs(current.id)+(current.edited?" con modificaciones manuales":"")+
++                ". Se reemplaza el contorno y se validan "+QString::number(current.cuts.size())+" regiones. ¿Confirmás la correspondencia?"))return;
++        }
++        auto proposal=current;
++        proposal.anchor=selected_;proposal.points=r;proposal.source=approx?"bounds":"face";
++        proposal.edited=false;
++        validateShape(proposal,false);validateShape(evaluated(scene_,proposal),true);
++        current=std::move(proposal);generated=true;
++        refresh();viewport_->draft=candidate();viewport_->update();
++    });
++    action("Desactivar",[&]{
++        auto next=state();auto& v=next.scene.space.supports;
++        QStringList impacted;
++        for(auto& a:v)if(!selected_.empty()&&a.anchor==selected_&&a.source!="manual")
++            impacted<<qs(a.name+" "+a.id)+" · regiones "+QString::number(a.cuts.size())+(a.edited?" · editada":"");
++        if(impacted.empty())throw std::runtime_error("Sin superficies generadas en la entidad seleccionada");
++        if(!confirm("¿Eliminar las generadas y sus regiones?\n"+impacted.join("\n")))return;
++        v.erase(std::remove_if(v.begin(),v.end(),[&](auto& a){return a.anchor==selected_&&a.source!="manual";}),v.end());
++        accept(next);
++    });
++    for(bool hole:{true,false})action(hole?"+ Hueco":"+ Exclusión",[&,hole]{
++        current=candidate();
++        current.cuts.push_back({fresh(),hole,{}});current.edited=true;
++        refresh();region->setCurrentIndex(region->count()-1);
++        info->setText("Ingresá los vértices interiores en el plano del apoyo · X Y Z");
++    });
++    action("Eliminar",[&]{
++        auto next=state();auto& v=next.scene.space.supports;
++        int i=list->currentIndex()-1,j=region->currentIndex()-1;
++        if(i<0)throw std::runtime_error("Cancelá para descartar la nueva superficie");
++        if(j>=0){
++            if(j>=int(v[i].cuts.size())||!confirm("¿Eliminar "+region->currentText()+"?"))return;
++            v[i].cuts.erase(v[i].cuts.begin()+j);v[i].edited=true;
++        }else{
++            if(!confirm("¿Eliminar "+list->currentText()+" y "+QString::number(v[i].cuts.size())+" regiones?"))return;
++            v.erase(v.begin()+i);
++        }
++        accept(next);
++    });
++    action("Nivel + / editar",[&]{
++        auto next=state();auto& levels=next.scene.space.floors;
++        int i=level->currentIndex()-1;
++        Floor f=i<0?Floor{fresh(),"Nivel",0,{}}:levels.at(i);
++        bool ok;
++        auto title=QInputDialog::getText(&dlg,"Nivel","Nombre",QLineEdit::Normal,qs(f.name),&ok);
++        if(!ok)return;
++        f.name=title.trimmed().toStdString();
++        f.height=QInputDialog::getDouble(&dlg,"Nivel","Referencia Y (m)",f.height,-9999,9999,6,&ok);
++        if(!ok)return;
++        if(!selected_.empty()&&confirm("¿Incluir la entidad seleccionada en este nivel?")){
++            for(auto& l:levels)l.members.erase(std::remove(l.members.begin(),l.members.end(),selected_),l.members.end());
++            if(std::find(f.members.begin(),f.members.end(),selected_)==f.members.end())f.members.push_back(selected_);
++        }
++        if(i<0)levels.push_back(f);else levels[i]=f;
++        accept(next);
++    });
++    action("Eliminar nivel",[&]{
++        int i=level->currentIndex()-1;
++        if(i<0)throw std::runtime_error("Elegí el nivel que querés quitar");
++        auto next=state();auto& space=next.scene.space;
++        auto& f=space.floors.at(i);
++        QStringList links;
++        for(auto& v:space.supports)if(v.level==f.id){links<<qs(v.name+" "+v.id);v.level.clear();}
++        for(auto& m:f.members)links<<qs(m);
++        if(!confirm("¿Eliminar "+level->currentText()+"? Se conservan sin esta pertenencia las siguientes superficies y entidades.\n"+links.join("\n")))return;
++        space.floors.erase(space.floors.begin()+i);
++        accept(next);
++    });
++    action("Aislar / todos",[&]{
++        auto id=level->currentData().toString().toStdString();
++        viewport_->filterLevel=viewport_->filterLevel==id?Uuid{}:id;
++        viewport_->update();dlg.reject();
++    });
++    action("Usar cota",[&]{
++        if(!level->currentIndex()||list->currentIndex())throw std::runtime_error("Elegí Nueva y un nivel");
++        auto r=parse(coords->toPlainText());
++        for(auto& p:r)p[1]=scene_.space.floors[level->currentIndex()-1].height;
++        coords->setPlainText(ringText(r));
++    });
++    action("Previsualizar",[&]{viewport_->draft=candidate();viewport_->update();});
++    action("Confirmar",[&]{
++        auto v=candidate();
++        if(generated&&v.anchor!=selected_)throw std::runtime_error("Confirmá primero la entidad de origen y luego reasociá");
++        if(generated&&v.source=="bounds"&&!confirm("¿Confirmar aproximación explícita por caja?"))return;
++        auto next=state();auto& listData=next.scene.space.supports;
++        if(list->currentIndex())listData.at(list->currentIndex()-1)=v;
++        else listData.push_back(v);
++        accept(next);
++    });
++    action("Cancelar",[&]{dlg.reject();});
++    dlg.exec();viewport_->draft.reset();viewport_->update();
++}
++}
+diff --git a/src/editor/Viewport.cpp b/src/editor/Viewport.cpp
+--- a/src/editor/Viewport.cpp
++++ b/src/editor/Viewport.cpp
+@@ -1,4 +1,6 @@
+ #include "Viewport.h"
++#include "scene/Spatial.h"
++#include <QMenu>
+ #include "scene/SampleScene.h"
+ 
+ #include <QMouseEvent>
+@@ -315,6 +317,22 @@
+     program_->release();
+     vao_.release();
+     QPainter painter(this);
++    auto overlay=[&](const Support& v,bool preview){
++        auto world=evaluated(scene_,v);
++        auto shape=[&](const Ring& r,QColor c){
++            auto poly=screenRing(r);
++            if(poly.isEmpty())return;
++            painter.setPen(QPen(c,preview?3:2));
++            c.setAlpha(preview?90:48);painter.setBrush(c);painter.drawPolygon(poly);
++        };
++        shape(world.points,preview?QColor("#ffee45"):QColor("#35e3cb"));
++        for(auto& cut:world.cuts)shape(cut.points,cut.hole?QColor("#ff5682"):QColor("#ffab36"));
++    };
++    painter.save();
++    for(auto& v:scene_.space.supports)
++        if(filterLevel.empty()||filterLevel==v.level)overlay(v,false);
++    if(draft)overlay(*draft,true);
++    painter.restore();
+     if (axes_) {
+         painter.save();
+         drawCompass(painter, camera_.view());
+@@ -528,6 +546,26 @@
+ {
+     if (gesture_ != Gesture::Idle)
+         return;
++    if(!asset_&&event->button()==Qt::LeftButton&&event->modifiers()==Qt::ShiftModifier){
++        QMenu menu;
++        for(auto& v:scene_.space.supports)if((filterLevel.empty()||filterLevel==v.level)&&
++            screenRing(evaluated(scene_,v).points).containsPoint(event->position(),Qt::OddEvenFill)){
++            auto a=menu.addAction(QString::fromStdString(v.name+" · "+v.id));
++            a->setData(QString::fromStdString(v.id));
++        }
++        if(auto a=menu.exec(event->globalPosition().toPoint()))emit surfaceRequested(a->data().toString().toStdString());
++        return;
++    }
++    if(!asset_&&event->button()==Qt::LeftButton&&event->modifiers()==Qt::ControlModifier){
++        auto inv=viewProjection().inverted();
++        float x=2*event->position().x()/width()-1,y=1-2*event->position().y()/height();
++        auto a=inv.map(QVector3D(x,y,-1)),d=inv.map(QVector3D(x,y,1))-a;
++        if(std::abs(d.y())>1e-7f){
++            auto p=a-d*(a.y()/d.y());
++            emit supportAt({p.x(),0,p.z()});
++        }
++        return;
++    }
+     lastMouse_ = event->position();
+     button_ = event->button();
+     highlight(-1);
+diff --git a/src/editor/Viewport.h b/src/editor/Viewport.h
+--- a/src/editor/Viewport.h
++++ b/src/editor/Viewport.h
+@@ -47,7 +47,13 @@
+     void cancelPlacement();
+     bool placing() const { return asset_ != nullptr; }
+ 
++    std::optional<Support> draft;
++    Uuid filterLevel;
++    Ring candidate(const Entity&,bool approximate) const;
++    QPolygonF screenRing(const Ring&) const;
+ signals:
++    void surfaceRequested(Uuid);
++    void supportAt(Point);
+     void placed(const Asset& asset, QVector3D position);
+     void placementEnded();
+     void selectionRequested(const Uuid& id);
+diff --git a/src/scene/Scene.h b/src/scene/Scene.h
+--- a/src/scene/Scene.h
++++ b/src/scene/Scene.h
+@@ -42,8 +42,31 @@
+     ImportedHierarchyInstance instance{};
+ };
+ 
++using Point = std::array<double,3>;
++using Ring = std::vector<Point>;
++struct Cut { Uuid id; bool hole; Ring points; };
++struct Support {
++    Uuid id,anchor,level;
++    std::string name,source; // manual, face, bounds
++    Ring points;
++    std::vector<Cut> cuts;
++    bool edited=false;
++};
++struct Floor {
++    Uuid id;
++    std::string name;
++    double height;
++    std::vector<Uuid> members;
++};
++struct Space {
++    std::vector<Support> supports;
++    std::vector<Floor> floors;
++    bool empty() const {return supports.empty() && floors.empty();}
++};
++
+ class Scene {
+ public:
++    Space space;
+     // Cada padre precede a sus hijos.
+     Scene(Uuid id, std::vector<Entity> entities);
+     const Uuid& id() const { return id_; }
+diff --git a/src/scene/Spatial.cpp b/src/scene/Spatial.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/scene/Spatial.cpp
+@@ -0,0 +1,158 @@
++#include "Spatial.h"
++#include <cmath>
++#include <stdexcept>
++#include <set>
++#include <algorithm>
++
++namespace en {
++namespace {
++constexpr double edge=1e-6, plane=1e-7, area=1e-10, contact=1e-8, slope=1e-6;
++void require(bool ok,const char* why){if(!ok)throw std::invalid_argument(why);}
++Point sub(Point a,Point b){for(int i=0;i<3;i++)a[i]-=b[i];return a;}
++Point cross(Point a,Point b){
++    return {a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]};
++}
++double dot(Point a,Point b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
++double length(Point a){return std::sqrt(dot(a,a));}
++Point normal(const Ring& r){
++    require(r.size()>=3,"Faltan vértices");
++    Point n{};
++    for(size_t i=0;i<r.size();++i){
++        for(double v:r[i])require(std::isfinite(v),"Coordenada no finita");
++        auto c=cross(sub(r[i],r.front()),sub(r[(i+1)%r.size()],r.front()));
++        for(int j=0;j<3;++j)n[j]+=c[j];
++    }
++    auto l=length(n);
++    require(std::isfinite(l)&&l>2*area,"Área degenerada o contorno cruzado");
++    for(auto& v:n)v/=l;
++    return n;
++}
++int side(Point a,Point b,Point p,Point n){
++    auto d=sub(b,a);
++    double v=dot(cross(d,sub(p,a)),n)/length(d);
++    return (v>contact)-(v< -contact);
++}
++bool hit(Point a,Point b,Point c,Point d,Point n){
++    auto on=[](Point x,Point y,Point p){
++        auto v=sub(y,x);
++        return dot(sub(p,x),v)>=-contact*length(v)&&dot(sub(p,y),v)<=contact*length(v);
++    };
++    int x=side(a,b,c,n),y=side(a,b,d,n),u=side(c,d,a,n),v=side(c,d,b,n);
++    return (x*y<0&&u*v<0)||(!x&&on(a,b,c))||(!y&&on(a,b,d))||
++           (!u&&on(c,d,a))||(!v&&on(c,d,b));
++}
++bool inside(const Ring& r,Point p,Point n){
++    double angle=0;
++    for(size_t i=0;i<r.size();i++){
++        auto a=sub(r[i],p),b=sub(r[(i+1)%r.size()],p);
++        angle+=std::atan2(dot(n,cross(a,b)),dot(a,b));
++    }
++    return std::abs(angle)>3;
++}
++}
++void validateShape(const Support& s,bool world){
++    auto n=normal(s.points);
++    if(world)require(std::abs(n[1])>slope,"Plano vertical incompatible con apoyo");
++    std::vector<const Ring*> rings{&s.points};
++    for(auto& c:s.cuts)rings.push_back(&c.points);
++    for(size_t k=0;k<rings.size();++k){
++        const auto& r=*rings[k];
++        normal(r);
++        for(size_t i=0;i<r.size();++i){
++            auto a=r[i],b=r[(i+1)%r.size()],prev=r[(i+r.size()-1)%r.size()];
++            require(std::abs(dot(n,sub(a,s.points.front())))<=plane,"Fuera del plano");
++            require(length(sub(a,b))>edge,"Arista degenerada");
++            require(side(a,b,prev,n)||dot(sub(prev,a),sub(b,a))<=0,"Aristas solapadas");
++            for(size_t h=0;h<=k;h++){
++                auto& q=*rings[h];
++                for(size_t j=0;j<q.size();j++){
++                    if(h==k&&(i==j||(i+1)%r.size()==j||(j+1)%r.size()==i))continue;
++                    require(!hit(a,b,q[j],q[(j+1)%q.size()],n),"Cruce o contacto de contornos");
++                }
++            }
++        }
++        if(k)require(inside(s.points,r.front(),n),"Región fuera de superficie");
++        for(size_t h=1;h<k;h++)
++            require(!inside(*rings[h],r.front(),n)&&!inside(r,rings[h]->front(),n),"Regiones anidadas");
++    }
++}
++const Support& resolve(const Scene& s,const Uuid& project,const SupportRef& ref){
++    if(project==ref.project&&s.id()==ref.scene)
++        for(auto& v:s.space.supports)if(v.id==ref.surface)return v;
++    throw std::invalid_argument("Referencia de superficie inválida");
++}
++const Floor& resolve(const Scene& s,const Uuid& project,const LevelRef& ref){
++    if(project==ref.project&&s.id()==ref.scene)
++        for(auto& f:s.space.floors)if(f.id==ref.level)return f;
++    throw std::invalid_argument("Nivel fuera de contexto");
++}
++const Cut& resolve(const Scene& s,const Uuid& project,const HoleRef& ref){
++    for(auto& c:resolve(s,project,ref.owner).cuts)if(c.hole&&c.id==ref.hole)return c;
++    throw std::invalid_argument("Hueco fuera de contexto");
++}
++const Cut& resolve(const Scene& s,const Uuid& project,const ExclusionRef& ref){
++    for(auto& c:resolve(s,project,ref.owner).cuts)if(!c.hole&&c.id==ref.exclusion)return c;
++    throw std::invalid_argument("Exclusión fuera de contexto");
++}
++bool equivalent(Point a,Point b){return length(sub(a,b))<=1e-7;}
++Point mapped(const Matrix& m,Point p){
++    Point out{};
++    for(int i=0;i<3;i++){
++        out[i]=m[4*i+3];
++        for(int j=0;j<3;j++)out[i]+=m[4*i+j]*p[j];
++    }
++    return out;
++}
++template<class F> static void transformShape(Support& v,F fn){
++    for(auto& p:v.points)p=fn(p);
++    for(auto& c:v.cuts)for(auto& p:c.points)p=fn(p);
++}
++static Matrix frame(const Scene& s,const Uuid& id){
++    for(auto key=id;!key.empty();){
++        const auto& e=s.entity(key);
++        for(float value:e.local.scale)require(std::isfinite(value)&&value>0,"Escala no positiva");
++        key=e.parent;
++    }
++    return s.worldMatrix(id);
++}
++Support evaluated(const Scene& s,Support v){
++    if(!v.anchor.empty()){
++        auto m=frame(s,v.anchor);
++        transformShape(v,[&](Point p){return mapped(m,p);});
++    }
++    return v;
++}
++Support attached(const Scene& s,const Support& from,Uuid target){
++    auto result=evaluated(s,from);
++    result.anchor=target;
++    if(!target.empty()){
++        auto m=frame(s,target);
++        Point a{m[0],m[4],m[8]},b{m[1],m[5],m[9]},c{m[2],m[6],m[10]};
++        double det=dot(a,cross(b,c));
++        require(std::isfinite(det)&&det>1e-12*length(a)*length(b)*length(c),"Transformación no invertible");
++        transformShape(result,[&](Point p){
++            auto v=sub(p,{m[3],m[7],m[11]});
++            Point q{dot(v,cross(b,c))/det,dot(v,cross(c,a))/det,dot(v,cross(a,b))/det};
++            require(equivalent(mapped(m,q),p),"Conversión no representable");
++            return q;
++        });
++    }
++    validateShape(result,false);
++    validateShape(evaluated(s,result),true);
++    return result;
++}
++void validate(const Scene& s){
++    std::set<Uuid> levels,surfaces,holes,excluded;
++    for(auto& f:s.space.floors){
++        require(!f.id.empty()&&levels.insert(f.id).second&&!f.name.empty()&&std::isfinite(f.height),"Nivel inválido");
++        for(auto& id:f.members)s.entity(id);
++    }
++    for(auto& v:s.space.supports){
++        require(!v.id.empty()&&surfaces.insert(v.id).second&&!v.name.empty(),"Identidad de superficie inválida");
++        require(v.level.empty()||levels.count(v.level),"Nivel inexistente");
++        for(auto& c:v.cuts)require(!c.id.empty()&&(c.hole?holes:excluded).insert(c.id).second,"Región duplicada");
++        validateShape(v,false);
++        validateShape(evaluated(s,v),true);
++    }
++}
++}
+diff --git a/src/scene/Spatial.h b/src/scene/Spatial.h
+new file mode 100644
+--- /dev/null
++++ b/src/scene/Spatial.h
+@@ -0,0 +1,18 @@
++#pragma once
++#include "Scene.h"
++namespace en {
++struct SupportRef { Uuid project,scene,surface; };
++struct LevelRef { Uuid project,scene,level; };
++struct HoleRef { SupportRef owner; Uuid hole; };
++struct ExclusionRef { SupportRef owner; Uuid exclusion; };
++const Floor& resolve(const Scene&,const Uuid&,const LevelRef&);
++const Cut& resolve(const Scene&,const Uuid&,const HoleRef&);
++const Cut& resolve(const Scene&,const Uuid&,const ExclusionRef&);
++bool equivalent(Point,Point);
++const Support& resolve(const Scene&,const Uuid&,const SupportRef&);
++void validate(const Scene&);
++void validateShape(const Support&,bool world);
++Point mapped(const Matrix&,Point);
++Support evaluated(const Scene&,Support);
++Support attached(const Scene&,const Support&,Uuid);
++}
+diff --git a/src/store/Project.h b/src/store/Project.h
+--- a/src/store/Project.h
++++ b/src/store/Project.h
+@@ -33,7 +33,7 @@
+     std::string name;
+     Scene scene;
+     std::unordered_set<Uuid> hidden{}, locked{};
+-    static constexpr int version=1;
++    int version=2;
+     static constexpr const char* type="scene";
+ };
+ struct Project : Authority {
+diff --git a/src/store/SceneCodec.cpp b/src/store/SceneCodec.cpp
+--- a/src/store/SceneCodec.cpp
++++ b/src/store/SceneCodec.cpp
+@@ -1,4 +1,5 @@
+ #include "SceneCodec.h"
++#include "scene/Spatial.h"
+ #include <QDir>
+ #include <QJsonDocument>
+ #include <QJsonArray>
+@@ -36,6 +37,57 @@
+ Transform parseTransform(QJsonValue v){
+     return {vector3(v["position"]),vector3(v["rotation"]),vector3(v["scale"],true)};
+ }
++Arr points(const Ring& ring){
++    Arr a;
++    for(auto& p:ring)a.append(Arr{p[0],p[1],p[2]});
++    return a;
++}
++Ring ring(QJsonValue value){
++    Ring r;
++    for(auto v:value.toArray()){
++        auto a=v.toArray();check(a.size()==3);
++        r.push_back({a[0].toDouble(NAN),a[1].toDouble(NAN),a[2].toDouble(NAN)});
++    }
++    return r;
++}
++Obj encodeSpace(const Space& data){
++    Arr levels,surfaces;
++    for(auto& f:data.floors){
++        Arr members;
++        for(auto& e:f.members)members.append(str(e));
++        levels.append(Obj{{"id",str(f.id)},{"name",str(f.name)},{"height",f.height},{"members",members}});
++    }
++    for(auto& s:data.supports){
++        Arr cuts;
++        for(auto& c:s.cuts)cuts.append(Obj{{"id",str(c.id)},{"hole",c.hole},{"points",points(c.points)}});
++        surfaces.append(Obj{{"id",str(s.id)},{"name",str(s.name)},{"entity",str(s.anchor)},
++            {"level",str(s.level)},{"source",str(s.source)},{"edited",s.edited},
++            {"points",points(s.points)},{"regions",cuts}});
++    }
++    return {{"levels",levels},{"surfaces",surfaces}};
++}
++void parseSpace(Scene& scene,QJsonValue data){
++    check(data["levels"].isArray()&&data["surfaces"].isArray());
++    for(QJsonValue x:data["levels"].toArray()){
++        Floor f{uuid(x["id"]),name(x["name"]),x["height"].toDouble(NAN),{}};
++        check(x["members"].isArray());
++        for(auto m:x["members"].toArray())f.members.push_back(uuid(m));
++        scene.space.floors.push_back(f);
++    }
++    auto optional=[](QJsonValue v){return v==QString("")?Uuid{}:uuid(v);};
++    for(QJsonValue x:data["surfaces"].toArray()){
++        Support s{uuid(x["id"]),optional(x["entity"]),optional(x["level"]),name(x["name"]),
++            name(x["source"]),ring(x["points"]),{},x["edited"].toBool()};
++        check(x["regions"].isArray()&&x["edited"].isBool());
++        check(s.source=="manual"||s.source=="face"||s.source=="bounds");
++        for(QJsonValue c:x["regions"].toArray()){
++            check(c["hole"].isBool());
++            s.cuts.push_back({uuid(c["id"]),c["hole"].toBool(),ring(c["points"])});
++        }
++        scene.space.supports.push_back(s);
++    }
++    validate(scene);
++}
+ QByteArray serialize(const SceneDocument& d){
+     Arr entities;
+     for(const auto& e:d.scene.entities()){
+@@ -51,12 +103,15 @@
+             {"parent",e.parent.empty()?QJsonValue(QJsonValue::Null):QJsonValue(str(e.parent))},
+             {"local",transform(e.local)},{"components",components},{"editor",editor}});
+     }
+-    return QJsonDocument(Obj{{"type",d.type},{"version",d.version},{"project",str(d.project)},
+-        {"id",str(d.scene.id())},{"name",str(d.name)},{"entities",entities}}).toJson();
++    Obj out{{"type",d.type},{"version",d.version},{"project",str(d.project)},
++        {"id",str(d.scene.id())},{"name",str(d.name)},{"entities",entities}};
++    if(d.version==2)out["space"]=encodeSpace(d.scene.space);
++    else check(d.version==1&&d.scene.space.empty(),"Se requiere escena v2");
++    return QJsonDocument(out).toJson();
+ }
+ SceneDocument parse(const QByteArray& data,const Uuid& project,const Uuid& expected){
+     auto o=decode(data);
+-    check(o["type"]==SceneDocument::type && o["version"]==SceneDocument::version &&
++    check(o["type"]==SceneDocument::type && (o["version"]==1||o["version"]==2) &&
+         uuid(o["project"])==project && uuid(o["id"])==expected && o["entities"].isArray(),
+         "Escena incompatible o de otro proyecto");
+     std::vector<Entity> items;
+@@ -93,11 +148,17 @@
+         for(float f:scene.worldMatrix(e.id)) check(std::isfinite(f),"Transformación global inválida");
+         for(float f:scene.modelMatrix(e.id)) check(std::isfinite(f),"Transformación de instancia inválida");
+     }
+-    return {project,name(o["name"]),std::move(scene),std::move(hidden),std::move(locked)};
++    if(o["version"]==2)parseSpace(scene,o["space"]);
++    return {project,name(o["name"]),std::move(scene),std::move(hidden),std::move(locked),o["version"].toInt()};
+ }
+ void validateIds(const std::vector<SceneDocument>& docs){
+-    std::unordered_set<Uuid> entities,instances,scenes;
++    std::unordered_set<Uuid> entities,instances,scenes,surfaces,holes,exclusions,levels;
+     for(auto& d:docs){
++        for(auto& f:d.scene.space.floors)check(levels.insert(f.id).second,"Nivel duplicado");
++        for(auto& s:d.scene.space.supports){
++            check(surfaces.insert(s.id).second,"Superficie duplicada");
++            for(auto& c:s.cuts)check((c.hole?holes:exclusions).insert(c.id).second,"Región duplicada");
++        }
+         check(scenes.insert(d.scene.id()).second,"Escena duplicada");
+         for(auto& e:d.scene.entities()){
+             check(entities.insert(e.id).second,"Entidad duplicada en el proyecto");
+@@ -153,9 +214,33 @@
+         if(!e.parent.empty())e.parent=ids.at(e.parent);
+         if(!e.instance.id.empty())e.instance.id=fresh();
+     }
+-    return {project.id,name(title),Scene(fresh(),std::move(items)),hidden,locked};
+-}
+-void Store::saveScene(const SceneDocument& d){changeScenes(d.scene.id(),&d);}
++    Scene copy(fresh(),std::move(items));
++    copy.space=src.scene.space;
++    std::map<Uuid,Uuid> levels;
++    for(auto& f:copy.space.floors){
++        auto next=fresh();levels[f.id]=next;f.id=next;
++        for(auto& m:f.members)m=ids.at(m);
++    }
++    for(auto& s:copy.space.supports){
++        s.id=fresh();
++        if(!s.anchor.empty())s.anchor=ids.at(s.anchor);
++        if(!s.level.empty())s.level=levels.at(s.level);
++        for(auto& c:s.cuts)c.id=fresh();
++    }
++    return {project.id,name(title),std::move(copy),hidden,locked};
++}
++void Store::saveScene(const SceneDocument& d,bool authorizeUpgrade){
++    for(auto& old:project.scenes)if(old.scene.id()==d.scene.id()&&old.version!=d.version){
++        check(old.version==1&&d.version==2&&authorizeUpgrade,"Cambio de versión no autorizado");
++        check(manifest.state.writable,"Proyecto de solo lectura");
++        verifyScenes(str(project.root),manifest.json);
++        // Las revisiones publicadas son inmutables. Conservar el índice que las identifica.
++        auto backup=str(project.root)+"/backup-"+str(fresh())+".json";
++        write(backup,manifest.snapshot);
++        check(read(backup)==manifest.snapshot,"Respaldo inválido");
++    }
++    changeScenes(d.scene.id(),&d);
++}
+ void Store::removeScene(const Uuid& key){changeScenes(key,nullptr);}
+ void Store::changeScenes(const Uuid& key,const SceneDocument* value){
+     check(manifest.state.writable,"Proyecto de solo lectura");
+diff --git a/src/store/Store.h b/src/store/Store.h
+--- a/src/store/Store.h
++++ b/src/store/Store.h
+@@ -20,7 +20,7 @@
+     void link(QString root, Uuid expected={});
+     void save(QString name);
+     const SceneDocument& document(const Uuid&) const;
+-    void saveScene(const SceneDocument&);
++    void saveScene(const SceneDocument&,bool authorizeUpgrade=false);
+     void removeScene(const Uuid&);
+     SceneDocument duplicate(const Uuid&,QString name) const;
+     QString issue(const Entity&) const;
+diff --git a/tests/SceneStoreTest.cpp b/tests/SceneStoreTest.cpp
+--- a/tests/SceneStoreTest.cpp
++++ b/tests/SceneStoreTest.cpp
+@@ -37,7 +37,7 @@
+     auto floor=entity("Plataforma",sample::cube,{0,-.15f,0},12);
+     floor.local.scale={4,.3f,2};
+     s.saveScene({s.project.id,"01 · Baliza",Scene(fresh(),{group,base,lamp,cap,floor,hidden}),
+-                 {hidden.id},{floor.id}});
++                 {hidden.id},{floor.id},1}); // Conservar el caso 6E de v1 sin definiciones espaciales.
+     auto a=entity("Faro glTF",models.at(0).ref,{-1.35f,0,0},-18,.9f);
+     auto b=entity("Faro GLB",models.at(1).ref,{1.35f,.35f,0},25,.7f);
+     s.saveScene({s.project.id,"02 · Puerto",Scene(fresh(),{a,b})});
+@@ -116,6 +116,7 @@
+     for(auto key:{"version","type","project"}){
+         auto broken=doc;broken[key]=2;bad(QJsonDocument(broken).toJson());
+     }
++    auto future=doc;future["version"]=3;bad(QJsonDocument(future).toJson());
+     for(bool component:{true,false}){
+         auto extended=row;
+         if(component)extended["components"]=QJsonObject{{"future",42}};
+diff --git a/tests/SpaceStoreTest.cpp b/tests/SpaceStoreTest.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/SpaceStoreTest.cpp
+@@ -0,0 +1,112 @@
++#include "store/SceneCodec.h"
++#include "scene/Spatial.h"
++#include <QtCore>
++#include <iostream>
++#include <windows.h>
++#include <psapi.h>
++
++using namespace en;
++static Uuid key(){return QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();}
++static Support platform(double y,std::string title){
++    return {key(),"","",title,"manual",{{-4,y,-3},{4,y,-3},{4,y,3},{-4,y,3}},{}};
++}
++static SceneDocument example(Store& store){
++    SceneDocument d{store.project.id,"Puente y calle",Scene(key(),{})};
++    for(int i=0;i<3;i++){
++        auto v=platform(i*3-2,"Apoyo "+std::to_string(i+1));
++        v.level=key();
++        d.scene.space.floors.push_back({v.level,"Nivel "+std::to_string(i+1),double(i*3-2),{}});
++        if(i==1){
++            v.points={{-1,1,-5},{1,1,-5},{1,1,5},{-1,1,5}};
++            v.cuts.push_back({key(),false,{{-.8,1,1},{.8,1,1},{.8,1,2},{-.8,1,2}}});
++        }
++        if(i==2)v.cuts.push_back({key(),true,{{-2,4,-2},{2,4,-2},{2,4,2},{-2,4,2}}});
++        d.scene.space.supports.push_back(v);
++    }
++    auto r=platform(0,"Rampa");
++    r.points={{1,1,-1},{4,-2,-1},{4,-2,1},{1,1,1}};
++    d.scene.space.supports.push_back(r);
++    return d;
++}
++static void child(QStringList args,int code){
++    QProcess p;p.start(QCoreApplication::applicationFilePath(),args);
++    check(p.waitForFinished(60000)&&p.exitCode()==code,"Proceso hijo inesperado");
++}
++int main(int argc,char** argv)try{
++    QCoreApplication app(argc,argv);
++    auto args=app.arguments();
++    if(argc>2){
++        QString root=args[2];
++        if(args[1]=="example"){
++            Store::create(root,"Alturas 7C");Store s;s.open(root);s.saveScene(example(s));return 0;
++        }
++        Store s;s.open(root);
++        auto d=s.project.scenes.front();
++        if(args[1]=="verify"){
++            check(d.version==2&&d.scene.space.supports.size()==4);
++            return 0;
++        }
++        d.version=2;d.scene.space.supports.push_back(platform(1,"Nueva"));
++        s.checkpoint=[&](QString phase){if(phase==args[1])TerminateProcess(GetCurrentProcess(),71);};
++        s.saveScene(d,true);return 2;
++    }
++    QTemporaryDir temp;check(temp.isValid());
++    auto root=temp.path()+"/demo";
++    child({"example",root},0);child({"verify",root},0);
++    for(QString phase:{"prepared","replacing","published","verifying"}){
++        auto folder=temp.path()+"/"+phase;
++        Store::create(folder,"Mixto");
++        QByteArray other,neighbor;
++        QString path;
++        auto parent=key(),entity=key();
++        {
++            Store s;s.open(folder);
++            SceneDocument d{s.project.id,"Original",Scene(key(),{{parent,"Padre",{},{},{}},{entity,"Hijo",parent,sample::cube,{{1,2,3}}}}),{parent},{entity},1};
++            s.saveScene(d);
++            d.name="Edición v1";s.saveScene(d);
++            s.saveScene(example(s));
++            other=s.manifest.snapshot;
++            path=folder+"/"+decode(other)["scenes"].toArray().at(1)["revision"].toString()+"/scene.json";
++            neighbor=read(path);
++            d.version=2;
++            try{s.saveScene(d);return 3;}catch(const std::exception&){}
++            check(read(folder+"/project.json")==other);
++        }
++        child({phase,folder},71);
++        for(int pass=0;pass<2;pass++){
++            Store s;s.open(folder);
++            int version=phase=="published"||phase=="verifying"?2:1;
++            auto& d=s.project.scenes.front();
++            check(read(path)==neighbor&&d.name=="Edición v1");
++            check(d.scene.entity(entity).parent==parent&&d.scene.entity(entity).local.position[2]==3);
++            check(d.hidden.count(parent)&&d.locked.count(entity)&&d.scene.entity(entity).mesh==sample::cube);
++            check(s.manifest.state.writable&&d.version==version&&d.scene.space.supports.size()==size_t(version-1));
++            check(s.manifest.json["scenes"].toArray().at(1)==decode(other)["scenes"].toArray().at(1));
++            check(QDir(folder).entryList({"backup-*.json"},QDir::Files).size()==1);
++            check(read(folder+"/"+QDir(folder).entryList({"backup-*.json"},QDir::Files).front())==other);
++            std::cout<<phase.toStdString()<<" pass "<<pass<<" v"<<version<<" backup OK neighbor OK\n";
++        }
++    }
++    Store store;store.open(root);
++    auto copy=store.duplicate(store.project.scenes.front().scene.id(),"Copia");
++    store.saveScene(copy);
++    auto bad=copy;bad.scene.space.supports[0].id=store.project.scenes[0].scene.space.supports[0].id;
++    try{store.saveScene(bad);return 4;}catch(const std::exception&){}
++    std::cout<<"count,save_ms,open_ms,bytes,revisions,total_bytes,working_set_bytes\n";
++    for(int count:{10,100,1000}){
++        while(int(copy.scene.space.supports.size())<count)
++            copy.scene.space.supports.push_back(platform(copy.scene.space.supports.size(),"Plano"));
++        QElapsedTimer timer;timer.start();store.saveScene(copy);
++        auto save=timer.nsecsElapsed();timer.restart();
++        Store reader;reader.open(root,true);auto open=timer.nsecsElapsed();
++        check(int(reader.document(copy.scene.id()).scene.space.supports.size())==count);
++        QDirIterator it(root,{"scene.json"},QDir::Files,QDirIterator::Subdirectories);
++        int rev=0; qint64 total=0;
++        while(it.hasNext()){it.next();rev++;total+=it.fileInfo().size();}
++        PROCESS_MEMORY_COUNTERS info{};
++        check(GetProcessMemoryInfo(GetCurrentProcess(),&info,sizeof(info)));
++        auto path=root+"/"+store.manifest.json["scenes"].toArray().at(1)["revision"].toString()+"/scene.json";
++        std::cout<<count<<","<<save/1e6<<","<<open/1e6<<","<<QFileInfo(path).size()<<","<<rev<<","<<total<<","<<info.WorkingSetSize<<"\n";
++    }
++    return 0;
++}catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}
+diff --git a/tests/SpatialTest.cpp b/tests/SpatialTest.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/SpatialTest.cpp
+@@ -0,0 +1,66 @@
++#include "scene/Spatial.h"
++#include <iostream>
++#include <stdexcept>
++using namespace en;
++#define EXPECT(x) if(!(x))throw std::runtime_error(#x)
++template<class F> void reject(F f){try{f();}catch(const std::exception&){return;}throw std::runtime_error("accepted");}
++int main(){
++    Scene s("scene",{});
++    Support v{"a","","","Plano","manual",{{0,0,0},{4,0,0},{4,0,4},{2,0,3},{0,0,4}},{}};
++    v.cuts={{"h",true,{{1,0,1},{2,0,1},{1,0,2}}},{"e",false,{{3,0,1},{3.5,0,1},{3,0,2}}}};
++    for(double y:{-3.,0.,7.}){
++        auto a=v;a.id=std::to_string(y);
++        for(auto& p:a.points)p[1]=y;
++        for(auto& c:a.cuts){c.id+=a.id;for(auto& p:c.points)p[1]=y;}
++        s.space.supports.push_back(a);
++    }
++    validate(s);
++    SupportRef ref{"p","scene",s.space.supports.front().id};
++    EXPECT(resolve(s,"p",ref).points.front()[1]==-3);
++    reject([&]{resolve(s,"q",ref);});
++    auto& cuts=s.space.supports[0].cuts;
++    EXPECT(resolve(s,"p",HoleRef{ref,cuts[0].id}).hole);
++    EXPECT(!resolve(s,"p",ExclusionRef{ref,cuts[1].id}).hole);
++    reject([&]{resolve(s,"p",ExclusionRef{ref,cuts[0].id});});
++    s.space.floors.push_back({"f","Nivel",0,{}});
++    EXPECT(resolve(s,"p",LevelRef{"p","scene","f"}).name=="Nivel");
++    EXPECT(equivalent({},{0,0,0.5e-7}));
++    EXPECT(!equivalent({},{0,0,2e-7}));
++    auto bad=v;bad.cuts[0].points[0][0]=-1;
++    reject([&]{validateShape(bad,true);});
++    v.cuts.clear();
++    std::swap(v.points[1],v.points[2]);
++    reject([&]{validateShape(v,true);});
++    auto probe=[&](Ring r,bool ok){v.points=r;if(ok)validateShape(v,true);else reject([&]{validateShape(v,true);});};
++    for(double t:{.5,2.}){
++        probe({{0,0,0},{t*1e-6,0,0},{0,0,1}},t>1);
++        probe({{0,0,0},{1e-5,0,0},{0,0,t*2e-5}},t>1);
++        probe({{0,0,0},{1,0,0},{0,1,t*1e-6}},t>1);
++        probe({{0,0,0},{1,0,0},{1,t*2e-7,1},{0,0,1}},t<1);
++        probe({{0,0,0},{2,0,0},{2,0,2},{1,0,t*1e-8},{0,0,2}},t>1);
++    }
++    Entity parent{},child{};
++    parent.id="parent";child.id="child";child.parent=parent.id;
++    parent.local.scale={2,3,4};parent.local.rotationDegrees={12,23,4};
++    child.local.position={1,2,3};child.instance.id="instance";
++    child.instance.offset.position={0,5,0};
++    Scene tree("t",{parent,child});
++    auto src=s.space.supports[0];
++    auto local=attached(tree,src,"child");
++    auto again=attached(tree,local,"parent");
++    auto back=attached(tree,again,"");
++    EXPECT(back.id==src.id);
++    for(size_t i=0;i<src.points.size();i++)for(int j=0;j<3;j++){
++        auto delta=back.points[i][j]-src.points[i][j];
++        EXPECT(delta<1e-7&&delta> -1e-7);
++    }
++    auto pt=mapped(tree.modelMatrix("child"),{0,0,0});
++    auto once=mapped(tree.worldMatrix("child"),{0,5,0});
++    EXPECT(std::abs(pt[1]-once[1])<1e-5);
++    for(float scale:{0.f,-1.f}){
++        parent.local.scale={scale,scale,1};
++        Scene invalid("t",{parent,child});
++        reject([&]{attached(invalid,src,"child");});
++    }
++    std::cout<<"PASS shape, layers, cuts, references, 10 boundary cases\n";
++}
+diff --git a/tests/SurfaceUiTest.cpp b/tests/SurfaceUiTest.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/SurfaceUiTest.cpp
+@@ -0,0 +1,66 @@
++#include "editor/MainWindow.h"
++#include "scene/SampleScene.h"
++#include "editor/Viewport.h"
++#include <QtWidgets>
++#include <QTest>
++#include <iostream>
++using namespace en;
++#define VERIFY(x) if(!(x)){std::cerr<<#x<<std::endl;return 1;}
++int main(int argc,char** argv){
++    QApplication app(argc,argv);
++    auto scene=sample::makeScene();
++    MainWindow w(scene);
++    w.show();
++    VERIFY(QTest::qWaitForWindowExposed(&w))
++    auto run=[&](QString label){
++        for(auto a:w.findChildren<QAction*>())if(a->text()==label){a->trigger();return;}
++    };
++    auto panel=[&](QString op,bool regen=false){
++        QTimer::singleShot(0,[=]{
++            auto dlg=QApplication::activeModalWidget();
++            auto click=[&](QString text){
++                for(auto b:dlg->findChildren<QPushButton*>())if(b->text()==text){b->click();return;}
++            };
++            if(regen){
++                dlg->findChild<QComboBox*>()->setCurrentIndex(1);
++                QTimer::singleShot(0,[]{
++                    if(auto box=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()))
++                        box->button(QMessageBox::Yes)->click();
++                });
++            }
++            click("Generar cara");
++            click(op);
++            if(dlg->isVisible())dlg->close();
++        });
++        w.findChild<QToolButton*>("spatial")->click();
++    };
++    auto view=w.findChild<Viewport*>();
++    auto plane=scene.entities()[0];plane.mesh=sample::plane;
++    plane.instance.offset.position={0,2,0};
++    VERIFY(view->candidate(plane,false).at(0)[1]==2)
++    plane.instance.offset.rotationDegrees={30,45,0};
++    auto slope=view->candidate(plane,false);
++    VERIFY(slope.size()==4&&slope[0][1]!=slope[1][1])
++    VERIFY(view->candidate(scene.entities()[1],true).size()==4)
++    try{view->candidate(scene.entities()[1],false);return 2;}catch(const std::exception&){}
++    auto& data=scene.space.supports;
++    panel("Cancelar");
++    VERIFY(data.empty())
++    panel("Confirmar");
++    VERIFY(data.size()==1&&data[0].source=="face"&&data[0].anchor==scene.entities()[0].id)
++    auto id=data[0].id;
++    run("Deshacer");VERIFY(data.empty())
++    run("Rehacer");VERIFY(data.size()==1&&data[0].id==id)
++    panel("Confirmar",true);
++    VERIFY(data.size()==1&&data[0].id==id)
++    run("Duplicar con descendientes");
++    VERIFY(data.size()==2&&data[1].id!=id&&data[0].anchor!=data[1].anchor)
++    run("Deshacer");
++    QTimer::singleShot(0,[]{
++        if(auto d=qobject_cast<QInputDialog*>(QApplication::activeModalWidget()))d->accept();
++    });
++    run("Eliminar");
++    VERIFY(data.size()==1&&data[0].anchor.empty()&&scene.entities().size()==3)
++    run("Deshacer");VERIFY(data[0].id==id&&!data[0].anchor.empty())
++    std::cout<<"PASS generation, cancel, regeneration, duplicate, detach, undo, redo\n";
++}

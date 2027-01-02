@@ -5,6 +5,7 @@
 class QLineEdit;
 class QCheckBox;
 #include <QMainWindow>
+#include <optional>
 #include <QUndoStack>
 
 class QDoubleSpinBox;
@@ -15,6 +16,7 @@ class QToolButton;
 
 namespace en {
 class Viewport;
+void refreshConstruction(Scene&);
 
 class MainWindow final : public QMainWindow {
 public:
@@ -24,6 +26,18 @@ public:
     void catalogs();
 private:
     Store store_;
+    QString sceneName_;
+    QWidget* scenes_=nullptr;
+    void sceneActions(QMenu*);
+    void showScenes();
+    void refreshSceneStatus();
+    bool leaveScene();
+    bool saveActive();
+    void createScene(bool demo=false);
+    void activateScene(Uuid id={});
+    void rememberView();
+    void restoreView();
+    QString problem(const Entity&) const;
     Uuid destination_;
     QWidget* manager_=nullptr;
     void projectActions(QMenu*);
@@ -55,7 +69,19 @@ private:
     QWidget* library_ = nullptr;
     void openLibrary();
     void instantiate(const QString& name, const MeshRef& mesh, Vec3 position);
+    void spatialEditor(Uuid id={},std::optional<Point> point={});
+    QWidget* cameraTools_=nullptr;
+    void cameraInspector();
+    void openTemplates();
+    void zoneInspector(bool create);
+    void addCamera(bool demo);
     void createActions();
+    void spatialTools();
+    void materialStudio();
+    bool freshAppearanceProject_=false;
+    void constructionTools();
+    void constructionDialog(Entity, bool);
+    void figureDialog(Entity, bool);
     QWidget* createHierarchy();
     QWidget* createInspector();
     void select(const Uuid& id);

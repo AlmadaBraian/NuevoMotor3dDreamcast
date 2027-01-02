@@ -1,0 +1,61 @@
+﻿OFF indices Counter({'fuera de rango': 1065, 'representable': 935})
+OFF import libgcc_s_seh-1.dll
+OFF import KERNEL32.dll
+OFF import msvcrt.dll
+OFF import libstdc++-6.dll
+OFF CB02 6 x 20, regional, partial and unsupported guards checked
+ON indices Counter({'fuera de rango': 1065, 'representable': 935})
+ON import libgcc_s_seh-1.dll
+ON import KERNEL32.dll
+ON import msvcrt.dll
+ON import libstdc++-6.dll
+ON CB02 6 x 20, regional, partial and unsupported guards checked
+Counter({'correcto': 280, 'indeterminado justificado': 2})
+OFF s0_0_0 1 1 1 1 1 1
+OFF s0_0_1 1 1 1 1 1 1
+OFF s0_1_0 1 1 1 1 1 1
+OFF s0_1_1 1 1 1 1 1 1
+OFF s0_2_0 1 1 1 1 1 1
+OFF s0_2_1 1 1 1 1 1 1
+OFF s1_0_0 1 1 1 1 1 1
+OFF s1_0_1 1 1 1 1 1 1
+OFF s1_1_0 1 1 1 1 1 1
+OFF s1_1_1 1 1 1 1 1 1
+OFF s1_2_0 1 1 1 1 1 1
+OFF s1_2_1 1 1 1 1 1 1
+OFF s2_0_0 1 1 1 1 1 1
+OFF s2_0_1 1 1 1 1 1 1
+OFF s2_1_0 1 1 1 1 1 1
+OFF s2_1_1 1 1 1 1 1 1
+OFF s2_2_0 1 1 1 1 1 1
+OFF s2_2_1 1 1 1 1 1 1
+OFF s3_0_0 1 1 1 1 1 1
+OFF s3_0_1 1 1 1 1 1 1
+OFF s3_1_0 1 1 1 1 1 1
+OFF s3_1_1 1 1 1 1 1 1
+OFF s3_2_0 1 1 1 1 1 1
+OFF s3_2_1 1 1 1 1 1 1
+ON s0_0_0 1 1 1 1 1 1
+ON s0_0_1 1 1 1 1 1 1
+ON s0_1_0 1 1 1 1 1 1
+ON s0_1_1 1 1 1 1 1 1
+ON s0_2_0 1 1 1 1 1 1
+ON s0_2_1 1 1 1 1 1 1
+ON s1_0_0 1 1 1 1 1 1
+ON s1_0_1 1 1 1 1 1 1
+ON s1_1_0 1 1 1 1 1 1
+ON s1_1_1 1 1 1 1 1 1
+ON s1_2_0 1 1 1 1 1 1
+ON s1_2_1 1 1 1 1 1 1
+ON s2_0_0 1 1 1 1 1 1
+ON s2_0_1 1 1 1 1 1 1
+ON s2_1_0 1 1 1 1 1 1
+ON s2_1_1 1 1 1 1 1 1
+ON s2_2_0 1 1 1 1 1 1
+ON s2_2_1 1 1 1 1 1 1
+ON s3_0_0 1 1 1 1 1 1
+ON s3_0_1 1 1 1 1 1 1
+ON s3_1_0 1 1 1 1 1 1
+ON s3_1_1 1 1 1 1 1 1
+ON s3_2_0 1 1 1 1 1 1
+ON s3_2_1 1 1 1 1 1 1

@@ -1,0 +1,22 @@
+Internal ctest changing into directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/IV/ON
+Test project C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/IV/ON
+    Start  1: scene
+1/8 Test  #1: scene ............................   Passed    0.01 sec
+    Start  2: spatial
+2/8 Test  #2: spatial ..........................   Passed    0.01 sec
+    Start 18: grid_foundations
+3/8 Test #18: grid_foundations .................   Passed    0.01 sec
+    Start 19: grid_contracts
+4/8 Test #19: grid_contracts ...................   Passed    0.01 sec
+    Start 20: grid_review
+5/8 Test #20: grid_review ......................   Passed    0.01 sec
+    Start 21: grid_precision
+6/8 Test #21: grid_precision ...................   Passed    0.01 sec
+    Start 22: grid_generation
+7/8 Test #22: grid_generation ..................   Passed    0.03 sec
+    Start 23: grid_certificate
+8/8 Test #23: grid_certificate .................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 8
+
+Total Test time (real) =   0.13 sec

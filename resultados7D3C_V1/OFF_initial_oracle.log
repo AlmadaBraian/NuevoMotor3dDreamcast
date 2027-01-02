@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\tests\check_bounds.py", line 68, in <module>
+    inside(limits[:2],a)
+    ~~~~~~^^^^^^^^^^^^^^
+  File "C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\tests\check_bounds.py", line 28, in inside
+    assert a<=Q(num)<=b,(pair,num)
+           ^^^^^^^^^^^^
+AssertionError: (['1', '1'], Decimal('0.9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999985'))

@@ -1,0 +1,234 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@
+ 
+ ## Estado del prototipo de Windows
+ 
+-**El prototipo de Windows permite guardar y reabrir proyectos y escenas y editar superficies en 7C.** El [prototipo](PROTOTIPO.md) permite [editar entidades, jerarquías y transformaciones](INFORME_ETAPA3.md), [colocar cubos, esferas, cilindros y planos](INFORME_ETAPA4.md) e [importar modelos estáticos glTF 2.0 y GLB](INFORME_ETAPA5.md). El ensayo sin proyecto sigue siendo temporal.
++**El autor aceptó funcionalmente 7C y 7C.1 para Windows tras confirmar 14 de 14 pruebas manuales satisfactorias en 7C.1.** El [prototipo](PROTOTIPO.md) permite [editar entidades, jerarquías y transformaciones](INFORME_ETAPA3.md), [colocar cubos, esferas, cilindros y planos](INFORME_ETAPA4.md) e [importar modelos estáticos glTF 2.0 y GLB](INFORME_ETAPA5.md). El ensayo sin proyecto sigue siendo temporal.
+ 
+ **La etapa 6A de investigación concluyó y la 6B consolidó el diseño.** [A-138](docs/TECHNICAL_DECISIONS.md#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) aprueba diez decisiones de persistencia. El [contrato de autoría](docs/PROJECT_FORMAT.md#sistema-de-persistencia-de-proyectos-y-catálogos-a-138) establece JSON versionado, documentos separados por escena y recurso, conservación de originales y guardado manual recuperable.
+ 
+@@ -12,7 +12,7 @@
+ - [6D](INFORME_ETAPA6D.md) incorporó varias escenas por proyecto, una activa a la vez, con entidades, relaciones, transformaciones, instancias, metadatos y referencias sin resolver. El historial de edición es de sesión.
+ - [6E](INFORME_ETAPA6E.md) comprobó integridad, recuperación y concurrencia local y midió rendimiento en Windows. Registró [13/13 suites aprobadas](resultados6E/ctest.txt) y 126 interrupciones de operaciones. El alcance es guardado manual en disco fijo local, carpetas de confianza y escritores cooperantes. No se demostró durabilidad ante pérdida de energía.
+ 
+-La [investigación 7A](docs/ARCHITECTURE.md#14-antecedentes-espaciales-y-de-combate) concluyó y **7B consolidó el diseño de A-139**. La selección geométrica y la guía de colocación del editor no implementan transitabilidad ni movimiento táctico. [7C, editor de superficies transitables](docs/ROADMAP.md#7c--editor-de-superficies-transitables) incorpora autoría, previsualización y persistencia. **Aceptación pendiente de revisión manual.**
++La [investigación 7A](docs/ARCHITECTURE.md#14-antecedentes-espaciales-y-de-combate) concluyó y **7B consolidó el diseño de A-139**. La selección geométrica y la guía de colocación del editor no implementan transitabilidad ni movimiento táctico. [7C, editor de superficies transitables](docs/ROADMAP.md#7c--editor-de-superficies-transitables) incorpora autoría, previsualización y persistencia. [7C.1](PROTOTIPO.md#etapa-7c1--edición-visual-de-superficies) añade dibujo en el visor y edición de vértices. En la [ejecución final de CTest](resultadosCierre7C/ctest.txt) pasaron las 17 suites Release en una sola corrida. Ver [informe de cierre](INFORME_CIERRE_ETAPA7C.md). La manipulación de superficies completas queda [pendiente de definición](docs/TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas). 7D requiere autorización expresa.
+ 
+ ## Objetivos
+ 
+@@ -25,7 +25,7 @@
+ 
+ ## Alcance de esta fase
+ 
+-La etapa 7B es exclusivamente documental. El autor aprobó los [contratos técnicos previos a 7C](docs/TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c). Se autorizó exclusivamente la implementación de 7C según [7C-01 a 7C-06](docs/PROJECT_FORMAT.md#decisiones-de-autoría-7c). Las [subetapas del prototipo](docs/ROADMAP.md#sistema-espacial-del-prototipo-de-windows) son independientes del plan general, cuya etapa 7 sigue dedicada a animación esquelética.
++La etapa 7B es exclusivamente documental. El autor aprobó los [contratos técnicos previos a 7C](docs/TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c). La implementación aceptada de 7C y su mejora visual 7C.1 preservan [7C-01 a 7C-06](docs/PROJECT_FORMAT.md#decisiones-de-autoría-7c). Las [subetapas del prototipo](docs/ROADMAP.md#sistema-espacial-del-prototipo-de-windows) son independientes del plan general, cuya etapa 7 sigue dedicada a animación esquelética.
+ 
+ Los repositorios anteriores se conservan únicamente como referencias. Sus estructuras no son contratos para el proyecto nuevo.
+ 
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -608,6 +608,8 @@
+ 
+ ## Alcance implementado en 7C
+ 
++El [cierre de 7C y 7C.1](../INFORME_CIERRE_ETAPA7C.md) registra la aceptación funcional del editor en Windows. En 7C.1, el visor calcula la intersección del puntero con el plano elegido y presenta el borrador. El modelo neutral valida la geometría antes de incorporar el cambio al historial. El arrastre continuo de un vértice produce una sola orden al confirmarse. La edición de una superficie completa queda fuera de esta entrega.
++
+ [7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c) amplían A-139 a A-142. El módulo neutral de escena valida contornos, referencias y cambios de marco sin Qt ni OpenGL. La ventana prepara una copia completa, valida y publica una orden de historial. El visor proyecta contornos para selección y previsualización. La generación lee los vértices con la jerarquía importada ya aplicada, suma una vez la transformación de instancia y deja la evaluación de la entidad y sus padres al modelo.
+ 
+ El gestor de escenas solicita consentimiento para pasar de v1 a v2. El almacén comprueba las identidades de todas las escenas y reutiliza la publicación por revisiones de A-138. El respaldo de actualización identifica las revisiones anteriores mediante una copia del manifiesto. Deben conservarse juntas. Ningún cambio incorpora simulación, navegación ni exportación.
+diff --git a/docs/PROJECT_FORMAT.md b/docs/PROJECT_FORMAT.md
+--- a/docs/PROJECT_FORMAT.md
++++ b/docs/PROJECT_FORMAT.md
+@@ -1677,6 +1677,8 @@
+ 
+ ## Decisiones de autoría 7C
+ 
++El [cierre funcional de 7C y 7C.1](../INFORME_CIERRE_ETAPA7C.md) corresponde al editor de Windows. La edición visual reutiliza la escena v2 y conserva la actualización autorizada de v1. Una rampa confirmada se guarda como un polígono plano inclinado. El trazado provisional y los controles del visor quedan fuera del documento. La mejora futura P-172 sigue sin especificación de formato.
++
+ El autor aprobó estas seis decisiones para el editor de superficies. Se conservan A-138, A-139 con sus cuarenta decisiones y A-140 a A-142. La verificación de este incremento se limita a la autoría en Windows.
+ 
+ ### 7C-01 — Geometrías admitidas
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -56,7 +56,7 @@
+ 
+ La serie 7A–7G desarrolla [A-139](TECHNICAL_DECISIONS.md#a-139--sistema-espacial-transitabilidad-y-movimiento) en el prototipo. La [etapa 7 arquitectónica](#etapa-7--animación-esquelética) continúa dedicada a animación esquelética. [7B-40](PROJECT_FORMAT.md#7b-40--verificación-y-aceptación) exige distinguir aprobación, documentación, implementación y verificación por entorno.
+ 
+-**7A concluida y 7B consolidada documentalmente. 7C implementada en prototipo, pendiente de aceptación.** Los criterios de 7D a 7G son propuestas de planificación, sujetas a aprobación del alcance de cada entrega. No obligan a implementar las 40 decisiones en esta serie ni incluyen por defecto combate completo, IA, animación, físicas o exportación definitiva.
++**7A concluida y 7B consolidada documentalmente. 7C y 7C.1 implementadas y aceptadas funcionalmente por el autor en Windows.** Los criterios de 7D a 7G son propuestas de planificación, sujetas a aprobación del alcance de cada entrega. No obligan a implementar las 40 decisiones en esta serie ni incluyen por defecto combate completo, IA, animación, físicas o exportación definitiva.
+ 
+ ### 7A — Investigación y auditoría histórica
+ 
+@@ -70,10 +70,14 @@
+ 
+ ### 7C — Editor de superficies transitables
+ 
+-- **Entrada** — Los [tres contratos mínimos](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) están aprobados. El autor autorizó el [plan](../PLAN_ETAPA7C.md) con [7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c). La revisión cubre modelo neutral (7C.1), transformaciones e historial (7C.2), persistencia mixta (7C.3) y edición visual (7C.4). Ver [resultados y límites](../INFORME_ETAPA7C.md). 7D permanece sin iniciar. P-161 a P-163 siguen parcialmente abiertos.
+-- **Salida propuesta** — Crear, seleccionar y editar apoyos manuales y generados desde el inspector, niveles, huecos y exclusiones. Comprobar tres pisos superpuestos, cotas negativas y positivas, inclinación, escala, padres, independencia entre instancias y rechazo de degeneraciones. Verificar sin viewport y con editor la identidad, copia, historial, reapertura y recuperación sin sobrescribir extensiones. Comprobar UUID únicos entre escenas (A-140), conservación global al reasociar (A-141), coexistencia v1/v2, actualización autorizada recuperable y rechazo seguro por el editor anterior (A-142). Diferir plantillas avanzadas (P-169), análisis complejo de mallas y transporte.
++- **Entrada** — Los [tres contratos mínimos](TECHNICAL_DECISIONS.md#contratos-técnicos-aprobados-para-7c) están aprobados. El autor autorizó el [plan](../PLAN_ETAPA7C.md) con [7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c). El plan original numeró sus cuatro incrementos internos del 7C.1 al 7C.4. La entrega posterior denominada 7C.1 corresponde a la mejora de edición visual. Ver [resultados y límites](../INFORME_ETAPA7C.md). 7D permanece sin iniciar. P-161 a P-163 siguen parcialmente abiertos.
++- **Criterios de salida de 7C** — Crear, seleccionar y editar apoyos manuales y generados desde el inspector, niveles, huecos y exclusiones. Comprobar tres pisos superpuestos, cotas negativas y positivas, inclinación, escala, padres, independencia entre instancias y rechazo de degeneraciones. Verificar sin viewport y con editor la identidad, copia, historial, reapertura y recuperación sin sobrescribir extensiones. Comprobar UUID únicos entre escenas (A-140), conservación global al reasociar (A-141), coexistencia v1/v2, actualización autorizada recuperable y rechazo seguro por el editor anterior (A-142). Diferir plantillas avanzadas (P-169), análisis complejo de mallas y transporte.
++- **Cierre de 7C y 7C.1** — El autor confirmó 14/14 pruebas manuales satisfactorias de la [entrega visual](../INFORME_ETAPA7C1.md) y aceptó ambas entregas. El [informe de cierre](../INFORME_CIERRE_ETAPA7C.md) registra 17/17 suites Release satisfactorias en una sola ejecución.
++- **Mejora futura sin etapa asignada** — [P-172](TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas) recoge la solicitud de cambiar la posición y altura de una superficie completa. Pendiente de definición y autorización.
+ 
+ ### 7D — Cuadrícula táctica y ocupación
++
++**Sin iniciar. Requiere autorización expresa del autor.**
+ 
+ - **Entrada** — Superficies editables persistentes con referencias comprobables. Precisar retícula, cobertura, huellas y ocupación para el alcance a probar (P-164 y P-165).
+ - **Salida propuesta** — Visualizar candidatas y motivos de rechazo por apoyo. Ensayar centros sobre huecos, fragmentos desconectados, diagonales, esquinas y costo uniforme. Verificar una huella en L, giros, desniveles y permisos de paso frente a destino. Cambiar la retícula y regenerar sin perder excepciones. La guía personal del editor debe ser independiente.
+diff --git a/docs/SCENE_MODEL.md b/docs/SCENE_MODEL.md
+--- a/docs/SCENE_MODEL.md
++++ b/docs/SCENE_MODEL.md
+@@ -330,6 +330,8 @@
+ 
+ ## Autoría espacial en 7C
+ 
++La [edición visual aceptada en 7C.1](../INFORME_CIERRE_ETAPA7C.md) permite elegir por UUID entre superficies superpuestas y mover vértices de apoyos, huecos y exclusiones en su plano. En superficies asociadas se convierte el resultado al marco local de la entidad. La operación conserva las identidades y admite deshacer y rehacer. Mover el apoyo completo después de crearlo queda registrado en [P-172](TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas).
++
+ Las [decisiones 7C-01 a 7C-06](PROJECT_FORMAT.md#decisiones-de-autoría-7c) concretan A-139 a A-142. Cada apoyo guarda su contorno y los de sus huecos y exclusiones. Un hueco retira geometría de apoyo. Una exclusión restringe su uso. La superposición en planta conserva cada UUID, incluso al cruzar una rampa. El nivel agrupa entidades y superficies con una altura de referencia opcional para colocar. Aislar los contornos de un nivel es una preferencia de vista.
+ 
+ El anclaje determina el marco de todos los vértices del apoyo. La geometría global se evalúa a demanda. Al cambiar el anclaje se convierte también cada región. Al duplicar una rama se remapean sus apoyos y regiones, conservando las referencias válidas a niveles. Al duplicar la escena se remapean también los niveles. Antes de quitar la rama se enumeran apoyos, regiones afectadas y pertenencias. El autor elige desvincular, reasociar o eliminar con sus regiones, o cancela la operación completa. Se conserva el nivel.
+diff --git a/docs/TECHNICAL_DECISIONS.md b/docs/TECHNICAL_DECISIONS.md
+--- a/docs/TECHNICAL_DECISIONS.md
++++ b/docs/TECHNICAL_DECISIONS.md
+@@ -163,7 +163,7 @@
+ | A-136 | Sistema de controles y dispositivos de entrada para un jugador. | El usuario aprobó expresamente las [16 decisiones funcionales IN-01 a IN-16](PROJECT_FORMAT.md#sistema-de-controles-y-dispositivos-de-entrada-a-136), sin rechazos en este bloque. Windows y Dreamcast comparten acciones lógicas. Se mantienen las reglas de ejecución de A-120 y la integración con A-133 a A-135. P-134 a P-142 agrupan el trabajo técnico pendiente. |
+ | A-137 | Sistema centralizado de audio. | El usuario aprobó las [19 decisiones funcionales AU-01 a AU-19](PROJECT_FORMAT.md#sistema-de-audio-a-137) sobre recursos, mezcla, reproducción, espacio, sincronización, autoría y validación. Se mantienen A-120, A-127, A-128 y A-132 a A-136, incluidas sus exclusiones. La [ejecución parcial en Flycast](ARCHITECTURE.md#ejecución-parcial-en-flycast) no cierra los pendientes técnicos P-143 a P-153 ni acredita implementación del sistema. |
+ | A-138 | Sistema de persistencia de proyectos y catálogos. | Se aprueban las [diez decisiones PE-01 a PE-10](#a-138--sistema-de-persistencia-de-proyectos-y-catálogos) de la etapa 6B del prototipo. [6C a 6E](ROADMAP.md#persistencia-del-prototipo-de-windows) aportan implementación y pruebas acotadas en Windows. P-154 a P-160 siguen abiertos. |
+-| A-139 | Sistema espacial, transitabilidad y movimiento. | [7B-01 a 7B-40](#a-139--sistema-espacial-transitabilidad-y-movimiento) aprobadas y documentadas. Autoría parcial en 7C. Aceptación pendiente. |
++| A-139 | Sistema espacial, transitabilidad y movimiento. | [7B-01 a 7B-40](#a-139--sistema-espacial-transitabilidad-y-movimiento) aprobadas y documentadas. El autor aceptó el alcance de autoría de 7C y 7C.1. La ejecución del sistema espacial sigue fuera de ese alcance. |
+ | A-140 | Identidad de superficies. | [Alternativa B](PROJECT_FORMAT.md#a-140--identidad-persistente-de-superficies) de P-161. UUID único en el proyecto por clase y propiedad de escena. |
+ | A-141 | Transformaciones de superficies. | [Alternativa C](PROJECT_FORMAT.md#a-141--geometría-persistente-y-evaluada) de P-162. Espacio según asociación y conservación global por defecto al cambiarla. |
+ | A-142 | Evolución del documento de escena. | [Alternativa B](PROJECT_FORMAT.md#a-142--versión-explícita-v2-del-documento-de-escena) de P-163. v2 explícita con lectura v1 y actualización autorizada recuperable. |
+@@ -416,9 +416,9 @@
+ | P-158 | Catálogo básico y generadores (PE-05). | Definir distribución, parámetros, disponibilidad y compatibilidad de versiones sin alterar recursos previos. Estudiar variantes independientes. |
+ | P-159 | Exclusividad y cambios externos (PE-09). | Evaluar mecanismos para verificar al escritor, detectar cambios, revalidar precondiciones y recuperar acceso tras interrupciones con P-19, P-42 y P-57. |
+ | P-160 | Guardado y continuidad de sesión (PE-10). | Precisar garantías de durabilidad, respaldo y verificación del guardado manual junto con P-61 a P-69. Diseñar por separado el autoguardado configurable y la recuperación de trabajo sin guardar. |
+-| P-161 | Identidad de superficies. Parcialmente abierto tras A-140. | Precisar comprobación entre escenas, referencias de elementos auxiliares, dependencias cruzadas, división, unión y resolución al perder el anclaje. Coordinar P-02 sin extender P-28. |
+-| P-162 | Transformaciones. Parcialmente abierto tras A-141. | Precisar evaluación numérica, normales, cara superior, degeneraciones, tolerancias, representabilidad y pruebas con escalas no uniformes y reparentado. Coordinar P-03, P-04 y P-25. |
+-| P-163 | Persistencia espacial. Parcialmente abierto tras A-142. | Precisar esquema v2, administración mixta, implementación de migración, conservación de respaldos y ensayos de recuperación y rechazo por 6E. Coordinar P-05, P-46, P-154, P-156, P-159 y P-160. |
++| P-161 | Identidad de superficies. Parcialmente abierto tras A-140. | 7C comprueba UUID entre escenas y referencias auxiliares y permite resolver la eliminación de la entidad asociada. Quedan las dependencias entre sistemas futuros, división, unión y otros casos de pérdida de anclaje. Coordinar P-02 sin extender P-28. |
++| P-162 | Transformaciones. Parcialmente abierto tras A-141. | 7C prueba cambios de marco, escalas no uniformes y degeneraciones. Queda ampliar la evaluación de precisión y representabilidad para coordenadas grandes, transformaciones mal condicionadas y geometrías más complejas. Coordinar P-03, P-04 y P-25. |
++| P-163 | Persistencia espacial. Parcialmente abierto tras A-142. | Se verificaron coexistencia v1/v2, actualización autorizada, recuperación y rechazo de una copia v2 por el lector 6E. Quedan la evolución del esquema, la política de conservación de respaldos y la ampliación de las pruebas de compatibilidad. Coordinar P-05, P-46, P-154, P-156, P-159 y P-160. |
+ | P-164 | Casillas derivadas y cobertura. | Resolver revisión de retícula, bordes, tolerancias, fragmentos desconectados, cambios de cobertura y excepciones huérfanas. Conservar centro obligatorio y separar adyacencia de identidad. |
+ | P-165 | Huella y ocupación compatible. | Precisar ancla, patrones desconectados, desniveles, giro y espacio barrido, dimensiones, cambios de tamaño, paso y ocupación especial. Determinar unidades de movimiento, costo del giro y reglas de esquinas sin modificar 7B-14. |
+ | P-166 | Accesos y continuidad entre apoyos. | Especificar continuidad, extremos y sentidos identificables, correspondencia de destinos, tolerancias y pruebas de volumen y trayectoria. Tratar excepciones e invalidación de rutas con P-104 y P-14. |
+@@ -427,6 +427,7 @@
+ | P-169 | Plantillas y operaciones espaciales colectivas. | Resolver procedencia y versiones por instancia, personalización, actualización y desvinculación, enlaces internos y operaciones sobre niveles sin confundir revisión de contenido con esquema. |
+ | P-170 | Simulación y continuidad espacial. | Determinar aislamiento, perfiles de prueba, observación por pasos y equivalencia de consultas. Precisar qué estado espacial deben reconstruir los puntos seguros de P-100, incluidos pasajeros, transitorios y reservas, sin convertir la prueba en partida. |
+ | P-171 | Equivalencia y medición espacial por destino. | Determinar trazabilidad de identificadores compactos, precálculos y actualizaciones, precisión, mediciones de picos e instrumentación de escenarios reproducibles. Aplicar P-13, P-20 y P-58 a P-60 al caso espacial. |
++| P-172 | [Edición futura de superficies completas](#edición-futura-de-superficies-completas). | Cambiar posición y altura tras la creación. Pendiente de definición y autorización. Coordinar P-161, P-162 y P-169. |
+ 
+ La aprobación de A-102–A-131 fija el comportamiento funcional descrito, pero no define esquemas de datos, fórmulas de evaluación, serialización, políticas temporales detalladas ni algoritmos de actualización de plantillas. Esos aspectos permanecen abiertos en P-70–P-88; no autorizan inferencias ni implementación por sí solos. A-132 aprueba el diseño funcional de misiones; los detalles técnicos permanecen abiertos en P-89–P-94 y tampoco autorizan inferencias de esquema o implementación.
+ 
+@@ -505,4 +506,14 @@
+ | 7C-05 | Escenas nuevas v2 y actualización voluntaria | A-138, A-142 · P-163 |
+ | 7C-06 | Representabilidad y tolerancias por operación | A-141 · P-162, P-171 |
+ 
++El [informe de cierre](../INFORME_CIERRE_ETAPA7C.md) registra la aceptación funcional de 7C y 7C.1 por el autor y separa las 14 pruebas manuales satisfactorias de 7C.1 de las verificaciones automatizadas de Windows.
++
+ P-161 a P-163 siguen abiertos para dependencias futuras, precisión y evolución del esquema y los respaldos. P-164 a P-168 y P-170 quedan diferidos. Las operaciones básicas de nivel y las mediciones locales dejan abiertos P-169 y P-171.
++
++### Edición futura de superficies completas
++
++**P-172 · Solicitud pendiente.** El autor solicita poder modificar la posición de una superficie ya agregada al visor, especialmente su altura, como una unidad. La edición actual permite arrastrar vértices en el plano de apoyo.
++
++Se propone evaluar manipuladores de posición, rotación y escala, edición numérica de la superficie completa, selección múltiple, duplicación, ajuste a cuadrícula y transformación coherente de huecos, exclusiones y otros elementos dependientes. Estas opciones siguen pendientes de definición y aprobación. El cierre no autoriza su implementación.
++
++Cualquier propuesta deberá preservar las identidades al editar, las asociaciones y referencias, las validaciones geométricas y el historial de deshacer y rehacer. Si se define la duplicación, se aplicarán las reglas vigentes de creación de UUID y remapeo de referencias internas.
+diff --git a/PROTOTIPO.md b/PROTOTIPO.md
+--- a/PROTOTIPO.md
++++ b/PROTOTIPO.md
+@@ -1,6 +1,10 @@
+ # Enlace Nocturno Editor para Windows
+ 
+ ## Etapa 7C.1 · Edición visual de superficies
++
++**7C y 7C.1 aceptadas funcionalmente por el autor.** El autor confirmó 14/14 pruebas manuales satisfactorias de 7C.1. El [informe de cierre](INFORME_CIERRE_ETAPA7C.md) documenta también el resultado de [CTest en Release](resultadosCierre7C/ctest.txt). Pasaron las 17 suites en una sola ejecución de 170,26 s, sin exclusiones.
++
++Para ajustar una forma existente, arrastrá sus vértices sobre el plano de apoyo. Mover la superficie completa, en especial para cambiar su altura, queda como [mejora futura P-172](docs/TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas). 7D sigue sin iniciar.
+ 
+ Extraé el [ZIP portable](build/EnlaceNocturnoEditor-etapa7C1.zip) en una carpeta nueva de Windows x64 con permiso de escritura. Iniciá [EnlaceNocturnoEditor.exe](build/portable-etapa7C1/EnlaceNocturnoEditor.exe) con sus DLL contiguas. Requiere OpenGL 3.3. Desde **Archivo → Abrir proyecto** elegí `Ejemplo7C1/project.json`. Trabajá sobre una copia. La escena **Dos plataformas** incluye un cubo con apoyo generado, un hueco, una exclusión y una rampa entre las plataformas.
+ 
+@@ -71,7 +75,7 @@
+ build/stage7C/space_store_test.exe
+ ```
+ 
+-La [evaluación de 7C](INFORME_ETAPA7C.md) sigue pendiente de revisión manual. Las secciones que siguen documentan entregas anteriores.
++El [informe original de 7C](INFORME_ETAPA7C.md) conserva los resultados previos a la aceptación del autor. Las secciones que siguen documentan entregas anteriores.
+ 
+ ## Etapa 6E · Integridad, recuperación y escalabilidad
+ 
+diff --git a/INFORME_CIERRE_ETAPA7C.md b/INFORME_CIERRE_ETAPA7C.md
+new file mode 100644
+--- /dev/null
++++ b/INFORME_CIERRE_ETAPA7C.md
+@@ -0,0 +1,63 @@
++# Enlace Nocturno · Cierre de 7C y 7C.1
++
++**21 de diciembre de 2026 · Windows · Aceptación funcional confirmada por el autor**
++
++El autor informó que las **14 pruebas manuales de aceptación de 7C.1 fueron satisfactorias** y aceptó funcionalmente ambas entregas. El resultado manual se registra según su confirmación conjunta. No se atribuyen resultados individuales a casos que el autor no enumeró. Esta aceptación actualiza el estado indicado en los informes históricos de [7C](INFORME_ETAPA7C.md) y [7C.1](INFORME_ETAPA7C1.md), conservados sin cambios.
++
++7C comprende la autoría de superficies, regiones y niveles, sus identidades y asociaciones, el historial y la persistencia de escenas. La entrega visual 7C.1 añadió dibujo directo, rampas, selección por apoyo y arrastre de vértices. El alcance aceptado conserva A-138 a A-142 y los seis acuerdos de 7C. La verificación se limita al prototipo Windows.
++
++## Ejecución final de CTest
++
++**17/17 suites satisfactorias en 170,26 segundos. Código de salida 0.** [Registro completo y detallado de CTest](resultadosCierre7C/ctest.txt) · [Registro por prueba](resultadosCierre7C/LastTest.log)
++
++Se comprobó que la configuración existente era Release, con BUILD_TESTING activado y 17 pruebas registradas. Ninja indicó que la compilación estaba actualizada. Se ejecutó una sola invocación, sin filtros, exclusiones ni repeticiones.
++
++```powershell
++ctest --test-dir build/stage7C1 -C Release --verbose --output-log resultadosCierre7C/ctest.txt
++```
++
++| Suite | Resultado | Segundos |
++|---|---|---:|
++| scene | Pasó | 0,01 |
++| spatial | Pasó | 0,01 |
++| manipulation | Pasó | 0,02 |
++| sketch | Pasó | 2,05 |
++| surface_ui | Pasó | 1,05 |
++| editor | Pasó | 1,43 |
++| entities | Pasó | 1,35 |
++| assets | Pasó | 1,13 |
++| project_ui | Pasó | 4,35 |
++| scene_ui | Pasó | 5,49 |
++| scene_store | Pasó | 9,74 |
++| space_store | Pasó | 8,98 |
++| process_integrity | Pasó | 108,62 |
++| evidence | Pasó | 14,17 |
++| integrity | Pasó | 2,71 |
++| persistence | Pasó | 7,29 |
++| import_model | Pasó | 1,83 |
++
++**Incidencias del cierre.** Ningún fallo, vencimiento de plazo ni prueba omitida. Los mensajes de bloqueo de escrituras, fallos inducidos de almacenamiento y rechazo de modelos glTF inválidos o no admitidos corresponden a casos negativos previstos. Las suites respectivas pasaron.
++
++La ejecución de cierre es independiente de las dos corridas de la entrega anterior. El fallo inicial de sketch y el vencimiento del tiempo de entities pertenecen al [informe histórico de 7C.1](INFORME_ETAPA7C1.md). Se distinguen de las 14 comprobaciones manuales del autor.
++
++## Pendientes al cierre
++
++| Registro | Estado |
++|---|---|
++| P-161 | Parcialmente abierto. Ampliar dependencias entre sistemas, división y unión de apoyos y casos adicionales de pérdida de anclaje. |
++| P-162 | Parcialmente abierto. Ampliar las pruebas de precisión, condicionamiento de transformaciones y representabilidad geométrica. |
++| P-163 | Parcialmente abierto. Evolución del esquema, conservación de respaldos y cobertura adicional de compatibilidad. |
++| P-164 a P-168 | Diferidos. Cuadrícula y cobertura, ocupación, conexiones, transporte y encuentros permanecen fuera de la entrega. |
++| P-169 a P-171 | Abiertos. Plantillas y operaciones colectivas, simulación y equivalencia por destino requieren definición y verificaciones propias. |
++| [P-172](docs/TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas) | Nueva solicitud de edición espacial. Cambiar la posición y, especialmente, la altura de una superficie completa ya creada. Sin etapa asignada, definición aprobada ni autorización de implementación. |
++
++Para P-172 se podrán estudiar manipuladores de posición, rotación y escala, edición numérica, selección múltiple, duplicación, ajuste a cuadrícula y transformación coherente de los elementos dependientes. Toda propuesta deberá respetar identidades, asociaciones, referencias, validaciones geométricas e historial. El cierre solo registra la solicitud.
++
++## Documentación y Git
++
++- Rama `Interfaz_grafica` en `aa6164658a274d1ae29309f5d7589fc0ef46c7cf`. El índice se mantuvo sin cambios preparados. No se hicieron commits ni push.
++- Al inicio había modificaciones locales de documentación, compilación, código y pruebas, además de fuentes, pruebas, informes, resultados y parches sin seguimiento. Se preservaron. El diff contra HEAD incluye esos trabajos anteriores.
++- El [parche del cierre](cambios_cierre_etapa7C.diff) se calculó contra la copia inicial de los siete documentos e incluye este informe. Los registros de CTest se entregan aparte. Se actualizaron [README](README.md), [arquitectura](docs/ARCHITECTURE.md), [formato](docs/PROJECT_FORMAT.md), [modelo de escena](docs/SCENE_MODEL.md), [decisiones técnicas](docs/TECHNICAL_DECISIONS.md), [hoja de ruta](docs/ROADMAP.md) y [guía del prototipo](PROTOTIPO.md).
++- Se verificaron los enlaces internos, la unicidad de los identificadores del registro y el parche inverso sin aplicarlo. Git no detectó errores en `git diff --check`. Las huellas SHA-256 de ambos ZIP, sus ejecutables y los dos parches anteriores coinciden con los registros de [7C](resultados7C/SHA256.txt) y [7C.1](resultados7C1/SHA256.txt).
++
++**7C y 7C.1 quedan cerradas funcionalmente. La mejora P-172 no se implementó. 7D no se inició y requiere autorización expresa del autor.**

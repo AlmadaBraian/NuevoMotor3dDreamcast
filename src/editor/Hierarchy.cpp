@@ -53,6 +53,7 @@ Scene reparent(const Scene& scene, const Uuid& root, const Uuid& parent)
         throw std::invalid_argument("Una entidad no puede depender de sí misma ni de un descendiente.");
     auto moved = scene.entity(root);
     if (moved.parent == parent) return scene;
+    if(moved.local.constructed)throw std::invalid_argument("No se puede cambiar el padre sin certificar la posición construida.");
     QMatrix4x4 inverse;
     if (!parent.empty()) {
         bool ok;
@@ -68,6 +69,7 @@ Scene reparent(const Scene& scene, const Uuid& root, const Uuid& parent)
     for (const auto& e : scene.entities())
         if (branch.count(e.id) && e.id != root) items.push_back(e);
     Scene result(scene.id(), std::move(items));
+    result.space=scene.space;result.shows=scene.shows;
     for (const auto& id : branch) {
         const auto a = scene.worldMatrix(id), b = result.worldMatrix(id);
         for (size_t i = 0; i < a.size(); ++i)

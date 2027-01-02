@@ -1,0 +1,29 @@
+Windows-10-10.0.19045-SP0
+3.13.0 (tags/v3.13.0:60403a5, Oct  7 2024, 09:21:06) [MSC v.1941 32 bit (Intel)]
+C:\Qt\6.12.1\mingw_64\bin;C:\Qt\Tools\mingw1510_64\bin;C:\Qt\Tools\Ninja;C:\Qt\Tools\CMake_64\bin;C:\Windows\System32;C:\Windows
+cmake cmake --version
+exit 0
+ninja ninja --version
+exit 0
+g++ g++ --version
+exit 0
+build_centers g++ -std=c++17 -O3 -DNDEBUG -ffp-contract=off -Isrc experiments/7D3c_I_baseline/centers.cpp src/grid/Grid.cpp -o build/resultados7D3C_II_pre/centers.exe
+exit 0
+centers build/resultados7D3C_II_pre/centers.exe
+exit 0
+build_transform g++ -std=c++17 -O3 -DNDEBUG -ffp-contract=off -Isrc/scene experiments/7D3a_geometry/ampliacion/transform_probe.cpp src/scene/Scene.cpp -o build/resultados7D3C_II_pre/transform.exe
+exit 0
+transform build/resultados7D3C_II_pre/transform.exe
+exit 0
+neutral_config cmake -S . -B build/resultados7D3C_II_pre/neutral -G Ninja -DCMAKE_BUILD_TYPE=Release -DEN_BUILD_EDITOR=OFF -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64
+exit 0
+neutral_build cmake --build build/resultados7D3C_II_pre/neutral -j 3 --verbose --target grid_test grid_contracts_test grid_review_test
+exit 0
+neutral_ctest ctest --test-dir build/resultados7D3C_II_pre/neutral -C Release -R ^grid_ -V
+exit 0
+editor_config cmake -S . -B build/resultados7D3C_II_pre/editor -G Ninja -DCMAKE_BUILD_TYPE=Release -DEN_BUILD_EDITOR=ON -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64
+exit 0
+editor_build cmake --build build/resultados7D3C_II_pre/editor -j 3 --verbose --target grid_test grid_contracts_test grid_review_test
+exit 0
+editor_ctest ctest --test-dir build/resultados7D3C_II_pre/editor -C Release -R ^grid_ -V
+exit 0

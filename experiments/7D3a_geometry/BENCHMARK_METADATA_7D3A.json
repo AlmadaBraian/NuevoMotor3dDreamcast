@@ -1,0 +1,35 @@
+{
+  "date_local": "2026-12-21",
+  "workspace_head": "4f8f43faa009b13eedce9dc003920d32b051b49f",
+  "branch": "Interfaz_grafica",
+  "os": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor_identifier": "AMD64 Family 23 Model 1 Stepping 1, AuthenticAMD",
+    "logical_processors_visible": 12,
+    "physical_model_and_memory": "Not available: Get-CimInstance was denied in this environment"
+  },
+  "toolchain": {
+    "compiler": "MinGW-w64 GCC 15.1.0 x86_64-posix-seh-rev0",
+    "cmake": "3.30.5",
+    "ninja": "1.12.1",
+    "language_standard": "C++17",
+    "release_flags": "-O3 -DNDEBUG -ffp-contract=off",
+    "cgal_extra_flag": "-frounding-math"
+  },
+  "measurement": {
+    "clock": "std::chrono::steady_clock; durations emitted in microseconds",
+    "repetitions_per_workload": 3,
+    "per_process_timeout_seconds": 240,
+    "process_memory_api": "GetProcessMemoryInfo (PSAPI), working set and peak working set",
+    "excluded_100k_workloads": ["complex", "many"],
+    "cancellation_check": "one 100000-request Clipper run stopped after 1234 candidates and published zero results"
+  },
+  "memory_scope": "Process working set is observed. result_B/reserved_B describe only the test result vector; library allocations and per-operation peaks are not instrumented separately.",
+  "surface_preparation": {
+    "clipper_prepared": "exclusion union once per independent surface",
+    "clipper_local": "exclusion union repeated per cell",
+    "boost_cgal_geos": "source geometry, holes and exclusion union prepared once per independent surface; cell polygon is per candidate"
+  },
+  "workload_scope": "Planar synthetic rings. levels means repeated independent 2D surfaces and does not assign distinct heights. No product-limit or Dreamcast inference."
+}

@@ -1,0 +1,57 @@
+Start testing: Dec 26 02:29 Argentina Standard Time
+----------------------------------------------------------
+3/5 Testing: grid_foundations
+3/5 Test: grid_foundations
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b/grid_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b
+"grid_foundations" start time: Dec 26 02:29 Argentina Standard Time
+Output:
+----------------------------------------------------------
+configuration coordinates identity OK
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"grid_foundations" end time: Dec 26 02:29 Argentina Standard Time
+"grid_foundations" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/5 Testing: grid_contracts
+4/5 Test: grid_contracts
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b/grid_contracts_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b
+"grid_contracts" start time: Dec 26 02:29 Argentina Standard Time
+Output:
+----------------------------------------------------------
+synthetic evidence providers lifecycle queries OK
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"grid_contracts" end time: Dec 26 02:29 Argentina Standard Time
+"grid_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/5 Testing: grid_review
+5/5 Test: grid_review
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b/grid_review_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b
+"grid_review" start time: Dec 26 02:29 Argentina Standard Time
+Output:
+----------------------------------------------------------
+U=1.000000 H01 FAIL
+center known=1 dx=0.5 H02 FAIL
+same context=1 H03 FAIL
+valid=1 H04 FAIL
+valid=1 H05 FAIL
+valid=1 H06 FAIL
+known=1 contract error=0 H07 FAIL
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"grid_review" end time: Dec 26 02:29 Argentina Standard Time
+"grid_review" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 26 02:29 Argentina Standard Time

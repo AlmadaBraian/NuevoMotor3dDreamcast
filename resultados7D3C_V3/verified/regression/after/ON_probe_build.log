@@ -1,0 +1,1 @@
+g++ -std=c++17 -O3 -DNDEBUG -Isrc tests/GridIntegralProbe.cpp build\V3\ON\liben_grid.a build\V3\ON\liben_scene.a -o build\V3\ON\grid_integral.exe

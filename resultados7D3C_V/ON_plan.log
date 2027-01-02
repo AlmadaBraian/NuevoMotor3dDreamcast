@@ -1,0 +1,636 @@
+{
+  "backtraceGraph" :
+  {
+    "commands" :
+    [
+      "add_test"
+    ],
+    "files" :
+    [
+      "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/CMakeLists.txt"
+    ],
+    "nodes" :
+    [
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 20,
+        "parent" : 0
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 23,
+        "parent" : 2
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 54,
+        "parent" : 4
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 59,
+        "parent" : 6
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 63,
+        "parent" : 8
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 67,
+        "parent" : 10
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 70,
+        "parent" : 12
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 73,
+        "parent" : 14
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 76,
+        "parent" : 16
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 79,
+        "parent" : 18
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 84,
+        "parent" : 20
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 87,
+        "parent" : 22
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 94,
+        "parent" : 24
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 99,
+        "parent" : 26
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 104,
+        "parent" : 28
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 108,
+        "parent" : 30
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 112,
+        "parent" : 32
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 134,
+        "parent" : 34
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 138,
+        "parent" : 36
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 142,
+        "parent" : 38
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 146,
+        "parent" : 40
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 149,
+        "parent" : 42
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 153,
+        "parent" : 44
+      }
+    ]
+  },
+  "kind" : "ctestInfo",
+  "tests" :
+  [
+    {
+      "backtrace" : 1,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/scene_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "scene",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 3,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/spatial_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "spatial",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 5,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/manipulation_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "manipulation",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 7,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/sketch_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "sketch",
+      "properties" :
+      [
+        {
+          "name" : "TIMEOUT",
+          "value" : 90.0
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 9,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/surface_ui_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "surface_ui",
+      "properties" :
+      [
+        {
+          "name" : "TIMEOUT",
+          "value" : 45.0
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 11,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/editor_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "editor",
+      "properties" :
+      [
+        {
+          "name" : "TIMEOUT",
+          "value" : 45.0
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 13,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/entities_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "entities",
+      "properties" :
+      [
+        {
+          "name" : "TIMEOUT",
+          "value" : 45.0
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 15,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/assets_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "assets",
+      "properties" :
+      [
+        {
+          "name" : "TIMEOUT",
+          "value" : 45.0
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 17,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/project_ui_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "project_ui",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 19,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/scene_ui_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "scene_ui",
+      "properties" :
+      [
+        {
+          "name" : "TIMEOUT",
+          "value" : 60.0
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 21,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/scene_store_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "scene_store",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 23,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/space_store_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "space_store",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 25,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/process_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "process_integrity",
+      "properties" :
+      [
+        {
+          "name" : "RUN_SERIAL",
+          "value" : true
+        },
+        {
+          "name" : "TIMEOUT",
+          "value" : 900.0
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 27,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/evidence_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "evidence",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 29,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/integrity_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "integrity",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 31,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/store_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "persistence",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 33,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/import_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "import_model",
+      "properties" :
+      [
+        {
+          "name" : "TIMEOUT",
+          "value" : 45.0
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 35,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/grid_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "grid_foundations",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 37,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/grid_contracts_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "grid_contracts",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 39,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/grid_review_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "grid_review",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 41,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/grid_precision_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "grid_precision",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 43,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/grid_generation_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "grid_generation",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    },
+    {
+      "backtrace" : 45,
+      "command" :
+      [
+        "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON/grid_certificate_test.exe"
+      ],
+      "config" : "Release",
+      "name" : "grid_certificate",
+      "properties" :
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/7D3cV/ON"
+        }
+      ]
+    }
+  ],
+  "version" :
+  {
+    "major" : 1,
+    "minor" : 0
+  }
+}

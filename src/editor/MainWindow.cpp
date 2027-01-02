@@ -1,4 +1,16 @@
+#include "Preferences.h"
 #include "MainWindow.h"
+#include "LibraryLayout.h"
+#include "scene/Mapping.h"
+#include "Tactical.h"
+#include "Playtest.h"
+#include <QPushButton>
+#include <QMessageBox>
+#include <QSpinBox>
+#include <QStatusBar>
+#include <QProcess>
+#include "RampInspector.h"
+#include "scene/Spatial.h"
 #include "Viewport.h"
 #include "scene/SampleScene.h"
 
@@ -49,7 +61,7 @@ class TransformField final : public QDoubleSpinBox {
 
 constexpr auto editorStyle = R"(
 QMainWindow, QWidget#panels { background: #0d1119; }
-QWidget#panel, QTreeWidget { background: #202633; border: none; }
+QWidget#panel, QWidget#hierarchyPanel, QWidget#propertyPanel, QTreeWidget { background: #202633; border: none; }
 QMenuBar, QMenu, QStatusBar { background: #171c27; }
 QMenuBar::item { padding: 5px 10px; }
 QMenu::item { padding: 6px 32px 6px 12px; }
@@ -72,9 +84,9 @@ QTreeWidget { padding: 6px 0; outline: none; }
 QTreeWidget::item { height: 32px; padding-left: 3px; }
 QTreeWidget::item:hover { background: #2b3548; }
 QTreeWidget::item:selected { background: #345783; color: white; }
-QLineEdit#search, QDoubleSpinBox { background: #161c27; border: 1px solid #394458;
+QLineEdit#search { background: #161c27; border: 1px solid #394458;
                  border-radius: 4px; padding: 5px 2px; selection-background-color: #365f96; }
-QDoubleSpinBox:focus { border-color: #76adff; }
+
 QToolTip { color: white; background: #303d53; border: 1px solid #53617b; padding: 4px; }
 )";
 
@@ -165,9 +177,7 @@ QVBoxLayout* panel(const QString& title, QWidget* widget)
     auto* layout = new QVBoxLayout(widget);
     layout->setContentsMargins(0,0,0,0);
     layout->setSpacing(0);
-    auto* heading = new QLabel(title);
-    heading->setObjectName("heading");
-    layout->addWidget(heading);
+    widget->setAccessibleName(title);
     return layout;
 }
 
@@ -194,12 +204,24 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     setContextMenuPolicy(Qt::NoContextMenu);
     setStyleSheet(editorStyle);
     createActions();
+    spatialTools();
+    constructionTools();
     auto* panels = new QWidget;
     panels->setObjectName("panels");
     auto* layout = new QHBoxLayout(panels);
     layout->setContentsMargins(0,1,0,1);
     layout->setSpacing(1);
-    layout->addWidget(createHierarchy());
+    auto hierarchy=createHierarchy();hierarchy->setObjectName("hierarchyPanel");setDockOptions(AnimatedDocks|AllowNestedDocks|AllowTabbedDocks|GroupedDragging);
+    auto makeDock=[this](QString id,QString title,QWidget* widget,Qt::DockWidgetArea side){
+        auto dock=new QDockWidget(title,this);dock->setObjectName(id);
+        if(widget){
+            widget->setMaximumWidth(QWIDGETSIZE_MAX);widget->setMinimumWidth(id=="inspectorDock"?278:170);
+            dock->setWidget(widget);
+            connect(dock->toggleViewAction(),&QAction::toggled,widget,[widget](bool on){if(on)widget->show();});
+        }
+        addDockWidget(side,dock);return dock;
+    };
+    auto treeDock=makeDock("hierarchyDock","Jerarquía",hierarchy,Qt::LeftDockWidgetArea);
     auto* center = new QWidget;
     auto* centerLayout = new QVBoxLayout(center);
     centerLayout->setContentsMargins(0,0,0,0);
@@ -210,31 +232,162 @@ MainWindow::MainWindow(Scene& scene) : scene_(scene), viewport_(new Viewport(sce
     headerLayout->setContentsMargins(0,0,0,0);
     headerLayout->addWidget(viewButton_);
     headerLayout->addStretch();
+    auto* context=new QLabel;
+    context->setObjectName("sceneContext");
+    context->setTextFormat(Qt::PlainText);
+    context->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+    context->setAlignment(Qt::AlignRight|Qt::AlignVCenter);
+    context->setStyleSheet("color:#bcd2ef;padding-right:14px;");
+    headerLayout->addWidget(context,3);
     centerLayout->addWidget(header);
     centerLayout->addWidget(viewport_, 1);
     layout->addWidget(center, 1);
-    layout->addWidget(createInspector());
+    auto* inspector=createInspector();
+    inspector->setObjectName("propertyPanel");auto inspectorDock=makeDock("inspectorDock","Inspector",inspector,Qt::RightDockWidgetArea);
+    auto tacticalDock=makeDock("tacticalDock","Cuadrícula táctica",nullptr,Qt::RightDockWidgetArea);
+    tacticalDock->hide();
+    auto* toggle=new QToolButton;
+    toggle->setObjectName("tacticalToggle");
+    toggle->setText(tr("Panel táctico"));
+    toggle->setCheckable(true);
+    toggle->setToolTip(tr("Configuración e inspección temporal de casillas"));
+    auto runGame=new QPushButton("▶  Ejecutar juego");
+    runGame->setObjectName("runGame");runGame->setShortcut(QKeySequence(Qt::Key_F5));
+    runGame->setToolTip("F5 · Ejecutar la escena actual en una sesión temporal");
+    runGame->setStyleSheet("QPushButton{background:#17665e;color:white;border-radius:4px;padding:6px 11px;font-weight:bold;} QPushButton:hover{background:#218876;}");
+    auto editMode=new QLabel("EDICIÓN");
+    editMode->setStyleSheet("color:#92afcb;font-size:11px;font-weight:bold;padding-right:5px;");
+    headerLayout->addWidget(editMode);
+    auto cameras=new QPushButton("Cámaras y controles");
+    cameras->setObjectName("gameSettings");
+    headerLayout->addWidget(cameras);
+    connect(cameras,&QPushButton::clicked,this,&MainWindow::cameraInspector);
+    headerLayout->addWidget(runGame);
+    headerLayout->addWidget(toggle);
+    connect(runGame,&QPushButton::clicked,this,[this]{
+        if(viewport_->dragging()){statusBar()->showMessage("Terminá el arrastre antes de ejecutar.");return;}
+        openPlaytest(this,*viewport_,scene_,store_.project.id);
+    });
+    auto ensureTactical=[=]{
+        if(!viewport_->tactical){
+            viewport_->tactical=makeTactical(*viewport_,scene_,store_.project.id);
+            viewport_->tactical->setMaximumWidth(QWIDGETSIZE_MAX);
+            viewport_->tactical->setMinimumWidth(210);
+            tacticalDock->setWidget(viewport_->tactical);
+            // Opening the dock is passive. Explicit pawn selection owns the next click.
+            auto choose=viewport_->tactical->findChild<QPushButton*>("motionSelect");
+            connect(choose,&QPushButton::clicked,viewport_,[v=viewport_]{
+                if(v->brush_!=Viewport::Brush::Entity&&!v->dragging())v->setBrush(Viewport::Brush::Entity);
+            });
+            viewport_->tactical->show();
+        }
+    };
+    connect(toggle,&QToolButton::toggled,this,[=](bool on){
+        if(on)ensureTactical();
+        tacticalDock->setVisible(on);if(on)tacticalDock->raise();
+        viewport_->update();
+    });
+    connect(tacticalDock->toggleViewAction(),&QAction::toggled,this,[=](bool on){
+        if(on)ensureTactical();
+        QSignalBlocker block(toggle);toggle->setChecked(on);viewport_->update();
+    });
+    connect(viewport_,&Viewport::brushChanged,this,[=]{
+
+        bool edge=viewport_->brush_==Viewport::Brush::EdgeRamp;
+        if(edge&&!viewport_->rampInspector_){
+            viewport_->rampInspector_=new RampInspector(*viewport_);
+            layout->addWidget(viewport_->rampInspector_);
+        }
+        if(auto panel=viewport_->rampInspector_){
+            panel->setVisible(edge);
+            if(edge)panel->begin();
+        }
+
+    });
     setCentralWidget(panels);
-    statusBar()->addWidget(new QLabel(tr("   Clic para seleccionar    ·    Alt + izquierdo para girar    ·    Derecho o central para desplazar    ·    Rueda para zoom")));
+    statusBar()->showMessage(tr("Clic para seleccionar    ·    Alt + izquierdo para girar    ·    Derecho o central para desplazar    ·    Rueda para zoom"));
     count_ = new QLabel;
     statusBar()->addPermanentWidget(count_);
     rebuild();
     connect(viewport_, &Viewport::selectionRequested, this, &MainWindow::select);
-    connect(viewport_, &Viewport::transformPreview, this, &MainWindow::apply);
-    connect(viewport_, &Viewport::transformFinished, this, &MainWindow::commit);
+    connect(viewport_, &Viewport::transformPreview, this, [this](const Uuid& id,const Transform& local){
+        if(viewport_->attachEdges_)statusBar()->showMessage(viewport_->attachedTo_);
+        apply(id,local);
+    });
+    connect(viewport_, &Viewport::transformFinished, this, [this](Uuid id,Transform before,Transform after){
+        auto correction=viewport_->precisionMove_;
+        auto message=viewport_->attachedTo_;
+        bool aligned=viewport_->aligned_;
+        if(aligned&&!viewport_->contactWarning_.isEmpty()){
+            apply(id,before);
+            auto prompt=QString("Se perderá el contacto certificado entre estos bordes y puede interrumpirse el recorrido.\n%1\n%2\n¿Continuar con el ajuste?")
+                .arg(viewport_->contactWarning_,message);
+            if(QMessageBox::question(this,"Revisar contactos",prompt,QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes)return;
+            if(!correction)apply(id,after);
+        }
+        if(correction){
+            statusBar()->clearMessage();
+            apply(id,before);
+            const auto& [target,adjusted]=*correction;
+            auto& other=scene_.entity(target);
+            if(locked_.count(target)){
+                statusBar()->showMessage("No se puede compensar la precisión · La otra figura está bloqueada",6000);
+                return;
+            }
+            auto delta=adjusted.position;
+            for(int i=0;i<3;++i)delta[i]-=other.local.position[i];
+            auto prompt=QString("Para alinear en la escena hay que mover también %1 (X %2, Y %3, Z %4 m). Esto puede separar otros bordes. Ambas figuras se deshacen juntas.\n%5\n¿Aplicar?")
+                .arg(QString::fromStdString(other.name)).arg(delta[0],0,'g',9).arg(delta[1],0,'g',9).arg(delta[2],0,'g',9).arg(message);
+            if(QMessageBox::question(this,"Compensar precisión",prompt,QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes)return;
+            auto next=state();
+            next.scene.setTransform(id,after);next.scene.setTransform(target,adjusted);
+            push(std::move(next));
+            if(scene_.entity(target).local.position!=adjusted.position)return;
+        }else commit(id,before,after);
+        if(!message.isEmpty()&&scene_.entity(id).local.position==after.position)
+            statusBar()->showMessage(aligned?message.remove(" · Confirmar compensación")+" · Revisá Diagnóstico de conexiones":message,6000);
+    });
     select(scene.entities().empty() ? Uuid{} : scene.entities().front().id);
     viewport_->setFocus();
     resize(QSize(1320, 800).boundedTo(screen()->availableGeometry().size() * 0.9));
+    prefs::install(*this,*viewport_,store_);
+    #include "Workspace.inl"
+    auto saved=panels::preferences().value("libraries33").toByteArray();
+    if(!saved.isEmpty()){
+        if(panels::preferences().value("hasResources33").toBool()&&!library_){openLibrary();library_->hide();}
+        panels::restore(*this,saved);
+        if(views01.isEmpty()){
+            // Older layouts contain libraries only. Avoid stacking two tall docks.
+            for(auto d:{textureDock,findChild<QDockWidget*>("library")}){
+                if(!d||d->isHidden()||d->isFloating())continue;
+                auto peer=dockWidgetArea(d)==Qt::LeftDockWidgetArea?treeDock:inspectorDock;
+                if(!peer->isHidden()&&tabifiedDockWidgets(d).isEmpty())tabifyDockWidget(peer,d);
+            }
+        }
+    }
+    connect(qApp,&QGuiApplication::screenRemoved,this,[this]{panels::recover(*this);});
+    for(auto screen:QGuiApplication::screens())
+        connect(screen,&QScreen::availableGeometryChanged,this,[this]{panels::recover(*this);});
 }
 
 void MainWindow::createActions()
 {
     auto* file = menuBar()->addMenu(tr("&Archivo"));
     projectActions(file);
+    sceneActions(file);
     entityActions(file);
-    auto* library = entities_->addAction(tr("Biblioteca"), QKeySequence("Ctrl+B"), this, &MainWindow::openLibrary);
+    auto* library=new QAction(tr("Biblioteca"),this);
+    library->setObjectName("resourcesAction");library->setShortcut(QKeySequence("Ctrl+B"));
+    library->setCheckable(true);
+    connect(library,&QAction::triggered,this,[this](bool on){if(on)openLibrary();else if(library_)library_->hide();});
+    addAction("Restablecer disposición de bibliotecas",this,[this]{panels::reset(*this);})
+        ->setObjectName("resetLibraries");
     connect(viewport_, &Viewport::placed, this, [this](const Asset& asset, QVector3D p) {
         instantiate(asset.name, asset.mesh, {p.x(), p.y(), p.z()});
+    });
+    file->addAction(tr("Abrir ejemplo 3D en otra ventana"),this,[this]{
+        if(!QProcess::startDetached(QCoreApplication::applicationFilePath(),{"--demo-3d"}))
+            statusBar()->showMessage("No se pudo abrir el ejemplo 3D.");
     });
     file->addAction(tr("&Salir"), QKeySequence::Quit, this, &QWidget::close);
     auto* edit = menuBar()->addMenu(tr("&Edición"));
@@ -249,8 +402,8 @@ void MainWindow::createActions()
     connect(&history_, &QUndoStack::canUndoChanged, undo, &QAction::setEnabled);
     connect(&history_, &QUndoStack::canRedoChanged, redo, &QAction::setEnabled);
     edit->addSeparator();
-    auto* view = menuBar()->addMenu(tr("&Vista"));
-    auto* bar = addToolBar(tr("Vista"));
+    auto* view = menuBar()->addMenu(tr("&Vista"));view->setObjectName("viewMenu");
+    auto* bar = addToolBar(tr("Vista"));bar->setObjectName("editorTools");
     bar->setMovable(false);
     bar->setFloatable(false);
     bar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -273,7 +426,9 @@ void MainWindow::createActions()
     }
     connect(grid, &QAction::toggled, viewport_, &Viewport::showGrid);
     connect(axes, &QAction::toggled, viewport_, &Viewport::showAxes);
-    view->addActions(bar->actions());
+    frame->setObjectName("framePane");reset->setObjectName("resetPane");
+    for(auto a:bar->actions())bar->removeAction(a);
+    bar->setIconSize(QSize(16,16));
 
     view->addSeparator();
     viewButton_ = new QToolButton;
@@ -301,7 +456,6 @@ void MainWindow::createActions()
     addView(View::Side, tr("Lateral"));
     viewport_->setView(View::Perspective);
 
-    bar->addSeparator();
     auto* tools = new QActionGroup(this);
     auto addTool = [&](Tool tool, Icon symbol, const QString& title, const QString& tip) {
         auto* action = bar->addAction(icon(symbol), title);
@@ -317,6 +471,7 @@ void MainWindow::createActions()
     addTool(Tool::Scale, Icon::Scale, tr("Escalar"), tr("Modificar la escala local"));
     bar->addSeparator();
     auto* snap = bar->addAction(icon(Icon::Snap), tr("Ajuste"));
+    snap->setObjectName("snap");
     snap->setCheckable(true);
     snap->setShortcut(QKeySequence("Ctrl+G"));
     snap->setAutoRepeat(false);
@@ -330,11 +485,34 @@ void MainWindow::createActions()
     interval->setValue(1);
     interval->setSuffix(tr(" m"));
     interval->setKeyboardTracking(false);
-    bar->addWidget(interval);
+    auto contextField=[bar](QWidget* field,QAction* action){
+        auto host=new QWidget;auto row=new QHBoxLayout(host);row->setContentsMargins(0,0,0,0);
+        row->addWidget(field);bar->addWidget(host);field->hide();
+        QObject::connect(action,&QAction::toggled,field,&QWidget::setVisible);
+    };
+    contextField(interval,snap);
+    bar->addSeparator();
+    auto attach=bar->addAction(icon(Icon::Snap),"Anclar");
+    attach->setCheckable(true);attach->setObjectName("attachEdges");
+    attach->setToolTip("Anclaje magnético · Mover en X/Z acerca bordes y vértices. Y iguala cotas. En rampas, acercá el extremo con X/Z o Y y revisá XYZ antes de soltar. Al dibujar toma vértices, medios y bordes. Tiene prioridad sobre Ajuste.");
+    auto radius=new QSpinBox;
+    radius->setObjectName("magnetRadius");
+    radius->setRange(1,80);radius->setValue(viewport_->attractionPixels_);
+    radius->setSuffix(" px");radius->setPrefix("Radio ");
+    radius->setAccessibleName("Radio de atracción magnética en píxeles");
+    radius->setToolTip("Distancia de atracción en pantalla. No modifica las reglas de movimiento.");
+    contextField(radius,attach);
+    connect(radius,&QSpinBox::valueChanged,this,[this](int value){viewport_->attractionPixels_=value;});
+    connect(attach,&QAction::toggled,this,[this](bool on){
+        auto v=viewport_;
+        v->attachEdges_=on;v->attachedTo_.clear();v->cursor3_.reset();v->update();
+        statusBar()->showMessage(on?"Anclaje magnético activo · Arrastrá una flecha de Mover":"Anclaje magnético desactivado",3500);
+    });
     bar->addSeparator();
     bar->addAction(library);
     auto updateSnap = [this, snap, interval] {
-        viewport_->setSnap(snap->isChecked() ? float(interval->value()) : 0.f);
+        viewport_->panes_[viewport_->active_].pitch=interval->value();
+        viewport_->setSnap(snap->isChecked() ? interval->value() : 0.);
     };
     connect(snap, &QAction::toggled, this, updateSnap);
     connect(interval, &QDoubleSpinBox::valueChanged, this, updateSnap);
@@ -407,7 +585,7 @@ void MainWindow::rebuild()
     const QSignalBlocker block(tree_);
     tree_->clear();
     rows_.clear();
-    count_->setText(tr("%1 entidades    ·    Solo en memoria   ").arg(scene_.entities().size()));
+    refreshSceneStatus();
     for (const auto& entity : scene_.entities()) {
         auto* parent = entity.parent.empty() ? tree_->invisibleRootItem() : rows_.at(entity.parent);
         auto* row = new QTreeWidgetItem(parent, {QString::fromStdString(entity.name)});
@@ -416,9 +594,15 @@ void MainWindow::rebuild()
         row->setToolTip(0, id);
         if (hidden_.count(entity.id)) row->setForeground(0, QColor("#8994a7"));
         if (locked_.count(entity.id)) row->setText(0, row->text(0) + "  🔒");
-        row->setIcon(0, icon(entity.mesh.resource.empty() ? Icon::Axes :
+        row->setIcon(0, icon(entity.camera ? Icon::Frame : entity.mesh.resource.empty() ? Icon::Axes :
                              entity.mesh == sample::plane ? Icon::Grid : entity.mesh == sample::cube ? Icon::Cube :
                              entity.mesh == sample::sphere ? Icon::Sphere : entity.mesh == sample::cylinder ? Icon::Cylinder : Icon::Frame));
+        const auto issue=problem(entity);
+        if(!issue.isEmpty()){
+            row->setText(0,"⚠ "+row->text(0));
+            row->setForeground(0,QColor("#ff92cc"));
+            row->setToolTip(0,issue+"\n"+id);
+        }
         rows_.emplace(entity.id, row);
     }
     tree_->expandAll();
@@ -486,6 +670,21 @@ QWidget* MainWindow::createInspector()
     connect(visible_, &QCheckBox::clicked, this, [this] { manage("visible"); });
     connect(lock_, &QCheckBox::clicked, this, [this] { manage("lock"); });
     layout->addLayout(form);
+    auto spatial=new QToolButton;
+    spatial->setObjectName("spatial");
+    spatial->setText("Superficies y niveles…");
+    auto optics=new QPushButton("Administrar cámara");
+    cameraTools_=optics;optics->setObjectName("cameraInspector");optics->hide();
+    layout->addWidget(optics);
+    connect(optics,&QPushButton::clicked,this,&MainWindow::cameraInspector);
+    layout->addWidget(spatial);
+    auto paint=new QPushButton("Materiales y UV…");paint->setObjectName("materialInspector");
+    layout->addWidget(paint);connect(paint,&QPushButton::clicked,this,&MainWindow::materialStudio);
+    auto summary=new QLabel;summary->setWordWrap(true);summary->setObjectName("effectiveMaterial");
+    layout->addWidget(summary);
+    connect(spatial,&QToolButton::clicked,this,[this]{spatialEditor(viewport_->brush_==Viewport::Brush::Select?viewport_->support_:Uuid{});});
+    connect(viewport_,&Viewport::surfaceRequested,this,[this](Uuid id){spatialEditor(id);});
+    connect(viewport_,&Viewport::supportAt,this,[this](Point p){spatialEditor({},p);});
     layout->addStretch();
     return pane;
 }
@@ -508,6 +707,26 @@ void MainWindow::sync()
         selection_.insert(row->data(0, Qt::UserRole).toString().toStdString());
     selected_ = selection_.size() == 1 ? *selection_.begin() : Uuid{};
     const auto id = selected_;
+    bool zone=!id.empty()&&scene_.entity(id).zone.has_value();
+    static_cast<QPushButton*>(cameraTools_)->setText(zone?"Zona · Condiciones y cámara":"Administrar cámara");
+    cameraTools_->setVisible(zone||(!id.empty()&&scene_.entity(id).camera.has_value()));
+    cameraTools_->setEnabled(editable());
+    auto paint=findChild<QPushButton*>("materialInspector");
+    auto summary=findChild<QLabel*>("effectiveMaterial");
+    bool compatible=!id.empty()&&(scene_.entity(id).building||scene_.entity(id).mesh==sample::cube||!scene_.entity(id).instance.id.empty());
+    paint->setVisible(compatible);paint->setEnabled(editable());summary->setVisible(compatible);
+    if(compatible){
+        auto& e=scene_.entity(id);
+        QString label=e.instance.id.empty()?"Acabado de construcción":"Materiales glTF";
+        if(e.building&&e.building->appearance){
+            auto& bindings=e.building->appearance->slotsByTarget;
+            if(bindings.size()==1&&bindings.count(mapping::Whole)){
+                auto& a=bindings.at(mapping::Whole);
+                label=QString("%1 · U/V %2 × %3 · %4°").arg(QString::fromStdString(a.material->name)).arg(a.projection.repeat[0]).arg(a.projection.repeat[1]).arg(a.projection.degrees);
+            }else label=QString("%1 asignaciones · Ver caras y regiones").arg(bindings.size());
+        }
+        summary->setText(label);
+    }
     viewport_->select(editable() && !hidden_.count(id) ? id : Uuid{}, selection_, hidden_);
     auto check = [&](QCheckBox* box, const Ids& flags, bool inverse) {
         size_t n = 0;
@@ -539,8 +758,11 @@ void MainWindow::sync()
     QString type = entity.mesh.resource.empty() ? tr("Sin malla") : tr("Recurso no disponible");
     for (const auto& asset : viewport_->catalog())
         if (asset.mesh==entity.mesh) { type = asset.name; break; }
-    mesh_->setText(tr("Malla   ·   %1").arg(type));
-    mesh_->setToolTip(QString::fromStdString(entity.mesh.resource));
+    const auto issue=problem(entity);
+    mesh_->setText(issue.isEmpty()?tr("Malla   ·   %1").arg(type):"⚠ "+issue);
+    if(entity.zone)mesh_->setText("Zona de cámara · Centro local");
+    if(entity.camera)mesh_->setText("Cámara · Posición del pivote");
+    mesh_->setToolTip(QString::fromStdString(entity.mesh.catalog+"/"+entity.mesh.resource+"\n"+entity.instance.id));
 }
 
 void MainWindow::refreshFields()
@@ -573,11 +795,20 @@ void MainWindow::edit(int group, int axis, double value)
 {
     if (!editable() || viewport_->dragging() || value < (group == 2 ? .01 : -9999))
         return;
+    auto adjust=[&](Transform& local){
+        if(group==0){
+            auto desired=local.position;desired[axis]=float(value);translateTo(local,desired);
+        }else{
+            (local.*properties[group])[axis]=float(value);
+            refreshPosition(local);
+        }
+    };
+    try{
     if (selection_.size() > 1) {
         auto next = state();
         for (const auto& id : selection_) {
             auto local = scene_.entity(id).local;
-            (local.*properties[group])[axis] = float(value);
+            adjust(local);
             next.scene.setTransform(id, local);
         }
         push(std::move(next));
@@ -585,8 +816,9 @@ void MainWindow::edit(int group, int axis, double value)
     }
     const auto& before = scene_.entity(selected_).local;
     auto local = before;
-    (local.*properties[group])[axis] = float(value);
+    adjust(local);
     commit(selected_, before, local);
+    }catch(const std::exception& ex){statusBar()->showMessage(ex.what());refreshFields();}
 }
 
 void MainWindow::apply(const Uuid& id, const Transform& local)
@@ -600,8 +832,18 @@ void MainWindow::apply(const Uuid& id, const Transform& local)
 void MainWindow::commit(const Uuid& id, const Transform& before, const Transform& after)
 {
     if (before.position == after.position && before.rotationDegrees == after.rotationDegrees &&
-        before.scale == after.scale)
+        before.scale == after.scale && before.constructed==after.constructed)
         return;
+    for(auto& e:scene_.entities())if(e.building&&!e.building->exclusion.empty()){
+        auto next=state();
+        next.scene.setTransform(id,after);
+        apply(id,before);
+        push(std::move(next));
+        return;
+    }
+    if(!scene_.space.empty())try{
+        Scene candidate=scene_;candidate.setTransform(id,after);validate(candidate);
+    }catch(const std::exception& e){apply(id,before);statusBar()->showMessage(e.what());return;}
     history_.push(new TransformCommand(*this, id, before, after));
 }
 

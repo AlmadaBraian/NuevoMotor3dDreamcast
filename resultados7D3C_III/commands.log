@@ -1,0 +1,69 @@
+compile_bridge g++ -std=c++17 -ffp-contract=off -O3 -DNDEBUG -Isrc experiments\7D3c_III\bridge.cpp src/grid/Grid.cpp src/grid/Precision.cpp src/grid/Preparation.cpp src/scene/Scene.cpp src/scene/Spatial.cpp -o build\III\bridge.exe 0 21.4822
+bridge build\III\bridge.exe 0 0.127
+compiler g++ --version 0 0.0205
+configure cmake -S experiments\7D3a_geometry\ampliacion -B build\III\hist -G Ninja -DCMAKE_BUILD_TYPE=Release -DDEPS=C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/III 0 32.5874
+compile cmake --build build\III\hist --target component_probe -j 2 --verbose 0 116.8661
+overlay build\III\hist\component_probe.exe boost 1 0 0.6733
+overlay build\III\hist\component_probe.exe clipper 1000000 0 0.0113
+overlay build\III\hist\component_probe.exe clipper 1000000000 0 0.0094
+overlay build\III\hist\component_probe.exe boost 1 0 0.0314
+overlay build\III\hist\component_probe.exe clipper 1000000 0 0.0286
+overlay build\III\hist\component_probe.exe clipper 1000000000 0 0.0216
+overlay build\III\hist\component_probe.exe clipper 4398046511104 0 0.0238
+compile_native g++ -std=c++17 -O3 -DNDEBUG -ffp-contract=off -Ibuild/III/boost_1_93_0 -Ibuild/III/Clipper2-Clipper2_3.0.0/CPP/Clipper2Lib/include experiments\7D3c_III\native.cpp build\III\hist\clipper2\libClipper2.a -lpsapi -o build\III\native.exe 0 40.3405
+In file included from experiments\7D3c_III\native.cpp:3:
+experiments\7D3c_III\../7D3a_geometry/ampliacion/component_probe.cpp: In function 'int unused_historical_main(int, char**)':
+experiments\7D3c_III\../7D3a_geometry/ampliacion/component_probe.cpp:278:1: warning: control reaches end of non-void function [-Wreturn-type]
+  278 | }
+      | ^
+bench build\III\native.exe bench 1 100 -1 100 0 0.0748
+bench build\III\native.exe bench 1 100 17 100 0 0.0129
+bench build\III\native.exe bench 1 100 -1 31 0 0.0119
+bench build\III\native.exe bench 1000000 100 -1 100 0 0.0125
+bench build\III\native.exe bench 1000000 100 17 100 0 0.0161
+bench build\III\native.exe bench 1000000 100 -1 31 0 0.0114
+bench build\III\native.exe bench 1000000000 100 -1 100 0 0.0123
+bench build\III\native.exe bench 1000000000 100 17 100 0 0.0103
+bench build\III\native.exe bench 1000000000 100 -1 31 0 0.0117
+bench build\III\native.exe bench 1000000 100 -1 100 0 0.0102
+bench build\III\native.exe bench 1000000000 100 -1 100 0 0.0107
+bench build\III\native.exe bench 1 100 -1 100 0 0.0141
+bench build\III\native.exe bench 1000000000 100 -1 100 0 0.0101
+bench build\III\native.exe bench 1 100 -1 100 0 0.0128
+bench build\III\native.exe bench 1000000 100 -1 100 0 0.0126
+bench build\III\native.exe bench 1 1000 -1 1000 0 0.0504
+bench build\III\native.exe bench 1000000 1000 -1 1000 0 0.0234
+bench build\III\native.exe bench 1000000000 1000 -1 1000 0 0.0269
+bench build\III\native.exe bench 1000000 1000 -1 1000 0 0.0225
+bench build\III\native.exe bench 1000000000 1000 -1 1000 0 0.0214
+bench build\III\native.exe bench 1 1000 -1 1000 0 0.0453
+bench build\III\native.exe bench 1000000000 1000 -1 1000 0 0.0233
+bench build\III\native.exe bench 1 1000 -1 1000 0 0.0516
+bench build\III\native.exe bench 1000000 1000 -1 1000 0 0.0248
+bench build\III\native.exe bench 1 10000 -1 10000 0 0.3791
+bench build\III\native.exe bench 1000000 10000 -1 10000 0 0.1182
+bench build\III\native.exe bench 1000000000 10000 -1 10000 0 0.1284
+bench build\III\native.exe bench 1000000 10000 -1 10000 0 0.1115
+bench build\III\native.exe bench 1000000000 10000 -1 10000 0 0.1128
+bench build\III\native.exe bench 1 10000 -1 10000 0 0.323
+bench build\III\native.exe bench 1000000000 10000 -1 10000 0 0.1171
+bench build\III\native.exe bench 1 10000 -1 10000 0 0.3785
+bench build\III\native.exe bench 1000000 10000 -1 10000 0 0.1217
+bench build\III\native.exe bench 1 100000 -1 100000 0 3.2713
+bench build\III\native.exe bench 1000000 100000 -1 100000 0 1.0474
+bench build\III\native.exe bench 1000000000 100000 -1 100000 0 1.1062
+point build\III\native.exe class 1 0 0.0113
+point build\III\native.exe class 1000000 0 0.0127
+point build\III\native.exe class 1000000000 0 0.0115
+point build\III\native.exe class 4398046511104 0 0.0121
+bench build\III\native.exe bench 1000000 100000 -1 100000 0 1.1211
+bench build\III\native.exe bench 1000000000 100000 -1 100000 0 1.0939
+bench build\III\native.exe bench 1 100000 -1 100000 0 3.4159
+bench build\III\native.exe bench 1000000000 100000 -1 100000 0 1.079
+bench build\III\native.exe bench 1 100000 -1 100000 0 3.234
+bench build\III\native.exe bench 1000000 100000 -1 100000 0 1.0281
+compile_trace g++ -std=c++17 -O3 -DNDEBUG -ffp-contract=off -Ibuild/III -Ibuild/III/boost_1_93_0 -Ibuild/III/Clipper2-Clipper2_3.0.0/CPP/Clipper2Lib/include experiments\7D3c_III\trace.cpp build\III\hist\clipper2\libClipper2.a -lpsapi -o build\III\trace.exe 0 34.1547
+trace build\III\trace.exe 1 0 0.078
+trace build\III\trace.exe 1000000 0 0.0112
+trace build\III\trace.exe 1000000000 0 0.0123
+trace build\III\trace.exe 4398046511104 0 0.0123

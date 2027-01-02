@@ -1,0 +1,48 @@
+diff --git a/README.md b/README.md
+index 5c867ff..a97d73a 100644
+--- a/README.md
++++ b/README.md
+@@ -12,7 +12,7 @@ Enlace Nocturno Editor es una herramienta de autoría y previsualización en Win
+ - [6D](INFORME_ETAPA6D.md) incorporó varias escenas por proyecto, una activa a la vez, con entidades, relaciones, transformaciones, instancias, metadatos y referencias sin resolver. El historial de edición es de sesión.
+ - [6E](INFORME_ETAPA6E.md) comprobó integridad, recuperación y concurrencia local y midió rendimiento en Windows. Registró [13/13 suites aprobadas](resultados6E/ctest.txt) y 126 interrupciones de operaciones. El alcance es guardado manual en disco fijo local, carpetas de confianza y escritores cooperantes. No se demostró durabilidad ante pérdida de energía.
+ 
+-La [investigación 7A](docs/ARCHITECTURE.md#14-antecedentes-espaciales-y-de-combate) concluyó y **7B consolidó el diseño de A-139**. La selección geométrica y la guía de colocación del editor no implementan transitabilidad ni movimiento táctico. [7C, editor de superficies transitables](docs/ROADMAP.md#7c--editor-de-superficies-transitables) incorpora autoría, previsualización y persistencia. [7C.1](PROTOTIPO.md#etapa-7c1--edición-visual-de-superficies) añade dibujo en el visor y edición de vértices. En la [ejecución final de CTest](resultadosCierre7C/ctest.txt) pasaron las 17 suites Release en una sola corrida. Ver [informe de cierre](INFORME_CIERRE_ETAPA7C.md). La manipulación de superficies completas queda [pendiente de definición](docs/TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas). El diseño de [A-143](docs/TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel) está aprobado y documentado. Su implementación sigue pendiente.
++La [investigación 7A](docs/ARCHITECTURE.md#14-antecedentes-espaciales-y-de-combate) concluyó y **7B consolidó el diseño de A-139**. La selección geométrica y la guía de colocación del editor no implementan transitabilidad ni movimiento táctico. [7C, editor de superficies transitables](docs/ROADMAP.md#7c--editor-de-superficies-transitables) incorpora autoría, previsualización y persistencia. [7C.1](PROTOTIPO.md#etapa-7c1--edición-visual-de-superficies) añade dibujo en el visor y edición de vértices. En la [ejecución final de CTest](resultadosCierre7C/ctest.txt) pasaron las 17 suites Release en una sola corrida. Ver [informe de cierre](INFORME_CIERRE_ETAPA7C.md). La manipulación de superficies completas queda [pendiente de definición](docs/TECHNICAL_DECISIONS.md#edición-futura-de-superficies-completas). El diseño de [A-143](docs/TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel) está aprobado y documentado. El autor aprobó el cierre documental de 7D.2 y la subdivisión de 7D.3 en bloques 7D.3a a 7D.3f. Solo autorizó iniciar 7D.3a, evaluación experimental de algoritmos geométricos. La implementación funcional sigue pendiente.
+ 
+ ## Objetivos
+ 
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+index 8af95b8..0370597 100644
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -77,13 +77,15 @@ La serie 7A–7G desarrolla [A-139](TECHNICAL_DECISIONS.md#a-139--sistema-espaci
+ 
+ ### 7D — Cuadrícula táctica multinivel
+ 
+-Numeración del prototipo de Windows, independiente de la organización general de esta hoja de ruta. La [investigación 7D.1](../INFORME_ETAPA7D1.md) precedió a las doce decisiones técnicas aprobadas de 7D.2. La auditoría formal de consistencia terminó. H01–H04 resolvieron contractualmente las cuatro ambigüedades y se incorporaron con las decisiones a [A-143](TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel). **Cierre formal de 7D.2 pendiente de revisión del autor. Implementación sin iniciar.**
++Numeración del prototipo de Windows, independiente de la organización general de esta hoja de ruta. La [investigación 7D.1](../INFORME_ETAPA7D1.md) precedió a las doce decisiones técnicas aprobadas de 7D.2. La auditoría formal de consistencia terminó. H01–H04 resolvieron contractualmente las cuatro ambigüedades y se incorporaron con las decisiones a [A-143](TECHNICAL_DECISIONS.md#a-143--cuadrícula-táctica-multinivel). **El autor aprobó el cierre documental de 7D.2 y A-143 con sus 217 reglas. Implementación funcional pendiente.**
+ 
+ Se parte de la autoría aceptada de 7C y 7C.1. El alcance comprende generación, representación, consulta, inspección y persistencia de la cuadrícula. La propuesta previa incluía diagonales, esquinas, costo, huellas, giros, desniveles y permisos de paso. Se conservan sus decisiones funcionales y P-165 fuera de esta entrega. No incluye movimiento, rutas, conexiones funcionales, ocupación dinámica, reservas, combate, plataformas en ejecución, físicas, P-172 ni exportación definitiva.
+ 
+ #### 7D.3 — Modelo neutral y generación
+ 
+-Requiere autorización expresa. Resolver configuración e identidad contextual, altura mundial, cobertura proyectada, componentes, unión de restricciones, consultas multinivel, regeneración e invalidación. Verificar con pruebas unitarias, oráculos analíticos, casos límite y comparaciones independientes, sin Qt ni OpenGL. Medir la precisión heredada y justificar las tolerancias. Probar continuidad de referencias, deshacer y rehacer sobre estados en memoria, cancelación y descarte de resultados obsoletos.
++El autor aprobó la subdivisión de 7D.3 en los bloques 7D.3a a 7D.3f. Solo está autorizado el inicio de **7D.3a — Evaluación experimental de algoritmos geométricos**, con banco aislado. Los bloques 7D.3b a 7D.3f requieren autorización posterior.
++
++Alcance previsto del conjunto de 7D.3. Resolver configuración e identidad contextual, altura mundial, cobertura proyectada, componentes, unión de restricciones, consultas multinivel, regeneración e invalidación. Verificar con pruebas unitarias, oráculos analíticos, casos límite y comparaciones independientes, sin Qt ni OpenGL. Medir la precisión heredada y justificar las tolerancias. Probar continuidad de referencias, deshacer y rehacer sobre estados en memoria, cancelación y descarte de resultados obsoletos.
+ 
+ Puede comenzar con entradas y resultados en memoria. Toda estructura de autoría introducida para uso persistente deberá contar con [almacenamiento recuperable](PROJECT_FORMAT.md#persistencia-táctica-de-a-143) desde su incorporación, antes de habilitar modificaciones permanentes. Si se necesita antes de 7D.4, adelantar el soporte correspondiente o mantener la entrada aislada en memoria.
+ 
+diff --git a/docs/TECHNICAL_DECISIONS.md b/docs/TECHNICAL_DECISIONS.md
+index de8e15d..28fc3b4 100644
+--- a/docs/TECHNICAL_DECISIONS.md
++++ b/docs/TECHNICAL_DECISIONS.md
+@@ -257,7 +257,7 @@ El autor aprobó los [contratos de escena](PROJECT_FORMAT.md#contratos-espaciale
+ 
+ ### A-143 — Cuadrícula táctica multinivel
+ 
+-**Aprobada y documentada en 7D.2.** El ejecutable de 7C.1 no ofrece esta cuadrícula. Implementación y verificación funcional pendientes. La incorporación no aprueba el cierre formal ni autoriza 7D.3.
++**Aprobada y documentada en 7D.2.** El ejecutable de 7C.1 no ofrece esta cuadrícula. Implementación y verificación funcional pendientes. El autor aprobó el cierre documental de 7D.2, A-143 con sus 217 reglas y la subdivisión 7D.3a–7D.3f. Solo autorizó iniciar la evaluación experimental de algoritmos geométricos de 7D.3a.
+ 
+ El bloque desarrolla A-139 y conserva A-138 y A-140 a A-142. Léase junto con el [modelo geométrico](SCENE_MODEL.md#geometría-táctica-de-a-143), la [arquitectura](ARCHITECTURE.md#generación-táctica-de-a-143), el [contrato lógico de persistencia](PROJECT_FORMAT.md#persistencia-táctica-de-a-143) y la [secuencia del prototipo](ROADMAP.md#7d--cuadrícula-táctica-multinivel). El registro conserva las alternativas aprobadas. Las reglas de 7D-01 a 7D-06 proceden de una reconstrucción contextual, sin certificación literal de las conversaciones. Las restantes se consolidaron desde los contratos visibles.
+ 

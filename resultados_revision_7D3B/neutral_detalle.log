@@ -1,0 +1,75 @@
+Start testing: Dec 26 02:30 Argentina Standard Time
+----------------------------------------------------------
+3/5 Testing: grid_foundations
+3/5 Test: grid_foundations
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b/grid_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b
+"grid_foundations" start time: Dec 26 02:30 Argentina Standard Time
+Output:
+----------------------------------------------------------
+configuration coordinates identity OK
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"grid_foundations" end time: Dec 26 02:30 Argentina Standard Time
+"grid_foundations" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/5 Testing: grid_contracts
+4/5 Test: grid_contracts
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b/grid_contracts_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b
+"grid_contracts" start time: Dec 26 02:30 Argentina Standard Time
+Output:
+----------------------------------------------------------
+synthetic evidence providers lifecycle queries OK
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"grid_contracts" end time: Dec 26 02:30 Argentina Standard Time
+"grid_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/5 Testing: grid_review
+5/5 Test: grid_review
+Command: "C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b/grid_review_test.exe"
+Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/grid7D3b
+"grid_review" start time: Dec 26 02:30 Argentina Standard Time
+Output:
+----------------------------------------------------------
+U=unevaluable H01 PASS
+center known=0 H02 PASS
+same context=0 H03 PASS
+valid=0 H04 PASS
+valid=0 H05 PASS
+valid=0 H06 PASS
+known=0 contract error=1 H07 PASS
+ boundary neighbor PASS
+ representable center PASS
+ equivalent angle PASS
+ numeric PASS
+ unevaluable PASS
+ required PASS
+ complete components PASS
+ not applicable PASS
+ partial classification PASS
+ zero area position PASS
+ running PASS
+ unverified scope PASS
+ vertical request PASS
+ vertical request PASS
+ vertical request PASS
+ tie PASS
+ uncertain vertical PASS
+ contacts PASS
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"grid_review" end time: Dec 26 02:30 Argentina Standard Time
+"grid_review" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 26 02:30 Argentina Standard Time

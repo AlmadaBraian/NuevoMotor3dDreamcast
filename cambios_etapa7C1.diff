@@ -1,0 +1,823 @@
+diff --git a/PROTOTIPO.md b/PROTOTIPO.md
+--- a/PROTOTIPO.md
++++ b/PROTOTIPO.md
+@@ -1,4 +1,20 @@
+ # Enlace Nocturno Editor para Windows
++
++## Etapa 7C.1 · Edición visual de superficies
++
++Extraé el [ZIP portable](build/EnlaceNocturnoEditor-etapa7C1.zip) en una carpeta nueva de Windows x64 con permiso de escritura. Iniciá [EnlaceNocturnoEditor.exe](build/portable-etapa7C1/EnlaceNocturnoEditor.exe) con sus DLL contiguas. Requiere OpenGL 3.3. Desde **Archivo → Abrir proyecto** elegí `Ejemplo7C1/project.json`. Trabajá sobre una copia. La escena **Dos plataformas** incluye un cubo con apoyo generado, un hueco, una exclusión y una rampa entre las plataformas.
++
++### Guía de verificación manual de 7C.1
++
++1. **Elegir el plano.** Usá la vista Superior. En la segunda barra superior abrí **Cota**. Elegí una altura en metros, un nivel o el plano de una superficie. El menú **Fin** controla el segundo extremo de la rampa. Los planos se prolongan para permitir dibujar más allá del borde. Verificá la alineación en perspectiva.
++2. **Dibujar una superficie.** Agregá vértices con clic izquierdo. El ratón previsualiza el segmento y una línea discontinua anticipa el cierre. Retroceso retira el último punto. Enter cierra el contorno. También podés hacer doble clic en el último vértice. No repitas el primero. Probá una forma en L y luego una cruzada. La segunda debe mostrar un error y permitir corregirla o cancelar con Esc.
++3. **Seleccionar y editar.** Pulsá **Seleccionar superficies** y hacé clic dentro del contorno. Si hay varias capas, elegí por nombre y UUID. Arrastrá un vértice marcado y pulsá Esc antes de soltar para cancelar. Repetí con **Ajuste** (Ctrl+G) y soltá. Comprobá que una sola acción de deshacer restaure la forma y que rehacer conserve el UUID. Para precisión adicional usá **Superficies y niveles…** en el inspector.
++4. **Dibujar regiones.** Seleccioná la rampa y elegí **Dibujar hueco** o **Dibujar exclusión**. Dibujá una región pequeña interior que no toque otra. Verificá desde una vista oblicua que los puntos sigan la inclinación. Probá arrastrar un vértice fuera del apoyo. El conflicto debe verse en rojo y la forma confirmada debe mantenerse al soltar.
++5. **Construir una rampa.** En **Cota** y **Fin** elegí dos alturas diferentes o dos apoyos. Pulsá **Dibujar rampa**. Marcá los centros de los bordes inicial y final. Alejá el puntero lateralmente del eje para definir el semiancho y hacé el tercer clic. Revisá los extremos XYZ y el ancho total en metros. Podés editar esos valores antes de aceptar o cancelar. Se crea un único polígono inclinado.
++6. **Alternar herramientas.** Durante el dibujo probá Alt + izquierdo para orbitar, botón central o derecho para desplazar y rueda para zoom. Volvé a **Entidades** o elegí Mover, Rotar o Escalar para usar los manipuladores. Cambiar de herramienta descarta el trazado provisional. La edición numérica y la administración de niveles se realizan por separado del dibujo.
++7. **Contraste y guardado.** Comprobá texto, listas desplegables, selección, foco y controles deshabilitados. Guardá con Ctrl+S y volvé a abrir la escena. Usá una copia de 6E para probar la actualización v1 voluntaria según la guía de 7C. No hay cambio de formato en 7C.1.
++
++Consultá el [informe de 7C.1](INFORME_ETAPA7C1.md) para ver pruebas, capturas y limitaciones. Las guías siguientes corresponden a entregas anteriores.
+ 
+ ## Verificación manual de 7C
+ 
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -34,6 +34,7 @@
+         src/editor/Scenes.cpp
+         src/editor/MainWindow.cpp
+         src/editor/Surfaces.cpp
++        src/editor/Sketch.cpp
+         src/editor/Hierarchy.cpp
+         src/editor/Entities.cpp
+         src/editor/Viewport.cpp
+@@ -53,6 +54,10 @@
+         add_test(NAME manipulation COMMAND manipulation_test)
+ 
+         find_package(Qt6 6.4 REQUIRED COMPONENTS Test)
++        add_executable(sketch_test tests/SketchTest.cpp)
++        target_link_libraries(sketch_test PRIVATE en_editor Qt6::Test)
++        add_test(NAME sketch COMMAND sketch_test)
++        set_tests_properties(sketch PROPERTIES TIMEOUT 90)
+         add_executable(surface_ui_test tests/SurfaceUiTest.cpp)
+         target_link_libraries(surface_ui_test PRIVATE en_editor Qt6::Test)
+         add_test(NAME surface_ui COMMAND surface_ui_test)
+diff --git a/src/editor/Entities.cpp b/src/editor/Entities.cpp
+--- a/src/editor/Entities.cpp
++++ b/src/editor/Entities.cpp
+@@ -47,6 +47,12 @@
+ {
+     const QSignalBlocker block(search_);
+     search_->clear();
++    viewport_->resetSketch();
++    if(scene_.id()!=value.scene.id()){
++        viewport_->support_.clear();
++        viewport_->start_={};viewport_->end_={2,{},{}};
++        viewport_->setBrush(Viewport::Brush::Entity);
++    }
+     scene_ = value.scene;
+     auto& levels=scene_.space.floors;
+     if(std::none_of(levels.begin(),levels.end(),[&](auto& f){return f.id==viewport_->filterLevel;}))
+diff --git a/src/editor/MainWindow.cpp b/src/editor/MainWindow.cpp
+--- a/src/editor/MainWindow.cpp
++++ b/src/editor/MainWindow.cpp
+@@ -195,6 +195,7 @@
+     setContextMenuPolicy(Qt::NoContextMenu);
+     setStyleSheet(editorStyle);
+     createActions();
++    spatialTools();
+     auto* panels = new QWidget;
+     panels->setObjectName("panels");
+     auto* layout = new QHBoxLayout(panels);
+@@ -506,7 +507,7 @@
+     spatial->setObjectName("spatial");
+     spatial->setText("Superficies y niveles…");
+     layout->addWidget(spatial);
+-    connect(spatial,&QToolButton::clicked,this,[this]{spatialEditor();});
++    connect(spatial,&QToolButton::clicked,this,[this]{spatialEditor(viewport_->brush_==Viewport::Brush::Select?viewport_->support_:Uuid{});});
+     connect(viewport_,&Viewport::surfaceRequested,this,[this](Uuid id){spatialEditor(id);});
+     connect(viewport_,&Viewport::supportAt,this,[this](Point p){spatialEditor({},p);});
+     layout->addStretch();
+diff --git a/src/editor/MainWindow.h b/src/editor/MainWindow.h
+--- a/src/editor/MainWindow.h
++++ b/src/editor/MainWindow.h
+@@ -70,6 +70,7 @@
+     void instantiate(const QString& name, const MeshRef& mesh, Vec3 position);
+     void spatialEditor(Uuid id={},std::optional<Point> point={});
+     void createActions();
++    void spatialTools();
+     QWidget* createHierarchy();
+     QWidget* createInspector();
+     void select(const Uuid& id);
+diff --git a/src/editor/Sketch.cpp b/src/editor/Sketch.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/editor/Sketch.cpp
+@@ -0,0 +1,383 @@
++#include "MainWindow.h"
++#include "Viewport.h"
++#include "scene/Spatial.h"
++#include <QtWidgets>
++#include <cmath>
++
++namespace en {
++namespace {
++Uuid fresh(){return QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();}
++Point diff(Point a,Point b){for(int i=0;i<3;++i)a[i]-=b[i];return a;}
++double dot(Point a,Point b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
++Point normal(const Ring& ring){
++    Point n{};
++    for(size_t i=2;i<ring.size();++i){
++        auto a=diff(ring[i-1],ring.front()),b=diff(ring[i],ring.front());
++        for(int j=0;j<3;++j)n[j]+=a[(j+1)%3]*b[(j+2)%3]-a[(j+2)%3]*b[(j+1)%3];
++    }
++    return n;
++}
++Ring& contour(Support& s,int index){return index?s.cuts.at(index-1).points:s.points;}
++double widthAt(Point a,Point b,Point p){
++    auto d=diff(b,a),r=diff(p,a);
++    return 2*std::abs(d[0]*r[2]-d[2]*r[0])/std::hypot(d[0],d[2]);
++}
++Ring ramp(Point a,Point b,double width){
++    auto d=diff(b,a);
++    double len=std::hypot(d[0],d[2]);
++    if(!(len>0&&width>0&&a[1]!=b[1]))throw std::invalid_argument("Revisá distancia, desnivel y ancho");
++    double x=d[2]*width/(2*len),z=-d[0]*width/(2*len);
++    return {{a[0]+x,a[1],a[2]+z},{b[0]+x,b[1],b[2]+z},
++            {b[0]-x,b[1],b[2]-z},{a[0]-x,a[1],a[2]-z}};
++}
++}
++const Support* Viewport::findSupport(const Uuid& id)const{
++    for(auto& s:scene_.space.supports)if(s.id==id)return &s;
++    return nullptr;
++}
++void Viewport::resetSketch(){
++    moving_.reset();path_.clear();cursor3_.reset();conflict_.clear();update();
++}
++void Viewport::setBrush(Brush mode){
++    if(drag_)return;
++    cancelPlacement();resetSketch();highlight(-1);
++    brush_=mode;
++    if(mode==Brush::Entity||mode==Brush::Select)unsetCursor();
++    else setCursor(Qt::CrossCursor);
++    emit brushChanged();
++}
++
++void MainWindow::spatialTools(){
++    using B=Viewport::Brush;
++    auto v=viewport_;
++    addToolBarBreak();
++    auto bar=addToolBar("Edición espacial");
++    bar->setMovable(false);
++    bar->setObjectName("spatialTools");
++    auto tool=[&](QString text,B mode){
++        auto a=bar->addAction(text);
++        a->setCheckable(true);
++        a->setChecked(v->brush_==mode);
++        connect(a,&QAction::triggered,this,[=]{
++            auto selected=v->findSupport(v->support_);
++            if((mode==B::Hole||mode==B::Exclusion)&&(!selected||(!v->filterLevel.empty()&&selected->level!=v->filterLevel))){
++                v->setBrush(B::Select);
++                statusBar()->showMessage("Seleccioná primero el apoyo y después elegí la región");
++            }else v->setBrush(mode);
++            v->setFocus();
++        });
++        connect(v,&Viewport::brushChanged,this,[=]{a->setChecked(v->brush_==mode);});
++    };
++    tool("Entidades",B::Entity);
++    bar->addSeparator();
++    tool("Seleccionar superficies",B::Select);
++    tool("Dibujar superficie",B::Surface);
++    tool("Dibujar rampa",B::Ramp);
++    tool("Dibujar hueco",B::Hole);
++    tool("Dibujar exclusión",B::Exclusion);
++    bar->addSeparator();
++    for(bool last:{false,true}){
++        auto button=new QToolButton;
++        auto menu=new QMenu(button);
++        button->setMenu(menu);button->setPopupMode(QToolButton::InstantPopup);
++        bar->addWidget(button);
++        auto plane=last?&v->end_:&v->start_;
++        auto sync=[=]{
++            QString title=QString::number(plane->height,'g',8)+" m";
++            if(!plane->level.empty())title="Sin nivel";
++            if(!plane->surface.empty()){
++                auto s=v->findSupport(plane->surface);
++                title=s?QString::fromStdString(s->name):"Sin apoyo";
++            }
++            for(auto& f:scene_.space.floors)if(f.id==plane->level)title=QString::fromStdString(f.name);
++            button->setText((last?"Fin · ":"Cota · ")+button->fontMetrics().elidedText(title,Qt::ElideRight,100));
++            button->setToolTip((last?"Fin de rampa · ":"Superficie o inicio de rampa · ")+title);
++        };
++        sync();
++        connect(v,&Viewport::brushChanged,button,sync);
++        connect(&history_,&QUndoStack::indexChanged,button,sync);
++        connect(menu,&QMenu::aboutToShow,this,[=]{
++            menu->clear();
++            auto choose=[=](Viewport::WorkPlane p){
++                *plane=p;
++                if(v->brush_==B::Ramp&&last){
++                    if(v->path_.size()>1)v->path_.resize(1);
++                    v->cursor3_.reset();v->update();
++                }else if(!last&&(v->brush_==B::Surface||v->brush_==B::Ramp))v->resetSketch();
++                sync();v->setFocus();
++            };
++            menu->addAction("Cota en metros…",this,[=]{
++                bool ok;
++                double h=QInputDialog::getDouble(this,"Plano de trabajo","Altura Y (m)",plane->height,-9999,9999,6,&ok);
++                if(ok)choose({h,{},{}});
++            });
++            for(auto& f:scene_.space.floors)
++                menu->addAction(QString::fromStdString(f.name)+" · "+QString::number(f.height)+" m",this,[=]{choose({f.height,f.id,{}});});
++            if(!scene_.space.supports.empty())menu->addSeparator();
++            for(auto& s:scene_.space.supports)
++                menu->addAction(QString::fromStdString(s.name+" · "+s.id),this,[choose,id=s.id]{choose({0,{},id});});
++        });
++    }
++    connect(v,&Viewport::supportEdited,this,[this](Support edited){
++        auto next=state();auto& data=next.scene.space.supports;
++        auto it=std::find_if(data.begin(),data.end(),[&](auto& a){return a.id==edited.id;});
++        if(it==data.end())data.push_back(edited);else *it=edited;
++        push(std::move(next));
++    });
++}
++
++Point Viewport::projectPoint(QPointF px)const{
++    bool ok=false;
++    auto inv=viewProjection().inverted(&ok);
++    if(!ok)throw std::invalid_argument("Vista no invertible");
++    auto unproject=[&](float z){
++        auto q=inv.map(QVector3D(2*px.x()/width()-1,1-2*px.y()/height(),z));
++        return Point{q.x(),q.y(),q.z()};
++    };
++    auto a=unproject(-1),d=diff(unproject(1),a);
++    auto work=brush_==Brush::Ramp&&path_.size()==1?end_:start_;
++    if(brush_==Brush::Ramp&&path_.size()==2)work={path_[0][1],{},{}};
++    if(brush_==Brush::Select||brush_==Brush::Hole||brush_==Brush::Exclusion)
++        work={0,{},support_};
++    Point o{0,work.height,0},n{0,1,0};
++    if(!work.level.empty()){
++        auto& levels=scene_.space.floors;
++        auto i=std::find_if(levels.begin(),levels.end(),[&](auto& f){return f.id==work.level;});
++        if(i==levels.end())throw std::invalid_argument("Elegí un nivel vigente");
++        o[1]=i->height;
++    }
++    if(!work.surface.empty()){
++        auto s=findSupport(work.surface);
++        if(!s)throw std::invalid_argument("Seleccioná un apoyo vigente");
++        auto r=evaluated(scene_,*s).points;
++        o=r.front();n=normal(r);
++    }
++    double den=dot(n,d);
++    if(std::abs(den)<=1e-10*std::sqrt(dot(n,n)*dot(d,d)))throw std::invalid_argument("Plano de canto · girá la cámara");
++    double t=dot(n,diff(o,a))/den;
++    if(!(t>=0&&t<=1))throw std::invalid_argument("Plano fuera de vista");
++    Point p{};
++    for(int i=0;i<3;i++)p[i]=a[i]+t*d[i];
++    if(snap_>0)for(int i:{0,2})p[i]=std::round(p[i]/snap_)*snap_;
++    p[1]=o[1]-((p[0]-o[0])*n[0]+(p[2]-o[2])*n[2])/n[1];
++    return p;
++}
++}
++
++namespace en {
++void Viewport::sketchPress(QPointF px){
++    conflict_.clear();
++    if(brush_==Brush::Select){
++        if(auto s=findSupport(support_);s&&(filterLevel.empty()||s->level==filterLevel)){
++            auto world=evaluated(scene_,*s);
++            for(int c=0;c<=int(world.cuts.size());++c){
++                auto r=screenRing(contour(world,c));
++                for(int i=0;i<r.size();i++)if(QLineF(px,r[i]).length()<=8){
++                    lastMouse_=px;moving_=*s;contour_=c;vertex_=i;update();return;
++                }
++            }
++        }
++        QMenu menu(this);
++        for(auto& s:scene_.space.supports)if((filterLevel.empty()||s.level==filterLevel)&&
++            screenRing(evaluated(scene_,s).points).containsPoint(px,Qt::OddEvenFill)){
++            auto action=menu.addAction(QString::fromStdString(s.name+" · "+s.id));
++            action->setData(QString::fromStdString(s.id));
++        }
++        auto choices=menu.actions();
++        if(choices.empty())support_.clear();
++        else if(auto a=choices.size()==1?choices.first():menu.exec(mapToGlobal(px.toPoint())))
++            support_=a->data().toString().toStdString();
++        update();return;
++    }
++    sketchMove(px);
++    if(!cursor3_)return;
++    if(brush_==Brush::Ramp&&path_.size()==2){
++        confirmRamp(widthAt(path_[0],path_[1],*cursor3_));return;
++    }
++    if(!path_.empty()&&equivalent(path_.back(),*cursor3_)){
++        conflict_="El vértice coincide con el anterior";return;
++    }
++    path_.push_back(*cursor3_);
++    cursor3_.reset();update();
++}
++void Viewport::sketchMove(QPointF px){
++    if(brush_==Brush::Select&&!moving_)return;
++    conflict_.clear();cursor3_.reset();
++    try{
++        auto p=projectPoint(px);
++        cursor3_=p;
++        if(moving_){
++            auto original=findSupport(support_);
++            if(!original)throw std::invalid_argument("Apoyo inexistente");
++            auto world=evaluated(scene_,*original);
++            world.anchor.clear();
++            contour(world,contour_).at(vertex_)=p;
++            validateShape(world,true);
++            auto local=attached(scene_,world,original->anchor);
++            contour(*moving_,contour_).at(vertex_)=contour(local,contour_).at(vertex_);
++            moving_->edited=true;
++            validateShape(*moving_,false);
++            validateShape(evaluated(scene_,*moving_),true);
++        }
++    }catch(const std::exception& e){conflict_=QString::fromUtf8(e.what());}
++    update();
++}
++void Viewport::publishSupport(Support s){
++    validateShape(s,false);
++    validateShape(evaluated(scene_,s),true);
++    support_=s.id;
++    if(filterLevel!=s.level)filterLevel.clear();
++    setBrush(Brush::Select);
++    emit supportEdited(s);
++}
++void Viewport::sketchRelease(QPointF px){
++    if(QLineF(lastMouse_,px).length()<2){resetSketch();return;}
++    sketchMove(px);
++    auto copy=*moving_;
++    moving_.reset();cursor3_.reset();update();
++    if(!conflict_.isEmpty())return;
++    auto old=evaluated(scene_,*findSupport(copy.id)),next=evaluated(scene_,copy);
++    if(equivalent(contour(old,contour_)[vertex_],contour(next,contour_)[vertex_]))return;
++    publishSupport(copy);
++}
++void Viewport::sketchFinish(){
++    if(brush_==Brush::Entity||brush_==Brush::Select||brush_==Brush::Ramp)return;
++    try{
++        if(brush_==Brush::Surface){
++            publishSupport({fresh(),{},start_.level,"Superficie","manual",path_,{}});
++        }else{
++            auto s=findSupport(support_);
++            if(!s)throw std::invalid_argument("Seleccioná el apoyo");
++            auto world=evaluated(scene_,*s);world.anchor.clear();
++            world.cuts.push_back({fresh(),brush_==Brush::Hole,path_});
++            auto local=attached(scene_,world,s->anchor);
++            auto result=*s;
++            result.cuts.push_back(local.cuts.back());
++            result.edited=true;
++            publishSupport(result);
++        }
++    }catch(const std::exception& e){conflict_=QString::fromUtf8(e.what());update();}
++}
++void Viewport::keyPressEvent(QKeyEvent* e){
++    if(brush_!=Brush::Entity){
++        switch(e->key()){
++        case Qt::Key_Escape:
++            if(moving_)resetSketch();
++            else setBrush(brush_==Brush::Select?Brush::Entity:Brush::Select);
++            return;
++        case Qt::Key_Backspace:
++            if(!path_.empty())path_.pop_back();
++            cursor3_.reset();conflict_.clear();update();return;
++        case Qt::Key_Enter:case Qt::Key_Return:sketchFinish();return;
++        }
++    }
++    QOpenGLWidget::keyPressEvent(e);
++}
++void Viewport::mouseDoubleClickEvent(QMouseEvent* e){
++    if(brush_!=Brush::Entity&&e->button()==Qt::LeftButton&&!(e->modifiers()&Qt::AltModifier)){
++        // Qt entregó el primer clic de la pareja como MouseButtonPress.
++        sketchFinish();return;
++    }
++    QOpenGLWidget::mouseDoubleClickEvent(e);
++}
++void Viewport::confirmRamp(double width){
++    QDialog dialog(this);
++    dialog.setWindowTitle("Confirmar rampa");
++    auto form=new QFormLayout(&dialog);
++    QLineEdit *from=new QLineEdit,*to=new QLineEdit,*span=new QLineEdit;
++    auto format=[](Point p){
++        return QString("%1 %2 %3").arg(p[0],0,'g',17).arg(p[1],0,'g',17).arg(p[2],0,'g',17);
++    };
++    from->setText(format(path_[0]));to->setText(format(path_[1]));
++    span->setText(QString::number(width,'g',17));
++    form->addRow("Inicio X Y Z",from);form->addRow("Fin X Y Z",to);form->addRow("Ancho (m)",span);
++    auto error=new QLabel;form->addRow(error);
++    auto buttons=new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel);
++    form->addRow(buttons);
++    connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);
++    connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
++    auto parse=[](QLineEdit* edit){
++        Point p{};auto parts=edit->text().simplified().split(' ');
++        if(parts.size()!=3)throw std::invalid_argument("Ingresá X Y Z en metros");
++        for(int i=0;i<3;i++){
++            bool ok=false;p[i]=parts[i].toDouble(&ok);
++            if(!ok)throw std::invalid_argument("Revisá las coordenadas");
++        }
++        return p;
++    };
++    auto refresh=[&]{
++        draft.reset();error->clear();
++        try{
++            Support s{fresh(),{},{},"Rampa","manual",ramp(parse(from),parse(to),span->text().toDouble()),{}};
++            validateShape(s,true);draft=s;
++        }catch(const std::exception& e){error->setText(QString::fromUtf8(e.what()));}
++        buttons->button(QDialogButtonBox::Ok)->setEnabled(bool(draft));update();
++    };
++    for(auto field:{from,to,span})connect(field,&QLineEdit::textChanged,&dialog,refresh);
++    cursor3_.reset();refresh();
++    dialog.adjustSize();
++    auto area=screen()->availableGeometry();
++    dialog.move(std::min(mapToGlobal(QPoint(this->width()-30,0)).x(),area.right()-dialog.width()-20),area.top()+120);
++    bool ok=dialog.exec()==QDialog::Accepted;
++    auto value=draft;draft.reset();resetSketch();
++    if(ok&&value)publishSupport(*value);
++}
++void Viewport::drawSketch(QPainter& painter){
++    painter.save();
++    painter.setRenderHint(QPainter::Antialiasing);
++    QColor accent=conflict_.isEmpty()?QColor("#ffdc66"):QColor("#ff526e");
++    auto line=[&](const Ring& r,bool closed){
++        auto q=screenRing(r);
++        if(q.empty())return;
++        painter.setPen(QPen(accent,2));
++        painter.setBrush(QColor(accent.red(),accent.green(),accent.blue(),40));
++        if(closed&&q.size()>=3)painter.drawPolygon(q);
++        else painter.drawPolyline(q);
++        painter.setBrush(accent);painter.setPen(QPen(QColor("#101926"),1.5));
++        for(auto point:q)painter.drawEllipse(point,5,5);
++    };
++    auto s=findSupport(support_);
++    QString hint;
++    if(s&&brush_!=Brush::Surface&&brush_!=Brush::Ramp&&(filterLevel.empty()||s->level==filterLevel)){
++        auto world=evaluated(scene_,*s);
++        if(moving_&&cursor3_)contour(world,contour_).at(vertex_)=*cursor3_;
++        if(brush_==Brush::Select){
++            line(world.points,true);
++            for(auto& c:world.cuts)line(c.points,true);
++        }else{
++            painter.setPen(QPen(QColor("#8dbdff"),3));painter.setBrush(Qt::NoBrush);
++            painter.drawPolygon(screenRing(world.points));
++        }
++        hint=QString::fromStdString(s->name+" · "+s->id.substr(0,8))+"  ·  ";
++    }
++    if(brush_==Brush::Select)hint+=s?"Arrastrá un vértice · Esc para cancelar":"Elegí una superficie";
++    else{
++        auto r=path_;
++        if(cursor3_)r.push_back(*cursor3_);
++        if(brush_==Brush::Ramp){
++            hint=path_.empty()?"1 / 3    Inicio":path_.size()==1?"2 / 3    Fin a otra altura":"3 / 3    Ancho";
++            if(r.size()==3){
++                auto w=widthAt(r[0],r[1],r[2]);
++                hint+=QString(" · %1 m").arg(w,0,'f',3);
++                try{line(ramp(r[0],r[1],w),true);}
++                catch(const std::exception& e){hint=QString::fromUtf8(e.what());}
++                r.pop_back();
++            }
++            line(r,false);
++        }else{
++            hint+="Clic · Enter o doble clic para cerrar · Retroceso · Esc";
++            line(r,false);
++            auto q=screenRing(r);
++            if(q.size()>=3){
++                painter.setPen(QPen(accent,2,Qt::DashLine));painter.drawLine(q.last(),q.first());
++            }
++        }
++    }
++    if(!conflict_.isEmpty())hint=conflict_;
++    painter.fillRect(QRect(8,height()-40,width()-16,32),QColor("#101926"));
++    painter.setPen(accent);
++    painter.drawText(QRect(18,height()-40,width()-36,32),Qt::AlignVCenter,
++        painter.fontMetrics().elidedText(hint,Qt::ElideRight,width()-36));
++    painter.restore();
++}
++}
+diff --git a/src/editor/Style.h b/src/editor/Style.h
+--- a/src/editor/Style.h
++++ b/src/editor/Style.h
+@@ -26,5 +26,23 @@
+     background: #252e3f; border-color: #414d60; color: #aab9cd;
+ }
+ QDialog QLabel:disabled { color: #aab9cd; }
++QDialog QComboBox, QDialog QPlainTextEdit, QDialog QTextEdit, QDialog QDoubleSpinBox,
++QDialog QComboBox QAbstractItemView, QDialog QComboBox QAbstractItemView::item {
++    background-color: #151d2a; alternate-background-color: #202c40; color: #edf3ff;
++    selection-background-color: #35619c; selection-color: #ffffff;
++    border: 1px solid #697d99; border-radius: 4px; padding: 5px;
++}
++QDialog QComboBox QAbstractItemView::item { border: none; padding: 5px 8px; }
++QDialog QComboBox QAbstractItemView::item:selected, QDialog QComboBox QAbstractItemView::item:hover {
++    background: #365f96; color: white;
++}
++QDialog QComboBox:focus, QDialog QPlainTextEdit:focus, QDialog QTextEdit:focus,
++QDialog QDoubleSpinBox:focus { border-color: #91caff; }
++QDialog QComboBox:disabled, QDialog QPlainTextEdit:disabled, QDialog QTextEdit:disabled,
++QDialog QDoubleSpinBox:disabled { background: #242f40; color: #bac7d9; border-color: #46556b; }
++QDialog QLabel, QMessageBox QLabel { color: #edf3ff; }
++QDialog QLabel:disabled { color: #b4c3d9; }
++QMenu { background-color: #171f2c; color: #edf3ff; }
++QMenu::item:selected { background-color: #365f96; color: white; }
+ )";
+ }
+diff --git a/src/editor/Surfaces.cpp b/src/editor/Surfaces.cpp
+--- a/src/editor/Surfaces.cpp
++++ b/src/editor/Surfaces.cpp
+@@ -168,6 +168,12 @@
+     auto action=[&](QString label,auto fn){
+         auto b=new QPushButton(label);b->setAutoDefault(false);
+         buttons->addWidget(b,count/3,count%3);++count;
++        if(label=="Usar cota"||label=="Eliminar nivel"){
++            auto enable=[=]{b->setEnabled(level->currentIndex()>0&&(label!="Usar cota"||list->currentIndex()==0));};
++            connect(level,&QComboBox::currentIndexChanged,b,enable);
++            connect(list,&QComboBox::currentIndexChanged,b,enable);
++            enable();
++        }
+         connect(b,&QPushButton::clicked,&dlg,[&,fn]{
+             try{error->clear();fn();}catch(const std::exception& ex){error->setText(ex.what());}
+         });
+diff --git a/src/editor/Viewport.cpp b/src/editor/Viewport.cpp
+--- a/src/editor/Viewport.cpp
++++ b/src/editor/Viewport.cpp
+@@ -348,7 +348,8 @@
+         painter.fillRect(badge, QColor("#101521"));
+         painter.setPen(cursorPoint_ && !preview ? QColor("#ff9f99") : QColor("#83f5ca"));
+         painter.drawText(badge, Qt::AlignCenter, label);
+-    } else if (!selected_.empty()) {
++    } else if (brush_!=Brush::Entity) drawSketch(painter);
++    else if (!selected_.empty()) {
+         Manipulator(scene_, selected_, tool_, vp, size()).draw(painter, drag_ ? drag_->axis() : hover_);
+     }
+ }
+@@ -419,6 +420,7 @@
+     cancelPlacement();
+     finishGesture();
+     highlight(-1);
++    setBrush(Brush::Entity);
+     tool_ = tool;
+     update();
+ }
+@@ -452,6 +454,7 @@
+ void Viewport::arm(const Asset* asset)
+ {
+     if (dragging()) return;
++    setBrush(Brush::Entity);
+     asset_ = asset;
+     cursorPoint_.reset();
+     setCursor(Qt::CrossCursor);
+@@ -546,6 +549,10 @@
+ {
+     if (gesture_ != Gesture::Idle)
+         return;
++    if(moving_)return;
++    if(brush_!=Brush::Entity&&event->button()==Qt::LeftButton&&!(event->modifiers()&Qt::AltModifier)){
++        setFocus();sketchPress(event->position());return;
++    }
+     if(!asset_&&event->button()==Qt::LeftButton&&event->modifiers()==Qt::ShiftModifier){
+         QMenu menu;
+         for(auto& v:scene_.space.supports)if((filterLevel.empty()||filterLevel==v.level)&&
+@@ -632,6 +639,7 @@
+         if (gesture_ == Gesture::Idle) return;
+     }
+     if (gesture_ == Gesture::Idle) {
++        if(brush_!=Brush::Entity){sketchMove(event->position());return;}
+         if (!selected_.empty())
+             highlight(Manipulator(scene_, selected_, tool_, viewProjection(), size()).hit(event->position()));
+     } else if (event->buttons().testFlag(button_)) {
+@@ -643,6 +651,7 @@
+ 
+ void Viewport::mouseReleaseEvent(QMouseEvent* event)
+ {
++    if(moving_&&event->button()==Qt::LeftButton){sketchRelease(event->position());return;}
+     if (event->button() == button_) {
+         movePointer(event->position());
+         finishGesture();
+@@ -664,7 +673,7 @@
+ bool Viewport::event(QEvent* event)
+ {
+     if (event->type() == QEvent::WindowDeactivate || event->type() == QEvent::UngrabMouse)
+-        finishGesture();
++        {finishGesture();if(moving_)resetSketch();}
+     return QOpenGLWidget::event(event);
+ }
+ 
+diff --git a/src/editor/Viewport.h b/src/editor/Viewport.h
+--- a/src/editor/Viewport.h
++++ b/src/editor/Viewport.h
+@@ -35,7 +35,7 @@
+     void setView(View mode);
+     void setTool(Tool tool);
+     void setSnap(float interval);
+-    bool dragging() const { return drag_.has_value(); }
++    bool dragging() const { return drag_.has_value() || moving_.has_value(); }
+     bool ready() const { return program_ && program_->isLinked() && vao_.isCreated(); }
+ 
+     const std::deque<Asset>& catalog() const { return catalog_; }
+@@ -52,6 +52,8 @@
+     Ring candidate(const Entity&,bool approximate) const;
+     QPolygonF screenRing(const Ring&) const;
+ signals:
++    void brushChanged();
++    void supportEdited(Support);
+     void surfaceRequested(Uuid);
+     void supportAt(Point);
+     void placed(const Asset& asset, QVector3D position);
+@@ -68,6 +70,8 @@
+     void dropEvent(QDropEvent*) override;
+     void initializeGL() override;
+     void paintGL() override;
++    void keyPressEvent(QKeyEvent*) override;
++    void mouseDoubleClickEvent(QMouseEvent*) override;
+     void mousePressEvent(QMouseEvent* event) override;
+     void mouseMoveEvent(QMouseEvent* event) override;
+     void mouseReleaseEvent(QMouseEvent* event) override;
+@@ -76,6 +80,28 @@
+     void wheelEvent(QWheelEvent* event) override;
+ 
+ private:
++    friend class MainWindow;
++    enum class Brush { Entity, Select, Surface, Ramp, Hole, Exclusion };
++    Brush brush_=Brush::Entity;
++    struct WorkPlane {double height=0; Uuid level, surface;};
++    WorkPlane start_,end_{2,{},{}};
++    Uuid support_;
++    Ring path_;
++    std::optional<Point> cursor3_;
++    std::optional<Support> moving_;
++    int contour_=0,vertex_=0;
++    QString conflict_;
++    const Support* findSupport(const Uuid&) const;
++    void setBrush(Brush);
++    void resetSketch();
++    void drawSketch(QPainter&);
++    void sketchPress(QPointF);
++    void sketchMove(QPointF);
++    void sketchFinish();
++    void sketchRelease(QPointF);
++    Point projectPoint(QPointF) const;
++    void publishSupport(Support);
++    void confirmRamp(double);
+     void releaseResources();
+     void drawCompass(QPainter& painter, const QMatrix4x4& view);
+     QMatrix4x4 viewProjection() const;
+diff --git a/tests/SketchTest.cpp b/tests/SketchTest.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/SketchTest.cpp
+@@ -0,0 +1,170 @@
++#include "editor/MainWindow.h"
++#include "editor/Viewport.h"
++#include "editor/Style.h"
++#include "scene/SampleScene.h"
++#include "scene/Spatial.h"
++#include <QtWidgets>
++#include <QTest>
++#include <iostream>
++using namespace en;
++#define TEST71(x) do{if(!(x))throw std::runtime_error(#x);}while(false)
++static void press(QString text){
++    auto dlg=QApplication::activeModalWidget();
++    if(!dlg)return;
++    for(auto b:dlg->findChildren<QPushButton*>())if(b->text()==text){b->click();return;}
++}
++int main(int argc,char** argv)try{
++    QSurfaceFormat::setDefaultFormat(Viewport::surfaceFormat());
++    QApplication app(argc,argv);app.setStyleSheet(applicationStyle);
++    QTemporaryDir dir;
++    TEST71(dir.isValid());
++    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,dir.path());
++    auto cube=sample::makeScene().entities().front();
++    cube.local={{0,.5f,-2.25f},{},{1,1,1}};
++    Scene scene(QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString(),{cube});
++    MainWindow w(scene);w.resize(1350,820);w.show();
++    TEST71(QTest::qWaitForWindowExposed(&w));
++    auto view=w.findChild<Viewport*>();
++    TEST71(view&&view->ready());
++    auto run=[&](QString name){
++        for(auto a:w.findChildren<QAction*>())if(a->text()==name){a->trigger();return;}
++        throw std::runtime_error(name.toStdString());
++    };
++    auto shot=[&](QWidget* widget,QString file){
++        if(argc<3)return;
++        QTest::qWait(140);
++        auto path=QString::fromLocal8Bit(argv[2])+"/"+file;
++        if(widget==&w){
++            TEST71(view->grabFramebuffer().save(path+"-visor.png"));
++            TEST71(widget->screen()->grabWindow(widget->winId()).save(path+".png"));
++        }else TEST71(widget->grab().save(path+".png"));
++    };
++    auto at=[&](double x,double z){return view->screenRing({{x,0,z}}).first().toPoint();};
++    auto click=[&](double x,double z){QTest::mouseClick(view,Qt::LeftButton,{},at(x,z));};
++    auto move=[&](QPoint p,Qt::MouseButtons buttons={}){
++        QMouseEvent e(QEvent::MouseMove,p,view->mapToGlobal(p),Qt::NoButton,buttons,Qt::NoModifier);
++        QApplication::sendEvent(view,&e);
++    };
++    auto key=[&](Qt::Key k){QTest::keyClick(view,k);};
++    auto& data=scene.space.supports;
++    view->setView(View::Top);
++    run("Dibujar superficie");
++    click(-2,-1);click(2,1);click(-2,1);click(2,-1);
++    key(Qt::Key_Return);shot(&w,"05-conflicto");TEST71(data.empty());key(Qt::Key_Escape);
++    run("Dibujar superficie");
++    click(-2,-1);click(2,-1);click(2,1);click(0,0);click(-2,1);
++    key(Qt::Key_Backspace);click(-2,1);
++    QTest::mouseDClick(view,Qt::LeftButton,{},at(-2,1));
++    TEST71(data.size()==1&&data[0].points.size()==5);
++    auto concave=data[0].id;
++    run("Deshacer");TEST71(data.empty());run("Rehacer");TEST71(data.at(0).id==concave);
++    run("Deshacer");
++    std::cout<<"PASS invalid, cancel, concave, double click, backspace, history"<<std::endl;
++    run("Ajuste");run("Dibujar superficie");
++    click(-3.05,-2.1);click(-1,-2);click(-1,2);click(-3,2);key(Qt::Key_Return);
++    TEST71(data.at(0).points[0][0]==-3);
++    auto first=data.at(0).id;
++    auto drag=[&](QPoint a,QPoint b,bool cancel){
++        QTest::mousePress(view,Qt::LeftButton,{},a);
++        move(b,Qt::LeftButton);
++        if(cancel)key(Qt::Key_Escape);
++        QTest::mouseRelease(view,Qt::LeftButton,{},b);
++    };
++    drag(at(-3,-2),at(-2,-2),true);TEST71(data.at(0).points[0][0]==-3);
++    drag(at(-3,-2),at(-1,-2),false);TEST71(data.at(0).points[0][0]==-3);
++    drag(at(-3,-2),at(-2.2,-2),false);TEST71(data.at(0).points[0][0]==-2);
++    run("Deshacer");TEST71(data.at(0).points[0][0]==-3&&data[0].id==first);
++    run("Rehacer");TEST71(data[0].points[0][0]==-2);run("Deshacer");
++    run("Ajuste");
++    run("Dibujar hueco");
++    click(-2.5,-1.5);click(-1.5,-1.5);click(-1.5,-.55);click(-2.5,-.55);key(Qt::Key_Return);
++    auto hole=data.at(0).cuts.at(0).id;
++    drag(at(-2.5,-1.5),at(-2.6,-1.4),false);
++    TEST71(data[0].cuts[0].id==hole&&data[0].cuts[0].points[0][0]<-2.55);
++    std::cout<<"PASS snapped vertex, invalid drag, cancel, drag hole, UUID"<<std::endl;
++    run("Ajuste");run("Dibujar rampa");
++    click(-1,0);click(1,0);move(at(0,1));
++    shot(&w,"01-rampa");
++    QTimer::singleShot(0,[]{
++        auto d=qobject_cast<QDialog*>(QApplication::activeModalWidget());
++        if(!d)return;
++        auto fields=d->findChildren<QLineEdit*>();
++        fields.last()->setText("1.5");
++        d->accept();
++    });
++    click(0,1);
++    TEST71(data.size()==2&&data[1].points[1][1]==2&&std::abs(data[1].points[0][2])==.75);
++    run("Ajuste");run("Dibujar exclusión");
++    click(-.5,-.4);click(.4,-.4);click(.4,.4);key(Qt::Key_Return);
++    auto& region=data.at(1).cuts.at(0);
++    TEST71(!region.hole);
++    auto exclusion=region.id;
++    for(auto p:region.points)TEST71(std::abs(p[1]-p[0]-1)<1e-7);
++    drag(at(-.5,-.4),at(-.6,-.25),false);
++    TEST71(data.at(1).cuts[0].points[0][0]<-.55&&data[1].cuts[0].id==exclusion);
++    std::cout<<"PASS ramp, numeric width, inclined exclusion, drag"<<std::endl;
++    auto bar=w.findChild<QToolBar*>("spatialTools");
++    QList<QToolButton*> planes;
++    for(auto b:bar->findChildren<QToolButton*>())if(b->text().startsWith("Cota"))planes<<b;
++    TEST71(!planes.empty());
++    auto menu=planes.first()->menu();menu->aboutToShow();
++    QTimer::singleShot(0,[]{
++        if(auto d=qobject_cast<QInputDialog*>(QApplication::activeModalWidget())){d->setDoubleValue(2);d->accept();}
++    });
++    menu->actions().first()->trigger();
++    run("Ajuste");run("Dibujar superficie");
++    click(1,-2);click(3,-2);click(3,2);click(1,2);key(Qt::Key_Return);
++    TEST71(data.at(2).points[0][1]==2);
++    run("Dibujar superficie");
++    click(-3,-2);click(-1,-2);click(-1,2);click(-3,2);key(Qt::Key_Return);
++    TEST71(data.size()==4);
++    QTimer::singleShot(50,[]{
++        if(auto m=qobject_cast<QMenu*>(QApplication::activePopupWidget())){
++            m->setActiveAction(m->actions().first());QTest::keyClick(m,Qt::Key_Return);
++        }
++    });
++    click(-2,1);
++    drag(at(-3,2),at(-2,2),false);
++    TEST71(data[0].points[3][0]==-2&&data[3].points[3][0]==-3);
++    run("Deshacer");run("Deshacer");TEST71(data.size()==3);
++    run("Entidades");run("Ajuste");
++    QTimer::singleShot(0,[]{press("Generar cara");press("Confirmar");});
++    w.findChild<QToolButton*>("spatial")->click();
++    TEST71(data.size()==4&&data[3].anchor==cube.id&&data[3].source=="face");
++    auto face=data[3].id;
++    run("Seleccionar superficies");click(0,-2.25);
++    run("Dibujar hueco");click(-.25,-2.5);click(.25,-2.5);click(0,-2.05);key(Qt::Key_Return);
++    TEST71(data[3].cuts.size()==1&&data[3].id==face);
++    for(auto p:data[3].cuts[0].points)TEST71(std::abs(p[1]-.5)<1e-6);
++    run("Deshacer");
++    std::cout<<"PASS overlap, selected height, cube generation and local coordinates"<<std::endl;
++    view->setView(View::Perspective);
++    run("Dibujar superficie");
++    auto before=view->camera().values();
++    QTest::mousePress(view,Qt::LeftButton,Qt::AltModifier,{120,120});
++    QTest::mouseRelease(view,Qt::LeftButton,Qt::AltModifier,{150,146});
++    TEST71(view->camera().values()!=before&&data.size()==4);
++    run("Mover");TEST71(scene.entity(cube.id).local.position==cube.local.position);
++    view->resetCamera();auto cam=view->camera();cam.restore({0,.75f,0,-22,33,10});view->restoreCamera(cam);
++    run("Seleccionar superficies");
++    shot(&w,"02-escenario");
++    QTimer::singleShot(0,[&]{
++        auto d=QApplication::activeModalWidget();
++        d->findChild<QPlainTextEdit*>()->setFocus();
++        d->findChild<QPlainTextEdit*>()->selectAll();
++        shot(d,"03-inspector");
++        auto box=d->findChild<QComboBox*>();
++        box->showPopup();shot(box->view()->window(),"04-lista");box->hidePopup();
++        press("Cancelar");
++    });
++    w.findChild<QToolButton*>("spatial")->click();
++    QString root=argc>1?QString::fromLocal8Bit(argv[1]):dir.path()+"/example";
++    Store::create(root,"Terrazas");
++    {Store s;s.open(root);s.saveScene({s.project.id,"Dos plataformas",scene});}
++    Store s;s.open(root);
++    auto& d=s.document(scene.id());
++    TEST71(d.version==2&&d.scene.space.supports.size()==4);
++    TEST71(d.scene.space.supports[3].id==face&&d.scene.space.supports[0].cuts[0].id==hole);
++    validate(d.scene);
++    std::cout<<"PASS camera, tools, persistence and reopen"<<std::endl;
++}catch(const std::exception& ex){std::cerr<<ex.what()<<std::endl;return 1;}

@@ -1,4 +1,7 @@
+#include "Preferences.h"
+#include "LibraryLayout.h"
 #include "MainWindow.h"
+#include "TexturePanel.h"
 #include "Viewport.h"
 #include <QtWidgets>
 namespace en {
@@ -10,38 +13,61 @@ static QStringList recent(){
     return QSettings(QSettings::IniFormat,QSettings::UserScope,"EnlaceNocturno","Editor6C").value("recent").toStringList();
 }
 void MainWindow::closeEvent(QCloseEvent* e){
-    if(store_.project.readable && !history_.isClean() &&
-       QMessageBox::question(this,"Cerrar","La escena tiene cambios en memoria. No se guardará. ¿Descartarlos?",
-                             QMessageBox::Yes|QMessageBox::No,QMessageBox::No)!=QMessageBox::Yes) e->ignore();
-    else e->accept();
+    if(store_.project.readable && !leaveScene()){e->ignore();return;}
+    rememberView();
+    auto prefs=panels::preferences();
+    prefs.setValue("views01",viewport_->workspace());
+    prefs.setValue("libraries33",saveState(33));prefs.setValue("hasResources33",library_!=nullptr);
+    e->accept();
 }
 void MainWindow::reloadLibrary(){
     viewport_->cancelPlacement();
+    auto layout=library_?saveState(33):QByteArray{};
     delete library_;library_=nullptr;
     viewport_->resetModels();
-    for(auto& c:store_.project.catalogs) for(auto& r:c.resources)
+    for(auto& c:store_.project.catalogs) for(auto& r:c.resources)if(r.preview)
         attempt(this,[&]{viewport_->registerModel(QFileInfo(str(r.source)).completeBaseName(),r.preview);});
+    if(!layout.isEmpty()){openLibrary();panels::restore(*this,layout);}
 }
 bool MainWindow::switchProject(QString root){
     if(viewport_->dragging()) return false;
-    if(!history_.isClean() && QMessageBox::question(this,"Cambiar proyecto",
-        "La escena solo existe en memoria. ¿Descartar sus cambios?",QMessageBox::Yes|QMessageBox::No,
-        QMessageBox::No)!=QMessageBox::Yes) return false;
+    if(!root.isEmpty() && QFileInfo(root).canonicalFilePath()==str(store_.project.root))return false;
+    if(!leaveScene())return false;
     Store next;
     if(!root.isEmpty()){
-        if(QFileInfo(root).canonicalFilePath()==str(store_.project.root)) return false;
         next.open(root);
         auto list=recent();list.removeAll(root);list.prepend(root);
         QSettings(QSettings::IniFormat,QSettings::UserScope,"EnlaceNocturno","Editor6C").setValue("recent",list.mid(0,8));
     }
     delete manager_; manager_=nullptr;
-    history_.clear();replaceScene(false);
+    rememberView();
+    delete scenes_; scenes_=nullptr;
+    if(auto panel=TexturePanel::get(this))panel->collect({});
+    freshAppearanceProject_=false;
     store_=std::move(next);destination_.clear();
+    auto& game=viewport_->gameSettings;
+    game.inputs=input::decode(store_.manifest.json.value("designerInputs"));
+    game.frame=DirectionFrame(game.inputs.frame);game.hold=game.inputs.hold;
     reloadLibrary();
     auto& p=store_.project;
-    setWindowTitle((root.isEmpty()?"Sin proyecto":str(p.name))+" · Escena solo en memoria");
-    statusBar()->clearMessage();
-    if(p.readable && !store_.manifest.state.writable) statusBar()->showMessage("Proyecto de solo lectura.");
+    Uuid last;
+    if(p.readable){
+        QSettings settings(QSettings::IniFormat,QSettings::UserScope,"EnlaceNocturno","Scenes6D");
+        auto saved=settings.value(str(p.id)+"/last").toString().toStdString();
+        for(auto& d:p.scenes)if(d.scene.id()==saved)last=saved;
+        if(last.empty()&&!p.scenes.empty()&&!settings.contains(str(p.id)+"/last"))
+            last=p.scenes.front().scene.id();
+    }
+    if(p.readable){
+        QSettings prefs(QSettings::IniFormat,QSettings::UserScope,"EnlaceNocturno","Scenes6D");
+        if(prefs.contains("window"))restoreGeometry(prefs.value("window").toByteArray());
+    }
+    prefs::load(*this,store_);
+    if(property("conDefaults").isValid())for(auto& c:p.catalogs)
+        if(c.writable&&c.root==p.root+"/Recursos")destination_=c.id;
+    activateScene(last);
+    if(p.readable && !store_.manifest.state.writable)
+        statusBar()->showMessage("Proyecto de solo lectura. "+str(p.diagnostic));
     return true;
 }
 void MainWindow::projectActions(QMenu* file){
@@ -49,12 +75,13 @@ void MainWindow::projectActions(QMenu* file){
         file->addAction(label,this,[this,fn]{attempt(this,fn);});
     };
     action("Nuevo proyecto…",[this]{
-        auto path=QFileDialog::getSaveFileName(this,"Nombre de carpeta nueva para el proyecto");
+        auto path=QFileDialog::getSaveFileName(this,"Nombre de carpeta nueva para el proyecto",prefs::folder("projects"));
         if(path.isEmpty())return;
-        Store::create(path,QFileInfo(path).fileName());switchProject(path);
+        prefs::create(path);prefs::remember("projects",path);if(switchProject(path))freshAppearanceProject_=true;
     });
     action("Abrir proyecto…",[this]{
-        auto path=QFileDialog::getOpenFileName(this,"Abrir manifiesto",{},"Proyecto (project.json)");
+        auto path=QFileDialog::getOpenFileName(this,"Abrir manifiesto",prefs::folder("projects"),"Proyecto (project.json)");
+        prefs::remember("projects",path);
         if(!path.isEmpty()) switchProject(QFileInfo(path).absolutePath());
     });
     auto menu=file->addMenu("Recientes");
@@ -64,13 +91,13 @@ void MainWindow::projectActions(QMenu* file){
     });
     action("Guardar proyecto… (sin escena)",[this]{
         auto report=[this](QString message){
-            if(!history_.isClean()) message+=" La escena sigue solo en memoria en 6C.";
+            if(!history_.isClean()) message+=" La escena tiene cambios sin guardar.";
             statusBar()->showMessage(message);
         };
         if(!store_.project.readable) return report("No se pudo guardar el proyecto. Primero creá o abrí uno.");
         if(!store_.manifest.state.writable) return report("Proyecto de solo lectura.");
         bool accepted=false;
-        auto name=QInputDialog::getText(this,"Guardar proyecto","Nombre del proyecto · La escena no se guarda",
+        auto name=QInputDialog::getText(this,"Guardar proyecto","Nombre del proyecto · Solo manifiesto",
                                         QLineEdit::Normal,str(store_.project.name),&accepted);
         if(!accepted)return;
         const bool changed=name!=str(store_.project.name);
@@ -80,14 +107,15 @@ void MainWindow::projectActions(QMenu* file){
             report("No se pudo guardar el proyecto. "+QString::fromUtf8(e.what()));
             return;
         }
-        if(!changed)return report("No hay cambios pendientes.");
-        setWindowTitle(name+" · Escena solo en memoria");
+        if(!changed)return report(history_.isClean()?"No hay cambios pendientes.":"Manifiesto sin cambios.");
+        refreshSceneStatus();
         if(manager_){
             manager_->setWindowTitle("Catálogos · "+name);
             manager_->findChild<QLabel*>("projectInfo")->setText(name+manager_->property("details").toString());
         }
         report("Proyecto guardado correctamente.");
     });
+    for(auto* a:file->actions())if(a->text().startsWith("Guardar proyecto"))a->setShortcut(QKeySequence("Ctrl+Alt+S"));
     action("Administrar catálogos…",[this]{catalogs();});
     action("Cerrar proyecto",[this]{switchProject({});});
     file->addSeparator();
@@ -184,7 +212,7 @@ void MainWindow::catalogs(){
                 if(i==3 && QMessageBox::question(w,"Confirmar ubicación","Un UUID igual no garantiza datos sincronizados. ¿Usar esta ubicación?")!=QMessageBox::Yes)return;
             }
             store_.link(path,i==3?row->text(4).toStdString():Uuid{});
-            reloadLibrary();catalogs();
+            reloadLibrary();rebuild();catalogs();
         });});
     }
     auto* footer=new QHBoxLayout;

@@ -1,0 +1,456 @@
+[OUTPUT] 
+Internal ctest changing into directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+
+[HANDLER_VERBOSE_OUTPUT] 
+UpdateCTestConfiguration  from :C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1/DartConfiguration.tcl
+
+Parse Config file:C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1/DartConfiguration.tcl
+UpdateCTestConfiguration  from :C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1/DartConfiguration.tcl
+Parse Config file:C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1/DartConfiguration.tcl
+[HANDLER_OUTPUT] 
+Test project C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+
+[HANDLER_VERBOSE_OUTPUT] 
+Constructing a list of tests
+
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+[HANDLER_OUTPUT] 
+      Start  1: scene
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+1: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\scene_test.exe
+
+1: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+1: Test timeout computed to be: 1500
+[HANDLER_OUTPUT] 
+ 1/17 Test  #1: scene ............................
+   Passed    0.01 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 2
+
+[HANDLER_OUTPUT] 
+      Start  2: spatial
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+2: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\spatial_test.exe
+
+2: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+2: Test timeout computed to be: 1500
+2: PASS shape, layers, cuts, references, 10 boundary cases
+[HANDLER_OUTPUT] 
+ 2/17 Test  #2: spatial ..........................
+   Passed    0.01 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 3
+
+[HANDLER_OUTPUT] 
+      Start  3: manipulation
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+3: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\manipulation_test.exe
+
+3: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+3: Test timeout computed to be: 1500
+[HANDLER_OUTPUT] 
+ 3/17 Test  #3: manipulation .....................
+   Passed    0.02 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 4
+
+[HANDLER_OUTPUT] 
+      Start  4: sketch
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+4: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\sketch_test.exe
+
+4: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+4: Test timeout computed to be: 90
+4: PASS invalid, cancel, concave, double click, backspace, history
+4: PASS snapped vertex, invalid drag, cancel, drag hole, UUID
+4: PASS ramp, numeric width, inclined exclusion, drag
+4: PASS overlap, selected height, cube generation and local coordinates
+4: PASS camera, tools, persistence and reopen
+[HANDLER_OUTPUT] 
+ 4/17 Test  #4: sketch ...........................
+   Passed    2.05 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 5
+
+[HANDLER_OUTPUT] 
+      Start  5: surface_ui
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+5: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\surface_ui_test.exe
+
+5: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+5: Test timeout computed to be: 45
+5: PASS generation, cancel, regeneration, duplicate, detach, undo, redo
+[HANDLER_OUTPUT] 
+ 5/17 Test  #5: surface_ui .......................
+   Passed    1.05 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 6
+
+[HANDLER_OUTPUT] 
+      Start  6: editor
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+6: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\editor_test.exe
+
+6: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+6: Test timeout computed to be: 45
+6: OpenGL 3.3.0 NVIDIA 566.36 / NVIDIA GeForce RTX 3060 Ti/PCIe/SSE2
+[HANDLER_OUTPUT] 
+ 6/17 Test  #6: editor ...........................
+   Passed    1.43 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 7
+
+[HANDLER_OUTPUT] 
+      Start  7: entities
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+7: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\entities_test.exe
+
+7: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+7: Test timeout computed to be: 45
+[HANDLER_OUTPUT] 
+ 7/17 Test  #7: entities .........................
+   Passed    1.35 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 8
+
+[HANDLER_OUTPUT] 
+      Start  8: assets
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+8: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\assets_test.exe
+
+8: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+8: Test timeout computed to be: 45
+[HANDLER_OUTPUT] 
+ 8/17 Test  #8: assets ...........................
+   Passed    1.13 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 9
+
+[HANDLER_OUTPUT] 
+      Start  9: project_ui
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+9: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\project_ui_test.exe
+
+9: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+9: Test timeout computed to be: 1500
+[HANDLER_OUTPUT] 
+ 9/17 Test  #9: project_ui .......................
+   Passed    4.35 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 10
+
+[HANDLER_OUTPUT] 
+      Start 10: scene_ui
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+10: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\scene_ui_test.exe
+
+10: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+10: Test timeout computed to be: 60
+[HANDLER_OUTPUT] 
+10/17 Test #10: scene_ui .........................
+   Passed    5.49 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 11
+
+[HANDLER_OUTPUT] 
+      Start 11: scene_store
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+11: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\scene_store_test.exe
+
+11: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+11: Test timeout computed to be: 1500
+[HANDLER_OUTPUT] 
+11/17 Test #11: scene_store ......................
+   Passed    9.74 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 12
+
+[HANDLER_OUTPUT] 
+      Start 12: space_store
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+12: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\space_store_test.exe
+
+12: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+12: Test timeout computed to be: 1500
+12: prepared pass 0 v1 backup OK neighbor OK
+12: prepared pass 1 v1 backup OK neighbor OK
+12: replacing pass 0 v1 backup OK neighbor OK
+12: replacing pass 1 v1 backup OK neighbor OK
+12: published pass 0 v2 backup OK neighbor OK
+12: published pass 1 v2 backup OK neighbor OK
+12: verifying pass 0 v2 backup OK neighbor OK
+12: verifying pass 1 v2 backup OK neighbor OK
+12: count,save_ms,open_ms,bytes,revisions,total_bytes,working_set_bytes
+12: 10,221.682,9.0111,11252,3,23577,28073984
+12: 100,278.407,14.1995,88022,4,111599,28397568
+12: 1000,347.816,68.7807,859322,5,970921,30167040
+[HANDLER_OUTPUT] 
+12/17 Test #12: space_store ......................
+   Passed    8.98 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 13
+
+[HANDLER_OUTPUT] 
+      Start 13: process_integrity
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+13: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\process_test.exe
+
+13: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+13: Test timeout computed to be: 900
+13: operation,phase,result
+13: project/before project,before,old
+13: project/registered project,registered,old
+13: project/preparing project,preparing,old
+13: project/prepared project,prepared,old
+13: project/validating project,validating,old
+13: project/publish project,publish,old
+13: project/replacing project,replacing,old
+13: project/published project,published,blocked
+13: project/verifying project,verifying,blocked
+13: project/finalizing project,finalizing,blocked
+13: project/cleanup project,cleanup,blocked
+13: catalog/before catalog,before,old
+13: catalog/registered catalog,registered,old
+13: catalog/preparing catalog,preparing,old
+13: catalog/prepared catalog,prepared,old
+13: catalog/validating catalog,validating,old
+13: catalog/publish catalog,publish,old
+13: catalog/replacing catalog,replacing,old
+13: catalog/published catalog,published,blocked
+13: catalog/verifying catalog,verifying,blocked
+13: catalog/finalizing catalog,finalizing,blocked
+13: catalog/cleanup catalog,cleanup,blocked
+13: manifest/before manifest,before,old
+13: manifest/registered manifest,registered,old
+13: manifest/preparing manifest,preparing,old
+13: manifest/prepared manifest,prepared,old
+13: manifest/validating manifest,validating,old
+13: manifest/publish manifest,publish,old
+13: manifest/replacing manifest,replacing,old
+13: manifest/published manifest,published,new
+13: manifest/verifying manifest,verifying,new
+13: manifest/finalizing manifest,finalizing,new
+13: manifest/cleanup manifest,cleanup,new
+13: link/before link,before,old
+13: link/registered link,registered,old
+13: link/preparing link,preparing,old
+13: link/prepared link,prepared,old
+13: link/validating link,validating,old
+13: link/publish link,publish,old
+13: link/replacing link,replacing,old
+13: link/published link,published,new
+13: link/verifying link,verifying,new
+13: link/finalizing link,finalizing,new
+13: link/cleanup link,cleanup,new
+13: locate/before locate,before,old
+13: locate/registered locate,registered,old
+13: locate/preparing locate,preparing,old
+13: locate/prepared locate,prepared,old
+13: locate/validating locate,validating,old
+13: locate/publish locate,publish,old
+13: locate/replacing locate,replacing,old
+13: locate/published locate,published,new
+13: locate/verifying locate,verifying,new
+13: locate/finalizing locate,finalizing,new
+13: locate/cleanup locate,cleanup,new
+13: create/before create,before,old
+13: create/registered create,registered,old
+13: create/preparing create,preparing,old
+13: create/prepared create,prepared,old
+13: create/validating create,validating,old
+13: create/moving create,moving,old
+13: create/publish create,publish,old
+13: create/replacing create,replacing,old
+13: create/published create,published,new
+13: create/verifying create,verifying,new
+13: create/finalizing create,finalizing,new
+13: create/cleanup create,cleanup,new
+13: save/before save,before,old
+13: save/registered save,registered,old
+13: save/preparing save,preparing,old
+13: save/prepared save,prepared,old
+13: save/validating save,validating,old
+13: save/moving save,moving,old
+13: save/publish save,publish,old
+13: save/replacing save,replacing,old
+13: save/published save,published,new
+13: save/verifying save,verifying,new
+13: save/finalizing save,finalizing,new
+13: save/cleanup save,cleanup,new
+13: rename/before rename,before,old
+13: rename/registered rename,registered,old
+13: rename/preparing rename,preparing,old
+13: rename/prepared rename,prepared,old
+13: rename/validating rename,validating,old
+13: rename/moving rename,moving,old
+13: rename/publish rename,publish,old
+13: rename/replacing rename,replacing,old
+13: rename/published rename,published,new
+13: rename/verifying rename,verifying,new
+13: rename/finalizing rename,finalizing,new
+13: rename/cleanup rename,cleanup,new
+13: duplicate/before duplicate,before,old
+13: duplicate/registered duplicate,registered,old
+13: duplicate/preparing duplicate,preparing,old
+13: duplicate/prepared duplicate,prepared,old
+13: duplicate/validating duplicate,validating,old
+13: duplicate/moving duplicate,moving,old
+13: duplicate/publish duplicate,publish,old
+13: duplicate/replacing duplicate,replacing,old
+13: duplicate/published duplicate,published,new
+13: duplicate/verifying duplicate,verifying,new
+13: duplicate/finalizing duplicate,finalizing,new
+13: duplicate/cleanup duplicate,cleanup,new
+13: delete/before delete,before,old
+13: delete/registered delete,registered,old
+13: delete/preparing delete,preparing,old
+13: delete/prepared delete,prepared,old
+13: delete/validating delete,validating,old
+13: delete/publish delete,publish,old
+13: delete/replacing delete,replacing,old
+13: delete/published delete,published,new
+13: delete/verifying delete,verifying,new
+13: delete/finalizing delete,finalizing,new
+13: delete/cleanup delete,cleanup,new
+13: import/before import,before,old
+13: import/registered import,registered,old
+13: import/preparing import,preparing,old
+13: import/prepared import,prepared,old
+13: import/validating import,validating,old
+13: import/moving import,moving,old
+13: import/publish import,publish,old
+13: import/replacing import,replacing,old
+13: import/published import,published,new
+13: import/verifying import,verifying,new
+13: import/finalizing import,finalizing,new
+13: import/cleanup import,cleanup,new
+13: recover,publish,repeat-ok
+13: recover,published,repeat-ok
+13: symlink,open,rejected
+13: concurrency,readers-writers,ok
+13: locks,replace-read,ok
+[HANDLER_OUTPUT] 
+13/17 Test #13: process_integrity ................
+   Passed  108.62 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 14
+
+[HANDLER_OUTPUT] 
+      Start 14: evidence
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+14: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\evidence_test.exe
+
+14: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+14: Test timeout computed to be: 1500
+14: fault,space,prior
+14: fault,access,prior
+14: fault,missing,prior
+14: fault,damaged,prior
+14: fault,old,blocked
+14: fault,journal,blocked
+14: fault,retry,prior
+14: fault,interference,blocked
+14: compatibility,documents,ok
+14: identity,all-parts,ok
+[HANDLER_OUTPUT] 
+14/17 Test #14: evidence .........................
+   Passed   14.17 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 15
+
+[HANDLER_OUTPUT] 
+      Start 15: integrity
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+15: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\integrity_test.exe
+
+15: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+15: Test timeout computed to be: 1500
+15: journal protected
+15: old protected
+15: link protected
+15: permission-state protected
+[HANDLER_OUTPUT] 
+15/17 Test #15: integrity ........................
+   Passed    2.71 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 16
+
+[HANDLER_OUTPUT] 
+      Start 16: persistence
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+16: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\store_test.exe
+
+16: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+16: Test timeout computed to be: 1500
+16: Persistencia y recuperacion OK
+[HANDLER_OUTPUT] 
+16/17 Test #16: persistence ......................
+   Passed    7.29 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 17
+
+[HANDLER_OUTPUT] 
+      Start 17: import_model
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+17: Test command: C:\DreamSDK2025\DreamSDK\home\54117\Interfaz_grafica_windows\build\stage7C1\import_test.exe
+
+17: Working Directory: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/stage7C1
+17: Test timeout computed to be: 45
+17: Animacion -> Animaciones no soportadas
+17: Esqueleto -> Esqueletos y skinning no soportados
+17: Morph -> Morph targets no soportados
+17: Extension -> Extensión requerida no soportada: EXT_ejemplo
+17: Referencia -> Estructura glTF inválida o referencias no resueltas
+17: SinBuffer -> Búfer ausente: ausente.bin
+17: SinTextura -> Textura ausente: ausente.png
+17: Invalido -> JSON inválido o versión distinta de glTF 2.0
+17: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/tests/models/SinTextura.gltf
+17: Textura ausente: ausente.png
+17: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/tests/models/Faro.glb
+17: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/tests/models/Faro.gltf
+[HANDLER_OUTPUT] 
+17/17 Test #17: import_model .....................
+   Passed    1.83 sec
+
+100% tests passed, 0 tests failed out of 17
+
+Total Test time (real) = 170.26 sec

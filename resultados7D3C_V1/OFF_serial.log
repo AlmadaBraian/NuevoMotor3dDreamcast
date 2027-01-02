@@ -1,0 +1,18 @@
+[0/1] Re-running CMake...
+-- Grid: Boost 1.93.0 (BSL-1.0), C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/III/boost_1_93_0
+-- Configuring done (16.7s)
+-- Generating done (1.3s)
+-- Build files have been written to: C:/DreamSDK2025/DreamSDK/home/54117/Interfaz_grafica_windows/build/V1/OFF
+[1/14] Building CXX object CMakeFiles/en_grid.dir/src/grid/Bounded.cpp.obj
+[2/14] Building CXX object CMakeFiles/en_grid.dir/src/grid/detail/Overlay.cpp.obj
+[3/14] Linking CXX static library liben_grid.a
+[4/14] Building CXX object CMakeFiles/grid_bounds_test.dir/tests/GridBoundsTest.cpp.obj
+[5/14] Linking CXX executable grid_test.exe
+[6/14] Linking CXX executable grid_contracts_test.exe
+[7/14] Linking CXX executable grid_review_test.exe
+[8/14] Linking CXX executable grid_precision_test.exe
+[9/14] Linking CXX executable grid_bounds_test.exe
+[10/14] Linking CXX executable grid_generation_test.exe
+[11/14] Linking CXX executable grid_certificate_test.exe
+[12/14] Linking CXX executable grid_generation_bench.exe
+[13/14] Linking CXX executable grid_bench.exe

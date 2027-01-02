@@ -1,0 +1,283 @@
+editor,group,id,I,V
+OFF,center,X0_-10,correcto,correcto
+OFF,center,X0_-9,correcto,correcto
+OFF,center,X0_-8,correcto,correcto
+OFF,center,X0_-7,correcto,correcto
+OFF,center,X0_-6,correcto,correcto
+OFF,center,X0_-5,correcto,correcto
+OFF,center,X0_-4,correcto,correcto
+OFF,center,X0_-3,correcto,correcto
+OFF,center,X0_-2,correcto,correcto
+OFF,center,X0_-1,correcto,correcto
+OFF,center,X0_0,correcto,correcto
+OFF,center,X0_1,correcto,correcto
+OFF,center,X0_2,correcto,correcto
+OFF,center,X0_3,correcto,correcto
+OFF,center,X0_4,correcto,correcto
+OFF,center,X0_5,correcto,correcto
+OFF,center,X0_6,correcto,correcto
+OFF,center,X0_7,correcto,correcto
+OFF,center,X0_8,correcto,correcto
+OFF,center,X0_9,correcto,correcto
+OFF,center,X0.1_-10,no evaluable,correcto
+OFF,center,X0.1_-9,no evaluable,correcto
+OFF,center,X0.1_-8,no evaluable,correcto
+OFF,center,X0.1_-7,no evaluable,correcto
+OFF,center,X0.1_-6,no evaluable,correcto
+OFF,center,X0.1_-5,no evaluable,correcto
+OFF,center,X0.1_-4,no evaluable,correcto
+OFF,center,X0.1_-3,no evaluable,correcto
+OFF,center,X0.1_-2,no evaluable,correcto
+OFF,center,X0.1_-1,no evaluable,correcto
+OFF,center,X0.1_0,no evaluable,correcto
+OFF,center,X0.1_1,no evaluable,correcto
+OFF,center,X0.1_2,no evaluable,correcto
+OFF,center,X0.1_3,no evaluable,correcto
+OFF,center,X0.1_4,no evaluable,correcto
+OFF,center,X0.1_5,no evaluable,correcto
+OFF,center,X0.1_6,no evaluable,correcto
+OFF,center,X0.1_7,no evaluable,correcto
+OFF,center,X0.1_8,no evaluable,correcto
+OFF,center,X0.1_9,no evaluable,correcto
+OFF,center,X0.25_-10,correcto,correcto
+OFF,center,X0.25_-9,correcto,correcto
+OFF,center,X0.25_-8,correcto,correcto
+OFF,center,X0.25_-7,correcto,correcto
+OFF,center,X0.25_-6,correcto,correcto
+OFF,center,X0.25_-5,correcto,correcto
+OFF,center,X0.25_-4,correcto,correcto
+OFF,center,X0.25_-3,correcto,correcto
+OFF,center,X0.25_-2,correcto,correcto
+OFF,center,X0.25_-1,correcto,correcto
+OFF,center,X0.25_0,correcto,correcto
+OFF,center,X0.25_1,correcto,correcto
+OFF,center,X0.25_2,correcto,correcto
+OFF,center,X0.25_3,correcto,correcto
+OFF,center,X0.25_4,correcto,correcto
+OFF,center,X0.25_5,correcto,correcto
+OFF,center,X0.25_6,correcto,correcto
+OFF,center,X0.25_7,correcto,correcto
+OFF,center,X0.25_8,correcto,correcto
+OFF,center,X0.25_9,correcto,correcto
+OFF,center,X0.5_-10,correcto,correcto
+OFF,center,X0.5_-9,correcto,correcto
+OFF,center,X0.5_-8,correcto,correcto
+OFF,center,X0.5_-7,correcto,correcto
+OFF,center,X0.5_-6,correcto,correcto
+OFF,center,X0.5_-5,correcto,correcto
+OFF,center,X0.5_-4,correcto,correcto
+OFF,center,X0.5_-3,correcto,correcto
+OFF,center,X0.5_-2,correcto,correcto
+OFF,center,X0.5_-1,correcto,correcto
+OFF,center,X0.5_0,correcto,correcto
+OFF,center,X0.5_1,correcto,correcto
+OFF,center,X0.5_2,correcto,correcto
+OFF,center,X0.5_3,correcto,correcto
+OFF,center,X0.5_4,correcto,correcto
+OFF,center,X0.5_5,correcto,correcto
+OFF,center,X0.5_6,correcto,correcto
+OFF,center,X0.5_7,correcto,correcto
+OFF,center,X0.5_8,correcto,correcto
+OFF,center,X0.5_9,correcto,correcto
+OFF,center,X1.1_-10,no evaluable,correcto
+OFF,center,X1.1_-9,no evaluable,correcto
+OFF,center,X1.1_-8,no evaluable,correcto
+OFF,center,X1.1_-7,no evaluable,correcto
+OFF,center,X1.1_-6,no evaluable,correcto
+OFF,center,X1.1_-5,correcto,correcto
+OFF,center,X1.1_-4,correcto,correcto
+OFF,center,X1.1_-3,correcto,correcto
+OFF,center,X1.1_-2,correcto,correcto
+OFF,center,X1.1_-1,correcto,correcto
+OFF,center,X1.1_0,correcto,correcto
+OFF,center,X1.1_1,correcto,correcto
+OFF,center,X1.1_2,correcto,correcto
+OFF,center,X1.1_3,no evaluable,correcto
+OFF,center,X1.1_4,no evaluable,correcto
+OFF,center,X1.1_5,no evaluable,correcto
+OFF,center,X1.1_6,no evaluable,correcto
+OFF,center,X1.1_7,no evaluable,correcto
+OFF,center,X1.1_8,no evaluable,correcto
+OFF,center,X1.1_9,no evaluable,correcto
+OFF,center,X10.1_-10,correcto,correcto
+OFF,center,X10.1_-9,correcto,correcto
+OFF,center,X10.1_-8,correcto,correcto
+OFF,center,X10.1_-7,correcto,correcto
+OFF,center,X10.1_-6,correcto,correcto
+OFF,center,X10.1_-5,correcto,correcto
+OFF,center,X10.1_-4,correcto,correcto
+OFF,center,X10.1_-3,correcto,correcto
+OFF,center,X10.1_-2,correcto,correcto
+OFF,center,X10.1_-1,correcto,correcto
+OFF,center,X10.1_0,correcto,correcto
+OFF,center,X10.1_1,correcto,correcto
+OFF,center,X10.1_2,correcto,correcto
+OFF,center,X10.1_3,correcto,correcto
+OFF,center,X10.1_4,correcto,correcto
+OFF,center,X10.1_5,correcto,correcto
+OFF,center,X10.1_6,no evaluable,correcto
+OFF,center,X10.1_7,no evaluable,correcto
+OFF,center,X10.1_8,no evaluable,correcto
+OFF,center,X10.1_9,no evaluable,correcto
+OFF,angle,-0.1,no evaluable,correcto
+OFF,angle,-10.1,no evaluable,correcto
+OFF,angle,0.0,correcto,correcto
+OFF,angle,90.0,correcto,correcto
+OFF,angle,180.0,correcto,correcto
+OFF,angle,270.0,correcto,correcto
+OFF,angle,360.0,correcto,correcto
+OFF,angle,-90.0,correcto,correcto
+OFF,angle,-360.0,correcto,correcto
+OFF,angle,-1.0,correcto,correcto
+OFF,angle,"nextafter(-1,0)",no evaluable,correcto
+OFF,angle,359.0,correcto,correcto
+OFF,jerarquía Scene,positive_1e8_child_quarter,incorrecto,correcto
+OFF,jerarquía Scene,negative_1e8_child_quarter,incorrecto,correcto
+OFF,jerarquía Scene,positive_1e6_child_quarter,correcto,correcto
+OFF,jerarquía Scene,positive_1e8_local_point_quarter,correcto,correcto
+OFF,jerarquía Scene,positive_1e8_rotated_child,incorrecto,correcto
+OFF,jerarquía Scene,three_level_scaled_rotated,comparación sin oráculo exacto,indeterminado justificado
+OFF,jerarquía Scene,cancellation_two_parents,incorrecto,correcto
+OFF,jerarquía Scene,large_then_cancel,incorrecto,correcto
+OFF,jerarquía Scene,negative_large_then_cancel,incorrecto,correcto
+ON,center,X0_-10,correcto,correcto
+ON,center,X0_-9,correcto,correcto
+ON,center,X0_-8,correcto,correcto
+ON,center,X0_-7,correcto,correcto
+ON,center,X0_-6,correcto,correcto
+ON,center,X0_-5,correcto,correcto
+ON,center,X0_-4,correcto,correcto
+ON,center,X0_-3,correcto,correcto
+ON,center,X0_-2,correcto,correcto
+ON,center,X0_-1,correcto,correcto
+ON,center,X0_0,correcto,correcto
+ON,center,X0_1,correcto,correcto
+ON,center,X0_2,correcto,correcto
+ON,center,X0_3,correcto,correcto
+ON,center,X0_4,correcto,correcto
+ON,center,X0_5,correcto,correcto
+ON,center,X0_6,correcto,correcto
+ON,center,X0_7,correcto,correcto
+ON,center,X0_8,correcto,correcto
+ON,center,X0_9,correcto,correcto
+ON,center,X0.1_-10,no evaluable,correcto
+ON,center,X0.1_-9,no evaluable,correcto
+ON,center,X0.1_-8,no evaluable,correcto
+ON,center,X0.1_-7,no evaluable,correcto
+ON,center,X0.1_-6,no evaluable,correcto
+ON,center,X0.1_-5,no evaluable,correcto
+ON,center,X0.1_-4,no evaluable,correcto
+ON,center,X0.1_-3,no evaluable,correcto
+ON,center,X0.1_-2,no evaluable,correcto
+ON,center,X0.1_-1,no evaluable,correcto
+ON,center,X0.1_0,no evaluable,correcto
+ON,center,X0.1_1,no evaluable,correcto
+ON,center,X0.1_2,no evaluable,correcto
+ON,center,X0.1_3,no evaluable,correcto
+ON,center,X0.1_4,no evaluable,correcto
+ON,center,X0.1_5,no evaluable,correcto
+ON,center,X0.1_6,no evaluable,correcto
+ON,center,X0.1_7,no evaluable,correcto
+ON,center,X0.1_8,no evaluable,correcto
+ON,center,X0.1_9,no evaluable,correcto
+ON,center,X0.25_-10,correcto,correcto
+ON,center,X0.25_-9,correcto,correcto
+ON,center,X0.25_-8,correcto,correcto
+ON,center,X0.25_-7,correcto,correcto
+ON,center,X0.25_-6,correcto,correcto
+ON,center,X0.25_-5,correcto,correcto
+ON,center,X0.25_-4,correcto,correcto
+ON,center,X0.25_-3,correcto,correcto
+ON,center,X0.25_-2,correcto,correcto
+ON,center,X0.25_-1,correcto,correcto
+ON,center,X0.25_0,correcto,correcto
+ON,center,X0.25_1,correcto,correcto
+ON,center,X0.25_2,correcto,correcto
+ON,center,X0.25_3,correcto,correcto
+ON,center,X0.25_4,correcto,correcto
+ON,center,X0.25_5,correcto,correcto
+ON,center,X0.25_6,correcto,correcto
+ON,center,X0.25_7,correcto,correcto
+ON,center,X0.25_8,correcto,correcto
+ON,center,X0.25_9,correcto,correcto
+ON,center,X0.5_-10,correcto,correcto
+ON,center,X0.5_-9,correcto,correcto
+ON,center,X0.5_-8,correcto,correcto
+ON,center,X0.5_-7,correcto,correcto
+ON,center,X0.5_-6,correcto,correcto
+ON,center,X0.5_-5,correcto,correcto
+ON,center,X0.5_-4,correcto,correcto
+ON,center,X0.5_-3,correcto,correcto
+ON,center,X0.5_-2,correcto,correcto
+ON,center,X0.5_-1,correcto,correcto
+ON,center,X0.5_0,correcto,correcto
+ON,center,X0.5_1,correcto,correcto
+ON,center,X0.5_2,correcto,correcto
+ON,center,X0.5_3,correcto,correcto
+ON,center,X0.5_4,correcto,correcto
+ON,center,X0.5_5,correcto,correcto
+ON,center,X0.5_6,correcto,correcto
+ON,center,X0.5_7,correcto,correcto
+ON,center,X0.5_8,correcto,correcto
+ON,center,X0.5_9,correcto,correcto
+ON,center,X1.1_-10,no evaluable,correcto
+ON,center,X1.1_-9,no evaluable,correcto
+ON,center,X1.1_-8,no evaluable,correcto
+ON,center,X1.1_-7,no evaluable,correcto
+ON,center,X1.1_-6,no evaluable,correcto
+ON,center,X1.1_-5,correcto,correcto
+ON,center,X1.1_-4,correcto,correcto
+ON,center,X1.1_-3,correcto,correcto
+ON,center,X1.1_-2,correcto,correcto
+ON,center,X1.1_-1,correcto,correcto
+ON,center,X1.1_0,correcto,correcto
+ON,center,X1.1_1,correcto,correcto
+ON,center,X1.1_2,correcto,correcto
+ON,center,X1.1_3,no evaluable,correcto
+ON,center,X1.1_4,no evaluable,correcto
+ON,center,X1.1_5,no evaluable,correcto
+ON,center,X1.1_6,no evaluable,correcto
+ON,center,X1.1_7,no evaluable,correcto
+ON,center,X1.1_8,no evaluable,correcto
+ON,center,X1.1_9,no evaluable,correcto
+ON,center,X10.1_-10,correcto,correcto
+ON,center,X10.1_-9,correcto,correcto
+ON,center,X10.1_-8,correcto,correcto
+ON,center,X10.1_-7,correcto,correcto
+ON,center,X10.1_-6,correcto,correcto
+ON,center,X10.1_-5,correcto,correcto
+ON,center,X10.1_-4,correcto,correcto
+ON,center,X10.1_-3,correcto,correcto
+ON,center,X10.1_-2,correcto,correcto
+ON,center,X10.1_-1,correcto,correcto
+ON,center,X10.1_0,correcto,correcto
+ON,center,X10.1_1,correcto,correcto
+ON,center,X10.1_2,correcto,correcto
+ON,center,X10.1_3,correcto,correcto
+ON,center,X10.1_4,correcto,correcto
+ON,center,X10.1_5,correcto,correcto
+ON,center,X10.1_6,no evaluable,correcto
+ON,center,X10.1_7,no evaluable,correcto
+ON,center,X10.1_8,no evaluable,correcto
+ON,center,X10.1_9,no evaluable,correcto
+ON,angle,-0.1,no evaluable,correcto
+ON,angle,-10.1,no evaluable,correcto
+ON,angle,0.0,correcto,correcto
+ON,angle,90.0,correcto,correcto
+ON,angle,180.0,correcto,correcto
+ON,angle,270.0,correcto,correcto
+ON,angle,360.0,correcto,correcto
+ON,angle,-90.0,correcto,correcto
+ON,angle,-360.0,correcto,correcto
+ON,angle,-1.0,correcto,correcto
+ON,angle,"nextafter(-1,0)",no evaluable,correcto
+ON,angle,359.0,correcto,correcto
+ON,jerarquía Scene,positive_1e8_child_quarter,incorrecto,correcto
+ON,jerarquía Scene,negative_1e8_child_quarter,incorrecto,correcto
+ON,jerarquía Scene,positive_1e6_child_quarter,correcto,correcto
+ON,jerarquía Scene,positive_1e8_local_point_quarter,correcto,correcto
+ON,jerarquía Scene,positive_1e8_rotated_child,incorrecto,correcto
+ON,jerarquía Scene,three_level_scaled_rotated,comparación sin oráculo exacto,indeterminado justificado
+ON,jerarquía Scene,cancellation_two_parents,incorrecto,correcto
+ON,jerarquía Scene,large_then_cancel,incorrecto,correcto
+ON,jerarquía Scene,negative_large_then_cancel,incorrecto,correcto
